@@ -7922,7 +7922,7 @@ msgstr ""
 #. scripts/attack.gd:1146
 #. scripts/attack.gd:1307
 #. scripts/skill_tree.gd:1042
-#. scripts/tree_ui.gd:967
+#. scripts/tree_ui.gd:1018
 msgid "%s : %s"
 msgstr ""
 
@@ -8102,8 +8102,8 @@ msgstr ""
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:147
 #. scripts/settings.gd:86
-#. scripts/tree_ui.gd:2040
-#. scripts/tree_ui.gd:2079
+#. scripts/tree_ui.gd:2128
+#. scripts/tree_ui.gd:2167
 msgid "Arbre de vie"
 msgstr ""
 
@@ -8891,27 +8891,30 @@ msgid "Attaque"
 msgstr ""
 
 #. scripts/skill_tree.gd:40
-#. scripts/tree_ui.gd:40
+#. scripts/tree_legend.gd:21
+#. scripts/tree_ui.gd:41
 msgid "Maîtrise"
 msgstr ""
 
 #. scripts/skill_tree.gd:40
-#. scripts/tree_ui.gd:39
+#. scripts/tree_ui.gd:40
 msgid "Nœud"
 msgstr ""
 
 #. scripts/skill_tree.gd:40
-#. scripts/tree_ui.gd:40
+#. scripts/tree_legend.gd:22
+#. scripts/tree_ui.gd:41
 msgid "Nœud flétri"
 msgstr ""
 
 #. scripts/skill_tree.gd:568
-#. scripts/tree_ui.gd:40
+#. scripts/tree_legend.gd:18
+#. scripts/tree_ui.gd:41
 msgid "Compétence"
 msgstr ""
 
 #. scripts/skill_tree.gd:572
-#. scripts/tree_ui.gd:39
+#. scripts/tree_ui.gd:40
 msgid "Nœud notable"
 msgstr ""
 
@@ -9111,15 +9114,46 @@ msgstr ""
 msgid "Retirée :"
 msgstr ""
 
-#. scripts/tree_pad.gd:523
-msgid "Croix : choisir   ·   %s : valider   ·   %s / %s : panneaux   ·   %s : revenir à l'arbre"
+#. scripts/tree_legend.gd:15
+msgid "Statistique"
+msgstr ""
+
+#. scripts/tree_legend.gd:16
+msgid "Passif notable"
+msgstr ""
+
+#. scripts/tree_legend.gd:17
+#. scripts/tree_ui.gd:40
+msgid "Nœud clé"
+msgstr ""
+
+#. scripts/tree_legend.gd:19
+#. scripts/tree_ui.gd:42
+msgid "Attaque de base"
+msgstr ""
+
+#. scripts/tree_legend.gd:20
+#. scripts/tree_ui.gd:41
+msgid "Mutation"
+msgstr ""
+
+#. scripts/tree_legend.gd:23
+msgid "Frontière"
+msgstr ""
+
+#. scripts/tree_legend.gd:25
+msgid "Formes des nœuds"
 msgstr ""
 
 #. scripts/tree_pad.gd:525
+msgid "Croix : choisir   ·   %s : valider   ·   %s / %s : panneaux   ·   %s : revenir à l'arbre"
+msgstr ""
+
+#. scripts/tree_pad.gd:527
 msgid "Croix : choisir   ·   %s : prendre, poser   ·   %s : retirer   ·   %s / %s : panneaux   ·   %s : revenir à l'arbre"
 msgstr ""
 
-#. scripts/tree_pad.gd:526
+#. scripts/tree_pad.gd:528
 msgid "%s : apprendre   ·   %s : oublier   ·   Stick G : de nœud en nœud   ·   Stick D : curseur   ·   %s / %s : zoom   ·   %s : rechercher   ·   %s / %s : panneaux   ·   %s : fermer"
 msgstr ""
 
@@ -9171,116 +9205,116 @@ msgstr ""
 msgid "Plan validé : %d nœuds appris"
 msgstr ""
 
-#. scripts/tree_panels.gd:449
+#. scripts/tree_panels.gd:454
 msgid "  ·  clic droit pour l'oublier (%d essence)"
 msgstr ""
 
-#. scripts/tree_panels.gd:449
+#. scripts/tree_panels.gd:454
 msgid "  ·  clic droit pour l'oublier (gratuit)"
 msgstr ""
 
-#. scripts/tree_panels.gd:450
+#. scripts/tree_panels.gd:455
 msgid "Appris%s"
 msgstr ""
 
-#. scripts/tree_panels.gd:456
+#. scripts/tree_panels.gd:461
 msgid "Après ce nœud :"
 msgstr ""
 
-#. scripts/tree_panels.gd:458
+#. scripts/tree_panels.gd:463
 msgid "Après tout le plan (%d nœuds) :"
 msgstr ""
 
-#. scripts/tree_panels.gd:460
+#. scripts/tree_panels.gd:465
 msgid "Après le plan et ce chemin (%d nœuds) :"
 msgstr ""
 
-#. scripts/tree_panels.gd:462
+#. scripts/tree_panels.gd:467
 msgid "Après ce chemin (%d nœuds) :"
 msgstr ""
 
-#. scripts/tree_panels.gd:467
+#. scripts/tree_panels.gd:472
 msgid "Dans le plan  ·  clic pour l'en retirer"
 msgstr ""
 
-#. scripts/tree_panels.gd:469
+#. scripts/tree_panels.gd:474
 msgid "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 msgstr ""
 
-#. scripts/tree_panels.gd:472
+#. scripts/tree_panels.gd:477
 msgid "Clic pour apprendre (1 point)"
 msgstr ""
 
-#. scripts/tree_panels.gd:474
+#. scripts/tree_panels.gd:479
 msgid "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 msgstr ""
 
-#. scripts/tree_panels.gd:476
+#. scripts/tree_panels.gd:481
 msgid "Pas de point disponible : monte de niveau"
 msgstr ""
 
-#. scripts/tree_panels.gd:478
+#. scripts/tree_panels.gd:483
 msgid "Chemin de %d nœuds : il te manque %d point(s)"
 msgstr ""
 
-#. scripts/tree_panels.gd:554
+#. scripts/tree_panels.gd:559
 msgid "aucun"
 msgstr ""
 
-#. scripts/tree_panels.gd:558
+#. scripts/tree_panels.gd:563
 msgid "%d trouvé(s)"
 msgstr ""
 
-#. scripts/tree_panels.gd:564
+#. scripts/tree_panels.gd:569
 msgid "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 msgstr ""
 
-#. scripts/tree_panels.gd:566
+#. scripts/tree_panels.gd:571
 msgid "Plan : %d nœuds, %d points. Il t'en manque %d."
 msgstr ""
 
-#. scripts/tree_panels.gd:568
+#. scripts/tree_panels.gd:573
 msgid "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 msgstr ""
 
-#. scripts/tree_panels.gd:581
+#. scripts/tree_panels.gd:586
 msgid "Résumé du build"
 msgstr ""
 
-#. scripts/tree_panels.gd:582
+#. scripts/tree_panels.gd:587
 msgid "%d nœuds appris sur %d  ·  %d point(s) à placer"
 msgstr ""
 
-#. scripts/tree_panels.gd:585
+#. scripts/tree_panels.gd:590
 msgid "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 msgstr ""
 
-#. scripts/tree_panels.gd:587
+#. scripts/tree_panels.gd:592
 msgid "Branches"
 msgstr ""
 
-#. scripts/tree_panels.gd:619
+#. scripts/tree_panels.gd:624
 msgid "Compétences"
 msgstr ""
 
-#. scripts/tree_panels.gd:621
+#. scripts/tree_panels.gd:626
 msgid "Aucune pour l'instant : elles viennent des nœuds clés."
 msgstr ""
 
-#. scripts/tree_panels.gd:623
-#. scripts/tree_panels.gd:631
+#. scripts/tree_panels.gd:628
+#. scripts/tree_panels.gd:636
 msgid "  (plan)"
 msgstr ""
 
-#. scripts/tree_panels.gd:625
+#. scripts/tree_panels.gd:630
 msgid "Nœuds clés"
 msgstr ""
 
-#. scripts/tree_panels.gd:627
+#. scripts/tree_panels.gd:632
 msgid "Aucun pour l'instant."
 msgstr ""
 
-#. scripts/tree_panels.gd:633
+#. scripts/tree_panels.gd:638
 msgid "Statistiques"
 msgstr ""
 
@@ -9324,121 +9358,122 @@ msgstr ""
 msgid "fletri cendre"
 msgstr ""
 
-#. scripts/tree_planner.gd:358
+#. scripts/tree_planner.gd:365
 msgid "%s : %s → %s"
 msgstr ""
 
-#. scripts/tree_planner.gd:367
+#. scripts/tree_planner.gd:374
 msgid "%s %%"
 msgstr ""
 
-#. scripts/tree_planner.gd:415
+#. scripts/tree_planner.gd:422
 msgid "frontière %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2042
-#. scripts/tree_ui.gd:2080
+#. scripts/tree_ui.gd:2130
+#. scripts/tree_ui.gd:2168
 msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2044
-#. scripts/tree_ui.gd:2082
+#. scripts/tree_ui.gd:2132
+#. scripts/tree_ui.gd:2170
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr ""
 
-#. scripts/tree_ui.gd:2058
+#. scripts/tree_ui.gd:2146
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:2108
+#. scripts/tree_ui.gd:2203
 msgid " · frontière %s et %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2110
+#. scripts/tree_ui.gd:2205
 msgid " · %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2132
+#. scripts/tree_ui.gd:2231
 msgid "Transforme « %s » : un seul choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2134
+#. scripts/tree_ui.gd:2233
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr ""
 
-#. scripts/tree_ui.gd:2137
+#. scripts/tree_ui.gd:2236
 msgid "› %s : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2138
+#. scripts/tree_ui.gd:2237
 msgid "  (choisi)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2140
+#. scripts/tree_ui.gd:2239
 msgid "Clic pour faire ton choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2142
+#. scripts/tree_ui.gd:2241
 msgid "Clic pour changer de bonus"
 msgstr ""
 
-#. scripts/tree_ui.gd:2147
+#. scripts/tree_ui.gd:2247
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2149
+#. scripts/tree_ui.gd:2249
 msgid "Grappe complète : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2164
+#. scripts/tree_ui.gd:2269
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2166
+#. scripts/tree_ui.gd:2271
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:39
-msgid "Nœud clé"
+#. scripts/tree_ui.gd:2277
+msgid "Ce nœud apporte :"
 msgstr ""
 
-#. scripts/tree_ui.gd:39
-msgid "Origine"
+#. scripts/tree_ui.gd:2311
+msgid "%s : résumé"
+msgstr ""
+
+#. scripts/tree_ui.gd:2312
+#. scripts/tree_ui.gd:2315
+msgid "%s : détails"
 msgstr ""
 
 #. scripts/tree_ui.gd:40
-msgid "Mutation"
+msgid "Origine"
 msgstr ""
 
-#. scripts/tree_ui.gd:41
-msgid "Attaque de base"
-msgstr ""
-
-#. scripts/tree_ui.gd:835
+#. scripts/tree_ui.gd:886
 msgid "Une mutation est définitive : oublie ce nœud (clic droit) pour en choisir une autre."
 msgstr ""
 
-#. scripts/tree_ui.gd:845
+#. scripts/tree_ui.gd:896
 msgid "Ce chemin passe par « %s ». %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:916
+#. scripts/tree_ui.gd:967
 msgid "Choisis comment « %s » se transforme. Le choix tient tant que ce nœud reste appris."
 msgstr ""
 
-#. scripts/tree_ui.gd:918
+#. scripts/tree_ui.gd:969
 msgid "Choisis un bonus. Tu pourras en changer quand tu veux, sans rien dépenser."
 msgstr ""
 
-#. scripts/tree_ui.gd:928
+#. scripts/tree_ui.gd:979
 msgid "   (choix actuel)"
 msgstr ""
 
-#. scripts/tree_ui.gd:946
+#. scripts/tree_ui.gd:997
 msgid "Fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:946
+#. scripts/tree_ui.gd:997
 msgid "Plus tard"
 msgstr ""
 

@@ -62,8 +62,40 @@ func run(runner) -> void:
 	await _settle()
 	await r._shot("textes_%s_dalto_%s" % [lang, tag], "arbre")
 	Art.set_access("aucun", false)
+	gp.set_hover_slot(-1)
+	await _tree_tooltip(lang, tag)
 	main.tree_ui.toggle()
 	await r._frames(2)
+
+
+## Infobulle d'un nœud de l'arbre (jalon 14.5 L) : le nœud des lames de vent (synergies, grappe,
+## résonance), courte puis détaillée (Maj maintenue), et détaillée en mode daltonien. La légende des
+## formes est ouverte (première ouverture de l'arbre).
+func _tree_tooltip(lang: String, tag: String) -> void:
+	var ui = main.tree_ui
+	var lame := -1
+	for n in Game.tree.nodes:
+		for e in n["effects"]:
+			if e is Dictionary and str(e.get("attack_form", "")) == "lame":
+				lame = int(n["id"])
+	if lame < 0:
+		return
+	ui.zoom = 0.9
+	ui.cam = Game.tree.nodes[lame]["pos"] + Vector2(120.0, 200.0) / 0.9
+	await r._frames(2)
+	r._hover(lame)
+	await _settle()
+	await r._shot("textes_%s_noeud_%s" % [lang, tag], "arbre")
+	ui.set_detail_key(true)
+	await _settle()
+	await r._shot("textes_%s_noeud_detail_%s" % [lang, tag], "arbre")
+	Art.set_access("deutan", false)
+	ui.queue_redraw_header()
+	await _settle()
+	await r._shot("textes_%s_noeud_dalto_%s" % [lang, tag], "arbre")
+	Art.set_access("aucun", false)
+	ui.set_detail_key(false)
+	r._hover(-1)
 
 
 func _settle() -> void:
