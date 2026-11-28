@@ -28,6 +28,7 @@ TESTS=(
   "builds|--headless|"
   "cycle|--headless|"
   "cycle_grafts|--headless --fixed-fps 60|"
+  "defense_offense|--headless --fixed-fps 60|"
   "boss|--headless --fixed-fps 60|"
   "boss@seve_cycle2|--headless --fixed-fps 60|--region=seve --cycle=2"
   "boss@aube_cycle2|--headless --fixed-fps 60|--region=aube --cycle=2"

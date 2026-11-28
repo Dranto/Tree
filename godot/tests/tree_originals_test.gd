@@ -163,7 +163,7 @@ func _run() -> void:
 ## compétence, mutation ou attaque.
 static func _changes_play(effects: Array) -> bool:
 	for e in effects:
-		if e is Dictionary and (e.has("if") or e.has("on") or e.has("skill") or e.has("skill_mod") or e.has("attack_mod") or e.has("attack_form")):
+		if e is Dictionary and (e.has("if") or e.has("per") or e.has("on") or e.has("skill") or e.has("skill_mod") or e.has("attack_mod") or e.has("attack_form")):
 			return true
 	return false
 

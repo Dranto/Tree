@@ -13,8 +13,8 @@
     {
       "key": "racine_de_vie",
       "name": "Racine de vie",
-      "effects": [{"stat": "lifesteal", "op": "add", "value": 0.03}],
-      "desc": "Chaque coup boit un peu plus de vie."
+      "effects": [{"stat": "lifesteal", "op": "add", "value": 0.03}, {"on": "overheal", "do": "overflow", "ratio": 1.0, "threshold": 0.15, "radius": 160, "factor": 2.0, "text": "Le soin reçu à pleine vie s'amasse : à 15 % de ta vie maximale, il éclate en onde de sève (×2 la réserve)."}],
+      "desc": "Chaque coup boit un peu plus de vie, et ce que ton corps ne peut plus boire déborde en onde."
     },
     {
       "key": "immortel",
@@ -296,9 +296,9 @@
           "name": "Sève intarissable",
           "at": [1.5, 0.35],
           "links": ["f4"],
-          "desc": "Ta régénération double, mais tes coups faiblissent.",
+          "desc": "Ta régénération double et nourrit tes coups, mais ta vie maximale baisse.",
           "excludes": ["sang_vert"],
-          "effects": [{"stat": "regen", "op": "more", "value": 2.0}, {"stat": "damage", "op": "more", "value": 0.88}]
+          "effects": [{"stat": "regen", "op": "more", "value": 2.0}, {"stat": "damage", "op": "inc", "value": 0.02, "per": {"stat": "regen", "step": 1, "cap": 20}, "text": "+2 % de dégâts par point de régénération (au plus +40 %)."}, {"stat": "max_hp", "op": "more", "value": 0.88}]
         }
       ],
       "complete": {"name": "Sources complètes", "effects": [{"stat": "regen", "op": "more", "value": 1.25}, {"stat": "area_damage", "op": "more", "value": 1.06}]}
@@ -324,7 +324,7 @@
           "name": "Sève épaisse",
           "at": [0.5, -0.4],
           "links": ["c1"],
-          "effects": [{"stat": "max_hp", "op": "add", "value": 40}]
+          "effects": [{"stat": "max_hp", "op": "add", "value": 40}, {"on": "hurt", "do": "burst", "scale": "max_hp", "factor": 0.12, "radius": 110, "branch": "seve", "cooldown": 2, "color": "#7fd36b", "text": "Quand un coup te touche, ta sève gicle : dégâts autour de toi égaux à 12 % de ta vie maximale (au plus toutes les 2 s)."}]
         },
         {
           "id": "c3",
@@ -560,6 +560,10 @@
     {"names": ["Mémoire de la source", "Sève de cœur"], "effects": [{"stat": "max_hp", "op": "inc", "value": 0.08, "if": {"state": "coeurs_purifies", "min": 2}}]},
     {"names": ["Bouture", "Sève greffée"], "effects": [{"stat": "regen", "op": "add", "value": 1.0, "if": {"state": "greffes", "min": 3}}]},
     {"names": ["Sentier vert", "Pas de sève"], "effects": [{"on": "dash", "do": "heal", "value": 0.012, "cooldown": 2, "text": "Chaque esquive te rend 1,2 % de ta vie maximale (au plus toutes les 2 s)."}]},
+    {"names": ["Sève débordante", "Trop-plein", "Source qui déborde"], "effects": [{"on": "overheal", "do": "overflow", "ratio": 0.6, "threshold": 0.2, "radius": 140, "factor": 1.6, "text": "Le soin reçu à pleine vie s'amasse (60 %) : à 20 % de ta vie maximale, il éclate en onde de sève (×1,6 la réserve)."}]},
+    {"names": ["Vigueur", "Sève pleine", "Bourgeon gonflé"], "effects": [{"stat": "damage", "op": "inc", "value": 0.15, "if": {"state": "vie_pleine"}}]},
+    {"names": ["Sève vengeresse", "Sève bouillante", "Sève qui bout"], "effects": [{"stat": "damage", "op": "inc", "value": 0.015, "per": {"stat": "regen", "step": 1, "cap": 20}, "text": "+1,5 % de dégâts par point de régénération (au plus +30 %)."}]},
+    {"names": ["Sève pesante", "Goutte pesante"], "effects": [{"stat": "area_damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 20}, "text": "+1 % de dégâts de zone par tranche de 20 points de vie maximale."}]},
     {"type": "attack", "names": ["Racine buveuse", "Sangsue verte"], "effects": [{"attack_mod": "sangsue", "value": 0.02}]},
     {"type": "attack", "names": ["Goutte de vie", "Rosée tueuse"], "effects": [{"attack_mod": "rosee", "value": 0.008}]}
   ],

@@ -34,6 +34,8 @@ static func run(action: String, p: Dictionary, ctx: Dictionary) -> bool:
 			return _tornado(p, ctx)
 		"ray":
 			return _ray(p, ctx)
+		"overflow":
+			return _overflow(p, ctx)
 	push_warning("Action d'effet inconnue : " + action)
 	return false
 
@@ -123,6 +125,40 @@ static func _center(p: Dictionary, ctx: Dictionary):
 	return ctx["main"].player.position
 
 
+## Base des dégâts d'une action : les dégâts du joueur, ou avec « scale » une autre statistique
+## (« thorns », « max_hp », « armor » × 100, « regen »…) ou « base » (la valeur de l'évènement).
+static func _scale_of(p: Dictionary, ctx: Dictionary) -> float:
+	var s: Dictionary = ctx["stats"]
+	var key: String = str(p.get("scale", "damage"))
+	if key == "base":
+		return float(ctx.get("base", 0.0))
+	if key == "armor":
+		return float(s.get("armor", 0.0)) * 100.0
+	return float(s.get(key, 0.0))
+
+
+## Trop-plein de sève : « ratio » du soin qui dépasse la vie maximale (ctx["base"]) remplit une réserve ;
+## quand elle atteint « threshold » × la vie maximale, elle éclate en onde : « factor » × la réserve
+## (× dégâts de zone) autour du joueur, rayon « radius » × taille des zones.
+static func _overflow(p: Dictionary, ctx: Dictionary) -> bool:
+	var main = ctx["main"]
+	var pl = main.player
+	var s: Dictionary = ctx["stats"]
+	pl.sap_charge += float(ctx.get("base", 0.0)) * float(p["ratio"])
+	var need: float = float(p["threshold"]) * float(s.get("max_hp", 100.0))
+	if pl.sap_charge < need:
+		return false
+	var charge: float = pl.sap_charge
+	pl.sap_charge = 0.0
+	var radius: float = float(p["radius"]) * s.get("area", 1.0)
+	main.fx.ring(pl.position, 14.0, radius, 0.4, Color(p.get("color", "#7fd36b")), 5.0)
+	var dmg: float = charge * float(p["factor"]) * s.get("area_damage", 1.0)
+	for other in main.enemies_near(pl.position, radius):
+		if not other.dead:
+			main.player_hit_enemy(other, dmg, false, str(p.get("branch", "seve")))
+	return true
+
+
 ## Onde d'épines : blesse les ennemis autour du centre pour « factor » × les dégâts du joueur
 ## (× dégâts de zone, rayon × taille des zones). C'est un coup de Ronce, sauf « branch » (Racine :
 ## les échardes de la Riposte).
@@ -134,7 +170,7 @@ static func _burst(p: Dictionary, ctx: Dictionary) -> bool:
 	var s: Dictionary = ctx["stats"]
 	var radius: float = p["radius"] * s.get("area", 1.0)
 	main.fx.ring(at, 12.0, radius, 0.3, Color(p.get("color", "#ffffff")), 4.0)
-	var dmg: float = s.get("damage", 0.0) * p["factor"] * s.get("area_damage", 1.0)
+	var dmg: float = _scale_of(p, ctx) * p["factor"] * s.get("area_damage", 1.0)
 	var source = ctx.get("enemy")
 	for other in main.enemies_near(at, radius):
 		if other != source and not other.dead:
