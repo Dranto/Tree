@@ -4,6 +4,8 @@ extends RefCounted
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
+## Captures des tests visuels : WorldLife.still fige aussi les anneaux animés de la réserve.
+const WorldLife = preload("res://scripts/world_life.gd")
 
 
 ## Un emplacement de la barre de compétences : médaillon d'icône, recharge en arc, touche.
@@ -176,7 +178,7 @@ class Slot extends Control:
 					draw_circle(c, rr * 0.9, Color(col.lerp(Color.WHITE, 0.6), 0.35 * (1.0 - k)))
 		if receiving and state != LOCKED:
 			# Une compétence de la réserve attend sa place : anneau d'or en tirets qui tourne doucement.
-			var spin := Time.get_ticks_msec() / 1000.0 * 0.6
+			var spin := 0.0 if WorldLife.still else Time.get_ticks_msec() / 1000.0 * 0.6
 			for i in 12:
 				var a := spin + TAU * i / 12.0
 				draw_arc(c, r + 5.0, a, a + TAU / 24.0, 4, Color(Art.c("or"), 0.9), 2.0, true)
@@ -343,7 +345,7 @@ class Reserve extends Control:
 				r *= 1.06
 			Art.icon_badge(self, id, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 			if on:
-				var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
+				var pulse := 1.0 if WorldLife.still else 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
 				draw_arc(c, r + 3.0, 0.0, TAU, 40, Color(Art.c("or"), pulse), 2.5, true)
 			elif k != _hover:
 				# Au repos : voile léger, la réserve reste en retrait de la barre (elle ne se lance pas d'ici).
