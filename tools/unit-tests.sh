@@ -21,6 +21,7 @@ LIMIT="${LIMIT:-600}"   # secondes au plus par test
 TESTS=(
   "access|--headless|"
   "stats|--headless --fixed-fps 60|"
+  "rich_text|--headless --fixed-fps 60|"
   "air|--headless|"
   "art|--headless|"
   "attack|--headless --fixed-fps 60|"
