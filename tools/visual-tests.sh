@@ -29,7 +29,7 @@ declare -A WEIGHT=(
   [interactions]=18 [heros:2560x1440]=7 [monde]=4 [attaque]=3 [regions]=17 [marais]=21
   [plateaux]=18 [carte5:1280x720]=5 [carte5:1920x1080]=5 [falaises]=19 [vallee]=22 [finale]=10
   [foret]=21 [bord]=19 [paysages]=16 [menus:1280x720]=9 [menus:3440x1440]=20 [cumul]=6 [manette:1280x800]=10
-  [langue:1280x720]=25 [langue:1280x800]=28 [langue:3440x1440]=40 [anglais:1280x720]=25 [anglais:1280x800]=28 [anglais:3440x1440]=40 [eclat]=7 [reaction]=6 [vivant]=7 [demo:1280x720]=8 [demo:1280x800]=8 [bestiaire:2560x1440]=8 [frontieres]=14 [cycle]=16 [cycle_ui:1280x800]=14 [cycle_ui:3440x1440]=22 [textes:1280x720]=10 [textes:3440x1440]=14 [textes_en:1280x720]=10 [textes_en:3440x1440]=14
+  [langue:1280x720]=25 [langue:1280x800]=28 [langue:3440x1440]=40 [anglais:1280x720]=25 [anglais:1280x800]=28 [anglais:3440x1440]=40 [eclat]=7 [reaction]=6 [vivant]=7 [demo:1280x720]=8 [demo:1280x800]=8 [bestiaire:2560x1440]=8 [frontieres]=14 [cycle]=16 [cycle_ui:1280x800]=14 [cycle_ui:3440x1440]=22 [textes:1280x720]=2 [textes:3440x1440]=2 [textes_en:1280x720]=2 [textes_en:3440x1440]=2
 )
 
 # SHARD=k/n : garde les scénarios de la part k sur n.
