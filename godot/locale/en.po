@@ -9604,9 +9604,3 @@ msgstr "The scenery"
 msgid "Les lieux"
 msgstr "The landmarks"
 
-#~ msgid "Résumé"
-#~ msgstr "Summary"
-
-#~ msgid "Résumé du build"
-#~ msgstr "Build summary"
-
