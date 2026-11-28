@@ -1141,6 +1141,7 @@ func _cell(ui, sheet: Image, label: String, id: int, index: int, cw: int, ch: in
 
 ## Compétences de Ronce en action : racines qui immobilisent un groupe, coup de fouet
 ## (arc et saignement) sur un autre, et volée d'épines en vol vers un troisième. La barre montre 4 compétences et 2 emplacements verrouillés.
+## Les 18 autres compétences acquises attendent dans la réserve, à droite de la barre.
 func _scenario_competences() -> void:
 	var p = main.player
 	Game.test_skills = {}
