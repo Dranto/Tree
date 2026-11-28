@@ -115,6 +115,8 @@ func toggle(which: String) -> void:
 		return
 	current = "carte"
 	get_tree().paused = true
+	# Glyphe de la carte près de la feuille (objective_tracker.gd) : appris.
+	Tracker.map_opened()
 	world_map.open()
 	_veil()
 

@@ -7339,7 +7339,7 @@ msgstr ""
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:57
 #. scripts/regions.gd:223
-#. scripts/world_map.gd:115
+#. scripts/world_map.gd:116
 msgid "Cœur de flétrissure"
 msgstr ""
 
@@ -8113,8 +8113,8 @@ msgstr ""
 
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:86
-#. scripts/world_map.gd:170
-#. scripts/world_map.gd:236
+#. scripts/world_map.gd:172
+#. scripts/world_map.gd:238
 msgid "Carte"
 msgstr ""
 
@@ -9454,55 +9454,59 @@ msgstr ""
 msgid "Plus tard"
 msgstr ""
 
-#. scripts/world_map.gd:105
+#. scripts/world_map.gd:106
 msgid "Terre ravivée"
 msgstr ""
 
-#. scripts/world_map.gd:111
+#. scripts/world_map.gd:112
 msgid "La graine"
 msgstr ""
 
-#. scripts/world_map.gd:113
+#. scripts/world_map.gd:114
 msgid "Sanctuaire"
 msgstr ""
 
-#. scripts/world_map.gd:114
+#. scripts/world_map.gd:115
 msgid "Autel découvert"
 msgstr ""
 
-#. scripts/world_map.gd:115
+#. scripts/world_map.gd:116
 msgid "trois par région"
 msgstr ""
 
-#. scripts/world_map.gd:116
+#. scripts/world_map.gd:117
 msgid "Arène du boss"
 msgstr ""
 
-#. scripts/world_map.gd:116
+#. scripts/world_map.gd:117
 msgid "scellée tant qu'un Cœur vit"
 msgstr ""
 
-#. scripts/world_map.gd:117
+#. scripts/world_map.gd:118
+msgid "Arène ouverte"
+msgstr ""
+
+#. scripts/world_map.gd:119
 msgid "Toi"
 msgstr ""
 
-#. scripts/world_map.gd:251
+#. scripts/world_map.gd:253
 msgid "Graine"
 msgstr ""
 
-#. scripts/world_map.gd:255
+#. scripts/world_map.gd:262
 msgid "Brèche"
 msgstr ""
 
-#. scripts/world_map.gd:295
+#. scripts/world_map.gd:304
 msgid "Arène"
 msgstr ""
 
-#. scripts/world_map.gd:300
+#. scripts/world_map.gd:309
 msgid "Cœur"
 msgstr ""
 
-#. scripts/world_map.gd:300
+#. scripts/world_map.gd:309
 msgid "Cœurs %d / %d"
 msgstr ""
 
@@ -9510,7 +9514,7 @@ msgstr ""
 msgid "LÉGENDE"
 msgstr ""
 
-#. scripts/world_map.gd:95
+#. scripts/world_map.gd:96
 msgid "M ou Échap : fermer"
 msgstr ""
 

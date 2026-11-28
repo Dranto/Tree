@@ -83,6 +83,7 @@ TESTS=(
   "node_types|--headless|"
   "pad|--xvfb --fixed-fps 60 --audio-driver Dummy|"
   "objectives|--headless --fixed-fps 60|"
+  "orientation|--headless --fixed-fps 60|"
   "planner|--headless|"
   "plateaux|--headless --fixed-fps 60|"
   "racine|--headless --fixed-fps 60|"
