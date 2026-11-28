@@ -41,6 +41,9 @@ var _vital
 var _attack_strip
 var _banner: Label
 var _slots: Array = []
+var _slot_row: HBoxContainer
+## Compétences acquises hors de la barre, à droite de celle-ci (Widgets.Reserve).
+var _reserve
 ## Écran de mort et flèche vers la sève perdue (death_screen.gd).
 var death_screen
 
@@ -202,6 +205,7 @@ func _build_bottom_center() -> void:
 	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(v)
 	var row := HBoxContainer.new()
+	_slot_row = row
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 6)
 	v.add_child(row)
@@ -218,15 +222,37 @@ func _build_bottom_center() -> void:
 		s.size_flags_vertical = Control.SIZE_SHRINK_END
 		s.gui_input.connect(_on_slot_input.bind(i))
 		s.swap_requested.connect(_on_slot_swap)
+		s.place_requested.connect(_on_reserve_place)
 		row.add_child(s)
 		_slots.append(s)
+	# La réserve ne fait pas partie de la rangée : la barre reste centrée quel que soit son contenu.
+	_reserve = Widgets.Reserve.new()
+	_reserve.visible = false
+	_reserve.picked.connect(_on_reserve_pick)
+	add_child(_reserve)
 
 
-## Clic sur un emplacement débloqué : y mettre une compétence acquise restée sans place.
+## Clic sur un emplacement débloqué : y poser la compétence prise dans la réserve, sinon y mettre
+## une compétence acquise restée sans place.
 func _on_slot_input(event: InputEvent, i: int) -> void:
 	var mb := event as InputEventMouseButton
 	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and main and main.player:
-		main.player.cycle_slot(i)
+		if main.player.pick_id != "":
+			main.player.place_skill(i, main.player.pick_id)
+		else:
+			main.player.cycle_slot(i)
+
+
+## Clic sur une compétence de la réserve : elle est prise (ou reposée si elle l'était déjà).
+func _on_reserve_pick(id: String) -> void:
+	if main and main.player:
+		main.player.pick(id)
+
+
+## Compétence de la réserve glissée sur un emplacement.
+func _on_reserve_place(id: String, i: int) -> void:
+	if main and main.player:
+		main.player.place_skill(i, id)
 
 
 ## Touche d'un emplacement (« A · 1 ») ; vide pour un clic de souris, que l'emplacement dessine lui-même.
@@ -316,6 +342,7 @@ func _refresh() -> void:
 			slot.name_label.text = _cached("short:" + id, func(): return Loc.data(str(Content.skills()[id].get("short", id))))
 			slot.apply(Widgets.Slot.SKILL, id, cd / maxcd if cd > 0.0 else 0.0, cd, _cached("slot_keys:%d" % i, slot_keys_text.bind(i)), _cached("slot_tip:%d:%s" % [i, id], _skill_tip.bind(i, id)))
 
+	_refresh_reserve(p, open)
 	_refresh_attack()
 
 	if _banner.text != banner_text:
@@ -328,6 +355,37 @@ func _refresh() -> void:
 
 	# Pendant le combat de boss, seules les informations du combat restent (vie, compétences, barre du boss).
 	_corner.visible = not in_boss_fight()
+
+
+## Réserve à droite de la barre, et anneaux d'attente des emplacements quand une compétence est prise.
+func _refresh_reserve(p, open: int) -> void:
+	var ids: Array = p.unbarred_skills()
+	var pad: int = Settings.pad_actions.get("bar_pick", JOY_BUTTON_INVALID) if Settings.pad_active() else JOY_BUTTON_INVALID
+	var tips := {}
+	for id in ids:
+		tips[id] = _cached("reserve_tip:" + id, _reserve_tip.bind(id))
+	_reserve.set_content(ids, p.pick_id, pad, tips)
+	for s2 in _slots:
+		s2.set_receiving(p.pick_id != "" and s2.index < open)
+	if _reserve.visible:
+		# Bas de la réserve au bas des médaillons de la barre, à sa droite.
+		var r: Rect2 = _slot_row.get_global_rect()
+		var right := 0.0
+		for s2 in _slots:
+			if s2.visible:
+				right = maxf(right, s2.get_global_rect().end.x)
+		var pos := Vector2(right + 22.0, r.position.y + Widgets.Slot.SIZE_MOUSE + 4.0 - _reserve.size.y)
+		# Jamais hors de l'écran (fenêtre étroite) : la réserve remonte au-dessus de la barre s'il le faut.
+		var limit := size.x - MARGIN
+		if pos.x + _reserve.size.x > limit:
+			pos = Vector2(limit - _reserve.size.x, r.position.y - _reserve.size.y - 8.0)
+		if _reserve.position != pos:
+			_reserve.position = pos
+
+
+func _reserve_tip(id: String) -> String:
+	var k: Dictionary = Content.skills()[id]
+	return Loc.t("%s  (réserve)\n%s\nGlisse-la sur un emplacement, ou clique-la puis presse la commande de l'emplacement.") % [Loc.data(str(k.get("name", id))), Loc.data(str(k.get("desc", "")))]
 
 
 ## Formes de l'attaque et synergies : le bandeau au-dessus de la vie (sans annonce écrite).

@@ -90,7 +90,8 @@ func _ready() -> void:
 	# Jalon 11 : plus de texte d'objectif sur la carte ; le prochain lieu y est marqué par sa feuille.
 	_label(v, Loc.key("LÉGENDE"), 14, UiTheme.SOFT)
 	_legend = VBoxContainer.new()
-	_legend.add_theme_constant_override("separation", 3)
+	# Serré (jalon 14.5 : une entrée de plus, « Arène ouverte ») pour tenir en 1280x720, même en pseudo-langue.
+	_legend.add_theme_constant_override("separation", 1)
 	v.add_child(_legend)
 	_label(v, Loc.key("M ou Échap : fermer"), 14, Color(0.606, 0.567, 0.476))
 	resized.connect(_layout)
@@ -114,6 +115,7 @@ func _build_legend() -> void:
 		["altar", Color("f2d06b"), Loc.t("Autel découvert"), ""],
 		["heart", Color("c84b44"), Loc.t("Cœur de flétrissure"), Loc.t("trois par région")],
 		["seal", Color("e0675e"), Loc.t("Arène du boss"), Loc.t("scellée tant qu'un Cœur vit")],
+		["arena_open", Color("e0675e"), Loc.t("Arène ouverte"), ""],
 		["player", Color.WHITE, Loc.t("Toi"), ""],
 	]:
 		_legend_row(e)
@@ -250,9 +252,14 @@ func draw_map(v: Control) -> void:
 	draw_glyph(v, "seed", seed_at, UiTheme.GOLD, true, 1.0)
 	_seed_label(v, font, seed_at, Loc.t("Graine"))
 	# La brèche à son pied (la finale) : un anneau qui s'allume quand toutes les régions sont purifiées.
+	# Ouverte (jalon 14.5) : elle bat en braise et son sceau brisé s'écarte, plus grand que la graine.
+	var finale_open := bool(Game.flags.get("finale_ouverte", false)) and not bool(Game.flags.get("finale_vaincue", false))
+	if finale_open:
+		draw_embers(v, seed_at, t, 1.5)
+		draw_seal(v, seed_at, _breach_color(), 0.55, 1.45)
 	draw_glyph(v, "breach", seed_at, _breach_color(), true, 1.0)
-	if bool(Game.flags.get("finale_ouverte", false)) and not bool(Game.flags.get("finale_vaincue", false)):
-		_text(v, font, seed_at + Vector2(14, 30), Loc.t("Brèche"), Color(_breach_color(), 0.95))
+	if finale_open:
+		_text(v, font, seed_at + Vector2(14, 36), Loc.t("Brèche"), Color(_breach_color(), 0.95))
 
 	# Sanctuaires et autels du monde (groupes « sanctuaire » et « autel »).
 	for n in main.get_tree().get_nodes_in_group("sanctuaire"):
@@ -288,6 +295,8 @@ func draw_map(v: Control) -> void:
 			draw_glyph(v, "arena", ac, Color("7fd36b"), true, 1.0)
 			draw_seal(v, ac, Color("7fd36b"), 1.0)
 		elif open_:
+			# Boss ouvert (jalon 14.5) : l'arène bat en braise, on voit d'un coup d'œil où aller.
+			draw_embers(v, ac, t, 1.0)
 			draw_glyph(v, "arena", ac, RegionUi.tint(reg).lightened(0.15), true, 1.0)
 		else:
 			draw_seal(v, ac, RegionUi.tint(reg).lightened(0.15), 0.0)
@@ -445,23 +454,41 @@ func _reveal_k(reg: String) -> float:
 
 ## Sceau d'une arène : un anneau à sept pointes, entier tant que les Cœurs vivent (k = 0) ; ses éclats
 ## s'écartent et s'éteignent à mesure qu'il se brise (k de 0 à 1).
-static func draw_seal(ci: CanvasItem, c: Vector2, color: Color, k: float) -> void:
+static func draw_seal(ci: CanvasItem, c: Vector2, color: Color, k: float, scale := 1.0) -> void:
 	var dark := Color(0.04, 0.05, 0.04, 0.9)
-	var spread := 9.0 * k * k
+	var spread := 9.0 * k * k * scale
 	var fade := 1.0 - 0.75 * k
+	var r := 13.0 * scale
 	for i in 7:
 		var a0 := TAU * i / 7.0 - PI / 2.0
 		var off := Vector2.from_angle(a0 + PI / 7.0) * spread
-		ci.draw_arc(c + off, 13.0, a0 + 0.06, a0 + TAU / 7.0 - 0.06, 6, Color(dark, dark.a * fade), 5.0)
-		ci.draw_arc(c + off, 13.0, a0 + 0.06, a0 + TAU / 7.0 - 0.06, 6, Color(color, fade), 2.5)
-		var tip := c + off + Vector2.from_angle(a0) * 13.0
-		ci.draw_line(tip, tip + Vector2.from_angle(a0) * 5.0, Color(color, fade), 2.0)
+		ci.draw_arc(c + off, r, a0 + 0.06, a0 + TAU / 7.0 - 0.06, 6, Color(dark, dark.a * fade), 5.0)
+		ci.draw_arc(c + off, r, a0 + 0.06, a0 + TAU / 7.0 - 0.06, 6, Color(color, fade), 2.5)
+		var tip := c + off + Vector2.from_angle(a0) * r
+		ci.draw_line(tip, tip + Vector2.from_angle(a0) * 5.0 * scale, Color(color, fade), 2.0)
+	if scale != 1.0:
+		return
 	if k <= 0.0:
 		# Le verrou au centre : scellée.
 		ci.draw_rect(Rect2(c - Vector2(4, 2), Vector2(8, 7)), color)
 		ci.draw_arc(c + Vector2(0, -2), 3.5, PI, TAU, 8, color, 1.8)
 	elif k < 1.0:
 		ci.draw_circle(c, 3.0 + 9.0 * k, Color(Color("d8ffc0"), 0.6 * (1.0 - k)))
+
+
+## Braise d'un lieu ouvert (arène dont le boss attend, brèche de la finale) : un halo qui bat et
+## quelques étincelles qui montent. « k » : taille ; « time » : horloge de la carte (0 : image fixe).
+static func draw_embers(ci: CanvasItem, c: Vector2, time: float, k: float) -> void:
+	var ember: Color = Art.bc("braise")
+	var core: Color = Art.bc("braise_coeur")
+	var pulse := 0.5 + 0.5 * sin(time * 3.4)
+	ci.draw_circle(c, (17.0 + 6.0 * pulse) * k, Color(ember, 0.1 + 0.08 * pulse))
+	ci.draw_circle(c, (13.0 + 3.0 * pulse) * k, Color(ember, 0.16 + 0.1 * pulse))
+	ci.draw_arc(c, (18.0 + 7.0 * pulse) * k, 0.0, TAU, 32, Color(ember, 0.55 * (1.0 - pulse) + 0.2), 2.0)
+	for i in 5:
+		var f := fposmod(time * 0.6 + i * 0.2, 1.0)
+		var x := (i - 2.0) * 5.0 * k + 2.0 * sin(time * 2.0 + i)
+		ci.draw_circle(c + Vector2(x, -(8.0 + f * 18.0) * k), 1.6 * (1.0 - f) + 0.6, Color(core, 0.85 * sin(PI * f)))
 
 
 ## Couleur de la brèche sous la graine : éteinte tant qu'elle est scellée, rouge braise ouverte, verte vaincue.
@@ -513,6 +540,9 @@ func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, color: Color, filled: 
 				ci.draw_line(c + d * 8.0 * k, c + d * 13.0 * k, color, 2.0)
 		"seal":
 			draw_seal(ci, c, color, 0.0)
+		"arena_open":
+			draw_embers(ci, c, 0.6, 0.55)
+			draw_glyph(ci, "arena", c, color, true, k)
 		"arena":
 			ci.draw_arc(c, 11.0, 0.0, TAU, 28, dark, 5.0)
 			ci.draw_arc(c, 11.0, 0.0, TAU, 28, color, 3.0)

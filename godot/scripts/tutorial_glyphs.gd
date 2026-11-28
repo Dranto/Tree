@@ -215,24 +215,34 @@ func _draw() -> void:
 
 
 func _key_width(label: String) -> float:
+	return key_width(label)
+
+
+func _key(c: Vector2, label: String, a: float) -> void:
+	draw_key(self, c, label, a)
+
+
+## Largeur d'une touche dessinée (draw_key).
+static func key_width(label: String) -> float:
 	var font := UiTheme.font(true)
 	return maxf(30.0, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 16.0)
 
 
-## Une touche : un cabochon de papier sombre, bord doré, la lettre au milieu.
-func _key(c: Vector2, label: String, a: float) -> void:
+## Une touche : un cabochon de papier sombre, bord doré, la lettre au milieu. Partagée avec la
+## feuille de sève (objective_tracker.gd, glyphe de la carte).
+static func draw_key(ci: CanvasItem, c: Vector2, label: String, a: float) -> void:
 	var font := UiTheme.font(true)
-	var w := _key_width(label)
+	var w := key_width(label)
 	var r := Rect2(c - Vector2(w / 2.0, 15.0), Vector2(w, 30.0))
-	draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.35 * a))
+	ci.draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.35 * a))
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(UiTheme.PAPER_DARK, 0.92 * a)
 	sb.border_color = Color(UiTheme.GOLD, 0.95 * a)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
-	draw_style_box(sb, r)
+	ci.draw_style_box(sb, r)
 	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	draw_string(font, Vector2(c.x - tw / 2.0, c.y + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(UiTheme.INK, a))
+	ci.draw_string(font, Vector2(c.x - tw / 2.0, c.y + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(UiTheme.INK, a))
 
 
 ## Une souris : le corps arrondi, le bouton à presser allumé (ou deux flèches si elle guide seule).

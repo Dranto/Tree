@@ -23,6 +23,7 @@ const SkillTree = preload("res://scripts/skill_tree.gd")
 const TreePanels = preload("res://scripts/tree_panels.gd")
 const TreeGrafts = preload("res://scripts/tree_grafts.gd")
 const TreePad = preload("res://scripts/tree_pad.gd")
+const TreeLegend = preload("res://scripts/tree_legend.gd")
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const TreeArt = preload("res://scripts/tree_art.gd")
 
@@ -79,6 +80,11 @@ const FONT_ROOT := 15
 const TOOLTIP_MAX_W := 380.0
 ## Largeur de la colonne du médaillon, à gauche du nom dans l'infobulle.
 const TIP_BADGE := 44.0
+## Couleurs des lignes de l'infobulle : secondaires et principales.
+const TIP_DIM := Color(0.731, 0.683, 0.574)
+const TIP_INK := Color(0.995, 0.93, 0.781)
+## Marge de chaque côté du nom de la touche, dans le rappel « Maj : détails ».
+const KEYCAP_PAD := 6.0
 
 var cam := Vector2.ZERO:
 	set(v):
@@ -103,6 +109,21 @@ var mouse := Vector2.ZERO:
 		if is_node_ready() and hover >= 0:
 			_overlay.queue_redraw()
 var min_zoom := 0.0
+## Infobulle détaillée : vrai tant que Maj est maintenue (clavier), ou après un clic du stick gauche
+## (manette, qui bascule). Le jeu est en pause dans l'arbre : Maj n'y esquive pas.
+var detail := false:
+	set(v):
+		if v == detail:
+			return
+		detail = v
+		if is_node_ready():
+			_overlay.queue_redraw()
+			if legend != null:
+				legend.refresh()
+var _detail_key := false
+var _detail_pad := false
+## Légende des formes de nœuds (tree_legend.gd), en bas à droite.
+var legend
 var dragging := false
 var drag_moved := 0.0
 var font: Font
@@ -343,6 +364,10 @@ func _ready() -> void:
 	_life.kind = "life"
 	_world.add_child(_life)
 	_labels = _make_overlay("labels")
+	# La légende est sous l'infobulle (_overlay, qui laisse passer la souris) mais reçoit ses clics.
+	legend = TreeLegend.new()
+	legend.ui = self
+	add_child(legend)
 	_overlay = _make_overlay("overlay")
 	# Les outils passent au-dessus des couches dessinées, pour recevoir les clics de leurs boutons.
 	panels = TreePanels.new()
@@ -380,6 +405,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if panels.captures_keys():
 		return
+	var key := event as InputEventKey
+	if visible and key != null and (key.keycode == KEY_SHIFT or key.physical_keycode == KEY_SHIFT) and not key.echo:
+		set_detail_key(key.pressed)
 	if event.is_action_pressed("toggle_tree"):
 		# Fermé, l'arbre ne s'ouvre pas par-dessus un jeu déjà figé (pause, options, carte).
 		if not visible and get_tree().paused:
@@ -391,8 +419,29 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _notification(what: int) -> void:
+	# Maj relâchée hors de la fenêtre (perte du focus) : le détail se replie quand même.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _detail_key:
+		set_detail_key(false)
+
+
+## Maj maintenue ou relâchée : l'infobulle se déplie ou se replie.
+func set_detail_key(on: bool) -> void:
+	_detail_key = on
+	detail = _detail_key or _detail_pad
+
+
+## Clic du stick gauche (manette) : bascule le détail de l'infobulle.
+func toggle_detail_pad() -> void:
+	_detail_pad = not _detail_pad
+	detail = _detail_key or _detail_pad
+
+
 func toggle() -> void:
 	_choice_queue.clear()
+	_detail_key = false
+	_detail_pad = false
+	detail = false
 	close_choice(false)
 	if visible:
 		_play_close()
@@ -435,6 +484,8 @@ func fit_view() -> void:
 
 func _on_resized() -> void:
 	_invalidate()
+	if legend != null:
+		legend.refresh()
 	if not visible or size.x <= 0.0:
 		return
 	min_zoom = fit_zoom() * ZOOM_MIN_FACTOR
@@ -1267,6 +1318,43 @@ func shape_points(kind: String, p: Vector2, r: float) -> PackedVector2Array:
 	return pts
 
 
+## Échantillon d'une forme de nœud pour la légende (tree_legend.gd), comme au zoom moyen : kind est
+## un type de nœud, ou « border » pour un nœud de frontière (anneau aux couleurs de deux branches).
+func draw_kind_sample(c: CanvasItem, kind: String, p: Vector2, r: float, col: Color) -> void:
+	var st := "available"
+	var ring_w := 1.8
+	var ic := Color(col, 0.9)
+	match kind:
+		"small":
+			TreeArt.pearl(c, p, r * 0.55, st, col, 0.8, false)
+		"border":
+			var tree = Game.tree
+			TreeArt.medallion(c, PackedVector2Array(), p, r * 0.78, st, col, 0.6, false, ring_w)
+			c.draw_circle(p, r * 0.28, Color(col, 0.45))
+			var a: Color = tree.branch_color(0) if tree != null else UiTheme.RED
+			var b: Color = tree.branch_color(1) if tree != null else UiTheme.LEAF
+			TreeArt.border_seam(c, p, r * 0.78, Vector2.RIGHT, a, b, st, 0.6)
+		"withered":
+			# Comme dans l'arbre tant qu'il n'est pas libéré : médaillon de cendre fendu.
+			TreeArt.medallion(c, shape_points(kind, p, r), p, r, "locked", Art.c("brume").lightened(0.25), 0.6, false, ring_w)
+			_draw_ash(c, {"uid": "legende"}, p, r, 0.8)
+		_:
+			var sr := r * (0.8 if kind in ["mutation", "attack"] else 1.0)
+			TreeArt.medallion(c, shape_points(kind, p, sr), p, sr, st, col, 0.6, false, ring_w)
+			match kind:
+				"notable":
+					c.draw_circle(p, r * 0.32, Color(col, 0.45))
+				"mutation":
+					_draw_fork(c, p + Vector2(0, sr * 0.12), sr * 0.42, ic, maxf(sr * 0.11, 1.2))
+				"mastery":
+					for i in 3:
+						var q := p + Vector2((i - 1) * r * 0.5, 0)
+						if i == 1:
+							c.draw_circle(q, r * 0.17, ic)
+						else:
+							c.draw_arc(q, r * 0.14, 0.0, TAU, 10, ic, 1.0)
+
+
 ## Mutation : un rameau qui se divise en deux.
 func _draw_fork(c: CanvasItem, p: Vector2, s: float, col: Color, lw: float) -> void:
 	c.draw_line(p + Vector2(0, s), p, col, lw)
@@ -2086,21 +2174,28 @@ func _audit_texts() -> void:
 		var places := _tooltip_layout(lines)
 		for i in lines.size():
 			var l: Array = lines[i]
-			UiAudit.text_at("arbre", font, rect.position + Vector2(places[i][0], places[i][1]), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], Transform2D.IDENTITY, "infobulle")
+			var at: Vector2 = rect.position + Vector2(places[i][0], places[i][1])
+			UiAudit.text("arbre", Rect2(at.x, at.y - font.get_ascent(l[1]), _line_width(l), font.get_height(l[1])), l[0], "infobulle", false, Color(0, 0, 0, 0), false, l[1])
 	# Fenêtre de choix d'une maîtrise ou d'une mutation (nœuds Control).
+	if legend != null:
+		legend.audit()
 	if _choice != null:
 		UiAudit.scan_controls("arbre", _choice)
 	if grafts_panel != null and grafts_panel.visible:
 		UiAudit.scan_controls("arbre", grafts_panel)
 
 
-## Lignes de l'infobulle d'un nœud : [texte, taille, couleur], déjà coupées à la largeur maximale.
-func tooltip_lines(n: Dictionary, st: String) -> Array:
+## Lignes de l'infobulle d'un nœud : [texte, taille, couleur, segments], déjà coupées à la largeur
+## maximale. Les segments (RichText) colorent les mots-clés (dégâts, poison, vie…) ; une cinquième
+## valeur « touche » marque le rappel « Maj : détails », dessiné en touche de clavier.
+## Courte par défaut (nom, type, effets, choix, ce que fait le clic) ; avec le détail (Maj maintenue,
+## ou L3 à la manette) : synergies, grappe, résonance et statistiques avant → après.
+func tooltip_lines(n: Dictionary, st: String, full := detail) -> Array:
 	var tree = Game.tree
 	var raw: Array = []
 	# Démo : un nœud hors démo existe, mais on ne lit pas ce qu'il fait.
 	if _demo_ids.has(n["id"]):
-		return [[Loc.t(Game.DEMO_LOCK), 15, LOCK_COLOR]]
+		return [[Loc.t(Game.DEMO_LOCK), 15, LOCK_COLOR, [[Loc.t(Game.DEMO_LOCK), LOCK_COLOR, ""]]]]
 	var bname: String = Loc.data(SkillTree.BRANCHES[n["branch"]]["name"]) if n["branch"] >= 0 else ""
 	raw.append([SkillTree.node_name(n), 18, tree.node_color(n)])
 	var sub: String = Loc.t(KIND_LABEL[n["type"]])
@@ -2108,23 +2203,27 @@ func tooltip_lines(n: Dictionary, st: String) -> Array:
 		sub += Loc.t(" · frontière %s et %s · anneau %d") % [bname, Loc.data(SkillTree.BRANCHES[n["border"]]["name"]), n["ring"]]
 	elif bname != "":
 		sub += Loc.t(" · %s · anneau %d") % [bname, n["ring"]]
-	var dim := Color(0.731, 0.683, 0.574)
-	var ink := Color(0.995, 0.93, 0.781)
+	var dim := TIP_DIM
+	var ink := TIP_INK
 	raw.append([sub, 15, dim])
 	for e in n["effects"]:
 		var line := Effects.describe(e)
 		if line != "":
-			raw.append(["• " + line, 14, ink])
+			raw.append(["• " + line, 14, ink, true])
 	if n["desc"] != "":
-		raw.append(["• " + Loc.data(n["desc"]), 14, ink])
+		raw.append(["• " + Loc.data(n["desc"]), 14, ink, true])
+	var id: int = n["id"]
+	var more := false
 	# Synergies où entre la forme ou le modificateur d'attaque du nœud (data/synergies.json) :
-	# en or celles qui sont actives.
+	# en or celles qui sont actives. Une synergie active se lit toujours ; les possibles, au détail.
 	var attack_effects: Array = n["effects"].duplicate()
 	for ch in n["choices"]:
 		attack_effects.append_array(ch.get("effects", []))
 	for h in AttackScript.synergy_hints(attack_effects, Game.attack()):
-		raw.append(["◆ " + h[0], 13, UiTheme.GOLD if h[1] else dim])
-	var id: int = n["id"]
+		if h[1] or full:
+			raw.append(["◆ " + h[0], 13, UiTheme.GOLD if h[1] else dim, true])
+		else:
+			more = true
 	# Maîtrise ou mutation : tous les choix, celui qui est fait en doré.
 	if not n["choices"].is_empty():
 		var chosen: int = Game.choice_index(id) if st == "owned" else -1
@@ -2135,18 +2234,21 @@ func tooltip_lines(n: Dictionary, st: String) -> Array:
 		for i in n["choices"].size():
 			var ch: Dictionary = n["choices"][i]
 			var text := Loc.t("› %s : %s") % [Loc.data(str(ch.get("name", ""))), SkillTree.describe_effects(ch.get("effects", []))]
-			raw.append([text + (Loc.t("  (choisi)") if i == chosen else ""), 14, UiTheme.GOLD if i == chosen else (ink if chosen < 0 else dim)])
+			raw.append([text + (Loc.t("  (choisi)") if i == chosen else ""), 14, UiTheme.GOLD if i == chosen else (ink if chosen < 0 else dim), true])
 		if st == "owned" and chosen < 0:
 			raw.append([Loc.t("Clic pour faire ton choix"), 15, UiTheme.GOLD])
 		elif st == "owned" and n["type"] == "mastery":
 			raw.append([Loc.t("Clic pour changer de bonus"), 15, UiTheme.GOLD])
 	# Grappe écrite à la main : avancement et bonus de grappe complète.
 	if n["cluster"] != "" and tree.clusters.has(n["cluster"]):
-		var cl: Dictionary = tree.clusters[n["cluster"]]
-		var prog: Array = Game.cluster_progress(n["cluster"])
-		raw.append([Loc.t("Grappe « %s » : %d / %d nœuds") % [Loc.data(cl["name"]), prog[0], prog[1]], 15, dim])
-		if not cl["effects"].is_empty():
-			raw.append([Loc.t("Grappe complète : %s") % SkillTree.describe_effects(cl["effects"]), 15, UiTheme.GOLD if prog[0] == prog[1] else dim])
+		if full:
+			var cl: Dictionary = tree.clusters[n["cluster"]]
+			var prog: Array = Game.cluster_progress(n["cluster"])
+			raw.append([Loc.t("Grappe « %s » : %d / %d nœuds") % [Loc.data(cl["name"]), prog[0], prog[1]], 15, dim])
+			if not cl["effects"].is_empty():
+				raw.append([Loc.t("Grappe complète : %s") % SkillTree.describe_effects(cl["effects"]), 15, UiTheme.GOLD if prog[0] == prog[1] else dim, true])
+		else:
+			more = true
 	# Résonance de la branche (des deux branches pour un nœud de frontière) : le prochain palier.
 	for bi in [n["branch"], n["border"]]:
 		if bi < 0:
@@ -2154,6 +2256,9 @@ func tooltip_lines(n: Dictionary, st: String) -> Array:
 		bname = Loc.data(SkillTree.BRANCHES[bi]["name"])
 		var tiers = SkillTree.BRANCHES[bi].get("resonance", [])
 		if tiers is Array and not tiers.is_empty():
+			if not full:
+				more = true
+				continue
 			var count: int = Game.branch_count(bi)
 			var next := {}
 			for tier in tiers:
@@ -2163,47 +2268,67 @@ func tooltip_lines(n: Dictionary, st: String) -> Array:
 			if next.is_empty():
 				raw.append([Loc.t("Résonance de %s : tous les paliers atteints (%d nœuds)") % [bname, count], 15, UiTheme.GOLD])
 			else:
-				raw.append([Loc.t("Résonance de %s : %d / %d nœuds, puis %s") % [bname, count, int(next["count"]), SkillTree.describe_effects(next.get("effects", []))], 15, dim])
+				raw.append([Loc.t("Résonance de %s : %d / %d nœuds, puis %s") % [bname, count, int(next["count"]), SkillTree.describe_effects(next.get("effects", []))], 15, dim, true])
+	# Ce qu'apporte un nœud appris : les statistiques sans lui → avec lui.
+	if st == "owned" and n["type"] != "root":
+		if full:
+			var gives: Array = panels.planner.preview_without(id)
+			if not gives.is_empty():
+				raw.append([Loc.t("Ce nœud apporte :"), 15, dim])
+				for c in gives:
+					raw.append(["   " + c["text"], 14, TreePanels.PLAN, true])
+		else:
+			more = true
 	if st != "owned" and _locks.has(id):
 		raw.append([_locks[id], 15, LOCK_COLOR])
 	else:
-		raw.append_array(panels.tooltip_lines(n, st))
+		var tail: Array = panels.tooltip_lines(n, st, full)
+		if not full and panels.has_changes(n, st):
+			more = true
+		for l in tail:
+			raw.append(l)
 	var maxw := minf(TOOLTIP_MAX_W, size.x - 2.0 * MARGIN - 28.0)
 	var lines: Array = []
 	for l in raw:
 		var fs: int = UiTheme.legible(l[1])
-		for part in _wrap(l[0], fs, maxw):
-			lines.append([part, fs, l[2]])
+		var runs := RichText.split(l[0], l[2]) if l.size() > 3 and l[3] else [[l[0], l[2], ""]]
+		for part in RichText.wrap(runs, font, fs, maxw):
+			lines.append([RichText.plain(part), fs, l[2], part])
+	# Rappel discret : la touche qui déplie le détail (ou le replie, à la manette).
+	var hint := detail_hint(full, more)
+	if hint != "":
+		var fs := UiTheme.legible(13)
+		lines.append([hint, fs, dim, [[hint, dim, ""]], "touche"])
 	return lines
 
 
-## Coupe un texte en lignes qui tiennent dans max_w (les puces sont alignées sous le texte).
-func _wrap(text: String, fs: int, max_w: float) -> PackedStringArray:
-	var out := PackedStringArray()
-	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x <= max_w:
-		out.append(text)
-		return out
-	# Chaque mot n'est mesuré qu'une fois : la largeur d'une ligne est la somme de ses mots et espaces.
-	var indent := "   " if text.begins_with("• ") or text.begins_with("◆ ") else ""
-	var space := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var indent_w := font.get_string_size(indent, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if indent != "" else 0.0
-	var line := ""
-	var lw := 0.0
-	for word in text.split(" "):
-		var ww := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		if line != "" and lw + space + ww > max_w:
-			out.append(line)
-			line = indent + word
-			lw = indent_w + ww
-		elif line == "":
-			line = word
-			lw = ww
-		else:
-			line += " " + word
-			lw += space + ww
-	if line != "":
-		out.append(line)
-	return out
+## Texte du rappel de la touche de détail : « Maj : détails » (clavier, s'il y a plus à lire),
+## « L3 : détails » ou « L3 : résumé » (manette, où la touche bascule). "" : pas de rappel.
+func detail_hint(full: bool, more: bool) -> String:
+	if pad != null and Settings.pad_active():
+		var b := Settings.pad_name_of(JOY_BUTTON_LEFT_STICK)
+		if full:
+			return Loc.t("%s : résumé") % b
+		return Loc.t("%s : détails") % b if more else ""
+	if full or not more:
+		return ""
+	return Loc.t("%s : détails") % Settings.key_name(KEY_SHIFT)
+
+
+## Nom de la touche (premier mot, avant « : ») d'une ligne de rappel, dessiné dans une touche.
+func _key_part(text: String) -> String:
+	var i := text.find(" : ")
+	if i < 0:
+		i = text.find(": ")
+	return text.substr(0, i) if i > 0 else ""
+
+
+## Largeur dessinée d'une ligne de l'infobulle (glyphes des mots-clés et touche comprises).
+func _line_width(l: Array) -> float:
+	var w := RichText.measure(font, l[3], l[1]) if l.size() > 3 else font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1]).x
+	if l.size() > 4 and l[4] == "touche":
+		w += KEYCAP_PAD * 2.0
+	return w
 
 
 ## Place de chaque ligne de l'infobulle, par rapport à son coin : [décalage x, ligne de base y].
@@ -2229,7 +2354,7 @@ func tooltip_rect(lines: Array) -> Rect2:
 	var w := 0.0
 	var places := _tooltip_layout(lines)
 	for i in lines.size():
-		w = maxf(w, places[i][0] + font.get_string_size(lines[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, lines[i][1]).x)
+		w = maxf(w, places[i][0] + _line_width(lines[i]))
 	var h: float = (places[-1][1] if not places.is_empty() else 0.0) + 12.0
 	w += 14.0
 	var pos := mouse + Vector2(18, 18)
@@ -2279,4 +2404,30 @@ func _draw_tooltip(c: CanvasItem, n: Dictionary, st: String) -> void:
 		if i > 0 and places[i][0] < places[i - 1][0]:
 			var sy: float = rect.position.y + places[i][1] - l[1] - 10.0
 			c.draw_line(Vector2(rect.position.x + 14, sy), Vector2(rect.end.x - 14, sy), Color(col, 0.25), 1.0)
-		c.draw_string(font, rect.position + Vector2(places[i][0], places[i][1]), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2])
+		var at: Vector2 = rect.position + Vector2(places[i][0], places[i][1])
+		if l.size() > 4 and l[4] == "touche":
+			_draw_key_line(c, at, l)
+		elif l.size() > 3:
+			RichText.draw_runs(c, font, at, l[3], l[1])
+		else:
+			c.draw_string(font, at, l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, l[1], l[2])
+
+
+## Rappel « Maj : détails » : le nom de la touche dans une petite touche dessinée à l'encre, puis le reste.
+func _draw_key_line(c: CanvasItem, at: Vector2, l: Array) -> void:
+	var text: String = l[0]
+	var fs: int = l[1]
+	var key := _key_part(text)
+	var rest := text.substr(key.length())
+	var kw := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var asc := font.get_ascent(fs)
+	var box := Rect2(at + Vector2(0, -asc - 2.0), Vector2(kw + KEYCAP_PAD * 2.0 - 2.0, asc + font.get_descent(fs) + 3.0))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(UiTheme.GOLD, 0.08)
+	sb.border_color = Color(l[2], 0.75)
+	sb.set_border_width_all(1)
+	sb.border_width_bottom = 2
+	sb.set_corner_radius_all(3)
+	sb.draw(c.get_canvas_item(), box)
+	c.draw_string(font, at + Vector2(KEYCAP_PAD - 1.0, 0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.INK)
+	c.draw_string(font, at + Vector2(kw + KEYCAP_PAD * 2.0, 0), rest, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, l[2])

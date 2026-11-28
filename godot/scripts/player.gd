@@ -106,6 +106,10 @@ var _skill_objects: Dictionary = {}
 var cds: Dictionary = {}
 ## Compétence de chaque emplacement de la barre ("" = vide), gardée dans Game.flags (voir sync_bar).
 var bar: Array = []
+## Compétence de la réserve prise pour être posée sur la barre ("" : aucune), et temps restant.
+var pick_id := ""
+var pick_t := 0.0
+const PICK_TIME := 4.0
 var t := 0.0
 
 # --- Animation (dessin seulement, voir HeroArt) ---
@@ -291,6 +295,36 @@ func cycle_slot(i: int) -> void:
 	Game.flags["barre"] = ",".join(bar)
 
 
+## Pose une compétence acquise sur un emplacement débloqué. Si elle était déjà sur la barre, les
+## deux emplacements échangent ; sinon, celle qui était là rejoint la réserve (barre du HUD).
+func place_skill(i: int, id: String) -> void:
+	if i < 0 or i >= unlocked_slots() or not skills.has(id) or not Game.has_key(id):
+		return
+	var j := bar.find(id)
+	if j >= 0:
+		bar[j] = bar[i]
+	bar[i] = id
+	pick_id = ""
+	Game.flags["barre"] = ",".join(bar)
+
+
+## Choix dans la réserve (compétences acquises hors de la barre) : la compétence « prise » se pose
+## sur l'emplacement dont on presse ensuite la commande (touche, bouton de manette ou clic sur le HUD).
+## Rien ne se met en pause : sans commande pressée, le choix retombe après PICK_TIME secondes.
+func pick(id: String) -> void:
+	pick_id = id if id != pick_id and unbarred_skills().has(id) else ""
+	pick_t = PICK_TIME
+
+
+## Bouton de la réserve à la manette : prend la compétence suivante de la réserve ; après la
+## dernière, le choix est abandonné.
+func pick_next() -> void:
+	var reserve := unbarred_skills()
+	var at := reserve.find(pick_id)
+	pick_id = "" if reserve.is_empty() or (pick_id != "" and at + 1 >= reserve.size()) else reserve[at + 1]
+	pick_t = PICK_TIME
+
+
 ## Échange les compétences de deux emplacements débloqués (glisser-déposer dans la barre).
 func swap_slots(i: int, j: int) -> void:
 	var open := unlocked_slots()
@@ -308,9 +342,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		mouse_live = true
 		return
+	if InputMap.has_action("bar_pick") and event.is_action_pressed("bar_pick"):
+		pick_next()
+		get_viewport().set_input_as_handled()
+		return
 	for i in MAX_SLOTS:
 		var action := Settings.slot_action(i)
 		if InputMap.has_action(action) and event.is_action_pressed(action):
+			if pick_id != "":
+				# Une compétence de la réserve est prise : la commande de l'emplacement l'y pose
+				# (un clic dans le monde abandonne le choix et lance la compétence, comme d'habitude).
+				if event is InputEventMouseButton:
+					pick_id = ""
+				else:
+					place_skill(i, pick_id)
+					get_viewport().set_input_as_handled()
+					return
 			_pressed[i] = true
 			_held[i] = true
 	var mb := event as InputEventMouseButton
@@ -423,6 +470,10 @@ func mouse_move(keys: Vector2, delta: float) -> Vector2:
 ## Animation seulement (marche, lanterne, feuilles, états) : suit la fréquence d'affichage.
 func _process(delta: float) -> void:
 	t += delta
+	if pick_id != "":
+		pick_t -= delta
+		if pick_t <= 0.0 or bar.has(pick_id):
+			pick_id = ""
 	since_shot += delta
 	cast_anim = maxf(0.0, cast_anim - delta)
 	shoot_anim = maxf(0.0, shoot_anim - delta)

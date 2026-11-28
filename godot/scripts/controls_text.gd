@@ -148,4 +148,5 @@ static func pad_rows() -> Array:
 		[Settings.pad_name_of(Settings.pad_actions["toggle_tree"]), Loc.t("Arbre de vie")],
 		[Settings.pad_name_of(Settings.pad_actions["toggle_map"]), Loc.t("Carte")],
 		[Settings.pad_name_of(Settings.pad_actions["show_stats"]), Loc.t("Statistiques (maintenir)")],
+		[Settings.pad_name_of(Settings.pad_actions["bar_pick"]), Loc.t("Réserve de compétences")],
 	]
