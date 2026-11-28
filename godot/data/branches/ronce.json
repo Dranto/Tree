@@ -1047,7 +1047,8 @@
           "links": ["o1"],
           "effects": [
             {"stat": "thorns", "op": "more", "value": 1.3, "if": {"state": "immobile", "min": 1}},
-            {"on": "thorns", "do": "apply_status", "status": "enracine", "value": 1, "duration": 0.8, "cooldown": 2, "text": "Tes épines enracinent l'agresseur 0,8 s (au plus toutes les 2 s)."}
+            {"on": "thorns", "do": "apply_status", "status": "enracine", "value": 1, "duration": 0.8, "cooldown": 2, "text": "Tes épines enracinent l'agresseur 0,8 s (au plus toutes les 2 s)."},
+            {"stat": "regen", "op": "inc", "value": 0.3}
           ]
         },
         {

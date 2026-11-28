@@ -83,7 +83,7 @@
           "name": "Bras noueux",
           "at": [0.55, 0.35],
           "links": ["m1"],
-          "effects": [{"stat": "fire_rate", "op": "inc", "value": 0.1}, {"stat": "max_hp", "op": "inc", "value": 0.08}]
+          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.08}, {"stat": "melee_damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 20}, "text": "+1 % de dégâts au corps à corps par tranche de 20 points de vie maximale."}]
         },
         {
           "id": "m4",
@@ -140,7 +140,7 @@
           "name": "Liber épais",
           "at": [0.5, 0.4],
           "links": ["e1"],
-          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.12}, {"stat": "armor", "op": "add", "value": 0.04}]
+          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.12}, {"stat": "armor", "op": "add", "value": 0.04}, {"stat": "damage", "op": "inc", "value": 0.004, "per": {"stat": "armor", "step": 0.01}, "text": "+0,4 % de dégâts par point d'armure."}]
         },
         {
           "id": "e4",
@@ -238,7 +238,7 @@
           "name": "Pied ferme",
           "at": [0.5, 0.4],
           "links": ["a1"],
-          "effects": [{"stat": "area_damage", "op": "inc", "value": 0.2}, {"stat": "max_hp", "op": "inc", "value": 0.08}]
+          "effects": [{"stat": "area_damage", "op": "inc", "value": 0.2}, {"stat": "max_hp", "op": "inc", "value": 0.08}, {"stat": "area_damage", "op": "inc", "value": 0.005, "per": {"stat": "armor", "step": 0.01}, "text": "+0,5 % de dégâts de zone par point d'armure."}]
         },
         {
           "id": "a4",
@@ -400,7 +400,7 @@
           "name": "Sol traître",
           "at": [0.5, 0.4],
           "links": ["p1"],
-          "effects": [{"stat": "root_duration", "op": "inc", "value": 0.2}, {"stat": "armor", "op": "add", "value": 0.04}]
+          "effects": [{"stat": "root_duration", "op": "inc", "value": 0.2}, {"stat": "armor", "op": "add", "value": 0.04}, {"stat": "area_damage", "op": "inc", "value": 0.005, "per": {"stat": "armor", "step": 0.01}, "text": "+0,5 % de dégâts de zone par point d'armure."}]
         },
         {
           "id": "p4",

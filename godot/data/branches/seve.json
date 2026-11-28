@@ -13,7 +13,7 @@
     {
       "key": "racine_de_vie",
       "name": "Racine de vie",
-      "effects": [{"stat": "lifesteal", "op": "add", "value": 0.03}, {"on": "overheal", "do": "overflow", "ratio": 1.0, "threshold": 0.15, "radius": 160, "factor": 2.0, "text": "Le soin reçu à pleine vie s'amasse : à 15 % de ta vie maximale, il éclate en onde de sève (×2 la réserve)."}],
+      "effects": [{"stat": "lifesteal", "op": "add", "value": 0.03}, {"on": "overheal", "do": "overflow", "ratio": 0.5, "threshold": 0.2, "radius": 160, "factor": 1.0, "text": "La moitié du soin reçu à pleine vie s'amasse : à 20 % de ta vie maximale, elle éclate en onde de sève (×1 la réserve)."}],
       "desc": "Chaque coup boit un peu plus de vie, et ce que ton corps ne peut plus boire déborde en onde."
     },
     {
@@ -74,7 +74,7 @@
           "name": "Sève lourde",
           "at": [0.55, -0.35],
           "links": ["p1"],
-          "effects": [{"stat": "projectile_damage", "op": "inc", "value": 0.25}, {"stat": "max_hp", "op": "inc", "value": 0.06}]
+          "effects": [{"stat": "projectile_damage", "op": "inc", "value": 0.15}, {"stat": "max_hp", "op": "inc", "value": 0.06}, {"stat": "projectile_damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 20}, "text": "+1 % de dégâts des projectiles par tranche de 20 points de vie maximale."}]
         },
         {
           "id": "p3",
@@ -82,7 +82,7 @@
           "name": "Goutte vive",
           "at": [0.55, 0.35],
           "links": ["p1"],
-          "effects": [{"stat": "fire_rate", "op": "inc", "value": 0.1}, {"stat": "regen", "op": "add", "value": 0.5}]
+          "effects": [{"stat": "fire_rate", "op": "inc", "value": 0.1}, {"stat": "regen", "op": "add", "value": 0.5}, {"stat": "damage", "op": "inc", "value": 0.12, "if": {"state": "vie_pleine"}}]
         },
         {
           "id": "p4",
@@ -143,7 +143,7 @@
           "name": "Racine profonde",
           "at": [0.5, 0.4],
           "links": ["n1"],
-          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.1}, {"stat": "armor", "op": "add", "value": 0.05}]
+          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.1}, {"stat": "armor", "op": "add", "value": 0.05}, {"stat": "area_damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 20}, "text": "+1 % de dégâts de zone par tranche de 20 points de vie maximale."}]
         },
         {
           "id": "n4",
@@ -298,7 +298,7 @@
           "links": ["f4"],
           "desc": "Ta régénération double et nourrit tes coups, mais ta vie maximale baisse.",
           "excludes": ["sang_vert"],
-          "effects": [{"stat": "regen", "op": "more", "value": 2.0}, {"stat": "damage", "op": "inc", "value": 0.02, "per": {"stat": "regen", "step": 1, "cap": 20}, "text": "+2 % de dégâts par point de régénération (au plus +40 %)."}, {"stat": "max_hp", "op": "more", "value": 0.88}]
+          "effects": [{"stat": "regen", "op": "more", "value": 2.0}, {"stat": "damage", "op": "inc", "value": 0.01, "per": {"stat": "regen", "step": 1, "cap": 20}, "text": "+1 % de dégâts par point de régénération (au plus +20 %)."}, {"stat": "max_hp", "op": "more", "value": 0.88}]
         }
       ],
       "complete": {"name": "Sources complètes", "effects": [{"stat": "regen", "op": "more", "value": 1.25}, {"stat": "area_damage", "op": "more", "value": 1.06}]}
@@ -316,7 +316,7 @@
           "type": "notable",
           "name": "Écorce",
           "at": [0, 0],
-          "effects": [{"stat": "armor", "op": "add", "value": 0.08}, {"stat": "max_hp", "op": "inc", "value": 0.1}]
+          "effects": [{"stat": "armor", "op": "add", "value": 0.08}, {"stat": "max_hp", "op": "inc", "value": 0.1}, {"stat": "damage", "op": "inc", "value": 0.1, "if": {"state": "vie_pleine"}}]
         },
         {
           "id": "c2",
