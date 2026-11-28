@@ -21,7 +21,7 @@ const PIXEL_TOLERANCE := 24
 const MAX_DIFF_RATIO := 0.0005
 
 ## Chaque scénario est une partie lancée dans un processus neuf (l'état global repart de zéro).
-const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en"]
+const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre"]
 const GalleryScript = preload("res://tests/visual/gallery.gd")
 const CharteScript = preload("res://tests/visual/charte.gd")
 const HerosScript = preload("res://tests/visual/galerie_heros.gd")
@@ -199,6 +199,8 @@ func _ready() -> void:
 			await CycleUiScript.new().run(self)
 		"textes", "textes_en":
 			await TextesScript.new().run(self)
+		"barre":
+			await _scenario_barre()
 	_finish_audit()
 	get_tree().quit(1 if failures > 0 else 0)
 
@@ -1142,6 +1144,7 @@ func _cell(ui, sheet: Image, label: String, id: int, index: int, cw: int, ch: in
 
 ## Compétences de Ronce en action : racines qui immobilisent un groupe, coup de fouet
 ## (arc et saignement) sur un autre, et volée d'épines en vol vers un troisième. La barre montre 4 compétences et 2 emplacements verrouillés.
+## Les 18 autres compétences acquises attendent dans la réserve, à droite de la barre.
 func _scenario_competences() -> void:
 	var p = main.player
 	Game.test_skills = {}
@@ -1177,6 +1180,51 @@ func _scenario_competences() -> void:
 	p.cast("fouet", s)
 	await _frames(6)
 	await _shot("competences", "jeu")
+
+
+## Barre de compétences d'un build de fin de partie (jalon 14.5) : toutes les compétences acquises,
+## six emplacements ; les autres attendent dans la réserve, à droite de la barre, toutes visibles.
+## Puis une compétence de la réserve prise (anneaux d'or des emplacements), au clavier et à la manette.
+func _scenario_barre() -> void:
+	var tag := _res_tag()
+	var p = main.player
+	Game.test_skills = {}
+	for id in Content.skills():
+		Game.test_skills[id] = true
+	Game.recompute()
+	Game.stats["skill_slots"] = 6
+	Game.flags["barre"] = "fouet,racines,volee,saignee,nova,cloud"
+	p.sync_bar()
+	main.hud.glyphs.hide()
+	main.autotest = false
+	p.set_physics_process(false)
+	main.spawn_timer = 1e9
+	await _frames(30)
+	main.hud.banner_time = 0.0
+	await _frames(2)
+	_check(p.unbarred_skills().size() == Content.skills().size() - 6, "barre : les compétences sans place sont dans la réserve")
+	_check(main.hud._reserve.visible and main.hud._reserve.ids.size() == p.unbarred_skills().size(), "barre : la réserve les montre toutes")
+	var vp := get_viewport().get_visible_rect()
+	_check(vp.encloses(main.hud._reserve.get_global_rect()), "barre : la réserve reste dans l'écran")
+	await _shot("barre_jeu_" + tag, "jeu")
+	p.pick(p.unbarred_skills()[2])
+	p.pick_t = 1e9
+	await _frames(4)
+	await _shot("barre_choix_" + tag, "jeu")
+	Settings.set_pad_style("xbox")
+	Settings.set_device("manette")
+	p.pick_id = ""
+	p.pick_next()
+	p.pick_t = 1e9
+	await _frames(6)
+	_check(vp.encloses(main.hud._reserve.get_global_rect()), "barre : la réserve reste dans l'écran (manette)")
+	await _shot("barre_manette_" + tag, "jeu")
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		failures += 1
+		print("VISUEL ÉCHEC " + what)
 
 
 func _spawn_at(pos: Vector2, kind: int) -> void:

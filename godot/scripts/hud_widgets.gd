@@ -4,6 +4,8 @@ extends RefCounted
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
+## Captures des tests visuels : WorldLife.still fige aussi les anneaux animés de la réserve.
+const WorldLife = preload("res://scripts/world_life.gd")
 
 
 ## Un emplacement de la barre de compétences : médaillon d'icône, recharge en arc, touche.
@@ -21,6 +23,10 @@ class Slot extends Control:
 	var as_key := false
 	## Demande d'échange de deux emplacements (glisser-déposer) : de, vers.
 	signal swap_requested(from: int, to: int)
+	## Compétence de la réserve déposée sur cet emplacement : compétence, emplacement.
+	signal place_requested(id: String, to: int)
+	## Une compétence de la réserve est prise (hud.gd) : l'emplacement débloqué l'attend (anneau d'or).
+	var receiving := false
 	var diam := SIZE
 	var index := 0
 	var state := LOCKED
@@ -94,12 +100,25 @@ class Slot extends Control:
 		return {"slot": index}
 
 	func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-		return state != LOCKED and data is Dictionary and data.has("slot") and int(data["slot"]) != index
+		if state == LOCKED or not data is Dictionary:
+			return false
+		return data.has("reserve") or (data.has("slot") and int(data["slot"]) != index)
 
 	func _drop_data(_at: Vector2, data: Variant) -> void:
-		swap_requested.emit(int(data["slot"]), index)
+		if data.has("reserve"):
+			place_requested.emit(str(data["reserve"]), index)
+		else:
+			swap_requested.emit(int(data["slot"]), index)
+
+	## Allume ou éteint l'anneau d'attente (compétence de la réserve prise).
+	func set_receiving(on: bool) -> void:
+		if on != receiving:
+			receiving = on
+			queue_redraw()
 
 	func _process(delta: float) -> void:
+		if receiving:
+			queue_redraw()
 		if ready_t < 1.0 or born_t < 1.0:
 			ready_t += delta
 			born_t += delta
@@ -157,6 +176,12 @@ class Slot extends Control:
 					var k := ready_t / 0.35
 					draw_arc(c, rr + 3.0 + 8.0 * Anim.ease_out(k), 0.0, TAU, 48, Color(col.lerp(Color.WHITE, 0.5), 1.0 - k), 3.0 * (1.0 - k) + 1.0, true)
 					draw_circle(c, rr * 0.9, Color(col.lerp(Color.WHITE, 0.6), 0.35 * (1.0 - k)))
+		if receiving and state != LOCKED:
+			# Une compétence de la réserve attend sa place : anneau d'or en tirets qui tourne doucement.
+			var spin := 0.0 if WorldLife.still else Time.get_ticks_msec() / 1000.0 * 0.6
+			for i in 12:
+				var a := spin + TAU * i / 12.0
+				draw_arc(c, r + 5.0, a, a + TAU / 24.0, 4, Color(Art.c("or"), 0.9), 2.0, true)
 		if state != LOCKED and key_text.begins_with("pad:"):
 			# Manette : le glyphe du bouton sous le médaillon.
 			PadGlyphs.draw(self, Vector2(size.x / 2.0, diam + 13.0), int(key_text.substr(4)), 1.0 if state == SKILL else 0.6, 22.0)
@@ -194,6 +219,139 @@ class Slot extends Control:
 			draw_rect(plate, Color(Art.c("texte_doux"), 0.7 if on else 0.4), false, 1.0)
 			draw_string(font, plate.position + Vector2(6.0, 15.0), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2,
 				Art.c("texte") if on else Art.c("texte_doux"))
+
+
+## Réserve : les compétences acquises qui n'ont pas de place sur la barre, en petits médaillons posés
+## sur des tiges d'herbier, à droite de la barre. Elles ne se lancent pas d'ici : on les glisse sur un
+## emplacement, ou on en prend une (clic, ou bouton de la réserve à la manette) puis on presse la
+## commande de l'emplacement voulu. Toutes restent visibles : au-delà de ROW_MAX, la réserve passe sur
+## deux puis trois rangs.
+class Reserve extends Control:
+	const DIAM := 34.0
+	const CELL := 42.0
+	const ROW_MAX := 6
+	## Place à gauche pour le glyphe du bouton de la manette.
+	const PAD_W := 34.0
+	## Clic sur une compétence de la réserve (hud.gd la fait prendre au joueur).
+	signal picked(id: String)
+	var ids: Array = []
+	var pick_id := ""
+	## Bouton de la manette qui parcourt la réserve (JOY_BUTTON_INVALID : souris et clavier).
+	var pad_code := JOY_BUTTON_INVALID
+	var tips: Dictionary = {}
+	var _hover := -1
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	## Rangs et colonnes pour n compétences (toutes visibles).
+	static func grid(n: int) -> Vector2i:
+		var rows := 1 if n <= ROW_MAX else (2 if n <= ROW_MAX * 2 else 3)
+		return Vector2i(ceili(float(n) / rows), rows)
+
+	func set_content(new_ids: Array, new_pick: String, new_pad: int, new_tips: Dictionary) -> void:
+		if new_ids == ids and new_pick == pick_id and new_pad == pad_code and new_tips == tips:
+			if pick_id != "":
+				queue_redraw()
+			return
+		ids = new_ids.duplicate()
+		pick_id = new_pick
+		pad_code = new_pad
+		tips = new_tips
+		var g := grid(ids.size())
+		custom_minimum_size = Vector2(_left() + g.x * CELL, g.y * CELL) if not ids.is_empty() else Vector2.ZERO
+		size = custom_minimum_size
+		visible = not ids.is_empty()
+		if _hover >= ids.size():
+			_hover = -1
+		tooltip_text = str(tips.get(ids[_hover], "")) if _hover >= 0 else ""
+		queue_redraw()
+
+	func _left() -> float:
+		return PAD_W if pad_code != JOY_BUTTON_INVALID else 4.0
+
+	## Centre du médaillon k : rangs remplis de gauche à droite, le premier rang en bas (près du sol).
+	func center(k: int) -> Vector2:
+		var g := grid(ids.size())
+		var row := k / g.x
+		var col := k % g.x
+		return Vector2(_left() + (col + 0.5) * CELL, size.y - (row + 0.5) * CELL)
+
+	func index_at(at: Vector2) -> int:
+		for k in ids.size():
+			if at.distance_to(center(k)) <= CELL / 2.0:
+				return k
+		return -1
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseMotion:
+			var k := index_at(event.position)
+			if k != _hover:
+				_hover = k
+				tooltip_text = str(tips.get(ids[k], "")) if k >= 0 else ""
+				queue_redraw()
+		var mb := event as InputEventMouseButton
+		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			var k := index_at(mb.position)
+			if k >= 0:
+				picked.emit(ids[k])
+				accept_event()
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_MOUSE_EXIT and _hover >= 0:
+			_hover = -1
+			queue_redraw()
+
+	func _get_drag_data(at: Vector2) -> Variant:
+		var k := index_at(at)
+		if k < 0:
+			return null
+		var id: String = ids[k]
+		var preview := Control.new()
+		var badge := Control.new()
+		badge.size = Vector2(Slot.SIZE, Slot.SIZE)
+		badge.position = -badge.size / 2.0
+		badge.draw.connect(func(): Art.icon_badge(badge, id, Rect2(Vector2.ZERO, Vector2(Slot.SIZE, Slot.SIZE))))
+		preview.add_child(badge)
+		set_drag_preview(preview)
+		return {"reserve": id}
+
+	func _draw() -> void:
+		if ids.is_empty():
+			return
+		var g := grid(ids.size())
+		var ink := Art.c("texte_doux")
+		# Tiges d'herbier : une ligne d'encre fine par rang, qui porte les médaillons, avec une feuille au bout.
+		for row in g.y:
+			var n := mini(g.x, ids.size() - row * g.x)
+			var a := center(row * g.x) + Vector2(-CELL * 0.45, 4.0)
+			var b := center(row * g.x + n - 1) + Vector2(CELL * 0.45, -2.0)
+			var pts := PackedVector2Array()
+			for i in 13:
+				var t := i / 12.0
+				pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * 5.0))
+			draw_polyline(pts, Color(ink, 0.45), 1.3, true)
+			var leaf := b + Vector2(5.0, -3.0)
+			draw_colored_polygon(PackedVector2Array([b, leaf + Vector2(4, -4), leaf + Vector2(6, 2)]), Color(ink, 0.45))
+		for k in ids.size():
+			var id: String = ids[k]
+			var c := center(k)
+			var r := DIAM / 2.0
+			var on := id == pick_id
+			if on:
+				c.y -= 5.0
+				r *= 1.12
+			elif k == _hover:
+				r *= 1.06
+			Art.icon_badge(self, id, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+			if on:
+				var pulse := 1.0 if WorldLife.still else 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
+				draw_arc(c, r + 3.0, 0.0, TAU, 40, Color(Art.c("or"), pulse), 2.5, true)
+			elif k != _hover:
+				# Au repos : voile léger, la réserve reste en retrait de la barre (elle ne se lance pas d'ici).
+				draw_circle(c, r * 0.94, Color(0.03, 0.04, 0.04, 0.3))
+		if pad_code != JOY_BUTTON_INVALID:
+			PadGlyphs.draw(self, Vector2(PAD_W / 2.0, size.y - CELL / 2.0), pad_code, 1.0 if pick_id != "" else 0.75, 22.0)
 
 
 ## Barre de vie : plaque arrondie, remplissage, traînée claire qui rattrape les dégâts, chiffres.

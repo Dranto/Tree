@@ -5997,7 +5997,7 @@ msgid "frais"
 msgstr ""
 
 #. data/branches/vent.json › vent › notable › names
-#. scripts/hud.gd:305
+#. scripts/hud.gd:331
 msgid "libre"
 msgstr ""
 
@@ -8053,7 +8053,7 @@ msgstr ""
 
 #. scripts/controls_text.gd:123
 #. scripts/controls_text.gd:8
-#. scripts/settings.gd:490
+#. scripts/settings.gd:500
 msgid "Clic droit"
 msgstr ""
 
@@ -8067,7 +8067,7 @@ msgid "Se déplacer"
 msgstr ""
 
 #. scripts/controls_text.gd:126
-#. scripts/settings.gd:120
+#. scripts/settings.gd:122
 #. scripts/settings.gd:53
 msgid "Automatique"
 msgstr ""
@@ -8118,28 +8118,33 @@ msgstr ""
 msgid "Carte"
 msgstr ""
 
+#. scripts/controls_text.gd:149
+#. scripts/settings.gd:86
+msgid "Réserve de compétences"
+msgstr ""
+
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:537
+#. scripts/settings.gd:547
 msgid "Ctrl"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:537
+#. scripts/settings.gd:547
 msgid "Entrée"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:537
+#. scripts/settings.gd:547
 msgid "Espace"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:537
+#. scripts/settings.gd:547
 msgid "Maj"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:537
+#. scripts/settings.gd:547
 msgid "Retour arrière"
 msgstr ""
 
@@ -8148,12 +8153,12 @@ msgid "Échap"
 msgstr ""
 
 #. scripts/controls_text.gd:36
-#. scripts/settings.gd:494
+#. scripts/settings.gd:504
 msgid "Souris %d"
 msgstr ""
 
 #. scripts/controls_text.gd:7
-#. scripts/settings.gd:489
+#. scripts/settings.gd:499
 msgid "Clic gauche"
 msgstr ""
 
@@ -8293,25 +8298,32 @@ msgstr ""
 msgid "Tiens la zone : %d s"
 msgstr ""
 
-#. scripts/hud.gd:249
+#. scripts/hud.gd:275
 msgid "Compétence principale %d (%s)"
 msgstr ""
 
-#. scripts/hud.gd:250
+#. scripts/hud.gd:276
 msgid "Compétence secondaire %d (%s)"
 msgstr ""
 
-#. scripts/hud.gd:302
+#. scripts/hud.gd:328
 msgid "verrouillé"
 msgstr ""
 
-#. scripts/hud.gd:348
+#. scripts/hud.gd:383
+msgid ""
+"%s  (réserve)\n"
+"%s\n"
+"Glisse-la sur un emplacement, ou clique-la puis presse la commande de l'emplacement."
+msgstr ""
+
+#. scripts/hud.gd:406
 msgid ""
 "%s : emplacement libre.\n"
 "Clique pour y placer une compétence acquise, ou glisse-en une dessus."
 msgstr ""
 
-#. scripts/hud.gd:353
+#. scripts/hud.gd:411
 msgid ""
 "%s  (%s)\n"
 "%s\n"
@@ -8507,7 +8519,7 @@ msgid "%s est déjà utilisé : %s."
 msgstr ""
 
 #. scripts/options_panel.gd:60
-#. scripts/settings.gd:833
+#. scripts/settings.gd:843
 msgid "Affichage"
 msgstr ""
 
@@ -8557,7 +8569,7 @@ msgstr ""
 
 #. scripts/options_panel.gd:79
 #. scripts/pause_menu.gd:51
-#. scripts/settings.gd:836
+#. scripts/settings.gd:846
 #. scripts/title.gd:70
 msgid "Options"
 msgstr ""
@@ -8643,23 +8655,23 @@ msgstr ""
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr ""
 
-#. scripts/settings.gd:120
+#. scripts/settings.gd:122
 msgid "PlayStation (croix, rond…)"
 msgstr ""
 
-#. scripts/settings.gd:120
+#. scripts/settings.gd:122
 msgid "Xbox (A B X Y)"
 msgstr ""
 
-#. scripts/settings.gd:141
+#. scripts/settings.gd:143
 msgid "Clavier (Z Q S D)"
 msgstr ""
 
-#. scripts/settings.gd:141
+#. scripts/settings.gd:143
 msgid "Clic droit (MOBA)"
 msgstr ""
 
-#. scripts/settings.gd:141
+#. scripts/settings.gd:143
 msgid "Suivre le curseur"
 msgstr ""
 
@@ -8671,40 +8683,40 @@ msgstr ""
 msgid "Tous"
 msgstr ""
 
-#. scripts/settings.gd:392
-#. scripts/settings.gd:873
+#. scripts/settings.gd:402
+#. scripts/settings.gd:894
 msgid "compétence %d"
 msgstr ""
 
-#. scripts/settings.gd:394
+#. scripts/settings.gd:404
 msgid "compétence principale 2 (MOBA)"
 msgstr ""
 
-#. scripts/settings.gd:404
+#. scripts/settings.gd:414
 msgid "le menu"
 msgstr ""
 
-#. scripts/settings.gd:477
+#. scripts/settings.gd:487
 msgid "Clic G"
 msgstr ""
 
-#. scripts/settings.gd:478
+#. scripts/settings.gd:488
 msgid "Clic D"
 msgstr ""
 
-#. scripts/settings.gd:479
+#. scripts/settings.gd:489
 msgid "Clic M"
 msgstr ""
 
-#. scripts/settings.gd:491
+#. scripts/settings.gd:501
 msgid "Clic milieu"
 msgstr ""
 
-#. scripts/settings.gd:492
+#. scripts/settings.gd:502
 msgid "Bouton 4"
 msgstr ""
 
-#. scripts/settings.gd:493
+#. scripts/settings.gd:503
 msgid "Bouton 5"
 msgstr ""
 
@@ -8712,23 +8724,23 @@ msgstr ""
 msgid "Vers le curseur"
 msgstr ""
 
-#. scripts/settings.gd:536
+#. scripts/settings.gd:546
 msgid "Flèche bas"
 msgstr ""
 
-#. scripts/settings.gd:536
+#. scripts/settings.gd:546
 msgid "Flèche droite"
 msgstr ""
 
-#. scripts/settings.gd:536
+#. scripts/settings.gd:546
 msgid "Flèche gauche"
 msgstr ""
 
-#. scripts/settings.gd:536
+#. scripts/settings.gd:546
 msgid "Flèche haut"
 msgstr ""
 
-#. scripts/settings.gd:537
+#. scripts/settings.gd:547
 msgid "Tab"
 msgstr ""
 
@@ -8756,100 +8768,80 @@ msgstr ""
 msgid "Très grande"
 msgstr ""
 
-#. scripts/settings.gd:748
+#. scripts/settings.gd:758
 msgid "L'attaque de base part toute seule vers la souris, même sans ennemi."
 msgstr ""
 
-#. scripts/settings.gd:749
+#. scripts/settings.gd:759
 msgid "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 msgstr ""
 
-#. scripts/settings.gd:757
+#. scripts/settings.gd:767
 msgid "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 msgstr ""
 
-#. scripts/settings.gd:759
+#. scripts/settings.gd:769
 msgid "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 msgstr ""
 
-#. scripts/settings.gd:760
+#. scripts/settings.gd:770
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr ""
 
-#. scripts/settings.gd:833
+#. scripts/settings.gd:843
 msgid "Menu"
 msgstr ""
 
-#. scripts/settings.gd:834
+#. scripts/settings.gd:844
 msgid "Stick D"
 msgstr ""
 
-#. scripts/settings.gd:834
+#. scripts/settings.gd:844
 msgid "Stick G"
 msgstr ""
 
-#. scripts/settings.gd:835
+#. scripts/settings.gd:845
 msgid "Carré"
 msgstr ""
 
-#. scripts/settings.gd:835
+#. scripts/settings.gd:845
 msgid "Croix"
 msgstr ""
 
-#. scripts/settings.gd:835
+#. scripts/settings.gd:845
 msgid "Rond"
 msgstr ""
 
-#. scripts/settings.gd:835
+#. scripts/settings.gd:845
 msgid "Triangle"
 msgstr ""
 
-#. scripts/settings.gd:836
+#. scripts/settings.gd:846
 msgid "Partage"
 msgstr ""
 
-#. scripts/settings.gd:838
+#. scripts/settings.gd:848
 msgid "Croix bas"
 msgstr ""
 
-#. scripts/settings.gd:838
+#. scripts/settings.gd:848
 msgid "Croix gauche"
 msgstr ""
 
-#. scripts/settings.gd:838
+#. scripts/settings.gd:848
 msgid "Croix haut"
 msgstr ""
 
-#. scripts/settings.gd:839
+#. scripts/settings.gd:849
 msgid "Croix droite"
 msgstr ""
 
-#. scripts/settings.gd:839
+#. scripts/settings.gd:849
 msgid "Palette 1"
 msgstr ""
 
-#. scripts/settings.gd:839
+#. scripts/settings.gd:849
 msgid "Palette 2"
-msgstr ""
-
-#. scripts/settings.gd:840
-msgid "Palette 3"
-msgstr ""
-
-#. scripts/settings.gd:840
-msgid "Palette 4"
-msgstr ""
-
-#. scripts/settings.gd:840
-msgid "Stick droit"
-msgstr ""
-
-#. scripts/settings.gd:840
-msgid "Stick gauche"
-msgstr ""
-
-#. scripts/settings.gd:841
-msgid "Croix directionnelle"
 msgstr ""
 
 #. scripts/settings.gd:85
@@ -8868,7 +8860,27 @@ msgstr ""
 msgid "Reculer"
 msgstr ""
 
+#. scripts/settings.gd:850
+msgid "Palette 3"
+msgstr ""
+
+#. scripts/settings.gd:850
+msgid "Palette 4"
+msgstr ""
+
+#. scripts/settings.gd:850
+msgid "Stick droit"
+msgstr ""
+
+#. scripts/settings.gd:850
+msgid "Stick gauche"
+msgstr ""
+
 #. scripts/settings.gd:851
+msgid "Croix directionnelle"
+msgstr ""
+
+#. scripts/settings.gd:861
 msgid "Bouton %d"
 msgstr ""
 
