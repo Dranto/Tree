@@ -8187,27 +8187,27 @@ msgstr "%s: move   ·   %s   ·   %s: dodge"
 msgid "La suite pousse dans le jeu complet."
 msgstr "The rest grows in the full game."
 
-#. scripts/effects.gd:259
+#. scripts/effects.gd:286
 msgid "Nouvelle compétence"
 msgstr "New skill"
 
-#. scripts/effects.gd:267
+#. scripts/effects.gd:294
 msgid "%s ×%s"
 msgstr "%s ×%s"
 
-#. scripts/effects.gd:271
+#. scripts/effects.gd:298
 msgid "%s%s %% %s"
 msgstr "%s%s%% %s"
 
-#. scripts/effects.gd:273
+#. scripts/effects.gd:300
 msgid "%s%s %s"
 msgstr "%s%s %s"
 
-#. scripts/effects.gd:279
+#. scripts/effects.gd:306
 msgid " (%s)"
 msgstr " (%s)"
 
-#. scripts/effects.gd:279
+#. scripts/effects.gd:306
 #. scripts/enemy.gd:261
 msgid " et "
 msgstr " and "
@@ -8325,7 +8325,7 @@ msgstr ""
 "%s\n"
 "Click to change skill, or drag it onto another slot."
 
-#. scripts/main.gd:1285
+#. scripts/main.gd:1288
 msgid "%s vaincu"
 msgstr "%s defeated"
 
@@ -9514,34 +9514,34 @@ msgid "M ou Échap : fermer"
 msgstr "M or Esc: close"
 
 #. scripts/world_preload.gd:100
+msgid "Les lieux"
+msgstr "The landmarks"
+
+#. scripts/world_preload.gd:101
 msgid "La faune"
 msgstr "The wildlife"
 
-#. scripts/world_preload.gd:101
+#. scripts/world_preload.gd:102
 msgid "Le bord du monde"
 msgstr "The edge of the world"
 
-#. scripts/world_preload.gd:102
+#. scripts/world_preload.gd:103
 msgid "La musique"
 msgstr "The music"
 
-#. scripts/world_preload.gd:103
+#. scripts/world_preload.gd:104
 msgid "Les couleurs"
 msgstr "The colours"
 
-#. scripts/world_preload.gd:329
+#. scripts/world_preload.gd:330
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/world_preload.gd:97
+#. scripts/world_preload.gd:98
 msgid "Les Flétris"
 msgstr "The Witherlings"
 
-#. scripts/world_preload.gd:98
+#. scripts/world_preload.gd:99
 msgid "Le décor"
 msgstr "The scenery"
-
-#. scripts/world_preload.gd:99
-msgid "Les lieux"
-msgstr "The landmarks"
 
