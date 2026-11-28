@@ -92,13 +92,15 @@ func step(main, delta: float, game, t: float) -> void:
 	for e in main.enemies:
 		if not is_instance_valid(e) or e.dead:
 			continue
+		var is_boss: bool = not ("elite" in e)
 		var dist: float = e.position.distance_to(p.position)
-		if dist < near:
+		if dist < near and not is_boss:
 			near = dist
 			near_kind = "elite" if e.elite else "commun"
-		if dist < CHASE:
+		if dist < CHASE and not is_boss:
 			chase = true
-		_track_hit(e)
+		if not is_boss:
+			_track_hit(e)
 	_collect_kills()
 	# Déplacement.
 	var moved := 0.0
@@ -164,16 +166,15 @@ func _track_hit(e) -> void:
 func _collect_kills() -> void:
 	for id in _hit.keys():
 		var e = _hit[id][1].get_ref()
-		if e == null:
-			# Retiré de la scène sans passer par la mort (rechargement) : on l'oublie.
-			_hit.erase(id)
-		elif e.dead:
+		# Un ennemi tué est libéré : référence vide ou drapeau « dead » (un rechargement de la
+		# partie vide _hit avant, voir step).
+		if e == null or e.dead:
 			var dur: float = _t - float(_hit[id][0])
 			var d := _seg_data()
 			if _hit[id][2]:
 				d["ttk_elite"].append(dur)
 				d["elites_tuees"] += 1
-			elif not str(e.get("kind_id")).begins_with("boss"):
+			else:
 				d["ttk_commun"].append(dur)
 			_hit.erase(id)
 
