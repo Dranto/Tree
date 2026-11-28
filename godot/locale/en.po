@@ -9841,6 +9841,3 @@ msgstr "The scenery"
 msgid "Les lieux"
 msgstr "The landmarks"
 
-#~ msgid "Le soin reçu à pleine vie s'amasse : à {0} % de ta vie maximale, il éclate en onde de sève (×{1} la réserve)."
-#~ msgstr "Healing received at full life builds up: at {0} % of your maximum life, it bursts into a wave of sap (×{1} the reserve)."
-
