@@ -1508,7 +1508,7 @@ msgid "Mutation : prisme vif"
 msgstr "Mutation : prisme vif"
 
 #. data/branches/aube.json › aube › name
-#. scripts/attack.gd:1277
+#. scripts/attack.gd:1279
 msgid "Aube"
 msgstr "Aube"
 
@@ -2321,7 +2321,7 @@ msgid "Mutation : écorce prompte"
 msgstr "Mutation : écorce prompte"
 
 #. data/branches/racine.json › racine › name
-#. scripts/attack.gd:1277
+#. scripts/attack.gd:1279
 msgid "Racine"
 msgstr "Racine"
 
@@ -3351,7 +3351,7 @@ msgid "Mutation : volée resserrée"
 msgstr "Mutation : volée resserrée"
 
 #. data/branches/ronce.json › ronce › name
-#. scripts/attack.gd:1277
+#. scripts/attack.gd:1279
 msgid "Ronce"
 msgstr "Ronce"
 
@@ -4163,7 +4163,7 @@ msgstr "Mutation : liane tenace"
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
 #. data/finale.json › credits › title
-#. scripts/attack.gd:1277
+#. scripts/attack.gd:1279
 msgid "Sève"
 msgstr "Sève"
 
@@ -5133,7 +5133,7 @@ msgstr "Mutation : éclosion lointaine"
 
 #. data/branches/spore.json › spore › name
 #. data/branches/spore.json › spore › notable › names
-#. scripts/attack.gd:1277
+#. scripts/attack.gd:1279
 msgid "Spore"
 msgstr "Spore"
 
@@ -5970,7 +5970,7 @@ msgid "Mutation : tornade rapide"
 msgstr "Mutation : tornade rapide"
 
 #. data/branches/vent.json › vent › name
-#. scripts/attack.gd:1277
+#. scripts/attack.gd:1279
 msgid "Vent"
 msgstr "Vent"
 
@@ -7913,97 +7913,97 @@ msgctxt "nom du jeu"
 msgid "Arborescence"
 msgstr "Arborescence"
 
-#. scripts/attack.gd:1124
+#. scripts/attack.gd:1126
 msgid "Attaque de base : %s. %s"
 msgstr "Attaque de base : %s. %s"
 
-#. scripts/attack.gd:1128
+#. scripts/attack.gd:1130
 msgid "Attaque : %s"
 msgstr "Attaque : %s"
 
-#. scripts/attack.gd:1144
-#. scripts/attack.gd:1305
+#. scripts/attack.gd:1146
+#. scripts/attack.gd:1307
 #. scripts/skill_tree.gd:1042
 #. scripts/tree_ui.gd:957
 msgid "%s : %s"
 msgstr "%s : %s"
 
-#. scripts/attack.gd:1147
+#. scripts/attack.gd:1149
 msgid "En écho, %s : %s"
 msgstr "En écho, %s : %s"
 
-#. scripts/attack.gd:1153
+#. scripts/attack.gd:1155
 msgid " (sans effet sur : %s)"
 msgstr " (sans effet sur : %s)"
 
-#. scripts/attack.gd:1153
+#. scripts/attack.gd:1155
 #. scripts/options_panel.gd:426
 msgid ", "
 msgstr ", "
 
-#. scripts/attack.gd:1156
-#. scripts/attack.gd:1336
+#. scripts/attack.gd:1158
+#. scripts/attack.gd:1338
 msgid "Synergie « %s » : %s"
 msgstr "Synergie « %s » : %s"
 
-#. scripts/attack.gd:1183
+#. scripts/attack.gd:1185
 msgid "Attaque : %s → %s"
 msgstr "Attaque : %s → %s"
 
-#. scripts/attack.gd:1185
+#. scripts/attack.gd:1187
 msgid " (%s continue en écho)"
 msgstr " (%s continue en écho)"
 
-#. scripts/attack.gd:1189
+#. scripts/attack.gd:1191
 msgid "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 msgstr "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 
-#. scripts/attack.gd:1192
-#. scripts/attack.gd:1210
+#. scripts/attack.gd:1194
+#. scripts/attack.gd:1212
 msgid "Attaque : − %s"
 msgstr "Attaque : − %s"
 
-#. scripts/attack.gd:1208
+#. scripts/attack.gd:1210
 msgid "Attaque : + %s (%s)"
 msgstr "Attaque : + %s (%s)"
 
-#. scripts/attack.gd:1212
+#. scripts/attack.gd:1214
 msgid "Attaque, %s : %s → %s"
 msgstr "Attaque, %s : %s → %s"
 
-#. scripts/attack.gd:1214
+#. scripts/attack.gd:1216
 msgid " (sans effet sur cette forme)"
 msgstr " (sans effet sur cette forme)"
 
-#. scripts/attack.gd:1218
+#. scripts/attack.gd:1220
 msgid "Synergie : + %s (%s)"
 msgstr "Synergie : + %s (%s)"
 
-#. scripts/attack.gd:1221
+#. scripts/attack.gd:1223
 msgid "Synergie : − %s"
 msgstr "Synergie : − %s"
 
-#. scripts/attack.gd:1278
+#. scripts/attack.gd:1280
 msgid "une attaque au corps à corps"
 msgstr "une attaque au corps à corps"
 
-#. scripts/attack.gd:1278
+#. scripts/attack.gd:1280
 msgid "une attaque de zone"
 msgstr "une attaque de zone"
 
-#. scripts/attack.gd:1278
+#. scripts/attack.gd:1280
 msgid "une attaque à projectiles"
 msgstr "une attaque à projectiles"
 
-#. scripts/attack.gd:1289
+#. scripts/attack.gd:1291
 msgid "une forme de %s"
 msgstr "une forme de %s"
 
-#. scripts/attack.gd:1291
+#. scripts/attack.gd:1293
 msgid "%d formes d'attaque"
 msgstr "%d formes d'attaque"
 
-#. scripts/attack.gd:1338
+#. scripts/attack.gd:1340
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 

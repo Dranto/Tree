@@ -99,7 +99,7 @@ func _ready() -> void:
 		elif a == "--sfx-calm=0":
 			calm = false
 	if _log != null:
-		_log.store_line("ms;son;etat;hauteur;gain_db;variante;duree_ms")
+		_log.store_line("ms;son;etat;hauteur;gain_db;variante;duree_ms") # i18n: non (journal de mesure)
 		rng.seed = 1
 	if not enabled and _log == null:
 		return
@@ -257,7 +257,7 @@ func play(name: String, pos := Vector2.INF, pitch := 1.0, group := "") -> void:
 	last_pitch = ps
 	last_gain = gain
 	if _log != null:
-		_log.store_line("%d;%s;joue;%.4f;%.2f;%d;%d" % [roundi(now), name, ps, gain, variant, roundi(length)])
+		_log.store_line("%d;%s;joue;%.4f;%.2f;%d;%d" % [roundi(now), name, ps, gain, variant, roundi(length)]) # i18n: non (journal de mesure)
 	var duck := float(Synth.SOUNDS.get(name, {}).get("duck", 0.0))
 	if duck > 0.0:
 		var music = get_node_or_null("/root/Music")
