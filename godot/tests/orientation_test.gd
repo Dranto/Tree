@@ -104,7 +104,7 @@ func _run() -> void:
 	for row in q.world_map._legend.get_children():
 		for l in row.find_children("*", "Label", true, false):
 			texts.append(l.text)
-	check(Loc.t("Arène ouverte") in texts and Loc.t("le boss attend") in texts, "la légende explique l'arène ouverte")
+	check(Loc.t("Arène ouverte") in texts, "la légende explique l'arène ouverte")
 	check(bool(game.flags.get("tuto_carte_finale", false)) and Tracker.hint_due() == "", "ouvrir la carte apprend le glyphe : il ne revient plus")
 	q.toggle("carte")
 	await _frames(2)

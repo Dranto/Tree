@@ -90,7 +90,8 @@ func _ready() -> void:
 	# Jalon 11 : plus de texte d'objectif sur la carte ; le prochain lieu y est marqué par sa feuille.
 	_label(v, Loc.key("LÉGENDE"), 14, UiTheme.SOFT)
 	_legend = VBoxContainer.new()
-	_legend.add_theme_constant_override("separation", 3)
+	# Serré (jalon 14.5 : une entrée de plus, « Arène ouverte ») pour tenir en 1280x720, même en pseudo-langue.
+	_legend.add_theme_constant_override("separation", 1)
 	v.add_child(_legend)
 	_label(v, Loc.key("M ou Échap : fermer"), 14, Color(0.606, 0.567, 0.476))
 	resized.connect(_layout)
@@ -114,7 +115,7 @@ func _build_legend() -> void:
 		["altar", Color("f2d06b"), Loc.t("Autel découvert"), ""],
 		["heart", Color("c84b44"), Loc.t("Cœur de flétrissure"), Loc.t("trois par région")],
 		["seal", Color("e0675e"), Loc.t("Arène du boss"), Loc.t("scellée tant qu'un Cœur vit")],
-		["arena_open", Color("e0675e"), Loc.t("Arène ouverte"), Loc.t("le boss attend")],
+		["arena_open", Color("e0675e"), Loc.t("Arène ouverte"), ""],
 		["player", Color.WHITE, Loc.t("Toi"), ""],
 	]:
 		_legend_row(e)

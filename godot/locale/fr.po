@@ -7341,7 +7341,7 @@ msgstr "Phase {0} sur {1} : la rose s'embrase"
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:57
 #. scripts/regions.gd:223
-#. scripts/world_map.gd:115
+#. scripts/world_map.gd:116
 msgid "Cœur de flétrissure"
 msgstr "Cœur de flétrissure"
 
@@ -8115,8 +8115,8 @@ msgstr "Viser (sinon, la cible la plus proche)"
 
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:86
-#. scripts/world_map.gd:171
-#. scripts/world_map.gd:237
+#. scripts/world_map.gd:172
+#. scripts/world_map.gd:238
 msgid "Carte"
 msgstr "Carte"
 
@@ -9453,63 +9453,59 @@ msgstr "Fermer"
 msgid "Plus tard"
 msgstr "Plus tard"
 
-#. scripts/world_map.gd:105
+#. scripts/world_map.gd:106
 msgid "Terre ravivée"
 msgstr "Terre ravivée"
 
-#. scripts/world_map.gd:111
+#. scripts/world_map.gd:112
 msgid "La graine"
 msgstr "La graine"
 
-#. scripts/world_map.gd:113
+#. scripts/world_map.gd:114
 msgid "Sanctuaire"
 msgstr "Sanctuaire"
 
-#. scripts/world_map.gd:114
+#. scripts/world_map.gd:115
 msgid "Autel découvert"
 msgstr "Autel découvert"
 
-#. scripts/world_map.gd:115
+#. scripts/world_map.gd:116
 msgid "trois par région"
 msgstr "trois par région"
 
-#. scripts/world_map.gd:116
+#. scripts/world_map.gd:117
 msgid "Arène du boss"
 msgstr "Arène du boss"
 
-#. scripts/world_map.gd:116
+#. scripts/world_map.gd:117
 msgid "scellée tant qu'un Cœur vit"
 msgstr "scellée tant qu'un Cœur vit"
 
-#. scripts/world_map.gd:117
+#. scripts/world_map.gd:118
 msgid "Arène ouverte"
 msgstr "Arène ouverte"
 
-#. scripts/world_map.gd:117
-msgid "le boss attend"
-msgstr "le boss attend"
-
-#. scripts/world_map.gd:118
+#. scripts/world_map.gd:119
 msgid "Toi"
 msgstr "Toi"
 
-#. scripts/world_map.gd:252
+#. scripts/world_map.gd:253
 msgid "Graine"
 msgstr "Graine"
 
-#. scripts/world_map.gd:261
+#. scripts/world_map.gd:262
 msgid "Brèche"
 msgstr "Brèche"
 
-#. scripts/world_map.gd:303
+#. scripts/world_map.gd:304
 msgid "Arène"
 msgstr "Arène"
 
-#. scripts/world_map.gd:308
+#. scripts/world_map.gd:309
 msgid "Cœur"
 msgstr "Cœur"
 
-#. scripts/world_map.gd:308
+#. scripts/world_map.gd:309
 msgid "Cœurs %d / %d"
 msgstr "Cœurs %d / %d"
 
@@ -9517,7 +9513,7 @@ msgstr "Cœurs %d / %d"
 msgid "LÉGENDE"
 msgstr "LÉGENDE"
 
-#. scripts/world_map.gd:95
+#. scripts/world_map.gd:96
 msgid "M ou Échap : fermer"
 msgstr "M ou Échap : fermer"
 
