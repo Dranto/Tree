@@ -325,6 +325,13 @@ func preview(add: Array = [], remove: Array = []) -> Array:
 	return diff(game.effects.stats, sim["stats"]) + AttackScript.diff(game.effects.attack_state(), sim["attack"])
 
 
+## Ce qu'apporte un nœud appris : différences de statistiques (et de l'attaque de base) entre le
+## build sans lui et le build actuel (« sans → avec »).
+func preview_without(id: int) -> Array:
+	var sim := simulate([], [id])
+	return diff(sim["stats"], game.effects.stats) + AttackScript.diff(sim["attack"], game.effects.attack_state())
+
+
 ## Différences de statistiques (et de l'attaque de base) si la greffe « graft » était posée dans
 ## l'emplacement « slot » de la couronne (retirée de son emplacement si besoin). slot = -1 : si elle
 ## était retirée de la couronne.

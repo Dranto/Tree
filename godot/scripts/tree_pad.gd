@@ -172,6 +172,8 @@ func _input(event: InputEvent) -> void:
 			set_zone("arbre")
 		JOY_BUTTON_RIGHT_STICK:
 			ui.glide_fit()
+		JOY_BUTTON_LEFT_STICK:
+			ui.toggle_detail_pad()
 		_:
 			return
 	get_viewport().set_input_as_handled()
