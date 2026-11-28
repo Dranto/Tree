@@ -8113,8 +8113,8 @@ msgstr ""
 
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:86
-#. scripts/world_map.gd:170
-#. scripts/world_map.gd:236
+#. scripts/world_map.gd:171
+#. scripts/world_map.gd:237
 msgid "Carte"
 msgstr ""
 
@@ -9471,26 +9471,34 @@ msgid "scellée tant qu'un Cœur vit"
 msgstr ""
 
 #. scripts/world_map.gd:117
+msgid "Arène ouverte"
+msgstr ""
+
+#. scripts/world_map.gd:117
+msgid "le boss attend"
+msgstr ""
+
+#. scripts/world_map.gd:118
 msgid "Toi"
 msgstr ""
 
-#. scripts/world_map.gd:251
+#. scripts/world_map.gd:252
 msgid "Graine"
 msgstr ""
 
-#. scripts/world_map.gd:255
+#. scripts/world_map.gd:261
 msgid "Brèche"
 msgstr ""
 
-#. scripts/world_map.gd:295
+#. scripts/world_map.gd:303
 msgid "Arène"
 msgstr ""
 
-#. scripts/world_map.gd:300
+#. scripts/world_map.gd:308
 msgid "Cœur"
 msgstr ""
 
-#. scripts/world_map.gd:300
+#. scripts/world_map.gd:308
 msgid "Cœurs %d / %d"
 msgstr ""
 

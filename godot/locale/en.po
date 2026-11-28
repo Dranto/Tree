@@ -8115,8 +8115,8 @@ msgstr "Aim (otherwise, the nearest target)"
 
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:86
-#. scripts/world_map.gd:170
-#. scripts/world_map.gd:236
+#. scripts/world_map.gd:171
+#. scripts/world_map.gd:237
 msgid "Carte"
 msgstr "Map"
 
@@ -9482,26 +9482,34 @@ msgid "scellée tant qu'un Cœur vit"
 msgstr "sealed while a Heart lives"
 
 #. scripts/world_map.gd:117
+msgid "Arène ouverte"
+msgstr "Open arena"
+
+#. scripts/world_map.gd:117
+msgid "le boss attend"
+msgstr "the boss awaits"
+
+#. scripts/world_map.gd:118
 msgid "Toi"
 msgstr "You"
 
-#. scripts/world_map.gd:251
+#. scripts/world_map.gd:252
 msgid "Graine"
 msgstr "Seed"
 
-#. scripts/world_map.gd:255
+#. scripts/world_map.gd:261
 msgid "Brèche"
 msgstr "Breach"
 
-#. scripts/world_map.gd:295
+#. scripts/world_map.gd:303
 msgid "Arène"
 msgstr "Arena"
 
-#. scripts/world_map.gd:300
+#. scripts/world_map.gd:308
 msgid "Cœur"
 msgstr "Heart"
 
-#. scripts/world_map.gd:300
+#. scripts/world_map.gd:308
 msgid "Cœurs %d / %d"
 msgstr "Hearts %d / %d"
 
