@@ -80,6 +80,15 @@ func draw_circle(c: Vector2, r: float, col: Color, _filled := true, _width := -1
 	_push(Transform2D(0.0, Vector2(r, r), 0.0, c) * (d[0] as PackedVector2Array), col, d[1])
 
 
+## Disque à n côtés (6 à 28), quel que soit le mode : pour les petites formes nombreuses (fleurs) dont
+## le cercle à 64 points de Godot coûte surtout des sommets (calculés par le processeur en rendu logiciel).
+func disc(c: Vector2, r: float, col: Color, n: int) -> void:
+	if col.a <= 0.0 or r <= 0.0:
+		return
+	var d: Array = _DISCS[clampi(n, 6, 28)]
+	_push(Transform2D(0.0, Vector2(r, r), 0.0, c) * (d[0] as PackedVector2Array), col, d[1])
+
+
 ## Couronne entre deux cercles concentriques (mode « exact » : mêmes 64 points que draw_circle).
 ## Des disques opaques empilés, du grand au petit, donnent les mêmes pixels qu'une suite de couronnes,
 ## sans redessiner les pixels du centre à chaque couche (le coût en rendu logiciel suit les pixels).

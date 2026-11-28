@@ -27,6 +27,7 @@ Options :
 | `--profile` | temps de chaque `_process`, `_physics_process` et `_draw`, à lancer par `tools/perf-profile.sh` |
 | `--bench-scene=coeur` | banc des pics : le siège du Cœur (vagues toutes les 6 s), jusqu'à la purification (40 morts d'un coup, vague de vie) ; 36 s, héros au build du robot du boss. Préparé comme en jeu (écran de chargement `world_preload.gd`), puis le siège attend que le bord du monde et le décor en vue soient cuits (voir « Siège du Cœur et finale ») |
 | `--bench-scene=zones` | le tour des six régions : le héros marche (220 px/s, `--bench-run=V`) sur un cercle de 1 300 px autour de la graine (`--bench-orbit=R`) et franchit chaque frontière ; Flétris nés comme en jeu ; liste les images de plus de 50 ms (`A-COUP`, avec ce qui a coûté sous `--profile`). `--preparation` lance d'abord l'écran de chargement du jeu (voir « Changements de zone ») |
+| `--bench-save=<chemin>` | le banc des 120 Flétris avec le héros, l'arbre et le monde d'une sauvegarde (fin de partie : `res://tests/fixtures/bench/fin_de_partie_41.json`), préparé comme une reprise (voir « Fin de partie chargée ») |
 | `--bench-scene=boss` | le combat de la Mère-Ronce, 60 s (`--region=<id>` : le boss de cette région, `finale` : la Flétrissure). Le combat commence quand le bord du monde, l’arène et le décor en vue sont cuits (au plus 900 images) |
 
 `tools/perf-profile.sh` copie le projet dans un dossier temporaire, y enveloppe chaque fonction
@@ -389,3 +390,29 @@ finale +18 %. Outils : recensement des SubViewport rendus à chaque image, tranc
   coûte 4 à 8 ms par image au Cœur de Ronce (5 séries courtes, `--hide`) : sol en couches, décor
   cuit, fleurs, monde vivant, bord du monde.
 
+
+## Fin de partie chargée (jalon 14.5, lot P, 28/11)
+
+Premier testeur : « optimise-moi ça ». Le banc habituel commence au niveau 1 ; une vraie fin de partie
+(niveau 41, 70 nœuds, cinq nœuds clés, 900 fleurs, toutes les sortes de Flétris, chaque Flétri
+empoisonné, saignant, enraciné et ébloui) était **~4 fois plus lente** (160 ms par image contre 40 ms
+dans le conteneur). Nouveau banc : `-- --benchmark --bench-save=res://tests/fixtures/bench/fin_de_partie_41.json`
+(sauvegarde d'Antoine, build 0.14.0) : les 120 Flétris du banc face à ce héros, préparé comme une
+reprise (écran de chargement) puis mesuré quand l'approche est cuite.
+
+| Changement | Gain (profil, par image) | Image |
+| --- | --- | --- |
+| Calque des états des Flétris (`enemy._over_step`) : redessiné au plus 24 fois par seconde et pas hors de l'écran, en jeu et au banc (`Enemy.over_period`) ; la barre de vie suit au tour suivant | 23 → 3 ms | captures identiques (redessiné à chaque image) ; en jeu, motifs des états animés à 24 images/s |
+| Autels déjà vus (visibles de loin) et essences de vie : pas redessinés hors de l'écran | ~3,5 ms | identique |
+| Fleurs : pétales en disques de 14 côtés (`DrawBatch.disc`) au lieu du cercle de 64 points (~450 → ~120 sommets par fleur) | ~4 ms (dessin ~3, rendu ~1 en logiciel) | écart au cercle < 0,1 px |
+| `Effects.set_state` : seuls les seuils des conditions qui lisent l'état sont testés (le héros pose 7 états par pas de jeu) | ~1,3 ms | identique |
+
+Mesure en paires (3 paires alternées, 20 s, conteneur en rendu logiciel) : base **159 ms** (158, 166,
+153), branche **113 ms** (113, 101, 123), −29 %. Le banc habituel n'est pas touché (états, autels et
+fleurs y sont rares).
+
+Ce qui reste, dans l'ordre (profil) : la boucle physique (~6 pas de jeu par image quand l'image dépasse
+16 ms : héros ~0,9 ms par pas, dont l'attaque cumulée et ses échos, `main._separate`,
+`_push_out_of_bushes`), le rendu des Flétris et de leurs états (traits lissés), les effets des sorts
+(`skill_fx`, `fx`, `world_fx` ~1 ms chacun), `enemy_remains` (~1,6 ms) et les emplacements du HUD
+redessinés à chaque image (~1 ms).

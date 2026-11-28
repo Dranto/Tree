@@ -440,8 +440,11 @@ func _ready() -> void:
 		arena.autotest_begin()
 	_set_direct_to_screen(get_tree().current_scene == self and ((benchmark and bench_shot == "") or "--rendu-direct" in OS.get_cmdline_user_args()))
 	# En jeu et dans le banc, les carrés de sol salis sont refaits peu à peu (pas pendant une capture).
+	# De même, le calque des états des Flétris est redessiné 24 fois par seconde au plus (enemy.gd).
+	Enemy.over_period = 0.0
 	if get_tree().current_scene == self and (not autotest or benchmark):
 		ground.tile_budget = ground.TILE_BUDGET
+		Enemy.over_period = 1.0 / 24.0
 	if benchmark and bench_scene == "coeur":
 		_bench_coeur_begin()
 	if benchmark:
