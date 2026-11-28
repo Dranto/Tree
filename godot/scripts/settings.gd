@@ -83,7 +83,7 @@ var pause_on_focus_loss := true
 ## disposition du clavier ; réassignée, elle prend la touche physique pressée.
 const GAME_ACTIONS := ["move_up", "move_left", "move_down", "move_right", "dash", "toggle_tree", "toggle_map"]
 const GAME_ACTION_NAMES := {"move_up": "Avancer", "move_left": "Aller à gauche", "move_down": "Reculer", "move_right": "Aller à droite", # i18n
-	"dash": "Esquive", "toggle_tree": "Arbre de vie", "toggle_map": "Carte"} # i18n
+	"dash": "Esquive", "toggle_tree": "Arbre de vie", "toggle_map": "Carte", "bar_pick": "Réserve de compétences"} # i18n
 const ACTION_DEFAULTS := {"move_up": KEY_W, "move_left": KEY_A, "move_down": KEY_S, "move_right": KEY_D,
 	"dash": KEY_SPACE, "toggle_tree": KEY_TAB, "toggle_map": KEY_M}
 ## Touches toujours actives en plus (non réassignables, ne gênent pas une réassignation).
@@ -106,8 +106,10 @@ const PAD_DPAD := 302
 const PAD_SLOT_DEFAULTS := [PAD_RT, PAD_LT, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER]
 var pad_bindings: Array = PAD_SLOT_DEFAULTS.duplicate()
 ## Commandes du jeu réassignables à la manette (mêmes noms que GAME_ACTIONS).
-const PAD_ACTIONS := ["dash", "toggle_tree", "toggle_map"]
-const PAD_ACTION_DEFAULTS := {"dash": JOY_BUTTON_A, "toggle_tree": JOY_BUTTON_BACK, "toggle_map": JOY_BUTTON_LEFT_SHOULDER}
+## « bar_pick » (manette seulement) : prend une compétence de la réserve pour la poser sur la barre.
+const PAD_ACTIONS := ["dash", "toggle_tree", "toggle_map", "bar_pick"]
+const PAD_ACTION_DEFAULTS := {"dash": JOY_BUTTON_A, "toggle_tree": JOY_BUTTON_BACK, "toggle_map": JOY_BUTTON_LEFT_SHOULDER,
+	"bar_pick": JOY_BUTTON_RIGHT_STICK}
 var pad_actions: Dictionary = PAD_ACTION_DEFAULTS.duplicate()
 ## Boutons qu'on ne peut pas lier : Start ouvre toujours la pause.
 const PAD_RESERVED := [JOY_BUTTON_START]
@@ -210,6 +212,7 @@ func load_settings() -> void:
 	for a in PAD_ACTIONS:
 		var pa := int(cfg.get_value("pad", a, pad_actions[a]))
 		pad_actions[a] = pa if pa in PAD_BUTTONS else PAD_ACTION_DEFAULTS[a]
+	_free_bar_pick()
 	var ps := str(cfg.get_value("pad", "style", pad_style))
 	pad_style = ps if ps in PAD_STYLES else "auto"
 	apply_bindings()
@@ -294,6 +297,13 @@ func apply_bindings() -> void:
 			InputMap.action_add_event("dash", _event(k))
 	for ev in _pad_events("dash"):
 		InputMap.action_add_event("dash", ev)
+	# Réserve de compétences : une commande de la manette seulement (à la souris, on clique la réserve).
+	if InputMap.has_action("bar_pick"):
+		InputMap.action_erase_events("bar_pick")
+	else:
+		InputMap.add_action("bar_pick")
+	for ev in _pad_events("bar_pick"):
+		InputMap.action_add_event("bar_pick", ev)
 	_apply_pad_ui()
 
 
@@ -839,6 +849,17 @@ func pad_name_of(code: int) -> String:
 	if names.has(code):
 		return tr(names[code])
 	return tr(PAD_NAMES_COMMON[code]) if PAD_NAMES_COMMON.has(code) else tr("Bouton %d") % code
+
+
+## La réserve de compétences (commande ajoutée au jalon 14.5) ne doit pas prendre un bouton déjà
+## donné à une autre commande dans d'anciens réglages : elle prend alors le premier bouton libre.
+func _free_bar_pick() -> void:
+	if pad_user(pad_actions["bar_pick"], "bar_pick") == "":
+		return
+	for code in PAD_BUTTONS:
+		if not code in PAD_RESERVED and pad_user(code, "bar_pick") == "" and not code in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			pad_actions["bar_pick"] = code
+			return
 
 
 ## Liaison de manette d'une commande : emplacement de la barre (« skill_main_1 »…) ou commande du jeu.
