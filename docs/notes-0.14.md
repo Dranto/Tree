@@ -37,6 +37,14 @@ change pas (Ronce seule, pas de New Game+). Builds Windows et Linux, avec Steam 
 - Sauvegarde v9 (cycle en cours) ; migration des sauvegardes v1 à v9 vérifiée.
 - Quelques erreurs « Invalid polygon data » évitées dans les effets de compétences.
 
+### Aussi dans ce build (premiers retours du testeur, jalon 14.5)
+- Sons d'attaque moins lassants (limites par son, notes qui suivent l'accord).
+- Héros visible derrière les boss (silhouette d'encre).
+- Volume et fenêtre agrandie, molette sur les panneaux, barres de siège qui ne se chevauchent plus.
+- Mots-clés colorés dans la fiche de greffe.
+
+Ces changements sont arrivés après le passage du robot et des bancs ci-dessous (vérifiés par la CI seulement).
+
 ## Points connus (à surveiller, pas des bugs)
 
 - **Équilibrage reporté à la fin** : au cycle 2, le héros gardé (niveau 40 et plus) écrase les monstres ;
