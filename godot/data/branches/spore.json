@@ -1404,6 +1404,298 @@
       }
     },
     {
+      "id": "heritage",
+      "name": "Héritage de l'Amanite-Mère",
+      "theme": "Ce que la Flétrissure avait donné à l'Amanite-Mère, repris à sa mort : son rond de sorcière, son chapeau qui s'abat (scripts/heritage.gd)",
+      "ring": 4.0,
+      "angle": 0.15,
+      "entry": [
+        "m1"
+      ],
+      "requires_flag": "spore_heritage",
+      "requires_text": "vaincs l'Amanite-Mère.",
+      "nodes": [
+        {
+          "id": "m1",
+          "type": "notable",
+          "name": "Spores de la Mère",
+          "at": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "stat": "poison",
+              "op": "inc",
+              "value": 0.2
+            },
+            {
+              "on": "hurt",
+              "do": "cloud",
+              "radius": 80,
+              "duration": 3,
+              "factor": 0.3,
+              "cooldown": 3,
+              "text": "Quand un coup te touche, ton chapeau lâche ses spores : un nuage autour de toi (30 % de tes dégâts par seconde, 3 s ; au plus toutes les 3 s)."
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "type": "attack",
+          "name": "Rond de sorcière",
+          "at": [
+            0.45,
+            0.7
+          ],
+          "links": [
+            "m1"
+          ],
+          "effects": [
+            {
+              "attack_mod": "rond_sorciere",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "type": "mastery",
+          "name": "Maîtrise de l'Amanite",
+          "at": [
+            0.45,
+            -0.7
+          ],
+          "links": [
+            "m1"
+          ],
+          "choices": [
+            {
+              "id": "amanite_sang",
+              "name": "Amanite sanglante",
+              "effects": [
+                {
+                  "attack_mod": "saignement",
+                  "value": 0.15
+                }
+              ]
+            },
+            {
+              "id": "amanite_seve",
+              "name": "Chapeau de sève",
+              "effects": [
+                {
+                  "attack_mod": "sangsue",
+                  "value": 0.02
+                }
+              ]
+            },
+            {
+              "id": "amanite_racine",
+              "name": "Mycélium qui retient",
+              "effects": [
+                {
+                  "attack_mod": "enracine",
+                  "value": 0.1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "type": "mutation",
+          "mutates": "eclosion",
+          "at": [
+            1.05,
+            1.05
+          ],
+          "links": [
+            "m2"
+          ],
+          "choices": [
+            {
+              "id": "eclosion_mere",
+              "name": "Éclosion de la Mère",
+              "effects": [
+                {
+                  "skill_mod": "eclosion",
+                  "param": "radius",
+                  "op": "more",
+                  "value": 1.3,
+                  "text": "Éclosion : rayon ×1,3."
+                },
+                {
+                  "skill_mod": "eclosion",
+                  "param": "burst",
+                  "op": "more",
+                  "value": 1.3,
+                  "text": "Éclosion : éclatement ×1,3."
+                }
+              ]
+            },
+            {
+              "id": "eclosion_pressee",
+              "name": "Éclosion pressée",
+              "effects": [
+                {
+                  "skill_mod": "eclosion",
+                  "param": "cooldown",
+                  "op": "more",
+                  "value": 0.75,
+                  "text": "Éclosion : recharge ×0,75."
+                },
+                {
+                  "skill_mod": "eclosion",
+                  "param": "damage",
+                  "op": "more",
+                  "value": 0.85,
+                  "text": "Éclosion : dégâts ×0,85."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "type": "notable",
+          "name": "Le chapeau se referme",
+          "at": [
+            1.05,
+            -1.05
+          ],
+          "links": [
+            "m3"
+          ],
+          "effects": [
+            {
+              "stat": "area_damage",
+              "op": "inc",
+              "value": 0.3,
+              "if": {
+                "state": "vie_basse"
+              }
+            },
+            {
+              "stat": "poison",
+              "op": "inc",
+              "value": 0.3,
+              "if": {
+                "state": "vie_basse"
+              }
+            }
+          ]
+        },
+        {
+          "id": "m6",
+          "type": "notable",
+          "name": "Mycélium qui court",
+          "at": [
+            1.3,
+            0
+          ],
+          "links": [
+            "m4",
+            "m5"
+          ],
+          "effects": [
+            {
+              "on": "kill",
+              "if": {
+                "state": "cible_empoisonnee"
+              },
+              "do": "spread_poison",
+              "radius": 110,
+              "duration": 3,
+              "cooldown": 0.3,
+              "text": "Un ennemi qui meurt empoisonné passe son poison à ses voisins (au plus trois fois par seconde)."
+            }
+          ]
+        },
+        {
+          "id": "m7",
+          "type": "keystone",
+          "key": "chapeau_abat",
+          "heritage": true,
+          "name": "Chapeau qui s'abat",
+          "at": [
+            2.0,
+            0
+          ],
+          "links": [
+            "m6"
+          ],
+          "desc": "Ton esquive retombe comme le chapeau de l'Amanite-Mère : une onde de choc et un nuage de spores là où tu te poses, mais elle se recharge deux fois moins vite. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {
+              "stat": "dash_cd",
+              "op": "more",
+              "value": 2.0
+            },
+            {
+              "on": "dash",
+              "do": "burst",
+              "radius": 130,
+              "factor": 2.0,
+              "branch": "spore",
+              "color": "#b98fd0",
+              "text": "Chaque esquive finit en onde de choc (200 % de tes dégâts autour de toi)."
+            },
+            {
+              "on": "dash",
+              "do": "cloud",
+              "radius": 110,
+              "duration": 2,
+              "factor": 0.5,
+              "text": "Chaque esquive laisse un nuage de spores (50 % de tes dégâts par seconde, 2 s)."
+            }
+          ]
+        },
+        {
+          "id": "m8",
+          "type": "notable",
+          "name": "Rond exalté",
+          "requires_flag": "spore_heritage_exalte",
+          "requires_text": "vaincs l'Amanite-Mère exaltée (New Game+).",
+          "at": [
+            2.6,
+            0
+          ],
+          "links": [
+            "m7"
+          ],
+          "effects": [
+            {
+              "stat": "poison",
+              "op": "more",
+              "value": 1.2
+            },
+            {
+              "on": "dash",
+              "do": "cloud",
+              "radius": 150,
+              "duration": 6,
+              "factor": 0.4,
+              "text": "Chaque esquive laisse aussi un grand rond de sorcière qui reste 6 s (40 % de tes dégâts par seconde)."
+            }
+          ]
+        }
+      ],
+      "complete": {
+        "name": "Héritage complet",
+        "effects": [
+          {
+            "on": "kill",
+            "do": "reduce_cooldown",
+            "target": "eclosion",
+            "value": 0.3,
+            "cooldown": 0.5,
+            "text": "Chaque ennemi vaincu réduit la recharge de l'Éclosion de 0,3 s (au plus deux fois par seconde)."
+          }
+        ]
+      }
+    },
+    {
       "id": "coeur",
       "name": "Cœur de moisissure",
       "theme": "Après l'Amanite-Mère",
@@ -1452,8 +1744,8 @@
         },
         {
           "id": "h3",
-          "type": "withered",
-          "name": "Héritage de l'Amanite-Mère",
+          "type": "notable",
+          "name": "Amanite séculaire",
           "at": [0.5, 0.45],
           "links": ["h1"],
           "effects": [
@@ -1474,9 +1766,7 @@
               "value": 0.2,
               "text": "Chaque ennemi vaincu réduit la recharge du Nuage de spores de 0,2 s."
             }
-          ],
-          "requires_flag": "spore_boss_vaincu",
-          "requires_text": "Couvert de cendre tant que l'Amanite-Mère n'est pas vaincue."
+          ]
         },
         {
           "id": "h4n",

@@ -165,8 +165,9 @@ func _run() -> void:
 
 func _node_at_ring(ring: int, branch := 0) -> int:
 	for n in game.tree.nodes:
-		# Hors des frontières hybrides : le test suit une branche seule.
-		if n["ring"] == ring and n["branch"] == branch and n["border"] < 0:
+		# Hors des frontières hybrides : le test suit une branche seule ; hors des grappes d'héritage,
+		# fermées tant que leur boss n'est pas vaincu.
+		if n["ring"] == ring and n["branch"] == branch and n["border"] < 0 and n["requires_flag"] == "":
 			return n["id"]
 	return -1
 

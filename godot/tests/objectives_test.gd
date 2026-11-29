@@ -100,7 +100,8 @@ func _run() -> void:
 	check(not obj.is_done("noeud_cle"), "pas de nœud clé au départ")
 	var key_id := -1
 	for n in game.tree.nodes:
-		if n["branch"] == 0 and n["type"] == "keystone":
+		# Hors des grappes d'héritage, fermées tant que le boss n'est pas vaincu (scripts/heritage.gd).
+		if n["branch"] == 0 and n["type"] == "keystone" and n["requires_flag"] == "":
 			key_id = n["id"]
 			break
 	var planner = main.tree_ui.panels.planner

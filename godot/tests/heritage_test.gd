@@ -42,6 +42,7 @@ func _run() -> void:
 	_test_flags()
 	_test_save()
 	_test_attack()
+	_test_all_guardians()
 	print("RÉSULTAT %s" % ("tout est bon" if failures == 0 else "%d échec(s)" % failures))
 	quit(1 if failures > 0 else 0)
 
@@ -156,3 +157,34 @@ func _test_attack() -> void:
 	var st: Dictionary = AttackScript.resolve([], [{"attack_mod": "fouet_mere", "value": 4}, {"attack_mod": "fouet_mere", "value": 2}])
 	check(is_equal_approx(AttackScript.mod(st, "fouet_mere"), 2.0), "« une sur N » : le plus fréquent l'emporte (une sur 2)")
 	check(AttackScript.mod_text("fouet_mere", 4.0, 0.0).contains("4"), "texte : une attaque sur 4")
+
+
+## Lot 2 : une grappe d'héritage par gardien de région, chacune avec son geste (modificateur
+## « une sur N »), son nœud clé d'héritage et son nœud exalté.
+func _test_all_guardians() -> void:
+	print("Grappes des six gardiens")
+	var Arme = load("res://scripts/creature_art/heros/arme.gd")
+	for r in Regions.ids():
+		var cl: Array = []
+		for n in game.tree.nodes:
+			if str(n["uid"]).begins_with("c:%s:heritage:" % r) or (n.get("heritage", false) and n["requires_flag"] == Heritage.flag(r)):
+				cl.append(n)
+		var keys := 0
+		var exalted := 0
+		var gesture := ""
+		for n in cl:
+			if n["type"] == "keystone" and n["heritage"]:
+				keys += 1
+			if n["requires_flag"] == Heritage.exalted_flag(r):
+				exalted += 1
+			if n["type"] == "attack":
+				for e in n["effects"]:
+					gesture = str(e.get("attack_mod", ""))
+		check(cl.size() == 8 and keys == 1 and exalted == 1, "%s : 8 nœuds, un nœud clé d'héritage, un nœud exalté (%d, %d, %d)" % [r, cl.size(), keys, exalted])
+		check(gesture != "" and AttackScript.mods().has(gesture) and gesture in Arme.ORNEMENTS, "%s : geste du gardien « %s » (modificateur et ornement)" % [r, gesture])
+		var ring := 99.0
+		for n in cl:
+			ring = minf(ring, n["pos"].length() / 110.0)
+		check(ring <= 4.5, "%s : grappe près du tronc (anneau %.1f)" % [r, ring])
+	for g in AttackScript.GESTURES:
+		check(AttackScript.mods().has(g) and str(AttackScript.mods()[g].get("stack", "")) == "min", "geste « %s » : une attaque sur N" % g)
