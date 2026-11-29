@@ -14,16 +14,24 @@ KV = re.compile(r"(\w+)=(\S+)")
 
 
 def parse(path):
-    seg, boss, lvl = [], [], []
+    """Lit un journal. Les rapports « PARTIEL » (un par région finie) se répètent et se complètent :
+    on garde la dernière version de chaque ligne, ce qui permet de lire un passage coupé en route."""
+    seg, boss, lvl = {}, {}, {}
     name = path.split("/")[-1]
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
+            line = line.removeprefix("PARTIEL ")
             if not line.startswith("MESURE"):
                 continue
             kind = line.split()[0]
             d = {k: v for k, v in KV.findall(line)}
-            (boss if kind == "MESUREBOSS" else lvl if kind == "MESURENIVEAU" else seg).append(d)
-    return name, seg, boss, lvl
+            if kind == "MESUREBOSS":
+                boss[(d["region"], d["debut"])] = d
+            elif kind == "MESURENIVEAU":
+                lvl[d["t"]] = d
+            else:
+                seg[d["region"]] = d
+    return name, list(seg.values()), list(boss.values()), list(lvl.values())
 
 
 def num(d, k):
