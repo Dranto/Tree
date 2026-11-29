@@ -8,6 +8,7 @@
 ## - « competence » : au premier groupe de Flétris, avec une compétence en main ; s'efface au premier lancer.
 ## - « arbre » : un point à placer et l'Arbre jamais ouvert ; la touche pulse sous le coin, jusqu'à l'ouverture.
 ## - « stats » : au niveau 3, la touche des statistiques (à maintenir) sous le coin ; s'efface dès qu'on la tient.
+## Les deux étapes du coin attendent la fin d'un combat de boss, où le coin est masqué.
 ## La sève (l'expérience) s'apprend sans glyphe, par l'anneau du niveau (hud_widgets.Corner, jalon 14.5) :
 ## gouttes qui y filent, perte qui le vide, drapeaux « tuto_seve » et « tuto_seve_perte ».
 ## Chaque étape réussie pose « tuto_<étape> » dans Game.flags (sauvegarde) : elle ne revient jamais.
@@ -86,7 +87,7 @@ func _process(delta: float) -> void:
 		if step == "" or done(step):
 			step = _pick(p)
 			shown = 0.0
-	var show := step != "" and Settings.show_hints and _can_show()
+	var show := step != "" and Settings.show_hints and _can_show() and not _corner_hidden(step)
 	if show:
 		shown += delta
 		if step != "arbre" and shown > MAX_SHOW:
@@ -137,6 +138,16 @@ func _can_show() -> bool:
 	if hud != null and hud.death_screen != null and hud.death_screen.is_showing():
 		return false
 	return true
+
+
+## « arbre » et « stats » se dessinent sous le coin (niveau, points, touche de l'Arbre). Pendant un
+## combat de boss le coin est masqué (hud.gd) : la touche flotterait seule, on attend la fin du combat.
+## L'étape reste choisie et son temps d'affichage ne court pas.
+func _corner_hidden(id: String) -> bool:
+	if id != "arbre" and id != "stats":
+		return false
+	var hud = main.get("hud")
+	return hud != null and hud.in_boss_fight()
 
 
 ## Ce qu'il faut dessiner pour une étape : [« keys », [touches…]] ou [« mouse », bouton] où bouton vaut
