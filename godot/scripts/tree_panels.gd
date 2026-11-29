@@ -436,9 +436,14 @@ func _preview_for(id: int) -> Dictionary:
 	return _preview
 
 
-## Lignes [texte, taille, couleur] ajoutées à l'infobulle d'un nœud : différences de statistiques
-## (avant → après), coût du chemin et ce que fait le clic.
-func tooltip_lines(n: Dictionary, st: String) -> Array:
+## Vrai si l'infobulle détaillée du nœud montrerait des différences de statistiques (avant → après).
+func has_changes(n: Dictionary, st: String) -> bool:
+	return st != "owned" and not _preview_for(n["id"])["changes"].is_empty()
+
+
+## Lignes [texte, taille, couleur, coloré ?] ajoutées à l'infobulle d'un nœud : différences de
+## statistiques (avant → après, au détail seulement : full), coût du chemin et ce que fait le clic.
+func tooltip_lines(n: Dictionary, st: String, full := true) -> Array:
 	var lines: Array = []
 	var id: int = n["id"]
 	if st == "owned":
@@ -452,7 +457,7 @@ func tooltip_lines(n: Dictionary, st: String) -> Array:
 	var p := _preview_for(id)
 	var count: int = p["path"].size()
 	var planned: bool = planner.plan_has(id)
-	if not p["changes"].is_empty():
+	if full and not p["changes"].is_empty():
 		var title := Loc.t("Après ce nœud :")
 		if planned:
 			title = Loc.t("Après tout le plan (%d nœuds) :") % planner.plan_cost()
@@ -462,7 +467,7 @@ func tooltip_lines(n: Dictionary, st: String) -> Array:
 			title = Loc.t("Après ce chemin (%d nœuds) :") % count
 		lines.append([title, 15, DIM])
 		for c in p["changes"]:
-			lines.append(["   " + c["text"], 14, PLAN])
+			lines.append(["   " + c["text"], 14, PLAN, true])
 	if planned:
 		lines.append([Loc.t("Dans le plan  ·  clic pour l'en retirer"), 15, PLAN])
 	elif plan_mode:

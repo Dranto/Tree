@@ -594,8 +594,20 @@ func _draw_breach() -> void:
 		var f := fposmod(t * 0.45 + i * 0.17, 1.0)
 		var x := (i - 2.5) * DESCENT_RADIUS * 0.22 + 5.0 * sin(t * 1.3 + i)
 		draw_circle(c + Vector2(x, -f * 60.0), 2.5 * (1.0 - f) + 1.0, Color(Art.ec("seve" if won else "cendre", "clair"), 0.8 * (1.0 - f)))
-	# Descente : une colonne de lueur monte de la fente, de plus en plus haute et vive.
 	var dk := descent_k()
+	# Brèche ouverte (jalon 14.5) : un filet de cendre claire monte haut de la fente, qu'on voit de
+	# loin au pied de la graine ; c'est là qu'on descend, pas au sanctuaire.
+	if state == "ouverte" and dk < 0.0:
+		var ash := Art.ec("cendre", "clair")
+		for j in 3:
+			var w := DESCENT_RADIUS * (0.7 - 0.18 * j)
+			var hgt := 260.0 * (1.0 - 0.2 * j)
+			draw_rect(Rect2(c.x - w * 0.5, c.y - hgt, w, hgt), Color(ash, 0.06 + 0.05 * pulse), true)
+		for i in 10:
+			var f := fposmod(t * 0.32 + i * 0.1, 1.0)
+			var x := 7.0 * sin(t * 1.1 + i * 2.1) * (0.4 + f)
+			draw_circle(c + Vector2(x, 4.0 - f * 300.0), 3.0 * (1.0 - f) + 1.2, Color(ash, 0.85 * sin(PI * f)))
+	# Descente : une colonne de lueur monte de la fente, de plus en plus haute et vive.
 	if dk >= 0.0 and dk < 0.5:
 		var k := dk / 0.5
 		for j in 5:
@@ -620,7 +632,7 @@ func _draw_breach() -> void:
 	# L'anneau d'interaction : il se remplit pendant que le joueur s'y tient.
 	if state == "ouverte" and dk < 0.0:
 		var col := Art.c("interactif")
-		draw_arc(c, DESCENT_RADIUS + 10.0, 0.0, TAU, 40, Color(col, 0.25 + 0.2 * pulse), Art.TRAIT_FIN, true)
+		draw_arc(c, DESCENT_RADIUS + 10.0, 0.0, TAU, 40, Color(col, 0.4 + 0.25 * pulse), Art.TRAIT_FIN, true)
 		if hold > 0.0 and not holds(main.player.position):
 			draw_arc(c, DESCENT_RADIUS + 10.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(hold / DESCENT_HOLD, 0.0, 1.0), 40, col, Art.TRAIT, true)
 
