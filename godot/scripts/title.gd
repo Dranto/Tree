@@ -104,9 +104,9 @@ func _ready() -> void:
 	if menutest:
 		_menutest()
 	# Banc du lancement d'une partie (« -- --mesure-lancement », launch_bench.gd) : il survit au titre.
-	if LaunchBench.wanted() != "" and get_tree().root.get_node_or_null("LaunchBench") == null:
+	if LaunchBench.wanted() != "" and get_tree().root.get_node_or_null("LaunchBench") == null:  # i18n: non
 		var bench := LaunchBench.new()
-		bench.name = "LaunchBench"
+		bench.name = "LaunchBench"  # i18n: non
 		get_tree().root.add_child.call_deferred(bench)
 
 
