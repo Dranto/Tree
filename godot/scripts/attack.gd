@@ -268,11 +268,15 @@ static func fire(player, target = null, st := {}) -> Dictionary:
 		"target": target,
 		"empowered": _every(st, "renforcee", n),
 		"ring": _every(st, "volee", n),
+		"lash": _every(st, "fouet_mere", n),
 	}
 	if echo:
 		shot["echo"] = str(st["form"])
 	var f := form_def(st)
 	_emit(player, st, shot)
+	# Fouet de la Mère (héritage de la Mère-Ronce) : une attaque sur N, quelle que soit la forme.
+	if shot["lash"] and not echo:
+		mother_lash(player, st, shot["dir"])
 	# Rafale (échardes) : les tirs suivants partent avec un court décalage.
 	var burst := int(f.get("burst", 1))
 	for i in range(1, burst):
@@ -594,6 +598,31 @@ static func _strike(player, st: Dictionary, shot: Dictionary) -> void:
 			first = tg
 		var axis: Vector2 = first.position - player.position
 		first_hit(main, on_hit, first, dmg, first.position, axis.normalized() if axis.length() > 1.0 else dir, "melee", str(f.get("branch", "")), touched)
+
+
+## Fouet de la Mère (« fouet_mere », héritage de la Mère-Ronce) : un long fouet de ronce balaie un
+## secteur devant le joueur, bien au-delà de la portée de sa forme, et fait saigner ce qu'il touche.
+static func mother_lash(player, st: Dictionary, dir: Vector2) -> int:
+	var main = player.main
+	var d: Dictionary = mods().get("fouet_mere", {})
+	var s := _stats()
+	var r := maxf(reach(st) * float(d.get("reach", 2.0)), float(d.get("min_reach", 240.0))) * float(s.get("area", 1.0))
+	var arc := float(d.get("arc", 1.7))
+	var dmg := hit_damage(player, st) * float(d.get("factor", 0.9))
+	_sfx("fouet")
+	_afx(main, "fouet", {"pos": player.position, "dir": dir, "r": r, "arc": arc, "follow": player, "empowered": true, "flip": false})
+	var bleed := float(d.get("bleed", 0.3))
+	var dur := float(d.get("duration", 4.0)) * float(s.get("bleed_duration", 1.0))
+	var struck := 0
+	for e in main.enemies_near(player.position, r):
+		var v: Vector2 = e.position - player.position
+		if v.length() > 1.0 and absf(dir.angle_to(v)) > arc / 2.0 + e.radius / maxf(v.length(), 1.0):
+			continue
+		struck += 1
+		hit(main, e, dmg, "ronce", {"form": "fouet"})
+		if not e.dead:
+			e.apply_status("saignement", dmg * bleed, dur)
+	return struck
 
 
 ## Le souffle emporte les plumes de cendre prises dans son cône (le vent contre le vent).

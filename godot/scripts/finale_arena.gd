@@ -508,6 +508,7 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	Heritage.on_finale_defeated(Game.flags)
 	# Souffle (assist.gd) : la victoire efface l'aide de ce combat et la passe difficile.
 	Assist.note_boss_victory(self)
 	Assist.clear_struggle()

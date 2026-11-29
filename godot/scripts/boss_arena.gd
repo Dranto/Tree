@@ -370,6 +370,9 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	# Héritage du gardien (scripts/heritage.gd) : sa grappe de l'arbre s'ouvre, et son nœud exalté
+	# quand le combat avait sa phase exaltée (cycle 2 et après).
+	Heritage.on_boss_defeated(Game.flags, region, Cycles.exalted())
 	# Souffle (assist.gd) : la victoire efface l'aide de ce combat et la passe difficile.
 	Assist.note_boss_victory(self)
 	Assist.clear_struggle()

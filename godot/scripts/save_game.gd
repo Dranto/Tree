@@ -169,6 +169,8 @@ func apply(data: Dictionary, main) -> void:
 	Game.flags = flags.duplicate(true) if flags is Dictionary else {}
 	Game.cycle = maxi(1, int(g.get("cycle", 1)))
 	Game.crown_kept = maxi(0, int(g.get("crown_kept", 0)))
+	# Héritages des gardiens déjà vaincus (partie d'avant les héritages) : le format ne change pas.
+	Heritage.sync(Game.flags, Game.cycle, Regions.ids())
 	var t: Dictionary = data.get("tree", {})
 	var uids = t.get("allocated", [])
 	var refunded := Game.restore_allocation(uids if uids is Array else [])

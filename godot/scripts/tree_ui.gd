@@ -200,6 +200,10 @@ var _wilts := {}
 var _wilt_to := {}
 var _glints := {}
 var _contours := {}
+## Héritage d'un gardien tout juste ouvert (scripts/heritage.gd) : la cendre tombe de ses nœuds la
+## première fois qu'on ouvre l'arbre après la victoire (identifiant → temps écoulé, négatif tant qu'il attend).
+var _ash_falls := {}
+const ASH_FALL_TIME := 2.2
 var _wave := -1.0
 var _flash_k := 0.0
 var _flash_col := Color.WHITE
@@ -469,6 +473,7 @@ func toggle() -> void:
 		_world.modulate.a = 1.0
 		_blooms.clear()
 		_clear_effects()
+		_start_ash_falls()
 		_invalidate()
 		_view_changed(true)
 		_redraw_all()
@@ -873,9 +878,33 @@ func _refresh_states() -> void:
 	_track_changes()
 
 
-## Vrai si le nœud est un nœud flétri encore couvert de cendre.
+## Vrai si le nœud est encore couvert de cendre : nœud flétri, ou nœud d'une grappe d'héritage
+## (scripts/heritage.gd) dont le gardien n'est pas vaincu.
 func _ashen(n: Dictionary) -> bool:
-	return n["type"] == "withered" and not Game.flags.get(n["requires_flag"], false)
+	return n["requires_flag"] != "" and not Game.flags.get(n["requires_flag"], false)
+
+
+## Ouverture de l'arbre : les héritages ouverts depuis la dernière visite perdent leur cendre, les
+## nœuds les plus proches de la graine d'abord. Le drapeau « <drapeau>_vu » retient qu'on l'a vu.
+func _start_ash_falls() -> void:
+	var tree = Game.tree
+	var fresh: Array = []
+	var seen := {}
+	for n in tree.nodes:
+		var fl: String = n["requires_flag"]
+		if fl == "" or not Heritage.is_heritage_flag(fl) or not Game.flags.get(fl, false):
+			continue
+		if Game.flags.get(fl + Heritage.SEEN_SUFFIX, false):
+			continue
+		seen[fl] = true
+		fresh.append(n["id"])
+	for fl in seen:
+		Game.flags[fl + Heritage.SEEN_SUFFIX] = true
+	if fresh.is_empty() or Settings.reduce_effects:
+		return
+	fresh.sort_custom(func(a, b): return tree.nodes[a]["pos"].length() < tree.nodes[b]["pos"].length())
+	for i in fresh.size():
+		_ash_falls[fresh[i]] = -0.6 - 0.18 * i
 
 
 # --- Clics et fenêtre de choix ---
@@ -1263,6 +1292,10 @@ func draw_node(c: CanvasItem, n: Dictionary, p: Vector2, r: float, st: String, w
 		crown.append(crown[0])
 		c.draw_polyline(crown, Color(col, 0.55 if st != "locked" else 0.22), maxf(1.5, w))
 	var ic := Color(UiTheme.PAPER, 0.9) if st == "owned" else Color(col.r, col.g, col.b, 0.9 if st == "available" else 0.55)
+	if ashen and kind != "withered":
+		# Nœud d'une grappe d'héritage encore fermée : sa forme se devine sous la cendre, sans icône.
+		_draw_ash(c, n, p, r, w)
+		return
 	match kind:
 		"notable", "keystone", "skill", "attack":
 			if level == LOD_CLOSE:
@@ -1834,7 +1867,7 @@ func _bloom_dur(id: int) -> float:
 
 ## Vrai s'il reste une animation à jouer (les tests attendent qu'elle finisse).
 func effects_active() -> bool:
-	return not (_blooms.is_empty() and _wilts.is_empty() and _glints.is_empty() and _contours.is_empty()) or _wave >= 0.0 or _flash_k > 0.0 or _diff_queued
+	return not (_blooms.is_empty() and _wilts.is_empty() and _glints.is_empty() and _contours.is_empty() and _ash_falls.is_empty()) or _wave >= 0.0 or _flash_k > 0.0 or _diff_queued
 
 
 func _clear_effects() -> void:
@@ -1843,6 +1876,7 @@ func _clear_effects() -> void:
 	_wilt_to.clear()
 	_glints.clear()
 	_contours.clear()
+	_ash_falls.clear()
 	_wave = -1.0
 	_flash_k = 0.0
 	_flash_times.clear()
@@ -1882,6 +1916,10 @@ func _step_effects(delta: float) -> void:
 		_contours[id] += delta
 		if _contours[id] >= 0.6:
 			_contours.erase(id)
+	for id in _ash_falls.keys():
+		_ash_falls[id] += delta
+		if _ash_falls[id] >= ASH_FALL_TIME:
+			_ash_falls.erase(id)
 	if _wave >= 0.0:
 		_wave += delta
 		if _wave >= float(_cfg("recompose").get("time", 1.2)) + 0.4:
@@ -2005,6 +2043,11 @@ func _draw_effects(c: CanvasItem, view: Rect2) -> void:
 		var n: Dictionary = tree.nodes[id]
 		if view.has_point(n["pos"]):
 			TreeArt.contour(c, n["pos"], _radius(n, zoom), tree.node_color(n), _contours[id] / 0.6, w)
+	for id in _ash_falls:
+		var e: float = _ash_falls[id]
+		var n: Dictionary = tree.nodes[id]
+		if view.has_point(n["pos"]):
+			TreeArt.ash_fall(c, n["pos"], _radius(n, zoom), maxf(e, 0.0) / ASH_FALL_TIME, id, w, reduced)
 	if _wave >= 0.0:
 		var span := float(_cfg("recompose").get("time", 1.2))
 		var k := minf(_wave / span, 1.0)

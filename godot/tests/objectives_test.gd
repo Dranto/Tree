@@ -5,6 +5,8 @@
 ## Ne lit ni n'écrit la sauvegarde par défaut.
 extends SceneTree
 
+const Regions = preload("res://scripts/regions.gd")
+
 var failures := 0
 var main
 var done_log: Array = []
@@ -206,6 +208,9 @@ func _run() -> void:
 
 	print("Sauvegarde")
 	var data: Dictionary = root.get_node("SaveGame").capture(main)
+	# Les héritages des boss vaincus (scripts/heritage.gd) sont retrouvés au chargement : on les pose d'abord.
+	Heritage.sync(game.flags, game.cycle, Regions.ids())
+	data = root.get_node("SaveGame").capture(main)
 	var flags_before: Dictionary = game.flags.duplicate(true)
 	game.reset()
 	check(not obj.is_done("boss"), "une nouvelle partie remet les objectifs à zéro")

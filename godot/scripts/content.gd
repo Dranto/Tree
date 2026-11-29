@@ -464,8 +464,15 @@ static func _check_clusters(list, where: String, seen_keys: Dictionary, errors: 
 		var links := {}
 		for nid in ids:
 			links[nid] = []
+		# Grappe verrouillée tout entière (héritage d'un gardien, scripts/heritage.gd).
+		var cluster_flag := str(c.get("requires_flag", ""))
+		if c.has("requires_flag") and cluster_flag == "":
+			errors.append(cw + " : « requires_flag » ne peut pas être vide")
 		for nid in ids:
 			var cn: Dictionary = ids[nid]
+			if cluster_flag != "" and str(cn.get("requires_flag", "")) == "":
+				cn = cn.duplicate()
+				cn["requires_flag"] = cluster_flag
 			_check_cluster_node(cn, "%s, nœud « %s »" % [cw, nid], seen_keys, where, errors)
 			if cn.has("links") and not cn["links"] is Array:
 				errors.append("%s, nœud « %s » : « links » doit être une liste" % [cw, nid])
@@ -558,6 +565,10 @@ static func _check_cluster_node(cn: Dictionary, where: String, seen_keys: Dictio
 						changes = true
 			if not changes:
 				errors.append(where + " : un nœud d'attaque demande au moins un effet « attack_form » ou « attack_mod »")
+	if cn.get("heritage", false) and kind != "keystone":
+		errors.append(where + " : « heritage » ne vaut que pour un nœud clé (nœud clé d'héritage d'un gardien)")
+	if cn.get("heritage", false) and str(cn.get("requires_flag", "")) == "":
+		errors.append(where + " : un nœud clé d'héritage doit être verrouillé par son gardien (« requires_flag », sur lui ou sur sa grappe)")
 	if kind != "mutation" and kind != "mastery" and cn.has("choices"):
 		errors.append(where + " : « choices » n'existe que pour les types mutation et mastery")
 	if cn.has("excludes") and not cn["excludes"] is Array:

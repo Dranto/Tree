@@ -363,6 +363,17 @@
       "text": "Chaque coup de l'attaque te couvre d'écorce : {p} % des dégâts en bouclier (au plus 15 % de ta vie maximale).",
       "stack": "sum",
       "cap": 0.15
+    },
+    "fouet_mere": {
+      "name": "Fouet de la Mère",
+      "text": "Une attaque sur {n} appelle le fouet de la Mère-Ronce : il balaie loin devant toi (90 % des dégâts) et fait saigner.",
+      "stack": "min",
+      "factor": 0.9,
+      "reach": 2.0,
+      "min_reach": 240,
+      "arc": 1.7,
+      "bleed": 0.3,
+      "duration": 4
     }
   }
 }

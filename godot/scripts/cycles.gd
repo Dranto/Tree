@@ -132,6 +132,8 @@ static func kept_flags(flags: Dictionary) -> Dictionary:
 		var keep := KEEP_FLAGS.has(key)
 		for p in KEEP_PREFIXES:
 			keep = keep or key.begins_with(p)
+		# Les héritages des gardiens restent ouverts (scripts/heritage.gd).
+		keep = keep or Heritage.is_heritage_flag(key)
 		if keep:
 			out[k] = flags[k]
 	return out
