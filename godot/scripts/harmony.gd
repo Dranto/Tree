@@ -138,14 +138,33 @@ static func region(id: String) -> Dictionary:
 	return h
 
 
-## Gamme d'un morceau de boss fait à la main (regions › <id> › hand_track), {} s'il n'en déclare pas.
+## Notes « sûres » d'un morceau de boss fait à la main, en demi-tons depuis sa tonique : la tonique et la
+## quinte (la dominante), qui sonnent dans presque chaque mesure des morceaux d'Antoine (mesuré le 29/11 :
+## la et mi pour la Mère-Ronce et l'Amanite-Mère, mi et si pour le Harfang, sol et ré pour le Saule). Un morceau
+## peut en déclarer d'autres (hand_track › « accord »). Pendant le combat, les bruitages à notes tombent dessus,
+## et une rafale passe de l'une à l'autre (shifts_in_key) : des notes du morceau, jamais une dissonance.
+const HAND_CHORD := [0, 7]
+## Sur un morceau de boss, best_shift tire plus fort vers ces notes (le prix des notes compte HAND_PULL fois) :
+## un son va jusqu'à cinq demi-tons plus loin pour tomber sur la tonique ou la quinte plutôt que sur une autre
+## note de la gamme.
+const HAND_PULL := 3.0
+
+## Gamme d'un morceau de boss fait à la main (regions › <id> › hand_track), {} s'il n'en déclare pas. Son
+## « accord » unique (HAND_CHORD, ou hand_track › accord) tient lieu de suite d'accords.
 static func hand_track(id: String) -> Dictionary:
 	var ht = RegionAudio.of(id).get("hand_track", {})
 	if not ht is Dictionary or not str(ht.get("tonique", "")) in NAMES:
 		return {}
 	var tonic: int = NAMES.find(str(ht["tonique"]))
 	var mode := str(ht.get("mode", "eolien"))
-	return {"tonic": tonic, "mode": mode, "scale": scale_of(tonic, mode), "chords": []}
+	var scale := scale_of(tonic, mode)
+	var chord: Array = []
+	for d in ht.get("accord", HAND_CHORD):
+		var pc := posmod(tonic + int(d), 12)
+		# Une note d'accord hors de la gamme (quinte diminuée du locrien…) n'est pas gardée.
+		if pc in scale and not pc in chord:
+			chord.append(pc)
+	return {"tonic": tonic, "mode": mode, "scale": scale, "chords": [chord], "pull": HAND_PULL}
 
 
 ## Ce qui sonne à un instant : la gamme et l'accord (vide : la gamme seule).
@@ -154,7 +173,7 @@ static func context(h: Dictionary, clock := 0.0) -> Dictionary:
 	var chord: Array = []
 	if not chords.is_empty():
 		chord = chords[int(floorf(clock / MusicSynth.CHORD_TIME)) % chords.size()]
-	return {"scale": h.get("scale", MODES["eolien"]), "chord": chord}
+	return {"scale": h.get("scale", MODES["eolien"]), "chord": chord, "pull": float(h.get("pull", 1.0))}
 
 
 static func clear_cache() -> void:
@@ -213,9 +232,10 @@ static func best_shift(notes: Array, ctx: Dictionary, wanted := 0.0) -> int:
 	var base := int(roundf(wanted))
 	var best := base
 	var best_cost := INF
+	var pull := float(ctx.get("pull", 1.0))
 	for s in range(base + SHIFT_RANGE[0], base + SHIFT_RANGE[1] + 1):
 		# D'abord le moins de notes fausses (hors de la gamme et de l'accord), puis le prix.
-		var c := 100.0 * _wrong(notes, s, ctx) + cost(notes, s, ctx) + SHIFT_COST * absf(float(s) - wanted)
+		var c := 100.0 * _wrong(notes, s, ctx) + pull * cost(notes, s, ctx) + SHIFT_COST * absf(float(s) - wanted)
 		if c < best_cost - 0.0001:
 			best_cost = c
 			best = s

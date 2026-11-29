@@ -13,6 +13,12 @@
 ## - un son à notes répété en rafale passe d'une note de l'accord à l'autre (Harmony.shifts_in_key), toujours
 ##   dans la gamme de la zone ; seul, il garde sa note.
 ## Les signaux (« annonce », sons des boss, sons qui baissent la musique) et l'interface n'ont que la première limite.
+##
+## Pendant un combat de boss (boss_region, posé par main.gd à chaque pas) : les bruitages baissent de BOSS_DB
+## (sauf les sons du boss lui-même : réveil, phase, mort), pour laisser la musique devant ; ils prennent la
+## version du boss quand elle existe (« <son>@boss_<région> », aux instruments de son morceau, synth.gd) ; et ils
+## s'accordent sur la gamme du morceau du boss, sur sa tonique et sa quinte (Harmony.hand_track), même avant
+## que le morceau ne domine le mélange.
 ## Usage : Sfx.play("impact", position_du_monde). Sans position, le son est joué à plein volume.
 extends Node
 
@@ -50,6 +56,9 @@ const DENSITY_WINDOW_MSEC := 1000
 const STREAK_MSEC := 900
 ## Sons exclus des limites de lassitude (signaux, interface) : seule la fenêtre WINDOW_MSEC les touche.
 const CALM_EXEMPT := ["annonce", "clic", "survol"]
+## Baisse (dB) des bruitages pendant un combat de boss (demande d'Antoine, 29/11 : « un peu diminués pendant
+## tous les boss »). Les sons du boss (*_boss_*) n'en sont pas touchés.
+const BOSS_DB := -3.0
 ## Au-delà de cette distance au joueur (en pixels du monde), un son localisé n'est pas joué.
 const HEARING := 1500.0
 
@@ -57,6 +66,11 @@ const HEARING := 1500.0
 var enabled := true
 ## Le joueur : sert à atténuer les sons selon la distance.
 var listener: Node2D
+## Région du boss combattu en ce moment ("" : aucun combat de boss), posée par main.gd à chaque pas.
+var boss_region := ""
+## Faux : l'ancien comportement en combat de boss (même volume, sons communs, gamme du morceau sans tonique
+## ni quinte préférées) ; « -- --sfx-boss=0 » (écoute avant/après, tools/bruitages-boss.sh).
+var boss_mix := true
 var streams: Dictionary = {}
 var players: Array = []
 var recent: Dictionary = {}
@@ -98,6 +112,8 @@ func _ready() -> void:
 			_log = FileAccess.open(a.trim_prefix("--sfx-log="), FileAccess.WRITE)
 		elif a == "--sfx-calm=0":
 			calm = false
+		elif a == "--sfx-boss=0":
+			boss_mix = false
 	if _log != null:
 		_log.store_line("ms;son;etat;hauteur;gain_db;variante;duree_ms") # i18n: non (journal de mesure)
 		rng.seed = 1
@@ -179,6 +195,10 @@ func has_sound(name: String) -> bool:
 ## Nom du son à jouer : sa version régionale « <nom>@<région> » s'il en a une (synth.gd), pour la région
 ## de la position (ou, sans position, la région où joue la musique), sinon le son commun.
 func regional(name: String, pos := Vector2.INF) -> String:
+	if boss_region != "" and boss_mix:
+		var mine := name + "@boss_" + boss_region
+		if streams.has(mine):
+			return mine
 	var reg := Regions.region_at(pos) if pos != Vector2.INF else _music_region()
 	var key := name + "@" + reg
 	return key if reg != "" and streams.has(key) else name
@@ -221,6 +241,7 @@ func play(name: String, pos := Vector2.INF, pitch := 1.0, group := "") -> void:
 			_note(name, "loin")
 			return
 		gain = -14.0 * d / HEARING
+	gain += boss_db(name)
 	var tame := calm and is_tamed(name)
 	var live: Array = (voices.get(name, []) as Array).filter(func(t): return t > now)
 	voices[name] = live
@@ -268,6 +289,13 @@ func play(name: String, pos := Vector2.INF, pitch := 1.0, group := "") -> void:
 func _note(name: String, why: String) -> void:
 	if _log != null:
 		_log.store_line("%d;%s;%s;;;;" % [roundi(clock_msec), name, why])
+
+
+## Baisse (dB) d'un son pendant un combat de boss : BOSS_DB, sauf pour les sons du boss lui-même.
+func boss_db(name: String) -> float:
+	if boss_region == "" or not boss_mix or "_boss_" in name.get_slice("@", 0):
+		return 0.0
+	return BOSS_DB
 
 
 ## Vrai si les limites de lassitude s'appliquent à ce son (pas un signal, pas l'interface).
@@ -344,8 +372,17 @@ func pitch_of(name: String, variant := 0, pitch := 1.0, now := -1.0) -> float:
 	return pitch * rng.randf_range(0.97, 1.03) if pitch != 1.0 else rng.randf_range(0.94, 1.06)
 
 
-## Ce qui sonne : celui de la musique, ou à défaut la gamme du monde (Ronce).
+## Ce qui sonne : pendant un combat de boss qui a son morceau, la gamme de ce morceau sur sa tonique et sa
+## quinte ; sinon ce que dit la musique, ou à défaut la gamme du monde (Ronce).
 func harmony() -> Dictionary:
+	if boss_region != "":
+		var h := Harmony.hand_track(boss_region)
+		if not h.is_empty():
+			var ctx := Harmony.context(h)
+			if not boss_mix:
+				ctx["chord"] = []
+				ctx["pull"] = 1.0
+			return ctx
 	var music = get_node_or_null("/root/Music")
 	if music != null and music.has_method("harmony"):
 		return music.harmony()

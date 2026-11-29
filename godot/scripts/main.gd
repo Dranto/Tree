@@ -545,6 +545,7 @@ func _pause_on_focus_loss() -> bool:
 ## Quitter la scène (« Retour au titre » ou « Quitter » du menu pause) sauvegarde la partie.
 func _exit_tree() -> void:
 	Sfx.listener = null
+	Sfx.boss_region = ""
 	_set_direct_to_screen(false)
 	save_game()
 
@@ -611,6 +612,9 @@ func _physics_process(delta: float) -> void:
 			var near = arenas.get(Regions.region_at(player.position))
 			Music.approach_boss(near, near.approach_level() if near != null else 0.0)
 		Music.follow_boss(ma)
+	# Bruitages du combat de boss : plus bas, à la version du boss, accordés sur son morceau (sfx.gd).
+	var fight = active_arena()
+	Sfx.boss_region = str(fight.region) if fight != null else ""
 	autosave_timer -= delta
 	if autosave_timer <= 0.0:
 		save_game()
