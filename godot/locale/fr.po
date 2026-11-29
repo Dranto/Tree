@@ -6357,7 +6357,7 @@ msgid "frais"
 msgstr "frais"
 
 #. data/branches/vent.json › vent › notable › names
-#. scripts/hud.gd:348
+#. scripts/hud.gd:350
 msgid "libre"
 msgstr "libre"
 
@@ -7679,7 +7679,7 @@ msgid "Autel de la couronne"
 msgstr "Autel de la couronne"
 
 #. data/regions/ronce.json › ronce › boss › name
-#. scripts/boss_arena.gd:56
+#. scripts/boss_arena.gd:57
 msgid "La Mère-Ronce"
 msgstr "La Mère-Ronce"
 
@@ -7701,7 +7701,7 @@ msgid "Phase {0} sur {1} : la rose s'embrase"
 msgstr "Phase {0} sur {1} : la rose s'embrase"
 
 #. data/regions/ronce.json › ronce › heart › name
-#. scripts/heart.gd:57
+#. scripts/heart.gd:58
 #. scripts/regions.gd:223
 #. scripts/world_map.gd:116
 msgid "Cœur de flétrissure"
@@ -8369,28 +8369,28 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
 msgstr "Phase 1 sur 3"
 
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 msgid "Phase 2 sur 3 : les bourgeons éclosent"
 msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:538
+#. scripts/boss_base.gd:589
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:663
+#. scripts/boss_base.gd:714
 msgid "Entravée"
 msgstr "Entravée"
 
-#. scripts/boss_seve.gd:241
+#. scripts/boss_seve.gd:396
 msgid "Accroché !"
 msgstr "Accroché !"
 
@@ -8664,27 +8664,27 @@ msgstr "Objectif accompli"
 msgid "Secret découvert"
 msgstr "Secret découvert"
 
-#. scripts/heart.gd:303
+#. scripts/heart.gd:309
 msgid "Reviens dans la zone : la flétrissure regagne du terrain"
 msgstr "Reviens dans la zone : la flétrissure regagne du terrain"
 
-#. scripts/heart.gd:303
+#. scripts/heart.gd:309
 msgid "Tiens la zone : %d s"
 msgstr "Tiens la zone : %d s"
 
-#. scripts/hud.gd:280
+#. scripts/hud.gd:282
 msgid "Compétence principale %d (%s)"
 msgstr "Compétence principale %d (%s)"
 
-#. scripts/hud.gd:281
+#. scripts/hud.gd:283
 msgid "Compétence secondaire %d (%s)"
 msgstr "Compétence secondaire %d (%s)"
 
-#. scripts/hud.gd:345
+#. scripts/hud.gd:347
 msgid "verrouillé"
 msgstr "verrouillé"
 
-#. scripts/hud.gd:400
+#. scripts/hud.gd:402
 msgid ""
 "%s  (réserve)\n"
 "%s\n"
@@ -8694,7 +8694,7 @@ msgstr ""
 "%s\n"
 "Glisse-la sur un emplacement, ou clique-la puis presse la commande de l'emplacement."
 
-#. scripts/hud.gd:423
+#. scripts/hud.gd:425
 msgid ""
 "%s : emplacement libre.\n"
 "Clique pour y placer une compétence acquise, ou glisse-en une dessus."
@@ -8702,7 +8702,7 @@ msgstr ""
 "%s : emplacement libre.\n"
 "Clique pour y placer une compétence acquise, ou glisse-en une dessus."
 
-#. scripts/hud.gd:428
+#. scripts/hud.gd:430
 msgid ""
 "%s  (%s)\n"
 "%s\n"
@@ -8712,17 +8712,21 @@ msgstr ""
 "%s\n"
 "Clique pour changer de compétence, ou glisse-la sur un autre emplacement."
 
-#. scripts/main.gd:1285
+#. scripts/loading_screen.gd:52
+msgid "Le monde se prépare…"
+msgstr "Le monde se prépare…"
+
+#. scripts/main.gd:1334
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:420
+#. scripts/main.gd:444
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:421
+#. scripts/main.gd:445
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
@@ -8952,7 +8956,7 @@ msgstr "Compétence secondaire 4"
 #. scripts/options_panel.gd:79
 #. scripts/pause_menu.gd:51
 #. scripts/settings.gd:848
-#. scripts/title.gd:70
+#. scripts/title.gd:71
 msgid "Options"
 msgstr "Options"
 
@@ -8977,7 +8981,7 @@ msgid "Retour au titre"
 msgstr "Retour au titre"
 
 #. scripts/pause_menu.gd:58
-#. scripts/title.gd:76
+#. scripts/title.gd:77
 msgid "Quitter"
 msgstr "Quitter"
 
@@ -9021,13 +9025,13 @@ msgstr "scellée"
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr "scellée  ·  %d / %d régions purifiées"
 
-#. scripts/sanctuary.gd:39
-msgid "de la Graine"
-msgstr "de la Graine"
-
-#. scripts/sanctuary.gd:95
+#. scripts/sanctuary.gd:109
 msgid "sanctuaire %s"
 msgstr "sanctuaire %s"
+
+#. scripts/sanctuary.gd:48
+msgid "de la Graine"
+msgstr "de la Graine"
 
 #. scripts/save_game.gd:215
 msgid "fichier illisible ou d'un autre format"
@@ -9319,43 +9323,43 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/title.gd:116
+#. scripts/title.gd:122
 msgid "niveau %d"
 msgstr "niveau %d"
 
-#. scripts/title.gd:118
+#. scripts/title.gd:124
 msgid "niveau %d · cycle %d"
 msgstr "niveau %d · cycle %d"
 
-#. scripts/title.gd:118
+#. scripts/title.gd:124
 msgid "niveau %d · cycle %d · fin"
 msgstr "niveau %d · cycle %d · fin"
 
-#. scripts/title.gd:120
+#. scripts/title.gd:126
 msgid "niveau %d · fin"
 msgstr "niveau %d · fin"
 
-#. scripts/title.gd:158
+#. scripts/title.gd:164
 msgid "PLANCHE I  ·  L'ARBRE DE VIE"
 msgstr "PLANCHE I  ·  L'ARBRE DE VIE"
 
-#. scripts/title.gd:179
+#. scripts/title.gd:185
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBIER  DES  TERRES  FLÉTRIES"
 
-#. scripts/title.gd:191
+#. scripts/title.gd:197
 msgid "Un monde désolé reprend vie"
 msgstr "Un monde désolé reprend vie"
 
-#. scripts/title.gd:192
+#. scripts/title.gd:198
 msgid "au rythme de ton arbre"
 msgstr "au rythme de ton arbre"
 
-#. scripts/title.gd:64
+#. scripts/title.gd:65
 msgid "Continuer"
 msgstr "Continuer"
 
-#. scripts/title.gd:67
+#. scripts/title.gd:68
 msgid "Nouvelle partie"
 msgstr "Nouvelle partie"
 
@@ -9938,35 +9942,31 @@ msgstr "LÉGENDE"
 msgid "M ou Échap : fermer"
 msgstr "M ou Échap : fermer"
 
-#. scripts/world_preload.gd:100
-msgid "La faune"
-msgstr "La faune"
-
-#. scripts/world_preload.gd:101
-msgid "Le bord du monde"
-msgstr "Le bord du monde"
-
 #. scripts/world_preload.gd:102
-msgid "La musique"
-msgstr "La musique"
-
-#. scripts/world_preload.gd:103
-msgid "Les couleurs"
-msgstr "Les couleurs"
-
-#. scripts/world_preload.gd:329
-msgid "Le monde se prépare…"
-msgstr "Le monde se prépare…"
-
-#. scripts/world_preload.gd:97
 msgid "Les Flétris"
 msgstr "Les Flétris"
 
-#. scripts/world_preload.gd:98
+#. scripts/world_preload.gd:103
 msgid "Le décor"
 msgstr "Le décor"
 
-#. scripts/world_preload.gd:99
+#. scripts/world_preload.gd:104
 msgid "Les lieux"
 msgstr "Les lieux"
+
+#. scripts/world_preload.gd:105
+msgid "La faune"
+msgstr "La faune"
+
+#. scripts/world_preload.gd:106
+msgid "Le bord du monde"
+msgstr "Le bord du monde"
+
+#. scripts/world_preload.gd:107
+msgid "La musique"
+msgstr "La musique"
+
+#. scripts/world_preload.gd:108
+msgid "Les couleurs"
+msgstr "Les couleurs"
 

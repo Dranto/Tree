@@ -21,6 +21,7 @@ LIMIT="${LIMIT:-600}"   # secondes au plus par test
 TESTS=(
   "access|--headless|"
   "stats|--headless --fixed-fps 60|"
+  "souffle|--headless --fixed-fps 60|"
   "rich_text|--headless --fixed-fps 60|"
   "air|--headless|"
   "art|--headless|"
@@ -45,6 +46,8 @@ TESTS=(
   "spore_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "vent_musique|--headless --fixed-fps 60|"
   "vent_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "seve_musique|--headless --fixed-fps 60|"
+  "seve_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "death|--headless --fixed-fps 60|"
   "seve_hud|--headless --fixed-fps 60|"
   "deaths|--headless --fixed-fps 60|"

@@ -21,6 +21,7 @@ const TargetMarker = preload("res://scripts/target_marker.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const Orb = preload("res://scripts/orb.gd")
+const Assist = preload("res://scripts/assist.gd")
 const Hud = preload("res://scripts/hud.gd")
 const TreeUI = preload("res://scripts/tree_ui.gd")
 const PauseMenu = preload("res://scripts/pause_menu.gd")
@@ -117,6 +118,9 @@ var arenas: Dictionary = {}
 var region_hearts: Dictionary = {}
 ## Écran de chargement du lancement (null une fois fini ou quand il n'y en a pas).
 var world_preload = null
+## Lancement depuis l'écran titre (flow.gd) : le monde se construit en plusieurs images sous l'écran
+## de chargement, l'arbre en pause, au lieu d'une seule image figée de plusieurs secondes.
+var _staged := false
 var all_hearts: Array = []
 ## Arène de la finale, sous la graine (finale_arena.gd) : ouverte quand toutes les régions sont purifiées.
 var finale
@@ -203,6 +207,12 @@ var _seg_pre := 0
 
 
 func _ready() -> void:
+	_staged = Flow.launching() and get_tree().current_scene == self
+	if _staged:
+		get_tree().paused = true
+		# Le monde reste caché sous l'écran jusqu'à la fin de la préparation (reveal_world) : son
+		# premier dessin, encore direct (rien n'est cuit), coûtait à lui seul ~2 s d'image figée.
+		visible = false
 	Game.seed_rng(rng)
 	_setup_input()
 	# Un banc de test peut activer le robot avant d'ajouter la scène (pas de sauvegarde dans ce mode).
@@ -228,11 +238,17 @@ func _ready() -> void:
 		autotest_done = true
 		if Game.forced_seed < 0:
 			rng.seed = 1
+	# Souffle (difficulté dynamique, assist.gd) : jamais pour les robots ni les bancs, dont les
+	# mesures doivent rester comparables.
+	Assist.disabled = autotest or build_bot != null or benchmark
+	Assist.reset()
 	if autotest:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://autotest"))
 
+	await _launch_step(0.02)
 	ground = Ground.new()
 	add_child(ground)
+	await _launch_step(0.1)
 	# Le décor du bord du monde, juste au-dessus du sol (voir world_edge.gd).
 	world_edge = WorldEdge.new()
 	world_edge.main = self
@@ -248,7 +264,11 @@ func _ready() -> void:
 	flora.ground = ground
 	flora.trees_parent = trees_layer
 	DecorCompose.configure()
+	# En lancement, le décor se plante région par région, une image chacune (flora.build).
+	flora.deferred_build = _staged
 	add_child(flora)
+	if _staged:
+		await flora.build(func(f: float): await _launch_step(0.1 + 0.6 * f))
 	# Décor cuit (refonte du monde, vague 1 D) : un atlas par région, cuit quand elle entre dans le
 	# champ ; « --decor-direct » revient au dessin direct.
 	DecorBake.configure()
@@ -345,9 +365,13 @@ func _ready() -> void:
 	pause_menu.main = self
 	pause_layer.add_child(pause_menu)
 
+	await _launch_step(0.72)
 	# Les Cœurs et l'arène de chaque région (data/regions/<id>.json) : leurs marques au sol se
 	# dessinent sous les personnages. heart et arena restent ceux de la région suivie (la première).
+	var region_i := 0
 	for id in Regions.ids():
+		region_i += 1
+		await _launch_step(0.72 + 0.25 * region_i / float(Regions.ids().size()))
 		var list: Array = []
 		var h = null
 		for i in Regions.heart_count(id):
@@ -448,14 +472,39 @@ func _ready() -> void:
 		_benchmark_hide({"sol": ground, "decor": trees_layer, "fleurs": flora, "ennemis": enemies_layer, "sol_ennemis": enemy_ground_layer,
 			"joueur": player, "acteurs": actors_layer, "effets": fx, "ambiance": ambience, "hud": hud_layer, "monde": self,
 			"bord": world_edge, "vivant": world_fx, "vivant_dessus": world_fx.over, "competences": skill_fx})
+	if _staged:
+		Flow.launch_progress(1.0)
+		get_tree().paused = false
 	# Écran de chargement : tout ce qui se cuisait à l'entrée d'une zone est cuit d'avance (world_preload.gd).
 	if WorldPreload.wanted(self):
 		world_preload = WorldPreload.new()
 		world_preload.main = self
 		add_child(world_preload)
 		world_preload.run()
+	elif _staged:
+		await reveal_world()
+		Flow.launch_finished()
 	# New Game+ : un cycle qui vient de commencer par le fruit de la graine l'annonce (cycles.gd).
 	Cycles.main_ready(self)
+
+
+## Montre le monde caché pendant le lancement (voir _staged) et laisse passer son premier dessin
+## sous l'écran de chargement, encore opaque.
+func reveal_world() -> void:
+	if visible:
+		return
+	visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## Une étape de la construction du monde en lancement (voir _staged) : l'écran avance et une image
+## passe. Hors lancement, rien (tout reste dans la même image, comme dans les tests).
+func _launch_step(p: float) -> void:
+	if not _staged:
+		return
+	Flow.launch_progress(p)
+	await get_tree().process_frame
 
 
 ## Demande une sauvegarde automatique, regroupée sur une seconde (fonctionne aussi en pause).
@@ -1303,12 +1352,17 @@ func player_died() -> void:
 	# (elle disparaît avec les autres ennemis, voir boss_arena._fight_lost).
 	var reset := ""
 	var fight = active_arena()
+	# Souffle (assist.gd) : la défaite est comptée face à ce boss ou à ce Cœur, et la mort dans
+	# la région ; le monde se montre un peu plus clément au prochain essai.
+	Assist.note_death(region_at(player.position), elapsed)
 	if fight != null:
 		reset = "boss"
+		Assist.note_boss_defeat(fight)
 	else:
 		for h in all_hearts:
 			if h.reset_siege():
 				reset = "coeur"
+				Assist.note_heart_fail(h.flag)
 	for e in enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -1323,7 +1377,14 @@ func player_died() -> void:
 	# Tombé face à la Mère-Ronce : la sève attend devant l'arène, pour la reprendre sans relancer
 	# le combat. Ailleurs, là où le joueur est tombé.
 	var sap_at: Vector2 = fight.entrance() if reset == "boss" else player.position
-	if dropped > 0.0:
+	# Souffle : une seconde mort avant d'avoir repris sa sève garde la plus grosse des deux flaques.
+	var keep_old: bool = Assist.keeps_sap() and lost > 0.0 and lost >= dropped
+	if keep_old:
+		# La flaque d'avant reste au sol (c'est elle que l'écran montre), la sève de cette vie est perdue.
+		var kept := lost
+		lost = dropped
+		dropped = kept
+	elif dropped > 0.0:
 		Game.flags["seve_perdue"] = dropped
 		Game.flags["seve_perdue_x"] = sap_at.x
 		Game.flags["seve_perdue_y"] = sap_at.y

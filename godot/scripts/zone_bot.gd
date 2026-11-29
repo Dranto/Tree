@@ -224,7 +224,7 @@ func input(main, p) -> Dictionary:
 	# En siège, il tient la zone tant qu'il le peut : il ne décroche qu'au tout dernier moment.
 	var sieging: bool = goal == "siège du Cœur" and heart_of(main).state == "siege"
 	if recovering and not (sieging and hp_ratio > 0.2):
-		# Repli vers son point de renaissance (un sanctuaire ravivé rend toute la vie en y entrant).
+		# Repli vers son point de renaissance (un sanctuaire ravivé rend la vie peu à peu, pas pendant un siège).
 		var safe: Vector2 = main.respawn_point()
 		mv = (safe - p.position).normalized() + away * 1.5
 		goal = "repli"

@@ -117,6 +117,14 @@ func _run() -> void:
 	game.level = 3
 	check(g._pick(main.player) == "stats", "le glyphe des statistiques au niveau 3")
 	check(g.glyph_for("stats") == ["keys", ["C"]], "glyphe : la touche C")
+	# Combat de boss : le coin est masqué, la touche ne flotte pas seule (elle attend la fin du combat).
+	var arena = main.arenas.values()[0]
+	var was: String = arena.state
+	arena.state = "combat"
+	check(main.hud.in_boss_fight() and g._corner_hidden("stats") and g._corner_hidden("arbre"), "combat de boss : glyphes du coin retenus")
+	check(not g._corner_hidden("esquive"), "combat de boss : le glyphe au-dessus du héros reste permis")
+	arena.state = was
+	check(not g._corner_hidden("stats"), "hors combat : le glyphe du coin revient")
 	Input.action_press("show_stats")
 	g._validate(main.player)
 	Input.action_release("show_stats")

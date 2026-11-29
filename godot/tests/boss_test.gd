@@ -131,8 +131,12 @@ func _run() -> void:
 		# Large marge (40 s de jeu) : l'annonce du resserrement dure 1,6 s et le ralenti du boss, le gel
 		# d'impact ou une pause peuvent retarder la suite ; seul compte que le mur finisse par avancer.
 		# Au cycle exalté, il reste en phase 3 (au-dessus de la phase exaltée) pendant l'attente.
+		# Le héros tient pendant l'attente (la batterie d'un boss sur son morceau frappe sans cesse : mort,
+		# l'arène se rouvrirait et libérerait le boss).
 		var shrunk: bool = await _until(func():
-			if boss.exalted:
+			main.player.hp = 1.0e6
+			main.player.invuln = maxf(main.player.invuln, 0.5)
+			if is_instance_valid(boss) and boss.exalted:
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.25)
 			return arena.radius < arena.max_radius, 2400)
 		if not shrunk:
@@ -143,18 +147,25 @@ func _run() -> void:
 	else:
 		# Les coups automatiques du héros ne doivent pas l'achever pendant l'attente.
 		for i in 120:
+			main.player.hp = 1.0e6
+			main.player.invuln = maxf(main.player.invuln, 0.5)
 			if is_instance_valid(boss):
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.25)
 			await physics_frame
 		check(arena.radius == arena.max_radius, "en phase 3 l'arène garde sa taille (pas de resserrement dans cette région)")
-	if boss.exalted:
+	check(is_instance_valid(boss) and arena.state == "combat", "toujours en combat après la phase 3")
+	if is_instance_valid(boss) and boss.exalted:
 		print("Cycle exalté")
 		var at: float = boss.phase_limits[boss.phase_limits.size() - 1]
 		check(boss.phase_limits.size() == 3, "cycle %d : une phase exaltée de plus (sous %d %% de vie)" % [root.get_node("Cycles").current(), roundi(at * 100.0)])
 		boss.hp = minf(boss.hp, boss.max_hp * (at + 0.02))
 		boss.take_damage(boss.max_hp * 0.03, false)
-		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde.
+		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde ; le héros tient
+		# aussi, intouchable (la batterie d'un boss sur son morceau frappe sans cesse, et le Saule qui
+		# le touche boit : il remonterait au-dessus de sa phase exaltée).
 		var keep := func() -> void:
+			main.player.hp = 1.0e6
+			main.player.invuln = maxf(main.player.invuln, 0.5)
 			if is_instance_valid(boss):
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
 		_place(arena.center + Vector2(0, arena.radius * 0.6))
@@ -165,7 +176,7 @@ func _run() -> void:
 		check(await _until(func(): keep.call(); return is_instance_valid(boss) and boss.exalted_attacks > 0, 2400), "l'attaque nouvelle « %s » est annoncée" % attack_name)
 		check(await _until(func(): keep.call(); return not is_instance_valid(boss) or boss.attack != attack_name, 900), "puis elle se termine")
 		check(is_instance_valid(boss) and not boss.dead and arena.state == "combat", "le combat continue, le boss est toujours debout")
-	else:
+	elif is_instance_valid(boss):
 		check(not boss.exalted and boss.phase_limits.size() == 2, "cycle 1 : ni phase exaltée ni attaque nouvelle")
 	_place(arena.center + Vector2(0, 250))
 	await _steps(2)
