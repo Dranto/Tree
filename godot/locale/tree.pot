@@ -4160,7 +4160,6 @@ msgstr ""
 
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
-#. data/finale.json › credits › title
 #. scripts/attack.gd:1279
 msgid "Sève"
 msgstr ""
@@ -6407,7 +6406,6 @@ msgstr ""
 
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
-#. scripts/world_ending.gd:79
 msgid "La Flétrissure"
 msgstr ""
 
@@ -6434,50 +6432,6 @@ msgstr ""
 #. data/finale.json › boss › phases_exaltees
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1} : les six gardiens à la fois"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Code, dessins et sons"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Conception, choix et direction"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Gardiens"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Moteur"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Régions"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Une aventure de"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "Dranto"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "Godot Engine"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "tout est dessiné et composé par le code"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "écrits avec Claude (Anthropic)"
-msgstr ""
-
-#. data/finale.json › credits › title
-msgid "Merci d'avoir joué"
 msgstr ""
 
 #. data/grafts.json › greffe_aiguille › desc

@@ -587,7 +587,7 @@ func _finale_blocked() -> bool:
 
 
 ## Fin de l'aventure jouée dans le monde (world_ending.gd) : sans pause ni écran ; le robot avance
-## jusqu'au dernier nom du générique, puis continue.
+## jusqu'à ce que le nom du jeu soit écrit, puis continue.
 func _epilogue(epi) -> void:
 	_epilogue_seen = true
 	check(not paused and main.hud.get_parent().visible, "fin : sans pause ni écran")
@@ -599,7 +599,7 @@ func _epilogue(epi) -> void:
 	check(not finale_holds_player(), "fin : le joueur est remonté au pied de la graine")
 	epi.set_time(epi.duration() + 1.0)
 	await _frames(2)
-	check(not epi.active and epi.group_k(epi.groups.size() - 1) == 1.0, "fin : tout le générique est écrit dans l'herbe")
+	check(not epi.active and epi.title_k() == 1.0, "fin : le nom du jeu est écrit dans l'herbe")
 	pending_reload = "après la fin de l'aventure"
 
 

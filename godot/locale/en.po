@@ -4162,7 +4162,6 @@ msgstr "Mutation: tenacious vine"
 
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
-#. data/finale.json › credits › title
 #. scripts/attack.gd:1279
 msgid "Sève"
 msgstr "Sap"
@@ -6409,7 +6408,6 @@ msgstr "Mudcrawler"
 
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
-#. scripts/world_ending.gd:79
 msgid "La Flétrissure"
 msgstr "The Blight"
 
@@ -6437,50 +6435,6 @@ msgstr "Exaltation: she draws the world back to her"
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1} : les six gardiens à la fois"
 msgstr "Phase {0} of {1}: all six guardians at once"
-
-#. data/finale.json › credits › head
-msgid "Code, dessins et sons"
-msgstr "Code, drawings and sounds"
-
-#. data/finale.json › credits › head
-msgid "Conception, choix et direction"
-msgstr "Design, choices and direction"
-
-#. data/finale.json › credits › head
-msgid "Gardiens"
-msgstr "Guardians"
-
-#. data/finale.json › credits › head
-msgid "Moteur"
-msgstr "Engine"
-
-#. data/finale.json › credits › head
-msgid "Régions"
-msgstr "Regions"
-
-#. data/finale.json › credits › head
-msgid "Une aventure de"
-msgstr "An adventure by"
-
-#. data/finale.json › credits › lines
-msgid "Dranto"
-msgstr "Dranto"
-
-#. data/finale.json › credits › lines
-msgid "Godot Engine"
-msgstr "Godot Engine"
-
-#. data/finale.json › credits › lines
-msgid "tout est dessiné et composé par le code"
-msgstr "everything is drawn and composed by code"
-
-#. data/finale.json › credits › lines
-msgid "écrits avec Claude (Anthropic)"
-msgstr "written with Claude (Anthropic)"
-
-#. data/finale.json › credits › title
-msgid "Merci d'avoir joué"
-msgstr "Thank you for playing"
 
 #. data/grafts.json › greffe_aiguille › desc
 msgid "Tes traits sautent d'ennemi empoisonné en ennemi empoisonné."

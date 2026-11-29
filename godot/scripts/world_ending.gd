@@ -1,12 +1,12 @@
 ## Fin de l'aventure jouée dans le monde (jalon 11), à la place de l'épilogue écrit et de l'écran de
 ## générique : la Flétrissure vaincue, le joueur remonte au pied de la graine, des vagues de vie
-## partent de la graine vers tout le monde, et le générique s'écrit dans l'herbe autour de la graine,
-## un groupe de noms après l'autre, pendant que le joueur se promène. Aucun écran, aucune pause,
-## aucun bouton : le menu pause garde « Retour au titre ».
+## partent de la graine vers tout le monde, et le nom du jeu (Loc.game_name, « Arborescence ») pousse
+## en grand dans l'herbe au pied de la graine, pendant que le joueur se promène. Pas d'autre nom ni de
+## remerciements (choix d'Antoine, 29/11). Aucun écran, aucune pause, aucun bouton : le menu pause
+## garde « Retour au titre ».
 ##
-## Le générique vient de data/finale.json › credits ; « auto » liste les régions et les gardiens du
-## monde tel qu'il est. Une fois la fin vue (Objectives.ENDING_SEEN, dans la sauvegarde), les noms
-## restent écrits dans l'herbe : on peut revenir les lire.
+## Une fois la fin vue (Objectives.ENDING_SEEN, dans la sauvegarde), le nom reste écrit dans l'herbe :
+## on peut revenir le voir.
 ## Dessiné sous les acteurs (main.gd), comme la veine de sève.
 extends Node2D
 
@@ -14,12 +14,15 @@ const Regions = preload("res://scripts/regions.gd")
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Content = preload("res://scripts/content.gd")
 
-## Demi-axes (pixels du monde) de l'anneau de noms, centré là où le joueur remonte (pied de la graine).
-const RING := 660.0
-const RING_Y := 250.0
-## Écart (s) entre deux groupes de noms, et durée d'apparition d'un groupe.
-const STEP := 3.2
-const GROW := 1.6
+## Le nom du jeu : sous le pied de la graine (pixels du monde), taille des lettres, instant (s) où il
+## commence à pousser (après les premières vagues), durée de sa pousse, et durée de toute la fin.
+const TITLE_Y := 210.0
+const TITLE_SIZE := 150
+const TITLE_AT := 2.4
+const GROW := 4.0
+const DURATION := 22.0
+## Rayon (pixels du monde) au-delà duquel le nom ne se dessine plus (le joueur est loin).
+const SEEN := 2200.0
 ## Nombre de vagues de vie qui partent de la graine, et leur écart (s).
 const WAVES := 4
 const WAVE_GAP := 1.4
@@ -28,8 +31,8 @@ var main
 ## La fin est en cours (vagues et noms qui apparaissent) ; t compte depuis son début.
 var active := false
 var t := -1.0
-## Groupes du générique : [{title: bool, lines: [texte…]}], chacun posé à un angle de l'anneau.
-var groups: Array = []
+## Le nom écrit dans l'herbe (Loc.game_name).
+var title := ""
 var _waves_sent := 0
 ## La vie part de la brèche (juste au-dessus de là où la Flétrissure est morte) ; chaque région
 ## reverdit quand le front l'atteint (sol des régions, ground.set_purified, par paliers).
@@ -37,12 +40,12 @@ var _from := Vector2.ZERO
 var _purified := {}
 ## Vitesse du front de vie (px/s) : il atteint le bord du monde avec la dernière vague.
 const FRONT_SPEED := 1400.0
-## Centre de l'anneau de noms : là où le joueur remonte de la finale (sinon la graine).
+## Pied de la graine : là où le joueur remonte de la finale (sinon le centre du monde).
 var center := Vector2.ZERO
 
 
 func _ready() -> void:
-	groups = credit_groups()
+	title = Loc.game_name()
 	center = _center_of(main)
 	if bool(Game.flags.get(Objectives.ENDING_SEEN, false)):
 		# Partie reprise après la fin : les noms sont déjà écrits.
@@ -53,32 +56,6 @@ static func _center_of(m) -> Vector2:
 	if m != null and is_instance_valid(m) and m.get("finale") != null:
 		return m.finale.entrance()
 	return Vector2.ZERO
-
-
-## Groupes du générique (data/finale.json › credits).
-static func credit_groups() -> Array:
-	var out: Array = []
-	for entry in Content._load("finale").get("credits", []):
-		if not entry is Dictionary:
-			continue
-		if str(entry.get("title", "")) != "":
-			var title := str(entry["title"])
-			# Le titre qui porte le nom du jeu suit project.godot (Loc.game_name).
-			out.append({"title": true, "lines": [Loc.game_name() if title == str(ProjectSettings.get_setting("application/config/name")) else Loc.data(title)]})
-			continue
-		var lines: Array = []
-		for l in entry.get("lines", []):
-			lines.append(Loc.data(str(l)))
-		match str(entry.get("auto", "")):
-			"regions":
-				for id in Regions.ids():
-					lines.append(Loc.data(str(Regions.def(id).get("map_name", id))))
-			"bosses":
-				for id in Regions.ids():
-					lines.append(Loc.data(str(Regions.section(id, "boss").get("name", id))))
-				lines.append(Loc.data(str(Content._load("finale").get("boss", {}).get("name", Loc.key("La Flétrissure")))))
-		out.append({"title": false, "head": Loc.data(str(entry.get("head", ""))), "lines": lines})
-	return out
 
 
 ## Lance la fin : drapeau posé (elle ne reviendra pas), le joueur au pied de la graine, sauvegarde.
@@ -100,19 +77,24 @@ func begin(m) -> void:
 	main.save_game()
 
 
-## Instant de la fin (tests, captures) : les vagues dues partent, les noms apparaissent.
+## Instant de la fin (tests, captures) : les vagues dues partent, le nom pousse.
 func set_time(seconds: float) -> void:
 	t = seconds
 	_step()
 	queue_redraw()
 
 
-## Durée de la fin : quand le dernier groupe est écrit, les Flétris reviennent.
+## Durée de la fin : ensuite les Flétris reviennent.
 func duration() -> float:
-	return STEP * groups.size() + GROW
+	return DURATION
+
+
+## Horloge du vent dans l'herbe une fois la fin passée.
+var _clock := 0.0
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	if not active:
 		if t == INF:
 			queue_redraw()
@@ -186,59 +168,119 @@ func _particles() -> void:
 		fx.glow_mote(p + Vector2.from_angle(a) * _prng.randf_range(250.0, 600.0), Vector2(0.0, -40.0), 2.4, 3.0, Color(Art.ec("seve", "clair"), 0.9), true)
 
 
-## Apparition (0 à 1) du groupe i.
-func group_k(i: int) -> float:
+## Pousse du nom (0 à 1).
+func title_k() -> float:
 	if t == INF:
 		return 1.0
 	if t < 0.0:
 		return 0.0
-	return clampf((t - 1.0 - i * STEP) / GROW, 0.0, 1.0)
+	return clampf((t - TITLE_AT) / GROW, 0.0, 1.0)
 
 
-## Position du groupe i sur l'anneau, dans le sens des aiguilles d'une montre depuis le haut.
-func group_pos(i: int) -> Vector2:
-	var n := maxi(groups.size(), 1)
-	# Décalé d'un demi-pas : rien tout en haut (le sanctuaire de la Graine) ni tout en bas (le HUD).
-	var ang := -PI / 2.0 + TAU * (float(i) + 0.5) / n
-	return center + Vector2(cos(ang) * RING, sin(ang) * RING_Y)
+## Où s'écrit le nom : centré sous le pied de la graine.
+func title_pos() -> Vector2:
+	return center + Vector2(0.0, TITLE_Y)
+
+
+## Brins d'herbe autour du nom, tirés une fois (graine fixe) : position le long du nom (-1 à 1),
+## hauteur, inclinaison, retard de pousse, et une fleur au bout de certains.
+var _blades: Array = []
+
+
+func _blades_for(w: float) -> Array:
+	if not _blades.is_empty():
+		return _blades
+	var r := RandomNumberGenerator.new()
+	r.seed = 1789
+	var n := 220
+	for i in n:
+		var u := r.randf_range(-1.0, 1.0)
+		var front := r.randf() < 0.62
+		_blades.append({
+			"x": u * (w / 2.0 + 60.0),
+			"y": r.randf_range(-4.0, 20.0) if front else r.randf_range(-60.0, -4.0),
+			"h": r.randf_range(26.0, 72.0) * (1.0 - 0.5 * absf(u) * absf(u)),
+			"lean": r.randf_range(-0.35, 0.35),
+			"delay": absf(u) * 0.45 + r.randf_range(0.0, 0.15),
+			"front": front,
+			"flower": r.randf() < 0.1,
+			"tint": r.randi() % 6,
+		})
+	return _blades
 
 
 func _draw() -> void:
-	if t < 0.0 or groups.is_empty():
+	if t < 0.0 or title == "":
 		return
 	if main != null and is_instance_valid(main) and main.player != null:
 		# Loin de la graine, rien à dessiner.
-		if main.player.position.distance_to(center) > RING + 1400.0:
+		if main.player.position.distance_to(center) > SEEN:
 			return
-	var font := UiTheme.font()
-	var bold := UiTheme.font(true)
-	# Encre sombre gravée dans l'herbe claire, titres d'or bruni (style Herbier).
-	var ink := Color(0.1, 0.14, 0.07)
-	var head_col := Color(0.42, 0.3, 0.06)
-	for i in groups.size():
-		var k := group_k(i)
-		if k <= 0.0:
-			continue
-		var g: Dictionary = groups[i]
-		var at := group_pos(i)
-		var lines: Array = g["lines"]
-		var y := at.y - (lines.size() * 28.0) / 2.0
-		# Les lettres poussent : elles montent du sol et prennent leur couleur.
-		var rise := (1.0 - Anim.ease_out(k)) * 10.0
-		if g["title"]:
-			_text(bold, at + Vector2(0, rise), str(lines[0]), 48, Color(head_col, k))
-			continue
-		if str(g.get("head", "")) != "":
-			_text(bold, Vector2(at.x, y - 8.0 + rise), str(g["head"]).to_upper(), 16, Color(head_col, k))
-			y += 20.0
-		for l in lines:
-			y += 28.0
-			_text(font, Vector2(at.x, y + rise), str(l), 24, Color(ink, k))
+	var k := title_k()
+	if k <= 0.0:
+		return
+	var font := UiTheme.serif(UiTheme.WEIGHT_BOLD, 6)
+	var at := title_pos()
+	var w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+	var blades := _blades_for(w)
+	# Herbe derrière les lettres, puis le nom (encre gravée, liseré d'herbe claire), puis l'herbe
+	# devant, qui pousse par-dessus le pied des lettres : le nom est posé dans l'herbe.
+	_draw_blades(blades, at, k, false)
+	# Les lettres montent du sol et prennent leur encre.
+	var a := Anim.ease_out(clampf(k * 1.4, 0.0, 1.0))
+	var o := Vector2(at.x - w / 2.0, at.y + (1.0 - a) * 18.0)
+	var ink := Color(0.1, 0.14, 0.07, a)
+	draw_string_outline(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, 12, Color(0.93, 0.95, 0.82, 0.5 * a))
+	draw_string_outline(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, 3, Color(0.42, 0.3, 0.06, 0.9 * a))
+	draw_string(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, ink)
+	# Trait d'encre fine sous le nom, qui s'allonge depuis le milieu, avec deux feuilles à ses bouts.
+	var line_k := Anim.ease_in_out(clampf(k * 1.6 - 0.3, 0.0, 1.0))
+	if line_k > 0.0:
+		var half := (w / 2.0 + 30.0) * line_k
+		var ly := at.y + 34.0
+		var gold := Color(0.42, 0.3, 0.06, 0.85 * a)
+		draw_line(Vector2(at.x - half, ly), Vector2(at.x + half, ly), gold, 1.6, true)
+		for sgn in [-1.0, 1.0]:
+			_leaf(Vector2(at.x + sgn * half, ly), Vector2(sgn, -0.5).normalized(), 26.0 * line_k, gold)
+	_draw_blades(blades, at, k, true)
 
 
-## Texte centré sur « at », avec une ombre de terre pour se lire sur l'herbe.
-func _text(font: Font, at: Vector2, s: String, size_px: int, col: Color) -> void:
-	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-	var o := Vector2(at.x - w / 2.0, at.y)
-	draw_string_outline(font, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, 7, Color(0.93, 0.95, 0.82, 0.55 * col.a))
-	draw_string(font, o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, col)
+## Les brins (derrière ou devant les lettres), qui poussent du milieu vers les bouts et ondulent.
+func _draw_blades(blades: Array, at: Vector2, k: float, front: bool) -> void:
+	var clock := t if t != INF else _clock
+	if Settings.reduce_effects:
+		clock = 0.0
+	var ids := Regions.ids()
+	for i in blades.size():
+		var b: Dictionary = blades[i]
+		if bool(b["front"]) != front:
+			continue
+		var g := Anim.ease_out(clampf((k - float(b["delay"])) / 0.55, 0.0, 1.0))
+		if g <= 0.0:
+			continue
+		var base := at + Vector2(float(b["x"]), float(b["y"]) + 10.0)
+		var sway := float(b["lean"]) + sin(clock * 1.3 + float(b["x"]) * 0.02) * 0.08
+		var h := float(b["h"]) * g
+		var tip := base + Vector2(sin(sway) * h, -cos(sway) * h)
+		var mid := base.lerp(tip, 0.5) + Vector2(sin(sway) * h * 0.12, 0.0)
+		var green := Color(0.2, 0.36, 0.13, 0.95) if front else Color(0.3, 0.46, 0.2, 0.8)
+		draw_colored_polygon(PackedVector2Array([base + Vector2(-3.6, 0.0), mid + Vector2(-1.8, 0.0), tip, mid + Vector2(1.8, 0.0), base + Vector2(3.6, 0.0)]), green)
+		draw_polyline(PackedVector2Array([base, mid, tip]), Color(0.1, 0.14, 0.07, 0.55), 1.0, true)
+		if bool(b["flower"]) and g >= 1.0 and not ids.is_empty():
+			var rid: String = ids[int(b["tint"]) % ids.size()]
+			var petal := Regions.color(Regions.def(rid).get("color", "#7fd36b")).lightened(0.3)
+			for p in 5:
+				draw_circle(tip + Vector2.from_angle(TAU * p / 5.0 + sway) * 3.2, 2.4, petal)
+			draw_circle(tip, 1.6, Color(0.42, 0.3, 0.06))
+
+
+## Feuille d'encre fine : deux arcs de « from » vers « dir », longueur « size ».
+func _leaf(from: Vector2, dir: Vector2, size: float, col: Color) -> void:
+	if size <= 0.5:
+		return
+	var tip := from + dir * size
+	var n := dir.orthogonal() * size * 0.3
+	var mid := from.lerp(tip, 0.5)
+	var pts := PackedVector2Array([from, mid + n, tip, mid - n, from])
+	draw_colored_polygon(pts.slice(0, 4), Color(0.3, 0.46, 0.2, col.a * 0.8))
+	draw_polyline(pts, col, 1.2, true)
