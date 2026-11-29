@@ -37,7 +37,8 @@ func _run() -> void:
 		count[n["type"]] = int(count.get(n["type"], 0)) + 1
 	var share := float(count.get("small", 0)) / nodes.size()
 	print("Arbre : %d nœuds, %s, petits nœuds %.1f %%" % [nodes.size(), count, share * 100.0])
-	check(nodes.size() >= 880 and nodes.size() <= 930, "taille de l'arbre inchangée (environ 900 nœuds)")
+	# Environ 900 nœuds, plus les grappes d'héritage des six gardiens (8 nœuds chacune, scripts/heritage.gd).
+	check(nodes.size() >= 880 and nodes.size() <= 950, "taille de l'arbre inchangée (environ 900 nœuds, héritages compris : %d)" % nodes.size())
 	check(share <= SMALL_MAX, "petits nœuds sous %d %% (%.1f %%)" % [int(SMALL_MAX * 100.0), share * 100.0])
 	check(not count.has("graft"), "aucun nœud de type greffe")
 

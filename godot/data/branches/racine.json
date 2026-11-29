@@ -526,6 +526,307 @@
       "complete": {"name": "Épines complètes", "effects": [{"stat": "damage", "op": "more", "value": 1.06}, {"stat": "thorns", "op": "add", "value": 10}]}
     },
     {
+      "id": "heritage",
+      "name": "Héritage de l'Ancien",
+      "theme": "Ce que la Flétrissure avait donné à l'Ancien pétrifié, repris à sa mort : sa racine de pierre, son cœur de pierre (scripts/heritage.gd)",
+      "ring": 3.4,
+      "angle": 0.75,
+      "entry": [
+        "m1"
+      ],
+      "requires_flag": "racine_heritage",
+      "requires_text": "vaincs l'Ancien pétrifié.",
+      "nodes": [
+        {
+          "id": "m1",
+          "type": "notable",
+          "name": "Écorce de pierre",
+          "at": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "stat": "armor",
+              "op": "inc",
+              "value": 0.2
+            },
+            {
+              "stat": "max_hp",
+              "op": "inc",
+              "value": 0.08
+            },
+            {
+              "on": "hurt",
+              "do": "burst",
+              "radius": 70,
+              "factor": 0.4,
+              "branch": "racine",
+              "cooldown": 1,
+              "color": "#8a867c",
+              "text": "Quand un coup te touche, des éclats de pierre blessent les ennemis proches (40 % de tes dégâts ; au plus une fois par seconde)."
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "type": "attack",
+          "name": "Racine de pierre",
+          "at": [
+            0.45,
+            -0.7
+          ],
+          "links": [
+            "m1"
+          ],
+          "effects": [
+            {
+              "attack_mod": "racine_pierre",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "type": "mastery",
+          "name": "Maîtrise de l'Ancien",
+          "at": [
+            0.45,
+            0.7
+          ],
+          "links": [
+            "m1"
+          ],
+          "choices": [
+            {
+              "id": "ancien_ronce",
+              "name": "Pierre épineuse",
+              "effects": [
+                {
+                  "stat": "thorns",
+                  "op": "add",
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "id": "ancien_seve",
+              "name": "Sève dans la pierre",
+              "effects": [
+                {
+                  "attack_mod": "sangsue",
+                  "value": 0.02
+                }
+              ]
+            },
+            {
+              "id": "ancien_aube",
+              "name": "Quartz",
+              "effects": [
+                {
+                  "attack_mod": "eblouit",
+                  "value": 0.1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "type": "mutation",
+          "mutates": "pieux",
+          "at": [
+            1.05,
+            -1.05
+          ],
+          "links": [
+            "m2"
+          ],
+          "choices": [
+            {
+              "id": "pieux_ancien",
+              "name": "Pieux de l'Ancien",
+              "effects": [
+                {
+                  "skill_mod": "pieux",
+                  "param": "radius",
+                  "op": "more",
+                  "value": 1.3,
+                  "text": "Pieux : rayon ×1,3."
+                },
+                {
+                  "skill_mod": "pieux",
+                  "param": "root_duration",
+                  "op": "more",
+                  "value": 1.5,
+                  "text": "Pieux : immobilisation ×1,5."
+                }
+              ]
+            },
+            {
+              "id": "pieux_serres",
+              "name": "Pieux serrés",
+              "effects": [
+                {
+                  "skill_mod": "pieux",
+                  "param": "count",
+                  "op": "add",
+                  "value": 2,
+                  "text": "Pieux : deux pieux de plus."
+                },
+                {
+                  "skill_mod": "pieux",
+                  "param": "damage",
+                  "op": "more",
+                  "value": 0.8,
+                  "text": "Pieux : dégâts ×0,8."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "type": "notable",
+          "name": "Pierre qui tient",
+          "at": [
+            1.05,
+            1.05
+          ],
+          "links": [
+            "m3"
+          ],
+          "effects": [
+            {
+              "stat": "armor",
+              "op": "inc",
+              "value": 0.4,
+              "if": {
+                "state": "vie_basse"
+              }
+            },
+            {
+              "stat": "area_damage",
+              "op": "inc",
+              "value": 0.2,
+              "if": {
+                "state": "vie_basse"
+              }
+            }
+          ]
+        },
+        {
+          "id": "m6",
+          "type": "notable",
+          "name": "Éclats de pierre",
+          "at": [
+            1.3,
+            0
+          ],
+          "links": [
+            "m4",
+            "m5"
+          ],
+          "effects": [
+            {
+              "on": "shield_break",
+              "do": "burst",
+              "radius": 110,
+              "factor": 1.0,
+              "branch": "racine",
+              "color": "#8a867c",
+              "text": "Quand ton bouclier d'écorce se brise, il éclate en pierre autour de toi (100 % de tes dégâts)."
+            }
+          ]
+        },
+        {
+          "id": "m7",
+          "type": "keystone",
+          "key": "pierre_ancienne",
+          "heritage": true,
+          "name": "Cœur de pierre ancien",
+          "at": [
+            2.0,
+            0
+          ],
+          "links": [
+            "m6"
+          ],
+          "desc": "Tu te pétrifies comme l'Ancien : plus lent, mais plus dur, chaque coup que tu portes te couvre d'écorce de pierre, et elle éclate en éclats quand elle se brise. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {
+              "stat": "move_speed",
+              "op": "more",
+              "value": 0.8
+            },
+            {
+              "stat": "armor",
+              "op": "more",
+              "value": 1.4
+            },
+            {
+              "attack_mod": "aubier",
+              "value": 0.06
+            },
+            {
+              "on": "shield_break",
+              "do": "burst",
+              "radius": 140,
+              "factor": 1.8,
+              "branch": "racine",
+              "cooldown": 1,
+              "color": "#8a867c",
+              "text": "Quand ton bouclier d'écorce se brise, la pierre éclate autour de toi (180 % de tes dégâts ; au plus une fois par seconde)."
+            }
+          ]
+        },
+        {
+          "id": "m8",
+          "type": "notable",
+          "name": "Pierre exaltée",
+          "requires_flag": "racine_heritage_exalte",
+          "requires_text": "vaincs l'Ancien pétrifié exalté (New Game+).",
+          "at": [
+            2.6,
+            0
+          ],
+          "links": [
+            "m7"
+          ],
+          "effects": [
+            {
+              "stat": "armor",
+              "op": "more",
+              "value": 1.1
+            },
+            {
+              "on": "shield_break",
+              "do": "status_area",
+              "status": "enracine",
+              "value": 1,
+              "duration": 1,
+              "radius": 140,
+              "cooldown": 1.5,
+              "text": "Les éclats de ton bouclier pétrifient 1 s les ennemis touchés (au plus toutes les 1,5 s)."
+            }
+          ]
+        }
+      ],
+      "complete": {
+        "name": "Héritage complet",
+        "effects": [
+          {
+            "on": "kill",
+            "do": "reduce_cooldown",
+            "target": "pieux",
+            "value": 0.3,
+            "cooldown": 0.5,
+            "text": "Chaque ennemi vaincu réduit la recharge des pieux de 0,3 s (au plus deux fois par seconde)."
+          }
+        ]
+      }
+    },
+    {
       "id": "coeur",
       "name": "Cœur des cernes",
       "theme": "Après l'Ancien pétrifié",
@@ -556,12 +857,10 @@
         },
         {
           "id": "h3",
-          "type": "withered",
-          "requires_flag": "racine_boss_vaincu",
-          "name": "Héritage de l'Ancien",
+          "type": "notable",
+          "name": "Racine séculaire",
           "at": [0.5, 0.45],
           "links": ["h1"],
-          "requires_text": "Couvert de cendre tant que l'Ancien pétrifié n'est pas vaincu.",
           "effects": [
             {"stat": "melee_damage", "op": "inc", "value": 0.2},
             {"stat": "area_damage", "op": "inc", "value": 0.2},

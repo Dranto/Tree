@@ -328,12 +328,12 @@ func _test_tree() -> void:
 		if t.by_uid.has(uid):
 			var d: int = Planner.shortest_path(t, owned, t.by_uid[uid]).size()
 			check(d <= want[uid], "%s à %d points de la graine (au plus %d)" % [uid, d, want[uid]])
-	for flag in ["seve_coeur_purifie", "seve_boss_vaincu"]:
+	for flag in ["seve_coeur_purifie", "seve_heritage"]:
 		var found := false
 		for n in t.nodes:
 			if str(n.get("requires_flag", "")) == flag:
 				found = true
-		check(found, "un nœud flétri attend « %s »" % flag)
+		check(found, "un nœud attend « %s » (Cœur purifié, ou grappe d'héritage du boss)" % flag)
 	var builds: Dictionary = Content._load("builds")
 	var seve := 0
 	for b in builds:

@@ -191,6 +191,16 @@ msgstr ""
 msgid "Les coups critiques de l'attaque font {p} % de dégâts en plus."
 msgstr ""
 
+#. data/attack.json › mods › plumes › name
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m2 › name
+msgid "Pluie de plumes"
+msgstr ""
+
+#. data/attack.json › mods › plumes › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Une attaque sur {n} fait tomber du ciel des plumes de cendre autour de la cible : {0} plumes, {1} % des dégâts chacune."
+msgstr ""
+
 #. data/attack.json › mods › poison › name
 msgid "Poison"
 msgstr ""
@@ -205,6 +215,26 @@ msgstr ""
 
 #. data/attack.json › mods › portee › text
 msgid "Portée de l'attaque : +{p} %."
+msgstr ""
+
+#. data/attack.json › mods › racine_pierre › name
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m2 › name
+msgid "Racine de pierre"
+msgstr ""
+
+#. data/attack.json › mods › racine_pierre › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Une attaque sur {n} lance une racine de pierre sous le sol : elle jaillit derrière la cible ({0} % des dégâts autour) et immobilise un instant ce qu'elle touche."
+msgstr ""
+
+#. data/attack.json › mods › rayons_brises › name
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m2 › name
+msgid "Rayons brisés"
+msgstr ""
+
+#. data/attack.json › mods › rayons_brises › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Une attaque sur {n} brise la lumière sur la cible : trois rayons en étoile en partent ({0} % des dégâts chacun)."
 msgstr ""
 
 #. data/attack.json › mods › refraction › name
@@ -247,6 +277,26 @@ msgstr ""
 
 #. data/attack.json › mods › ricochet › text
 msgid "L'attaque rebondit vers un autre ennemi : +{v} rebond(s)."
+msgstr ""
+
+#. data/attack.json › mods › rideau › name
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m2 › name
+msgid "Rideau de branches"
+msgstr ""
+
+#. data/attack.json › mods › rideau › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Une attaque sur {n} fait retomber les branches du Saule derrière la cible : elles balaient un cône ({0} % des dégâts) et te rendent {1} % des dégâts infligés."
+msgstr ""
+
+#. data/attack.json › mods › rond_sorciere › name
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m2 › name
+msgid "Rond de sorcière"
+msgstr ""
+
+#. data/attack.json › mods › rond_sorciere › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Une attaque sur {n} fait pousser un rond de chapeaux sous la cible : une seconde plus tard, il crève en nuage de spores ({0} % des dégâts par seconde, {1} s)."
 msgstr ""
 
 #. data/attack.json › mods › rosee › name
@@ -959,11 +1009,7 @@ msgid "Chaque ennemi vaincu réduit la recharge de la lance d'aube de {0} s."
 msgstr ""
 
 #. data/branches/aube.json › aube › clusters › coeur › nodes › h3 › name
-msgid "Héritage de la Phalène"
-msgstr ""
-
-#. data/branches/aube.json › aube › clusters › coeur › nodes › h3 › requires_text
-msgid "Couvert de cendre tant que la Phalène de verre n'est pas vaincue."
+msgid "Lumière séculaire"
 msgstr ""
 
 #. data/branches/aube.json › aube › clusters › coeur › nodes › h4n › name
@@ -973,6 +1019,120 @@ msgstr ""
 #. data/branches/aube.json › aube › clusters › eclats › name
 #. data/branches/aube.json › aube › clusters › eclats › nodes › a1 › name
 msgid "Graines dorées"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › complete › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu réduit la recharge de la lance d'aube de {0} s (au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › complete › name
+#. data/branches/racine.json › racine › clusters › heritage › complete › name
+#. data/branches/ronce.json › ronce › clusters › heritage › complete › name
+#. data/branches/seve.json › seve › clusters › heritage › complete › name
+#. data/branches/spore.json › spore › clusters › heritage › complete › name
+#. data/branches/vent.json › vent › clusters › heritage › complete › name
+msgid "Héritage complet"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › name
+msgid "Héritage de la Phalène"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m1 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique éblouit la cible {0} s (au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m1 › name
+msgid "Poudre de verre"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m3 › choices › phalene_ronce › name
+msgid "Verre coupant"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m3 › choices › phalene_spore › name
+msgid "Poudre d'ailes"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m3 › choices › phalene_vent › name
+msgid "Battement vif"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m3 › name
+msgid "Maîtrise de la Phalène"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m4 › choices › prisme_durable › effects › text
+#. data/branches/aube.json › aube › mutations › choices › prisme_durable › effects › text
+#. data/branches/aube.json › aube › mutations › choices › prisme_vif › effects › text
+#. data/grafts.json › greffe_prisme › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Prisme : durée ×{0}."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m4 › choices › prisme_durable › effects › text
+#. data/branches/aube.json › aube › mutations › choices › prisme_durable › effects › text
+msgid "Prisme : un prisme de plus à la fois."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m4 › choices › prisme_durable › name
+#. data/branches/aube.json › aube › clusters › prisme › nodes › t4 › choices › prisme_durable › name
+#. data/branches/aube.json › aube › mutations › choices › prisme_durable › name
+msgid "Prisme durable"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m4 › choices › prisme_phalene › effects › text
+#. data/branches/aube.json › aube › mutations › choices › prisme_epais › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Prisme : dégâts ×{0}."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m4 › choices › prisme_phalene › effects › text
+msgid "Prisme : un rayon de plus."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m4 › choices › prisme_phalene › name
+msgid "Prisme de la Phalène"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m5 › name
+msgid "Ailes qui battent"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m6 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un ennemi ébloui qui meurt lance un rayon vers le plus proche ({0} % de tes dégâts ; au plus trois fois par seconde)."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m6 › name
+msgid "Verre qui chante"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m7 › desc
+msgid "Tu brilles comme la Phalène : tes coups éblouissent souvent, et tes coups critiques frappent bien plus fort, mais tous tes autres coups faiblissent. Nœud clé d'héritage : un seul porté à la fois."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m7 › name
+msgid "Ailes de verre"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m8 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique éblouit aussi les ennemis autour de la cible, {0} s (au plus toutes les {1} s)."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m8 › name
+msgid "Verre exalté"
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › nodes › m8 › requires_text
+msgid "vaincs la Phalène de verre exaltée (New Game+)."
+msgstr ""
+
+#. data/branches/aube.json › aube › clusters › heritage › requires_text
+msgid "vaincs la Phalène de verre."
 msgstr ""
 
 #. data/branches/aube.json › aube › clusters › lance › complete › name
@@ -1254,11 +1414,6 @@ msgstr ""
 msgid "+{0} % durée du prisme"
 msgstr ""
 
-#. data/branches/aube.json › aube › clusters › prisme › nodes › t4 › choices › prisme_durable › name
-#. data/branches/aube.json › aube › mutations › choices › prisme_durable › name
-msgid "Prisme durable"
-msgstr ""
-
 #. data/branches/aube.json › aube › clusters › prisme › nodes › t4 › choices › prisme_tranchant › name
 msgid "Prisme tranchant"
 msgstr ""
@@ -1447,22 +1602,6 @@ msgstr ""
 msgid "Lance d'aube : recharge ×{0}."
 msgstr ""
 
-#. data/branches/aube.json › aube › mutations › choices › prisme_durable › effects › text
-#. data/branches/aube.json › aube › mutations › choices › prisme_vif › effects › text
-#. data/grafts.json › greffe_prisme › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Prisme : durée ×{0}."
-msgstr ""
-
-#. data/branches/aube.json › aube › mutations › choices › prisme_durable › effects › text
-msgid "Prisme : un prisme de plus à la fois."
-msgstr ""
-
-#. data/branches/aube.json › aube › mutations › choices › prisme_epais › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Prisme : dégâts ×{0}."
-msgstr ""
-
 #. data/branches/aube.json › aube › mutations › choices › prisme_epais › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Prisme : rayons ×{0} plus larges."
@@ -1517,7 +1656,7 @@ msgid "Mutation : prisme vif"
 msgstr ""
 
 #. data/branches/aube.json › aube › name
-#. scripts/attack.gd:1308
+#. scripts/attack.gd:1416
 msgid "Aube"
 msgstr ""
 
@@ -1897,11 +2036,7 @@ msgid "Chaque ennemi vaincu réduit la recharge des pieux de {0} s."
 msgstr ""
 
 #. data/branches/racine.json › racine › clusters › coeur › nodes › h3 › name
-msgid "Héritage de l'Ancien"
-msgstr ""
-
-#. data/branches/racine.json › racine › clusters › coeur › nodes › h3 › requires_text
-msgid "Couvert de cendre tant que l'Ancien pétrifié n'est pas vaincu."
+msgid "Racine séculaire"
 msgstr ""
 
 #. data/branches/racine.json › racine › clusters › coeur › nodes › h4n › name
@@ -2070,6 +2205,114 @@ msgstr ""
 
 #. data/branches/racine.json › racine › clusters › epines › nodes › t5 › name
 msgid "Échardes enracinantes"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › complete › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu réduit la recharge des pieux de {0} s (au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › name
+msgid "Héritage de l'Ancien"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m1 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, des éclats de pierre blessent les ennemis proches ({0} % de tes dégâts ; au plus une fois par seconde)."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m1 › name
+msgid "Écorce de pierre"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m3 › choices › ancien_aube › name
+msgid "Quartz"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m3 › choices › ancien_ronce › name
+msgid "Pierre épineuse"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m3 › choices › ancien_seve › name
+msgid "Sève dans la pierre"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m3 › name
+msgid "Maîtrise de l'Ancien"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m4 › choices › pieux_ancien › effects › text
+#. data/branches/racine.json › racine › mutations › choices › pieux_clouants › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Pieux : immobilisation ×{0}."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m4 › choices › pieux_ancien › effects › text
+#. data/branches/racine.json › racine › mutations › choices › pieux_serres › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Pieux : rayon ×{0}."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m4 › choices › pieux_ancien › name
+msgid "Pieux de l'Ancien"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m4 › choices › pieux_serres › effects › text
+msgid "Pieux : deux pieux de plus."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m4 › choices › pieux_serres › effects › text
+#. data/branches/racine.json › racine › mutations › choices › pieux_clouants › effects › text
+#. data/branches/racine.json › racine › mutations › choices › pieux_vifs › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Pieux : dégâts ×{0}."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m4 › choices › pieux_serres › name
+msgid "Pieux serrés"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m5 › name
+msgid "Pierre qui tient"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m6 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand ton bouclier d'écorce se brise, il éclate en pierre autour de toi ({0} % de tes dégâts)."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m6 › name
+msgid "Éclats de pierre"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m7 › desc
+msgid "Tu te pétrifies comme l'Ancien : plus lent, mais plus dur, chaque coup que tu portes te couvre d'écorce de pierre, et elle éclate en éclats quand elle se brise. Nœud clé d'héritage : un seul porté à la fois."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m7 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand ton bouclier d'écorce se brise, la pierre éclate autour de toi ({0} % de tes dégâts ; au plus une fois par seconde)."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m7 › name
+msgid "Cœur de pierre ancien"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m8 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Les éclats de ton bouclier pétrifient {0} s les ennemis touchés (au plus toutes les {1} s)."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m8 › name
+msgid "Pierre exaltée"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › nodes › m8 › requires_text
+msgid "vaincs l'Ancien pétrifié exalté (New Game+)."
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › heritage › requires_text
+msgid "vaincs l'Ancien pétrifié."
 msgstr ""
 
 #. data/branches/racine.json › racine › clusters › massue › complete › name
@@ -2291,17 +2534,6 @@ msgstr ""
 msgid "Bouclier d'écorce : recharge ×{0}."
 msgstr ""
 
-#. data/branches/racine.json › racine › mutations › choices › pieux_clouants › effects › text
-#. data/branches/racine.json › racine › mutations › choices › pieux_vifs › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Pieux : dégâts ×{0}."
-msgstr ""
-
-#. data/branches/racine.json › racine › mutations › choices › pieux_clouants › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Pieux : immobilisation ×{0}."
-msgstr ""
-
 #. data/branches/racine.json › racine › mutations › choices › pieux_clouants › name
 msgid "Pieux clouants"
 msgstr ""
@@ -2318,11 +2550,6 @@ msgstr ""
 
 #. data/branches/racine.json › racine › mutations › choices › pieux_lointains › name
 msgid "Pieux lointains"
-msgstr ""
-
-#. data/branches/racine.json › racine › mutations › choices › pieux_serres › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Pieux : rayon ×{0}."
 msgstr ""
 
 #. data/branches/racine.json › racine › mutations › choices › pieux_serres › effects › text
@@ -2359,7 +2586,7 @@ msgid "Mutation : écorce prompte"
 msgstr ""
 
 #. data/branches/racine.json › racine › name
-#. scripts/attack.gd:1308
+#. scripts/attack.gd:1416
 msgid "Racine"
 msgstr ""
 
@@ -2900,10 +3127,6 @@ msgstr ""
 #. data/branches/ronce.json › ronce › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu réduit la recharge de la volée d'épines de {0} s (au plus deux fois par seconde)."
-msgstr ""
-
-#. data/branches/ronce.json › ronce › clusters › heritage › complete › name
-msgid "Héritage complet"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › clusters › heritage › name
@@ -3568,7 +3791,7 @@ msgid "Mutation : volée resserrée"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › name
-#. scripts/attack.gd:1308
+#. scripts/attack.gd:1416
 msgid "Ronce"
 msgstr ""
 
@@ -3972,11 +4195,7 @@ msgid "Couvert de cendre tant que le Cœur des sources n'est pas purifié."
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › coeur › nodes › h3 › name
-msgid "Héritage du Saule"
-msgstr ""
-
-#. data/branches/seve.json › seve › clusters › coeur › nodes › h3 › requires_text
-msgid "Couvert de cendre tant que le Saule exsangue n'est pas vaincu."
+msgid "Saule séculaire"
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › coeur › nodes › h4n › name
@@ -3989,6 +4208,7 @@ msgid "Quand un coup te touche, ta sève gicle : dégâts autour de toi égaux �
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › ecorce › nodes › c3 › effects › text
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m1 › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus quatre fois par seconde)."
 msgstr ""
@@ -4007,6 +4227,112 @@ msgstr ""
 
 #. data/branches/seve.json › seve › clusters › ecorce › nodes › c6n › name
 msgid "Liber"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › complete › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu réduit la recharge de la Fontaine de sève de {0} s (au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › name
+msgid "Héritage du Saule"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m1 › name
+msgid "Sève du Saule"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m3 › choices › saule_aube › name
+msgid "Saule clair"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m3 › choices › saule_racine › name
+msgid "Écorce du Saule"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m3 › choices › saule_ronce › name
+msgid "Branches épineuses"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m3 › name
+msgid "Maîtrise du Saule"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m4 › choices › fontaine_exsangue › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Fontaine de sève : dégâts ×{0}."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m4 › choices › fontaine_exsangue › effects › text
+#. data/branches/seve.json › seve › mutations › choices › fontaine_large › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Fontaine de sève : rayon ×{0}."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m4 › choices › fontaine_exsangue › name
+msgid "Fontaine exsangue"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m4 › choices › source_vive › effects › text
+#. data/branches/seve.json › seve › mutations › choices › fontaine_vive › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Fontaine de sève : durée ×{0}."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m4 › choices › source_vive › effects › text
+#. data/branches/seve.json › seve › mutations › choices › fontaine_vive › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Fontaine de sève : recharge ×{0}."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m4 › choices › source_vive › name
+#. data/branches/seve.json › seve › clusters › sources › nodes › f4 › choices › source_vive › name
+#. data/branches/seve.json › seve › originals › names
+#. data/grafts.json › greffe_source_vive › name
+msgid "Source vive"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m5 › name
+msgid "Racines qui boivent"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m6 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "La moitié du soin perdu à pleine vie s'amasse ; à {0} % de ta vie maximale, elle éclate autour de toi ({1} % de la réserve)."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m6 › name
+msgid "Trop-plein du Saule"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m7 › desc
+msgid "Tu bois comme le Saule : ta vie ne revient plus d'elle-même, mais chaque coup que tu portes te soigne, et le trop-plein éclate en sève autour de toi. Nœud clé d'héritage : un seul porté à la fois."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m7 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tout le soin perdu à pleine vie s'amasse ; à {0} % de ta vie maximale, il éclate autour de toi ({1} % de la réserve)."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m7 › name
+msgid "Boire l'étang"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m8 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un soin qui déborde fait jaillir des racines-siphons : les ennemis proches sont immobilisés {0} s (au plus toutes les {1} s)."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m8 › name
+msgid "Étang exalté"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › nodes › m8 › requires_text
+msgid "vaincs le Saule exsangue exalté (New Game+)."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › heritage › requires_text
+msgid "vaincs le Saule exsangue."
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › lianes › complete › name
@@ -4219,12 +4545,6 @@ msgstr ""
 msgid "La fontaine régénère {0} % plus vite."
 msgstr ""
 
-#. data/branches/seve.json › seve › clusters › sources › nodes › f4 › choices › source_vive › name
-#. data/branches/seve.json › seve › originals › names
-#. data/grafts.json › greffe_source_vive › name
-msgid "Source vive"
-msgstr ""
-
 #. data/branches/seve.json › seve › clusters › sources › nodes › f4 › name
 msgid "Maîtrise des sources"
 msgstr ""
@@ -4374,26 +4694,11 @@ msgstr ""
 
 #. data/branches/seve.json › seve › mutations › choices › fontaine_large › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Fontaine de sève : rayon ×{0}."
-msgstr ""
-
-#. data/branches/seve.json › seve › mutations › choices › fontaine_large › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Fontaine de sève : régénération ×{0}."
 msgstr ""
 
 #. data/branches/seve.json › seve › mutations › choices › fontaine_large › name
 msgid "Fontaine large"
-msgstr ""
-
-#. data/branches/seve.json › seve › mutations › choices › fontaine_vive › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Fontaine de sève : durée ×{0}."
-msgstr ""
-
-#. data/branches/seve.json › seve › mutations › choices › fontaine_vive › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Fontaine de sève : recharge ×{0}."
 msgstr ""
 
 #. data/branches/seve.json › seve › mutations › choices › fontaine_vive › name
@@ -4470,7 +4775,7 @@ msgstr ""
 
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
-#. scripts/attack.gd:1308
+#. scripts/attack.gd:1416
 msgid "Sève"
 msgstr ""
 
@@ -4863,11 +5168,7 @@ msgid "Chaque ennemi vaincu réduit la recharge du Nuage de spores de {0} s."
 msgstr ""
 
 #. data/branches/spore.json › spore › clusters › coeur › nodes › h3 › name
-msgid "Héritage de l'Amanite-Mère"
-msgstr ""
-
-#. data/branches/spore.json › spore › clusters › coeur › nodes › h3 › requires_text
-msgid "Couvert de cendre tant que l'Amanite-Mère n'est pas vaincue."
+msgid "Amanite séculaire"
 msgstr ""
 
 #. data/branches/spore.json › spore › clusters › coeur › nodes › h4n › name
@@ -4889,6 +5190,121 @@ msgstr ""
 
 #. data/branches/spore.json › spore › clusters › graines › nodes › a4 › name
 msgid "Sève aigre"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › complete › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu réduit la recharge de l'Éclosion de {0} s (au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › name
+msgid "Héritage de l'Amanite-Mère"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m1 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, ton chapeau lâche ses spores : un nuage autour de toi ({0} % de tes dégâts par seconde, {1} s ; au plus toutes les {2} s)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m1 › name
+msgid "Spores de la Mère"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m3 › choices › amanite_racine › name
+msgid "Mycélium qui retient"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m3 › choices › amanite_sang › name
+msgid "Amanite sanglante"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m3 › choices › amanite_seve › name
+msgid "Chapeau de sève"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m3 › name
+msgid "Maîtrise de l'Amanite"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m4 › choices › eclosion_mere › effects › text
+#. data/branches/spore.json › spore › clusters › toxines › nodes › t4 › choices › toxines_vastes › effects › text
+#. data/branches/spore.json › spore › mutations › choices › eclosion_large › effects › text
+#. data/grafts.json › greffe_eclosion › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Éclosion : rayon ×{0}."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m4 › choices › eclosion_mere › effects › text
+#. data/branches/spore.json › spore › mutations › choices › eclosion_vive › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Éclosion : éclatement ×{0}."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m4 › choices › eclosion_mere › name
+msgid "Éclosion de la Mère"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m4 › choices › eclosion_pressee › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Éclosion : dégâts ×{0}."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m4 › choices › eclosion_pressee › effects › text
+#. data/branches/spore.json › spore › mutations › choices › eclosion_large › effects › text
+#. data/branches/spore.json › spore › mutations › choices › eclosion_vive › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Éclosion : recharge ×{0}."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m4 › choices › eclosion_pressee › name
+msgid "Éclosion pressée"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m5 › name
+msgid "Le chapeau se referme"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m6 › effects › text
+msgid "Un ennemi qui meurt empoisonné passe son poison à ses voisins (au plus trois fois par seconde)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m6 › name
+msgid "Mycélium qui court"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m7 › desc
+msgid "Ton esquive retombe comme le chapeau de l'Amanite-Mère : une onde de choc et un nuage de spores là où tu te poses, mais elle se recharge deux fois moins vite. Nœud clé d'héritage : un seul porté à la fois."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m7 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive finit en onde de choc ({0} % de tes dégâts autour de toi)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m7 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive laisse un nuage de spores ({0} % de tes dégâts par seconde, {1} s)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m7 › name
+msgid "Chapeau qui s'abat"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m8 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive laisse aussi un grand rond de sorcière qui reste {0} s ({1} % de tes dégâts par seconde)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m8 › name
+msgid "Rond exalté"
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › nodes › m8 › requires_text
+msgid "vaincs l'Amanite-Mère exaltée (New Game+)."
+msgstr ""
+
+#. data/branches/spore.json › spore › clusters › heritage › requires_text
+msgid "vaincs l'Amanite-Mère."
 msgstr ""
 
 #. data/branches/spore.json › spore › clusters › nuee › complete › name
@@ -5240,13 +5656,6 @@ msgstr ""
 msgid "Toxines fortes"
 msgstr ""
 
-#. data/branches/spore.json › spore › clusters › toxines › nodes › t4 › choices › toxines_vastes › effects › text
-#. data/branches/spore.json › spore › mutations › choices › eclosion_large › effects › text
-#. data/grafts.json › greffe_eclosion › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Éclosion : rayon ×{0}."
-msgstr ""
-
 #. data/branches/spore.json › spore › clusters › toxines › nodes › t4 › choices › toxines_vastes › name
 msgid "Toxines vastes"
 msgstr ""
@@ -5337,19 +5746,8 @@ msgstr ""
 msgid "Mycose"
 msgstr ""
 
-#. data/branches/spore.json › spore › mutations › choices › eclosion_large › effects › text
-#. data/branches/spore.json › spore › mutations › choices › eclosion_vive › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Éclosion : recharge ×{0}."
-msgstr ""
-
 #. data/branches/spore.json › spore › mutations › choices › eclosion_large › name
 msgid "Éclosion large"
-msgstr ""
-
-#. data/branches/spore.json › spore › mutations › choices › eclosion_vive › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Éclosion : éclatement ×{0}."
 msgstr ""
 
 #. data/branches/spore.json › spore › mutations › choices › eclosion_vive › name
@@ -5489,7 +5887,7 @@ msgstr ""
 
 #. data/branches/spore.json › spore › name
 #. data/branches/spore.json › spore › notable › names
-#. scripts/attack.gd:1308
+#. scripts/attack.gd:1416
 msgid "Spore"
 msgstr ""
 
@@ -5859,11 +6257,7 @@ msgid "Chaque ennemi vaincu réduit la recharge de la ruée de {0} s."
 msgstr ""
 
 #. data/branches/vent.json › vent › clusters › coeur › nodes › h3 › name
-msgid "Héritage du Harfang"
-msgstr ""
-
-#. data/branches/vent.json › vent › clusters › coeur › nodes › h3 › requires_text
-msgid "Couvert de cendre tant que le Harfang de cendre n'est pas vaincu."
+msgid "Vent séculaire"
 msgstr ""
 
 #. data/branches/vent.json › vent › clusters › coeur › nodes › h4n › name
@@ -6016,6 +6410,7 @@ msgid "−{0} % dégâts de chaque tornade"
 msgstr ""
 
 #. data/branches/vent.json › vent › clusters › cyclone › nodes › t5 › choices › tornades_jumelles › name
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m4 › choices › tornades_jumelles › name
 msgid "Tornades jumelles"
 msgstr ""
 
@@ -6050,17 +6445,113 @@ msgstr ""
 msgid "Graines fendues"
 msgstr ""
 
+#. data/branches/vent.json › vent › clusters › heritage › complete › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu réduit la recharge de la ruée de {0} s (au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › name
+msgid "Héritage du Harfang"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m1 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive bat des ailes : les ennemis proches sont blessés ({0} % de tes dégâts) et repoussés (au plus une fois par seconde)."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m1 › name
+msgid "Plumes de cendre"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m3 › choices › harfang_aube › name
+msgid "Plumes d'aube"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m3 › choices › harfang_cendre › name
+msgid "Cendre empoisonnée"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m3 › choices › harfang_serres › name
+msgid "Serres sanglantes"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m3 › name
+msgid "Maîtrise du Harfang"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m4 › choices › tornade_harfang › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tornade : attraction ×{0}."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m4 › choices › tornade_harfang › effects › text
+#. data/branches/vent.json › vent › mutations › choices › tornade_aspirante › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tornade : rayon ×{0}."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m4 › choices › tornade_harfang › name
+msgid "Tornade du Harfang"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m4 › choices › tornades_jumelles › effects › text
+#. data/branches/vent.json › vent › mutations › choices › tornade_durable › effects › text
+#. data/grafts.json › greffe_alize › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tornade : dégâts ×{0}."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m4 › choices › tornades_jumelles › effects › text
+#. data/grafts.json › greffe_alize › effects › text
+msgid "Tornade : une tornade de plus."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m5 › name
+#. data/branches/vent.json › vent › clusters › lames › nodes › l3 › name
+#. data/branches/vent.json › vent › originals › names
+msgid "Vol plané"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m6 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique fait battre des ailes autour de la cible ({0} % de tes dégâts, repousse ; au plus deux fois par seconde)."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m6 › name
+msgid "Serres"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m7 › desc
+msgid "Tu guettes comme le Harfang : immobile, tes coups critiques sont plus fréquents et bien plus lourds ; en mouvement, tes coups faiblissent. Nœud clé d'héritage : un seul porté à la fois."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m7 › name
+msgid "Pique"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m8 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique déclenche un battement d'ailes qui repousse tout autour de toi ({0} % de tes dégâts ; au plus toutes les {1} s)."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m8 › name
+msgid "Pique exalté"
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › nodes › m8 › requires_text
+msgid "vaincs le Harfang de cendre exalté (New Game+)."
+msgstr ""
+
+#. data/branches/vent.json › vent › clusters › heritage › requires_text
+msgid "vaincs le Harfang de cendre."
+msgstr ""
+
 #. data/branches/vent.json › vent › clusters › lames › complete › name
 msgid "Lames complètes"
 msgstr ""
 
 #. data/branches/vent.json › vent › clusters › lames › nodes › l2 › name
 msgid "Fil du vent"
-msgstr ""
-
-#. data/branches/vent.json › vent › clusters › lames › nodes › l3 › name
-#. data/branches/vent.json › vent › originals › names
-msgid "Vol plané"
 msgstr ""
 
 #. data/branches/vent.json › vent › clusters › lames › nodes › l4 › choices › lames_acerees › name
@@ -6256,11 +6747,6 @@ msgstr ""
 msgid "Tornade : aspiration ×{0}."
 msgstr ""
 
-#. data/branches/vent.json › vent › mutations › choices › tornade_aspirante › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Tornade : rayon ×{0}."
-msgstr ""
-
 #. data/branches/vent.json › vent › mutations › choices › tornade_aspirante › name
 msgid "Tornade aspirante"
 msgstr ""
@@ -6270,12 +6756,6 @@ msgstr ""
 #. data/branches/vent.json › vent › mutations › choices › tornade_vive › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Tornade : durée ×{0}."
-msgstr ""
-
-#. data/branches/vent.json › vent › mutations › choices › tornade_durable › effects › text
-#. data/grafts.json › greffe_alize › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Tornade : dégâts ×{0}."
 msgstr ""
 
 #. data/branches/vent.json › vent › mutations › choices › tornade_durable › name
@@ -6326,7 +6806,7 @@ msgid "Mutation : tornade rapide"
 msgstr ""
 
 #. data/branches/vent.json › vent › name
-#. scripts/attack.gd:1308
+#. scripts/attack.gd:1416
 msgid "Vent"
 msgstr ""
 
@@ -6825,10 +7305,6 @@ msgstr ""
 
 #. data/grafts.json › greffe_alize › desc
 msgid "La tornade naît en double."
-msgstr ""
-
-#. data/grafts.json › greffe_alize › effects › text
-msgid "Tornade : une tornade de plus."
 msgstr ""
 
 #. data/grafts.json › greffe_alize › name
@@ -8273,97 +8749,97 @@ msgctxt "nom du jeu"
 msgid "Arborescence"
 msgstr ""
 
-#. scripts/attack.gd:1155
+#. scripts/attack.gd:1263
 msgid "Attaque de base : %s. %s"
 msgstr ""
 
-#. scripts/attack.gd:1159
+#. scripts/attack.gd:1267
 msgid "Attaque : %s"
 msgstr ""
 
-#. scripts/attack.gd:1175
-#. scripts/attack.gd:1336
+#. scripts/attack.gd:1283
+#. scripts/attack.gd:1444
 #. scripts/skill_tree.gd:1051
 #. scripts/tree_ui.gd:1050
 msgid "%s : %s"
 msgstr ""
 
-#. scripts/attack.gd:1178
+#. scripts/attack.gd:1286
 msgid "En écho, %s : %s"
 msgstr ""
 
-#. scripts/attack.gd:1184
+#. scripts/attack.gd:1292
 msgid " (sans effet sur : %s)"
 msgstr ""
 
-#. scripts/attack.gd:1184
+#. scripts/attack.gd:1292
 #. scripts/options_panel.gd:426
 msgid ", "
 msgstr ""
 
-#. scripts/attack.gd:1187
-#. scripts/attack.gd:1367
+#. scripts/attack.gd:1295
+#. scripts/attack.gd:1475
 msgid "Synergie « %s » : %s"
 msgstr ""
 
-#. scripts/attack.gd:1214
+#. scripts/attack.gd:1322
 msgid "Attaque : %s → %s"
 msgstr ""
 
-#. scripts/attack.gd:1216
+#. scripts/attack.gd:1324
 msgid " (%s continue en écho)"
 msgstr ""
 
-#. scripts/attack.gd:1220
+#. scripts/attack.gd:1328
 msgid "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 msgstr ""
 
-#. scripts/attack.gd:1223
-#. scripts/attack.gd:1241
+#. scripts/attack.gd:1331
+#. scripts/attack.gd:1349
 msgid "Attaque : − %s"
 msgstr ""
 
-#. scripts/attack.gd:1239
+#. scripts/attack.gd:1347
 msgid "Attaque : + %s (%s)"
 msgstr ""
 
-#. scripts/attack.gd:1243
+#. scripts/attack.gd:1351
 msgid "Attaque, %s : %s → %s"
 msgstr ""
 
-#. scripts/attack.gd:1245
+#. scripts/attack.gd:1353
 msgid " (sans effet sur cette forme)"
 msgstr ""
 
-#. scripts/attack.gd:1249
+#. scripts/attack.gd:1357
 msgid "Synergie : + %s (%s)"
 msgstr ""
 
-#. scripts/attack.gd:1252
+#. scripts/attack.gd:1360
 msgid "Synergie : − %s"
 msgstr ""
 
-#. scripts/attack.gd:1309
+#. scripts/attack.gd:1417
 msgid "une attaque au corps à corps"
 msgstr ""
 
-#. scripts/attack.gd:1309
+#. scripts/attack.gd:1417
 msgid "une attaque de zone"
 msgstr ""
 
-#. scripts/attack.gd:1309
+#. scripts/attack.gd:1417
 msgid "une attaque à projectiles"
 msgstr ""
 
-#. scripts/attack.gd:1320
+#. scripts/attack.gd:1428
 msgid "une forme de %s"
 msgstr ""
 
-#. scripts/attack.gd:1322
+#. scripts/attack.gd:1430
 msgid "%d formes d'attaque"
 msgstr ""
 
-#. scripts/attack.gd:1369
+#. scripts/attack.gd:1477
 msgid "Synergie possible « %s » : %s"
 msgstr ""
 

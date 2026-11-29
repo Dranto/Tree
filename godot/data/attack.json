@@ -374,6 +374,54 @@
       "arc": 1.7,
       "bleed": 0.3,
       "duration": 4
+    },
+    "rond_sorciere": {
+      "name": "Rond de sorcière",
+      "text": "Une attaque sur {n} fait pousser un rond de chapeaux sous la cible : une seconde plus tard, il crève en nuage de spores (60 % des dégâts par seconde, 3 s).",
+      "stack": "min",
+      "radius": 70,
+      "delay": 1.0,
+      "factor": 0.6,
+      "duration": 3,
+      "max": 6
+    },
+    "plumes": {
+      "name": "Pluie de plumes",
+      "text": "Une attaque sur {n} fait tomber du ciel des plumes de cendre autour de la cible : 5 plumes, 55 % des dégâts chacune.",
+      "stack": "min",
+      "count": 5,
+      "spread": 70,
+      "radius": 34,
+      "delay": 0.35,
+      "factor": 0.55
+    },
+    "rideau": {
+      "name": "Rideau de branches",
+      "text": "Une attaque sur {n} fait retomber les branches du Saule derrière la cible : elles balaient un cône (70 % des dégâts) et te rendent 3 % des dégâts infligés.",
+      "stack": "min",
+      "factor": 0.7,
+      "reach": 150,
+      "arc": 1.3,
+      "leech": 0.03
+    },
+    "rayons_brises": {
+      "name": "Rayons brisés",
+      "text": "Une attaque sur {n} brise la lumière sur la cible : trois rayons en étoile en partent (50 % des dégâts chacun).",
+      "stack": "min",
+      "count": 3,
+      "length": 170,
+      "width": 10,
+      "factor": 0.5
+    },
+    "racine_pierre": {
+      "name": "Racine de pierre",
+      "text": "Une attaque sur {n} lance une racine de pierre sous le sol : elle jaillit derrière la cible (120 % des dégâts autour) et immobilise un instant ce qu'elle touche.",
+      "stack": "min",
+      "beyond": 120,
+      "radius": 70,
+      "delay": 0.3,
+      "factor": 1.2,
+      "root": 0.8
     }
   }
 }

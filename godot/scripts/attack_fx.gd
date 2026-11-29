@@ -21,6 +21,7 @@ const MAX_EFFECTS := 40
 const DUREE := {
 	"fouet": 0.22, "fourche": 0.22, "ricochet": 0.2, "eclat": 0.28, "renforcee": 0.32,
 	"volee": 0.36, "enracine": 0.4, "saut": 0.24, "eclosion_spore": 0.34,
+	"rideau": 0.45, "racine_pierre": 0.4,
 }
 ## Pousse d'une zone à sa naissance, et flétrissement avant sa fin (secondes).
 const POUSSE := 0.22
@@ -101,8 +102,13 @@ func _physics_process(delta: float) -> void:
 		z["t"] += delta
 		if z["t"] >= z["dur"]:
 			zones.remove_at(i)
+			# Zone différée (gestes des gardiens, attack.gd › _defer) : elle agit à son terme.
+			if z["kind"] == "differe":
+				Attack.deferred_end(main, z)
 			continue
 		i += 1
+		if z["kind"] == "differe":
+			continue
 		z["clock"] -= delta
 		var ticking: bool = z["clock"] <= 0.0
 		if ticking:
@@ -172,6 +178,8 @@ static func draw_zone(ci, z: Dictionary) -> void:
 		_piege(ci, z["pos"], z["r"], grow, fade, int(z["seed"]), float(z.get("bleed", 0.0)) > 0.0)
 	elif z["kind"] == "nuage":
 		_nuage(ci, z["pos"], z["r"], grow, fade, int(z["seed"]), t)
+	elif z["kind"] == "differe":
+		_differe(ci, z, clampf(t / maxf(dur, 0.001), 0.0, 1.0))
 	else:
 		_touffe(ci, z["pos"], z["r"], grow, fade, int(z["seed"]))
 
@@ -221,6 +229,45 @@ static func _nuage(ci, p: Vector2, r: float, grow: float, fade: float, seed: int
 		var bk := fposmod(t * 0.7 + i * 0.5 + seed * 0.01, 1.0)
 		var q := p + Vector2((i * 2 - 1) * r * 0.3, r * 0.1 - bk * r * 0.6)
 		ci.draw_circle(q, (1.5 + 2.5 * bk) * g, Color(clair, 0.6 * fade * (1.0 - bk)))
+
+
+## Zone différée d'un geste de gardien (attack.gd › _defer), k : 0 → 1 jusqu'à son terme.
+##   spore  : un rond de chapeaux pousse, de plus en plus gonflés, avant de crever en nuage ;
+##   vent   : une plume de cendre tombe en se balançant sur le point visé ;
+##   racine : la terre se fend en étoile au point où la racine va jaillir.
+static func _differe(ci, z: Dictionary, k: float) -> void:
+	var p: Vector2 = z["pos"]
+	var r: float = z["r"]
+	var seed := int(z["seed"])
+	match str(z.get("branch", "")):
+		"spore":
+			var col := Art.ec("poison")
+			ci.draw_arc(p, r, 0.0, TAU, 28, Color(col, 0.25 + 0.45 * k), 1.5 + 1.5 * k)
+			var n := 9
+			for i in n:
+				var a := (seed % 50) * 0.1 + i * TAU / n
+				var q := p + Vector2.from_angle(a) * r * Vector2(1.0, 0.9)
+				var g := Anim.ease_out(clampf(k * 1.6 - i * 0.05, 0.0, 1.0))
+				ci.draw_line(q, q + Vector2(0, -5.0 * g), Color("e8dcc8", g), 2.4)
+				ci.draw_circle(q + Vector2(0, -5.0 * g), (3.0 + 1.6 * k) * g, Color(Art.ec("poison", "clair"), g))
+				ci.draw_circle(q + Vector2(0.8, -5.6 * g), 0.9 * g, Color(1, 1, 1, 0.8 * g))
+		"vent":
+			var h := (1.0 - k) * 160.0
+			var sway := sin(k * 9.0 + seed) * 10.0 * (1.0 - k)
+			var q := p + Vector2(sway, -h)
+			ci.draw_circle(p, r * (0.3 + 0.7 * k), Color(Art.c("ombre"), 0.35 * k))
+			var spine := Vector2.from_angle(PI / 2.0 + sin(k * 9.0 + seed) * 0.6)
+			var side := spine.orthogonal()
+			var vane := PackedVector2Array([q - spine * 12.0, q - spine * 4.0 + side * 4.0, q + spine * 10.0, q - spine * 4.0 - side * 4.0])
+			ci.draw_colored_polygon(vane, Color("c8c2b6", 0.9))
+			ci.draw_line(q - spine * 13.0, q + spine * 11.0, Color("5a544c"), 1.2)
+		_:
+			var col := Color("6a5a48")
+			for i in 5:
+				var a := (seed % 40) * 0.15 + i * TAU / 5.0
+				var l := r * (0.3 + 0.6 * k)
+				ci.draw_line(p, p + Vector2.from_angle(a) * l, Color(col, 0.4 + 0.5 * k), 2.0)
+			ci.draw_circle(p, r * 0.18 * k, Color(col, 0.6))
 
 
 ## Touffe d'épines de la traînée : trois pointes d'os plantées dans le sol, et leur ombre.
@@ -279,6 +326,53 @@ static func draw_effect(ci: CanvasItem, e: Dictionary) -> void:
 			_saut(ci, e, k)
 		"eclosion_spore":
 			_eclosion_spore(ci, e, k)
+		"rideau":
+			_rideau(ci, e, k)
+		"racine_pierre":
+			_racine_pierre(ci, e, k)
+
+
+## Rideau de branches (héritage du Saule) : des rameaux de saule retombent en éventail derrière la
+## cible, balancent une fois puis s'effacent.
+static func _rideau(ci: CanvasItem, e: Dictionary, k: float) -> void:
+	var p: Vector2 = e["pos"]
+	var dir: Vector2 = e.get("dir", Vector2.RIGHT)
+	var r: float = e.get("r", 150.0)
+	var arc: float = e.get("arc", 1.3)
+	var fall := Anim.ease_out(clampf(k / 0.5, 0.0, 1.0))
+	var fade := 1.0 - clampf((k - 0.6) / 0.4, 0.0, 1.0)
+	var col := Art.ec("seve")
+	var clair := Art.ec("seve", "clair")
+	var n := 7
+	for i in n:
+		var a := dir.angle() - arc / 2.0 + arc * i / (n - 1)
+		var pts := PackedVector2Array()
+		for j in 7:
+			var t := j / 6.0
+			var q := p + Vector2.from_angle(a) * r * t * fall
+			q += Vector2(0, 10.0 * t * t) + Vector2.from_angle(a).orthogonal() * sin(k * 8.0 + i) * 4.0 * t
+			pts.append(q)
+		ci.draw_polyline(pts, Color(col, 0.8 * fade), 2.2, true)
+		for j in [2, 4, 6]:
+			ci.draw_circle(pts[j], 2.2, Color(clair, 0.8 * fade))
+
+
+## Racine de pierre (héritage de l'Ancien) : un sillon de terre fendue file du joueur vers le point
+## où la racine jaillira (« to »).
+static func _racine_pierre(ci: CanvasItem, e: Dictionary, k: float) -> void:
+	var a: Vector2 = e["pos"]
+	var b: Vector2 = e.get("to", a)
+	var run := clampf(k / 0.75, 0.0, 1.0)
+	var fade := 1.0 - clampf((k - 0.75) / 0.25, 0.0, 1.0)
+	var col := Color("5a4a3a")
+	var n := 10
+	var pts := PackedVector2Array()
+	for i in n + 1:
+		var t := i / float(n) * run
+		var side := (b - a).normalized().orthogonal() * (4.0 if i % 2 == 0 else -4.0)
+		pts.append(a.lerp(b, t) + side * (1.0 - t * 0.5))
+	ci.draw_polyline(pts, Color(col, 0.75 * fade), 3.0, true)
+	ci.draw_circle(a.lerp(b, run), 5.0, Color("8a867c", 0.9 * fade))
 
 
 ## Coup de fouet : la lanière balaie l'arc d'un bord à l'autre, hérissée d'épines ; derrière elle,

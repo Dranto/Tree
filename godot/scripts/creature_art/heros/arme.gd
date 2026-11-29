@@ -29,7 +29,7 @@ const CAP := {"clair": Color("a07cc0"), "ombre": Color("4a3560"), "reflet": Colo
 ## Formes d'attaque et modifications que ce fichier sait dessiner (vérifié contre data/attack.json
 ## par tests/heros_test.gd).
 const FORMES := ["graine", "echarde", "fouet", "ronce_vive", "spore_lobee", "dard", "lame", "bourrasque", "perle", "rayon", "massue"]
-const ORNEMENTS := ["fourche", "ricochet", "eclat", "saignement", "enracine", "trainee", "renforcee", "taille", "portee", "repetition", "volee", "poison", "saut", "bouffee", "elan", "repousse", "sangsue", "rosee", "eblouit", "refraction", "incandescence", "secousse", "aubier", "fouet_mere"]
+const ORNEMENTS := ["fourche", "ricochet", "eclat", "saignement", "enracine", "trainee", "renforcee", "taille", "portee", "repetition", "volee", "poison", "saut", "bouffee", "elan", "repousse", "sangsue", "rosee", "eblouit", "refraction", "incandescence", "secousse", "aubier", "fouet_mere", "rond_sorciere", "plumes", "rideau", "rayons_brises", "racine_pierre"]
 ## Arme tenue devant le corps (sinon derrière le bras).
 const DEVANT := ["fouet", "massue", "bourrasque", "dard", "lame", "echarde"]
 
@@ -524,6 +524,37 @@ static func _ornements(ci: CanvasItem, xf: Transform2D, g: Dictionary, mods: Arr
 			var k := i / 8.0
 			lash.append(a.lerp(b, 0.15) + nn * (2.0 + 9.0 * k) - dir * 10.0 * k + Vector2(0, 6.0 * k * k) + nn * sin(t * 2.4 + k * 4.0) * 1.6 * k)
 		Ink.brush(ci, xf, lash, 1.6, Art.ec("epine"), 1.0, 0.2)
+	# Gestes des autres gardiens (héritages) : un signe du boss accroché à l'arme.
+	if mods.has("rond_sorciere"):
+		# Héritage de l'Amanite-Mère : un petit rond de chapeaux autour de la base.
+		for j in 5:
+			var q := a.lerp(b, 0.1) + Vector2.from_angle(j * TAU / 5.0 + t * 0.3) * Vector2(7.0, 3.0)
+			ci.draw_circle(xf * q, 1.8 * u, Color("c9a2d8"))
+			ci.draw_circle(xf * (q + Vector2(0.4, -0.5)), 0.6 * u, Color("f2e6f6"))
+	if mods.has("plumes"):
+		# Héritage du Harfang : deux plumes de cendre pendues à la pointe.
+		for j in 2:
+			var q := tip - dir * (4.0 + 5.0 * j)
+			var sway := sin(t * 2.0 + j) * 1.5
+			Ink.brush(ci, xf, PackedVector2Array([q, q + Vector2(sway - 2.0 + 4.0 * j, 7.0), q + Vector2(sway * 1.5 - 1.0 + 3.0 * j, 13.0)]), 2.2, Color("b8b2a8"), 1.0, 0.1)
+	if mods.has("rideau"):
+		# Héritage du Saule : trois rameaux qui retombent le long de l'arme.
+		for j in 3:
+			var q := a.lerp(b, 0.35 + 0.2 * j)
+			var droop := PackedVector2Array([q, q + Vector2(1.5 + sin(t * 1.6 + j) * 1.2, 6.0), q + Vector2(2.0 + sin(t * 1.6 + j) * 2.0, 12.0)])
+			Ink.brush(ci, xf, droop, 1.2, Art.ec("seve"), 1.0, 0.1)
+	if mods.has("rayons_brises"):
+		# Héritage de la Phalène : un éclat de verre en étoile à trois branches.
+		for j in 3:
+			var ang := -PI / 2.0 + j * TAU / 3.0 + t * 0.5
+			ci.draw_line(xf * tip, xf * (tip + Vector2.from_angle(ang) * 9.0), Color(Art.ec("lumiere", "clair"), 0.9), 1.0 * u, true)
+	if mods.has("racine_pierre"):
+		# Héritage de l'Ancien : une racine pétrifiée, grise, enroulée sur l'arme, et un éclat de
+		# pierre taillée accroché à la pointe.
+		_spiral(ci, xf, a.lerp(b, 0.4), b, 2, 2.4, Color("8a867c"), false)
+		var st := tip + nn * 6.0
+		Ink._poly(ci, xf * PackedVector2Array([st + Vector2(-4, -3), st + Vector2(1, -6), st + Vector2(5, -1), st + Vector2(2, 5), st + Vector2(-4, 3)]), Color("8a867c"))
+		ci.draw_polyline(xf * PackedVector2Array([st + Vector2(-4, -3), st + Vector2(1, -6), st + Vector2(5, -1), st + Vector2(2, 5), st + Vector2(-4, 3), st + Vector2(-4, -3)]), Ink.encre(), 1.0 * u, true)
 	if mods.has("aubier"):
 		for k: float in [0.2, 0.5, 0.8]:
 			var q := a.lerp(b, k)

@@ -272,6 +272,12 @@ func check_bool(cond: bool, what: String) -> bool:
 
 ## Dessine les poses dans une grille (une cuisson) et rend une image par case.
 func _render(cells: Array) -> Array:
+	# Par lots : une seule image trop grande serait réduite par le rendu (détails perdus).
+	if cells.size() > 72:
+		var out_all := []
+		for i in range(0, cells.size(), 72):
+			out_all.append_array(await _render(cells.slice(i, i + 72)))
+		return out_all
 	var cols := 12
 	var rows := int(ceil(cells.size() / float(cols)))
 	var big: Image = await b.bake(Vector2i(cols * CW, rows * CH), func(ci):
