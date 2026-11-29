@@ -68,6 +68,12 @@ func finish(id: String) -> void:
 
 
 ## Étape visible à l'écran ("" : aucune) — pour les tests.
+## Efface le glyphe tout de suite (écran de mort : hud.show_death), même si le jeu est en pause.
+func hide_now() -> void:
+	alpha = 0.0
+	queue_redraw()
+
+
 func visible_step() -> String:
 	return step if alpha > 0.05 else ""
 
@@ -87,13 +93,17 @@ func _process(delta: float) -> void:
 		if step == "" or done(step):
 			step = _pick(p)
 			shown = 0.0
-	var show := step != "" and Settings.show_hints and _can_show() and not _corner_hidden(step)
+	var can := _can_show()
+	var show := step != "" and Settings.show_hints and can and not _corner_hidden(step)
 	if show:
 		shown += delta
 		if step != "arbre" and shown > MAX_SHOW:
 			finish(step)
 			show = false
 	alpha = move_toward(alpha, 1.0 if show else 0.0, delta * (3.0 if show else 4.0))
+	# Écran de mort, arbre ouvert ou pause : le glyphe disparaît d'un coup (pas de fondu par-dessus).
+	if not can:
+		alpha = 0.0
 	queue_redraw()
 
 

@@ -151,6 +151,8 @@ func hint_visible() -> bool:
 
 ## Écran de mort (voir death_screen.gd et main.player_died).
 func show_death(info: Dictionary) -> void:
+	if glyphs != null:
+		glyphs.hide_now()
 	# Rien par-dessus l'écran de mort : une annonce ordinaire pas encore lue reprendra ensuite.
 	if banner_time > 1.0 and banner_kind != "combat":
 		banner_queue.push_front([banner_text, banner_kind])
