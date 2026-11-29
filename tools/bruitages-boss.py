@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Écoute des bruitages d'un combat de boss sur son morceau : rend le mélange réel (journal de Sfx, -- --sfx-log)
-par-dessus la boucle du combat (assets/music/hand/<région>/boucle_1.ogg), aux volumes par défaut des réglages
+par-dessus la boucle du combat (clip « intro » de assets/music/hand/<région>.json : la mesure d'avant le drop, puis boucle_1), aux volumes par défaut des réglages
 (musique 0,7, bruitages 0,9), puis « avant » et « après » à la suite, séparés d'une seconde.
 
-    tools/bruitages-boss.py avant.csv apres.csv --music godot/assets/music/hand/ronce/boucle_1.ogg \
+    tools/bruitages-boss.py avant.csv apres.csv --music godot/assets/music/hand/ronce.json \
         --out dossier/ronce --from 8 --to 38
 
 Le morceau est posé au début de l'extrait (la grille de temps n'est pas celle du jeu : seules comptent les
 hauteurs et les volumes). Voir tools/bruitages-boss.sh.
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -27,12 +28,19 @@ MUSIC = 0.7
 SFX = 0.9
 
 
-def music_of(path, length):
+def music_of(fiche, length):
+    """Le clip « intro » du morceau (la mesure d'avant le drop puis boucle_1), bouclé comme dans le jeu."""
+    with open(fiche, encoding="utf-8") as f:
+        data = json.load(f)
+    clip = data["clips"]["intro"]
+    path = os.path.join(os.path.dirname(fiche), clip["fichier"])
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"],
                          check=True, capture_output=True).stdout
-    loop = np.frombuffer(raw, dtype=np.float32)
-    reps = int(np.ceil(length / len(loop)))
-    return np.tile(loop, reps)[:length]
+    full = np.frombuffer(raw, dtype=np.float32)
+    bar = float(data.get("bar_beats", 4)) * 60.0 / float(data.get("bpm", 120.0))
+    loop = full[int(float(clip.get("boucle_depuis", 0)) * bar * RATE):]
+    out = np.concatenate([full] + [loop] * (int(np.ceil(length / len(loop))) + 1))
+    return out[:length]
 
 
 def sfx_mix(rows, start, end):

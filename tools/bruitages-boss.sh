@@ -24,5 +24,5 @@ done
 wait
 for r in $REGIONS; do
   python3 "$ROOT/tools/bruitages-boss.py" "$OUT/$r-avant.csv" "$OUT/$r-apres.csv" \
-    --music "$ROOT/godot/assets/music/hand/$r/boucle_1.ogg" --out "$OUT/$r" --from 8 --to 38
+    --music "$ROOT/godot/assets/music/hand/$r.json" --out "$OUT/$r" --from 8 --to 38
 done
