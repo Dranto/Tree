@@ -870,7 +870,7 @@ func branch_factor(e, branch: String) -> float:
 ## de flétrissure purifiés (voir difficulty.gd). Sans position : là où se tient le joueur.
 func threat(pos = null) -> float:
 	var at: Vector2 = player.position if pos == null else pos
-	return Difficulty.threat(Game.level, _region_depth(at), hearts_purified())
+	return Difficulty.threat(Game.level, _region_depth(at), hearts_purified(), Game.total_points())
 
 
 ## Ancien nom de threat(), gardé le temps du jalon 4 : menace là où se tient le joueur.
@@ -1426,6 +1426,10 @@ func recover_sap() -> void:
 	fx.ring(at, 10.0, 120.0, 0.6, Color("e8d36b"), 5.0)
 	fx.ring(at, 4.0, 60.0, 0.35, Art.c("danger_eclair"), 3.0)
 	fx.pickup(at, "seve", 16, player.position)
+	# Une gerbe de gouttes rejoint l'anneau du niveau, qui retrouve sa part en pointillés.
+	if hud != null:
+		for i in 8:
+			hud.sap_drop(at + Vector2.from_angle(TAU * i / 8.0) * 22.0)
 	screen_fx.glow(Art.c("or"), 0.25, 0.8)
 	request_autosave()
 

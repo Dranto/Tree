@@ -4358,7 +4358,6 @@ msgstr ""
 
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
-#. data/finale.json › credits › title
 #. scripts/attack.gd:1279
 msgid "Sève"
 msgstr ""
@@ -6244,7 +6243,7 @@ msgid "frais"
 msgstr ""
 
 #. data/branches/vent.json › vent › notable › names
-#. scripts/hud.gd:331
+#. scripts/hud.gd:348
 msgid "libre"
 msgstr ""
 
@@ -6663,7 +6662,6 @@ msgstr ""
 
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
-#. scripts/world_ending.gd:79
 msgid "La Flétrissure"
 msgstr ""
 
@@ -6690,50 +6688,6 @@ msgstr ""
 #. data/finale.json › boss › phases_exaltees
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1} : les six gardiens à la fois"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Code, dessins et sons"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Conception, choix et direction"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Gardiens"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Moteur"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Régions"
-msgstr ""
-
-#. data/finale.json › credits › head
-msgid "Une aventure de"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "Dranto"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "Godot Engine"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "tout est dessiné et composé par le code"
-msgstr ""
-
-#. data/finale.json › credits › lines
-msgid "écrits avec Claude (Anthropic)"
-msgstr ""
-
-#. data/finale.json › credits › title
-msgid "Merci d'avoir joué"
 msgstr ""
 
 #. data/grafts.json › greffe_aiguille › desc
@@ -8218,7 +8172,7 @@ msgstr ""
 #. scripts/attack.gd:1146
 #. scripts/attack.gd:1307
 #. scripts/skill_tree.gd:1042
-#. scripts/tree_ui.gd:1018
+#. scripts/tree_ui.gd:1021
 msgid "%s : %s"
 msgstr ""
 
@@ -8349,7 +8303,7 @@ msgstr ""
 
 #. scripts/controls_text.gd:123
 #. scripts/controls_text.gd:8
-#. scripts/settings.gd:500
+#. scripts/settings.gd:502
 msgid "Clic droit"
 msgstr ""
 
@@ -8358,12 +8312,12 @@ msgid "Marcher jusqu'au point cliqué"
 msgstr ""
 
 #. scripts/controls_text.gd:125
-#. scripts/controls_text.gd:141
+#. scripts/controls_text.gd:142
 msgid "Se déplacer"
 msgstr ""
 
 #. scripts/controls_text.gd:126
-#. scripts/settings.gd:122
+#. scripts/settings.gd:124
 #. scripts/settings.gd:53
 msgid "Automatique"
 msgstr ""
@@ -8373,74 +8327,80 @@ msgid "L'attaque de base part toute seule sur l'ennemi visé"
 msgstr ""
 
 #. scripts/controls_text.gd:127
-#. scripts/controls_text.gd:143
+#. scripts/controls_text.gd:144
 #. scripts/options_panel.gd:67
 msgid "Compétence principale 1"
 msgstr ""
 
 #. scripts/controls_text.gd:128
-#. scripts/controls_text.gd:144
+#. scripts/controls_text.gd:145
 #. scripts/options_panel.gd:67
 msgid "Compétence principale 2"
 msgstr ""
 
 #. scripts/controls_text.gd:129
-#. scripts/controls_text.gd:145
+#. scripts/controls_text.gd:146
 msgid "Compétences secondaires"
 msgstr ""
 
 #. scripts/controls_text.gd:130
-#. scripts/controls_text.gd:146
+#. scripts/controls_text.gd:147
 #. scripts/settings.gd:86
 msgid "Esquive"
 msgstr ""
 
 #. scripts/controls_text.gd:131
-#. scripts/controls_text.gd:147
+#. scripts/controls_text.gd:148
 #. scripts/settings.gd:86
-#. scripts/tree_ui.gd:2128
-#. scripts/tree_ui.gd:2167
+#. scripts/tree_ui.gd:2131
+#. scripts/tree_ui.gd:2170
 msgid "Arbre de vie"
 msgstr ""
 
-#. scripts/controls_text.gd:142
+#. scripts/controls_text.gd:132
+#. scripts/controls_text.gd:150
+#. scripts/settings.gd:86
+msgid "Statistiques (maintenir)"
+msgstr ""
+
+#. scripts/controls_text.gd:143
 msgid "Viser (sinon, la cible la plus proche)"
 msgstr ""
 
-#. scripts/controls_text.gd:148
+#. scripts/controls_text.gd:149
 #. scripts/settings.gd:86
 #. scripts/world_map.gd:172
 #. scripts/world_map.gd:238
 msgid "Carte"
 msgstr ""
 
-#. scripts/controls_text.gd:149
-#. scripts/settings.gd:86
+#. scripts/controls_text.gd:151
+#. scripts/settings.gd:87
 msgid "Réserve de compétences"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:547
+#. scripts/settings.gd:549
 msgid "Ctrl"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:547
+#. scripts/settings.gd:549
 msgid "Entrée"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:547
+#. scripts/settings.gd:549
 msgid "Espace"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:547
+#. scripts/settings.gd:549
 msgid "Maj"
 msgstr ""
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:547
+#. scripts/settings.gd:549
 msgid "Retour arrière"
 msgstr ""
 
@@ -8449,12 +8409,12 @@ msgid "Échap"
 msgstr ""
 
 #. scripts/controls_text.gd:36
-#. scripts/settings.gd:504
+#. scripts/settings.gd:506
 msgid "Souris %d"
 msgstr ""
 
 #. scripts/controls_text.gd:7
-#. scripts/settings.gd:499
+#. scripts/settings.gd:501
 msgid "Clic gauche"
 msgstr ""
 
@@ -8540,50 +8500,50 @@ msgstr ""
 msgid "étourdi"
 msgstr ""
 
-#. scripts/game.gd:324
-#. scripts/game.gd:371
+#. scripts/game.gd:329
+#. scripts/game.gd:376
 msgid "Build %d"
 msgstr ""
 
-#. scripts/game.gd:639
+#. scripts/game.gd:644
 msgid "Dans le jeu complet."
 msgstr ""
 
-#. scripts/game.gd:64
+#. scripts/game.gd:656
+msgid "Couvert de cendre : %s"
+msgstr ""
+
+#. scripts/game.gd:656
+msgid "un évènement du monde doit le libérer."
+msgstr ""
+
+#. scripts/game.gd:667
+msgid "Demande la compétence « %s »."
+msgstr ""
+
+#. scripts/game.gd:670
+msgid "Incompatible avec « %s »."
+msgstr ""
+
+#. scripts/game.gd:69
 msgid "Autel ravivé"
 msgstr ""
 
-#. scripts/game.gd:64
+#. scripts/game.gd:69
 msgid "Boss vaincu"
 msgstr ""
 
-#. scripts/game.gd:64
+#. scripts/game.gd:69
 #. scripts/region_ui.gd:61
 msgid "Cœur purifié"
 msgstr ""
 
-#. scripts/game.gd:65
+#. scripts/game.gd:70
 msgid "Objectif accompli"
 msgstr ""
 
-#. scripts/game.gd:65
+#. scripts/game.gd:70
 msgid "Secret découvert"
-msgstr ""
-
-#. scripts/game.gd:651
-msgid "Couvert de cendre : %s"
-msgstr ""
-
-#. scripts/game.gd:651
-msgid "un évènement du monde doit le libérer."
-msgstr ""
-
-#. scripts/game.gd:662
-msgid "Demande la compétence « %s »."
-msgstr ""
-
-#. scripts/game.gd:665
-msgid "Incompatible avec « %s »."
 msgstr ""
 
 #. scripts/heart.gd:303
@@ -8594,32 +8554,32 @@ msgstr ""
 msgid "Tiens la zone : %d s"
 msgstr ""
 
-#. scripts/hud.gd:275
+#. scripts/hud.gd:280
 msgid "Compétence principale %d (%s)"
 msgstr ""
 
-#. scripts/hud.gd:276
+#. scripts/hud.gd:281
 msgid "Compétence secondaire %d (%s)"
 msgstr ""
 
-#. scripts/hud.gd:328
+#. scripts/hud.gd:345
 msgid "verrouillé"
 msgstr ""
 
-#. scripts/hud.gd:383
+#. scripts/hud.gd:400
 msgid ""
 "%s  (réserve)\n"
 "%s\n"
 "Glisse-la sur un emplacement, ou clique-la puis presse la commande de l'emplacement."
 msgstr ""
 
-#. scripts/hud.gd:406
+#. scripts/hud.gd:423
 msgid ""
 "%s : emplacement libre.\n"
 "Clique pour y placer une compétence acquise, ou glisse-en une dessus."
 msgstr ""
 
-#. scripts/hud.gd:411
+#. scripts/hud.gd:428
 msgid ""
 "%s  (%s)\n"
 "%s\n"
@@ -8815,7 +8775,7 @@ msgid "%s est déjà utilisé : %s."
 msgstr ""
 
 #. scripts/options_panel.gd:60
-#. scripts/settings.gd:843
+#. scripts/settings.gd:845
 msgid "Affichage"
 msgstr ""
 
@@ -8865,7 +8825,7 @@ msgstr ""
 
 #. scripts/options_panel.gd:79
 #. scripts/pause_menu.gd:51
-#. scripts/settings.gd:846
+#. scripts/settings.gd:848
 #. scripts/title.gd:70
 msgid "Options"
 msgstr ""
@@ -8951,23 +8911,23 @@ msgstr ""
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr ""
 
-#. scripts/settings.gd:122
+#. scripts/settings.gd:124
 msgid "PlayStation (croix, rond…)"
 msgstr ""
 
-#. scripts/settings.gd:122
+#. scripts/settings.gd:124
 msgid "Xbox (A B X Y)"
 msgstr ""
 
-#. scripts/settings.gd:143
+#. scripts/settings.gd:145
 msgid "Clavier (Z Q S D)"
 msgstr ""
 
-#. scripts/settings.gd:143
+#. scripts/settings.gd:145
 msgid "Clic droit (MOBA)"
 msgstr ""
 
-#. scripts/settings.gd:143
+#. scripts/settings.gd:145
 msgid "Suivre le curseur"
 msgstr ""
 
@@ -8979,40 +8939,40 @@ msgstr ""
 msgid "Tous"
 msgstr ""
 
-#. scripts/settings.gd:402
-#. scripts/settings.gd:894
+#. scripts/settings.gd:404
+#. scripts/settings.gd:896
 msgid "compétence %d"
 msgstr ""
 
-#. scripts/settings.gd:404
+#. scripts/settings.gd:406
 msgid "compétence principale 2 (MOBA)"
 msgstr ""
 
-#. scripts/settings.gd:414
+#. scripts/settings.gd:416
 msgid "le menu"
 msgstr ""
 
-#. scripts/settings.gd:487
+#. scripts/settings.gd:489
 msgid "Clic G"
 msgstr ""
 
-#. scripts/settings.gd:488
+#. scripts/settings.gd:490
 msgid "Clic D"
 msgstr ""
 
-#. scripts/settings.gd:489
+#. scripts/settings.gd:491
 msgid "Clic M"
 msgstr ""
 
-#. scripts/settings.gd:501
+#. scripts/settings.gd:503
 msgid "Clic milieu"
 msgstr ""
 
-#. scripts/settings.gd:502
+#. scripts/settings.gd:504
 msgid "Bouton 4"
 msgstr ""
 
-#. scripts/settings.gd:503
+#. scripts/settings.gd:505
 msgid "Bouton 5"
 msgstr ""
 
@@ -9020,23 +8980,23 @@ msgstr ""
 msgid "Vers le curseur"
 msgstr ""
 
-#. scripts/settings.gd:546
+#. scripts/settings.gd:548
 msgid "Flèche bas"
 msgstr ""
 
-#. scripts/settings.gd:546
+#. scripts/settings.gd:548
 msgid "Flèche droite"
 msgstr ""
 
-#. scripts/settings.gd:546
+#. scripts/settings.gd:548
 msgid "Flèche gauche"
 msgstr ""
 
-#. scripts/settings.gd:546
+#. scripts/settings.gd:548
 msgid "Flèche haut"
 msgstr ""
 
-#. scripts/settings.gd:547
+#. scripts/settings.gd:549
 msgid "Tab"
 msgstr ""
 
@@ -9064,80 +9024,56 @@ msgstr ""
 msgid "Très grande"
 msgstr ""
 
-#. scripts/settings.gd:758
+#. scripts/settings.gd:760
 msgid "L'attaque de base part toute seule vers la souris, même sans ennemi."
 msgstr ""
 
-#. scripts/settings.gd:759
+#. scripts/settings.gd:761
 msgid "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 msgstr ""
 
-#. scripts/settings.gd:767
+#. scripts/settings.gd:769
 msgid "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 msgstr ""
 
-#. scripts/settings.gd:769
+#. scripts/settings.gd:771
 msgid "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 msgstr ""
 
-#. scripts/settings.gd:770
+#. scripts/settings.gd:772
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr ""
 
-#. scripts/settings.gd:843
+#. scripts/settings.gd:845
 msgid "Menu"
 msgstr ""
 
-#. scripts/settings.gd:844
+#. scripts/settings.gd:846
 msgid "Stick D"
 msgstr ""
 
-#. scripts/settings.gd:844
+#. scripts/settings.gd:846
 msgid "Stick G"
 msgstr ""
 
-#. scripts/settings.gd:845
+#. scripts/settings.gd:847
 msgid "Carré"
 msgstr ""
 
-#. scripts/settings.gd:845
+#. scripts/settings.gd:847
 msgid "Croix"
 msgstr ""
 
-#. scripts/settings.gd:845
+#. scripts/settings.gd:847
 msgid "Rond"
 msgstr ""
 
-#. scripts/settings.gd:845
+#. scripts/settings.gd:847
 msgid "Triangle"
 msgstr ""
 
-#. scripts/settings.gd:846
+#. scripts/settings.gd:848
 msgid "Partage"
-msgstr ""
-
-#. scripts/settings.gd:848
-msgid "Croix bas"
-msgstr ""
-
-#. scripts/settings.gd:848
-msgid "Croix gauche"
-msgstr ""
-
-#. scripts/settings.gd:848
-msgid "Croix haut"
-msgstr ""
-
-#. scripts/settings.gd:849
-msgid "Croix droite"
-msgstr ""
-
-#. scripts/settings.gd:849
-msgid "Palette 1"
-msgstr ""
-
-#. scripts/settings.gd:849
-msgid "Palette 2"
 msgstr ""
 
 #. scripts/settings.gd:85
@@ -9157,26 +9093,50 @@ msgid "Reculer"
 msgstr ""
 
 #. scripts/settings.gd:850
-msgid "Palette 3"
+msgid "Croix bas"
 msgstr ""
 
 #. scripts/settings.gd:850
-msgid "Palette 4"
+msgid "Croix gauche"
 msgstr ""
 
 #. scripts/settings.gd:850
-msgid "Stick droit"
-msgstr ""
-
-#. scripts/settings.gd:850
-msgid "Stick gauche"
+msgid "Croix haut"
 msgstr ""
 
 #. scripts/settings.gd:851
+msgid "Croix droite"
+msgstr ""
+
+#. scripts/settings.gd:851
+msgid "Palette 1"
+msgstr ""
+
+#. scripts/settings.gd:851
+msgid "Palette 2"
+msgstr ""
+
+#. scripts/settings.gd:852
+msgid "Palette 3"
+msgstr ""
+
+#. scripts/settings.gd:852
+msgid "Palette 4"
+msgstr ""
+
+#. scripts/settings.gd:852
+msgid "Stick droit"
+msgstr ""
+
+#. scripts/settings.gd:852
+msgid "Stick gauche"
+msgstr ""
+
+#. scripts/settings.gd:853
 msgid "Croix directionnelle"
 msgstr ""
 
-#. scripts/settings.gd:861
+#. scripts/settings.gd:863
 msgid "Bouton %d"
 msgstr ""
 
@@ -9195,6 +9155,7 @@ msgid "Mutation : %s"
 msgstr ""
 
 #. scripts/skill_tree.gd:40
+#. scripts/stats_card.gd:131
 msgid "Attaque"
 msgstr ""
 
@@ -9224,6 +9185,12 @@ msgstr ""
 #. scripts/skill_tree.gd:572
 #. scripts/tree_ui.gd:40
 msgid "Nœud notable"
+msgstr ""
+
+#. scripts/stats_card.gd:54
+#. scripts/tree_panels.gd:713
+#. scripts/tree_panels.gd:94
+msgid "Statistiques"
 msgstr ""
 
 #. scripts/title.gd:116
@@ -9477,153 +9444,149 @@ msgstr ""
 msgid "Effacer"
 msgstr ""
 
-#. scripts/tree_panels.gd:322
+#. scripts/tree_panels.gd:397
 msgid "%d nœud(s) retiré(s) du plan"
 msgstr ""
 
-#. scripts/tree_panels.gd:325
+#. scripts/tree_panels.gd:400
 msgid "%d nœud(s) ajouté(s) au plan"
 msgstr ""
 
-#. scripts/tree_panels.gd:332
+#. scripts/tree_panels.gd:407
 msgid "Il manque %d point(s) pour ce chemin de %d nœud(s). Le mode plan permet de le préparer."
 msgstr ""
 
-#. scripts/tree_panels.gd:334
+#. scripts/tree_panels.gd:409
 msgid "%d nœuds appris d'un coup"
 msgstr ""
 
-#. scripts/tree_panels.gd:344
+#. scripts/tree_panels.gd:419
 msgid "Nœud oublié : %d essence"
 msgstr ""
 
-#. scripts/tree_panels.gd:347
+#. scripts/tree_panels.gd:422
 msgid "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 msgstr ""
 
-#. scripts/tree_panels.gd:349
+#. scripts/tree_panels.gd:424
 msgid "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 msgstr ""
 
-#. scripts/tree_panels.gd:355
+#. scripts/tree_panels.gd:430
 msgid "Annulé : %s"
 msgstr ""
 
-#. scripts/tree_panels.gd:369
+#. scripts/tree_panels.gd:444
 msgid "Plan validé : %d nœuds appris"
 msgstr ""
 
-#. scripts/tree_panels.gd:454
+#. scripts/tree_panels.gd:529
 msgid "  ·  clic droit pour l'oublier (%d essence)"
 msgstr ""
 
-#. scripts/tree_panels.gd:454
+#. scripts/tree_panels.gd:529
 msgid "  ·  clic droit pour l'oublier (gratuit)"
 msgstr ""
 
-#. scripts/tree_panels.gd:455
+#. scripts/tree_panels.gd:530
 msgid "Appris%s"
 msgstr ""
 
-#. scripts/tree_panels.gd:461
+#. scripts/tree_panels.gd:536
 msgid "Après ce nœud :"
 msgstr ""
 
-#. scripts/tree_panels.gd:463
+#. scripts/tree_panels.gd:538
 msgid "Après tout le plan (%d nœuds) :"
 msgstr ""
 
-#. scripts/tree_panels.gd:465
+#. scripts/tree_panels.gd:540
 msgid "Après le plan et ce chemin (%d nœuds) :"
 msgstr ""
 
-#. scripts/tree_panels.gd:467
+#. scripts/tree_panels.gd:542
 msgid "Après ce chemin (%d nœuds) :"
 msgstr ""
 
-#. scripts/tree_panels.gd:472
+#. scripts/tree_panels.gd:547
 msgid "Dans le plan  ·  clic pour l'en retirer"
 msgstr ""
 
-#. scripts/tree_panels.gd:474
+#. scripts/tree_panels.gd:549
 msgid "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 msgstr ""
 
-#. scripts/tree_panels.gd:477
+#. scripts/tree_panels.gd:552
 msgid "Clic pour apprendre (1 point)"
 msgstr ""
 
-#. scripts/tree_panels.gd:479
+#. scripts/tree_panels.gd:554
 msgid "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 msgstr ""
 
-#. scripts/tree_panels.gd:481
+#. scripts/tree_panels.gd:556
 msgid "Pas de point disponible : monte de niveau"
 msgstr ""
 
-#. scripts/tree_panels.gd:483
+#. scripts/tree_panels.gd:558
 msgid "Chemin de %d nœuds : il te manque %d point(s)"
 msgstr ""
 
-#. scripts/tree_panels.gd:559
+#. scripts/tree_panels.gd:634
 msgid "aucun"
 msgstr ""
 
-#. scripts/tree_panels.gd:563
+#. scripts/tree_panels.gd:638
 msgid "%d trouvé(s)"
 msgstr ""
 
-#. scripts/tree_panels.gd:569
+#. scripts/tree_panels.gd:644
 msgid "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 msgstr ""
 
-#. scripts/tree_panels.gd:571
+#. scripts/tree_panels.gd:646
 msgid "Plan : %d nœuds, %d points. Il t'en manque %d."
 msgstr ""
 
-#. scripts/tree_panels.gd:573
+#. scripts/tree_panels.gd:648
 msgid "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 msgstr ""
 
-#. scripts/tree_panels.gd:586
-msgid "Résumé du build"
+#. scripts/tree_panels.gd:661
+msgid "Statistiques du build"
 msgstr ""
 
-#. scripts/tree_panels.gd:587
+#. scripts/tree_panels.gd:662
 msgid "%d nœuds appris sur %d  ·  %d point(s) à placer"
 msgstr ""
 
-#. scripts/tree_panels.gd:590
+#. scripts/tree_panels.gd:665
 msgid "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 msgstr ""
 
-#. scripts/tree_panels.gd:592
+#. scripts/tree_panels.gd:667
 msgid "Branches"
 msgstr ""
 
-#. scripts/tree_panels.gd:624
+#. scripts/tree_panels.gd:699
 msgid "Compétences"
 msgstr ""
 
-#. scripts/tree_panels.gd:626
+#. scripts/tree_panels.gd:701
 msgid "Aucune pour l'instant : elles viennent des nœuds clés."
 msgstr ""
 
-#. scripts/tree_panels.gd:628
-#. scripts/tree_panels.gd:636
+#. scripts/tree_panels.gd:703
+#. scripts/tree_panels.gd:711
 msgid "  (plan)"
 msgstr ""
 
-#. scripts/tree_panels.gd:630
+#. scripts/tree_panels.gd:705
 msgid "Nœuds clés"
 msgstr ""
 
-#. scripts/tree_panels.gd:632
+#. scripts/tree_panels.gd:707
 msgid "Aucun pour l'instant."
-msgstr ""
-
-#. scripts/tree_panels.gd:638
-msgid "Statistiques"
 msgstr ""
 
 #. scripts/tree_panels.gd:75
@@ -9644,10 +9607,6 @@ msgstr ""
 
 #. scripts/tree_panels.gd:92
 msgid "Annuler"
-msgstr ""
-
-#. scripts/tree_panels.gd:94
-msgid "Résumé"
 msgstr ""
 
 #. scripts/tree_planner.gd:218
@@ -9678,78 +9637,86 @@ msgstr ""
 msgid "frontière %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2130
-#. scripts/tree_ui.gd:2168
+#. scripts/tree_ui.gd:1000
+msgid "Fermer"
+msgstr ""
+
+#. scripts/tree_ui.gd:1000
+msgid "Plus tard"
+msgstr ""
+
+#. scripts/tree_ui.gd:2133
+#. scripts/tree_ui.gd:2171
 msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2132
-#. scripts/tree_ui.gd:2170
+#. scripts/tree_ui.gd:2135
+#. scripts/tree_ui.gd:2173
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr ""
 
-#. scripts/tree_ui.gd:2146
+#. scripts/tree_ui.gd:2149
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:2203
+#. scripts/tree_ui.gd:2206
 msgid " · frontière %s et %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2205
+#. scripts/tree_ui.gd:2208
 msgid " · %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2231
+#. scripts/tree_ui.gd:2234
 msgid "Transforme « %s » : un seul choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2233
+#. scripts/tree_ui.gd:2236
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr ""
 
-#. scripts/tree_ui.gd:2236
+#. scripts/tree_ui.gd:2239
 msgid "› %s : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2237
+#. scripts/tree_ui.gd:2240
 msgid "  (choisi)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2239
+#. scripts/tree_ui.gd:2242
 msgid "Clic pour faire ton choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2241
+#. scripts/tree_ui.gd:2244
 msgid "Clic pour changer de bonus"
 msgstr ""
 
-#. scripts/tree_ui.gd:2247
+#. scripts/tree_ui.gd:2250
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2249
+#. scripts/tree_ui.gd:2252
 msgid "Grappe complète : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2269
+#. scripts/tree_ui.gd:2272
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2271
+#. scripts/tree_ui.gd:2274
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2277
+#. scripts/tree_ui.gd:2280
 msgid "Ce nœud apporte :"
 msgstr ""
 
-#. scripts/tree_ui.gd:2311
+#. scripts/tree_ui.gd:2316
 msgid "%s : résumé"
 msgstr ""
 
-#. scripts/tree_ui.gd:2312
-#. scripts/tree_ui.gd:2315
+#. scripts/tree_ui.gd:2317
+#. scripts/tree_ui.gd:2320
 msgid "%s : détails"
 msgstr ""
 
@@ -9757,32 +9724,24 @@ msgstr ""
 msgid "Origine"
 msgstr ""
 
-#. scripts/tree_ui.gd:886
+#. scripts/tree_ui.gd:889
 msgid "Une mutation est définitive : oublie ce nœud (clic droit) pour en choisir une autre."
 msgstr ""
 
-#. scripts/tree_ui.gd:896
+#. scripts/tree_ui.gd:899
 msgid "Ce chemin passe par « %s ». %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:967
+#. scripts/tree_ui.gd:970
 msgid "Choisis comment « %s » se transforme. Le choix tient tant que ce nœud reste appris."
 msgstr ""
 
-#. scripts/tree_ui.gd:969
+#. scripts/tree_ui.gd:972
 msgid "Choisis un bonus. Tu pourras en changer quand tu veux, sans rien dépenser."
 msgstr ""
 
-#. scripts/tree_ui.gd:979
+#. scripts/tree_ui.gd:982
 msgid "   (choix actuel)"
-msgstr ""
-
-#. scripts/tree_ui.gd:997
-msgid "Fermer"
-msgstr ""
-
-#. scripts/tree_ui.gd:997
-msgid "Plus tard"
 msgstr ""
 
 #. scripts/world_map.gd:106

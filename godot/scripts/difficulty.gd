@@ -21,15 +21,26 @@ static func _section(name: String) -> Dictionary:
 
 ## Menace d'un ennemi né à cette profondeur (0 au bord de la région, 1 au fond), pour un joueur
 ## de ce niveau, avec ce nombre de Cœurs purifiés. 1 = un Flétri du début de partie.
-static func threat(level: int, depth: float, hearts: int) -> float:
+static func threat(level: int, depth: float, hearts: int, points := -1) -> float:
 	var t := _section("threat")
+	var steps: float = float(level - 1) * float(t.get("per_level", 0.1))
+	var max_v: float = float(t.get("max", 99.0))
+	# Menace sur les points d'arbre (jalon 14.5 : retour du testeur, « le build devient vite bien plus fort
+	# que les ennemis »). Désactivée par défaut (threat › points › enabled). Quand elle est active, les
+	# points gagnés (niveaux + boss, Cœurs, autels, secrets) remplacent le niveau, et la pente s'accroît
+	# au-delà de « free » points : + quad × (points − free)².
+	var pt: Dictionary = t.get("points", {}) if t.get("points", {}) is Dictionary else {}
+	if bool(pt.get("enabled", false)) and points >= 0:
+		var over := maxf(float(points) - float(pt.get("free", 12.0)), 0.0)
+		steps = float(pt.get("per_point", t.get("per_level", 0.1))) * float(points - 1) + float(pt.get("quad", 0.0)) * over * over
+		max_v = float(pt.get("max", max_v))
 	var v: float = float(t.get("base", 1.0)) \
-		+ float(t.get("per_level", 0.1)) * (level - 1) \
+		+ steps \
 		+ float(t.get("depth", 0.0)) * clampf(depth, 0.0, 1.0) \
 		+ float(t.get("per_heart", 0.0)) * hearts
 	# New Game+ : un plancher de menace par cycle (data/cycles.json › threat_floor), 0 au cycle 1.
 	v = maxf(v, float(cycle_value("threat_floor", 0.0)))
-	return minf(v, float(t.get("max", 99.0)))
+	return minf(v, max_v)
 
 
 ## Autoload Cycles (jalon 14), null hors du jeu (outils sans autoloads).

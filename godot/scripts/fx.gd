@@ -312,8 +312,12 @@ func player_punished(pos: Vector2, stunned: bool, sap_lost: float, heal_blocked:
 			text(pos + Vector2(26.0, -52.0), Loc.t("Sève −%d") % roundi(sap_lost), Art.ec("seve"), 17, 1.1, 2)
 		if heal_blocked and stunned:
 			text(pos + Vector2(-26.0, -70.0), Loc.t("étourdi"), Art.c("or"), 16, 0.8, 2)
+	# La sève s'échappe : une goutte qui tombe, plus grave que le ramassage (dans la gamme de la zone).
+	# L'anneau du niveau se vide en même temps (hud_widgets.Corner), même chiffres masqués.
+	if sap_lost >= 1.0:
+		Sfx.play("seve_goutte", pos, 0.6)
 	if sap_lost >= 1.0 and not Settings.reduce_effects:
-		for i in mini(4, 1 + int(sap_lost / 15.0)):
+		for i in mini(6, 3 + int(sap_lost / 15.0)):
 			var a := _rng.randf_range(-PI, 0.0)
 			_particle(0, pos, Vector2.from_angle(a) * _rng.randf_range(60.0, 140.0), _rng.randf_range(0.4, 0.7), 3.0, Art.ec("seve"), 0.0, -40.0)
 
