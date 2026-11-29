@@ -29,7 +29,7 @@ const CAP := {"clair": Color("a07cc0"), "ombre": Color("4a3560"), "reflet": Colo
 ## Formes d'attaque et modifications que ce fichier sait dessiner (vérifié contre data/attack.json
 ## par tests/heros_test.gd).
 const FORMES := ["graine", "echarde", "fouet", "ronce_vive", "spore_lobee", "dard", "lame", "bourrasque", "perle", "rayon", "massue"]
-const ORNEMENTS := ["fourche", "ricochet", "eclat", "saignement", "enracine", "trainee", "renforcee", "taille", "portee", "repetition", "volee", "poison", "saut", "bouffee", "elan", "repousse", "sangsue", "rosee", "eblouit", "refraction", "incandescence", "secousse", "aubier"]
+const ORNEMENTS := ["fourche", "ricochet", "eclat", "saignement", "enracine", "trainee", "renforcee", "taille", "portee", "repetition", "volee", "poison", "saut", "bouffee", "elan", "repousse", "sangsue", "rosee", "eblouit", "refraction", "incandescence", "secousse", "aubier", "fouet_mere"]
 ## Arme tenue devant le corps (sinon derrière le bras).
 const DEVANT := ["fouet", "massue", "bourrasque", "dard", "lame", "echarde"]
 
@@ -516,6 +516,14 @@ static func _ornements(ci: CanvasItem, xf: Transform2D, g: Dictionary, mods: Arr
 			var d := (b - a).normalized().orthogonal()
 			Ink.brush(ci, xf, PackedVector2Array([q + d * 3.0, q - d * 3.0]), 3.2, Ink.encre(), 1.0, 1.0)
 			Ink.brush(ci, xf, PackedVector2Array([q + d * 2.5, q - d * 2.5]), 1.8, Art.c("or"), 1.0, 1.0)
+	if mods.has("fouet_mere"):
+		# Héritage de la Mère-Ronce : une ronce épineuse s'enroule sur l'arme et pend en fouet.
+		_spiral(ci, xf, a.lerp(b, 0.15), a.lerp(b, 0.7), 3, 1.8, Art.ec("epine"), true)
+		var lash := PackedVector2Array()
+		for i in 9:
+			var k := i / 8.0
+			lash.append(a.lerp(b, 0.15) + nn * (2.0 + 9.0 * k) - dir * 10.0 * k + Vector2(0, 6.0 * k * k) + nn * sin(t * 2.4 + k * 4.0) * 1.6 * k)
+		Ink.brush(ci, xf, lash, 1.6, Art.ec("epine"), 1.0, 0.2)
 	if mods.has("aubier"):
 		for k: float in [0.2, 0.5, 0.8]:
 			var q := a.lerp(b, k)

@@ -369,6 +369,9 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	# Héritage du gardien (scripts/heritage.gd) : sa grappe de l'arbre s'ouvre, et son nœud exalté
+	# quand le combat avait sa phase exaltée (cycle 2 et après).
+	Heritage.on_boss_defeated(Game.flags, region, Cycles.exalted())
 	SteamBridge.unlock(SteamBridge.boss_achievement(region))
 	# Récompense (« boss › reward » de la région) : points d'arbre, donnés une seule fois, et une greffe au sol.
 	var reward: Dictionary = Content.rewards().get("boss", {}).get(region, {})

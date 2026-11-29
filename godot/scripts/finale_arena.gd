@@ -508,6 +508,7 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	Heritage.on_finale_defeated(Game.flags)
 	SteamBridge.unlock_finale(Cycles.current())
 	Game.flags["stat_finale_fin"] = main.elapsed
 	Game.grant_points(reward_points, "boss", "finale_boss")

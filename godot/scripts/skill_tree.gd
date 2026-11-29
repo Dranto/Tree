@@ -349,7 +349,14 @@ func _insert_clusters() -> void:
 			var side := bi
 			if other >= 0:
 				side = _border_side(bi, other, cn, p)
-			var node := _cluster_node(nodes.size(), side, key, cn, p)
+			# Grappe verrouillée tout entière (héritage d'un gardien, scripts/heritage.gd) : chaque nœud
+			# qui n'a pas son propre drapeau prend celui de la grappe.
+			var cnx: Dictionary = cn
+			if str(c.get("requires_flag", "")) != "" and str(cn.get("requires_flag", "")) == "":
+				cnx = cn.duplicate()
+				cnx["requires_flag"] = c["requires_flag"]
+				cnx["requires_text"] = str(c.get("requires_text", ""))
+			var node := _cluster_node(nodes.size(), side, key, cnx, p)
 			if other >= 0:
 				node["border"] = bi if side == other else other
 			nodes.append(node)
@@ -582,6 +589,8 @@ func _cluster_node(id: int, bi: int, cluster: String, cn: Dictionary, pos: Vecto
 	node["requires_flag"] = str(cn.get("requires_flag", ""))
 	node["requires_text"] = str(cn.get("requires_text", ""))
 	node["excludes"] = _list(cn.get("excludes"))
+	# Nœud clé d'héritage : on n'en porte qu'un nombre limité à la fois (Heritage.keystone_limit).
+	node["heritage"] = kind == "keystone" and bool(cn.get("heritage", false))
 	# Nœud d'attaque : la forme qu'il donne (vide s'il n'ajoute que des modificateurs), pour son icône
 	# Art.icon("attaque_<forme>") dans l'arbre.
 	node["attack_form"] = ""
@@ -790,7 +799,7 @@ func _make(id: int, ring: int, branch: int, kind: String, pos: Vector2, nm: Stri
 		"name": nm, "key": key, "desc": desc, "effects": effects, "neighbors": [],
 		"uid": "root" if id == 0 else "",
 		# Champs des nœuds de grappe (vides pour un nœud généré).
-		"cluster": "", "local": "", "choices": [], "mutates": "", "requires_flag": "", "requires_text": "", "excludes": [],
+		"cluster": "", "local": "", "choices": [], "mutates": "", "requires_flag": "", "requires_text": "", "heritage": false, "excludes": [],
 		"attack_form": "",
 		# Frontière hybride : l'autre branche du nœud (-1 hors des frontières).
 		"border": -1,

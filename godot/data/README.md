@@ -183,13 +183,14 @@ Une branche peut déclarer des `clusters` : des groupes de nœuds écrits à la 
 | `entry` | Nœuds reliés aux nœuds générés voisins : le plus proche côté graine dans la branche, plus un second s'il y en a un à moins de 1,3 anneau. |
 | `nodes` | Les nœuds (voir ci-dessous). Chacun doit rejoindre une entrée par les `links`. |
 | `complete` | Facultatif : `effects` gagnés quand tous les nœuds de la grappe sont appris. |
+| `requires_flag`, `requires_text` | Facultatif : la grappe entière reste couverte de cendre tant que ce drapeau de `Game.flags` n'est pas levé (chaque nœud qui n'a pas son propre `requires_flag` prend celui de la grappe). Sert aux héritages des gardiens, voir plus bas. |
 
 Chaque nœud a un `id` local, un `type`, une position `at: [x, y]` en unités d'anneau par rapport à l'ancrage (x vers l'extérieur de l'arbre, y le long de l'anneau, dans le sens des aiguilles d'une montre) et des `links` vers d'autres nœuds de la grappe. Son identifiant stable de sauvegarde est `c:<branche>:<grappe>:<nœud>` (ou `key:<key>` pour un nœud clé). Les valeurs des effets sont prises telles quelles, sans la progression par anneau des nœuds générés.
 
 | `type` | Champs propres | Comportement | Forme dans l'arbre |
 | --- | --- | --- | --- |
 | `small`, `notable` | `effects` (et `name` pour un notable) | Nœud ordinaire. | Cercle |
-| `keystone` | `key`, `name`, `effects` ou `desc`, `excludes` facultatif | Nœud clé en plus des trois générés aux anneaux 4, 8 et 12. | Losange |
+| `keystone` | `key`, `name`, `effects` ou `desc`, `excludes` facultatif, `heritage` facultatif | Nœud clé en plus des trois générés aux anneaux 4, 8 et 12. `"heritage": true` : nœud clé d'héritage d'un gardien (verrouillé par son drapeau), on n'en porte qu'un à la fois (deux après la Flétrissure, `tree.json › heritage`). | Losange |
 | `skill` | `skill` (ou un effet `{"skill": …}`) | Donne une compétence. Le nom par défaut est celui de la compétence. | Hexagone |
 | `mutation` | `mutates` (compétence), 2 ou 3 `choices` | Verrouillé tant que la compétence n'est pas acquise. Un seul choix, définitif tant que le nœud reste appris (l'oublier permet de rechoisir). | Triangle |
 | `mastery` | `name`, exactement 3 `choices` | Un bonus à choisir, modifiable ensuite sans rien dépenser. | Carré à trois points |
@@ -201,6 +202,8 @@ Un choix s'écrit `{"id": "...", "name": "...", "effects": [...]}`. `id` est fac
 `excludes` (sur n'importe quel nœud de grappe) liste des nœuds incompatibles : un identifiant local de la même grappe, la `key` d'un nœud clé ou un identifiant stable complet. L'exclusion vaut dans les deux sens : apprendre l'un verrouille l'autre.
 
 Une grappe ne doit recouvrir ni la graine, ni un nœud clé généré (anneaux 4, 8 et 12, au milieu du secteur), ni une autre grappe : `check_data.gd` le signale.
+
+**Héritages des gardiens** (`scripts/heritage.gd`). Chaque boss de région ouvre dans sa branche une grappe près du tronc, visible dès le départ sous la cendre : `"requires_flag": "<région>_heritage"` sur la grappe. Le joueur y reprend les gestes du gardien : un nœud d'attaque (son geste, par exemple `fouet_mere` pour la Mère-Ronce), une maîtrise tournée vers trois branches, une mutation, des originaux, un nœud clé d'héritage (`"heritage": true`) et un nœud « exalté » à son propre drapeau `<région>_heritage_exalte`, posé quand le boss tombe avec sa phase exaltée (New Game+, cycle 2 et après). Les drapeaux `*_heritage*` sont posés par `boss_arena.gd › boss_defeated` (`finale_heritage` par la Flétrissure), ne sont pas remis à zéro au cycle suivant (`Cycles.kept_flags`) et sont retrouvés au chargement d'une partie d'avant (`Heritage.sync`). À la première ouverture de l'arbre après la victoire, la cendre tombe de la grappe (`tree_ui.gd › _start_ash_falls`, drapeau `<drapeau>_vu`). Un nœud qui porte `requires_flag`, de n'importe quel type, est dessiné sous la cendre et n'est traversé par aucun chemin vers un autre nœud tant qu'il est fermé. Actuel : Mère-Ronce (grappe `heritage` de `ronce.json`, anneaux 4 à 6, à côté de la Lanière de ronce) ; les autres gardiens suivront.
 
 ## Frontières hybrides
 
@@ -304,6 +307,8 @@ Forme d'Aube : `rayon` (Rayon d'aube, `kind` `beam` : `attack.gd › beam_line` 
 Formes de Vent : `lame` (Lames de vent : `"return": true`, la lame part jusqu'à sa portée puis revient au joueur en frappant de nouveau ; elle perfore tout) et `bourrasque` (cône au corps à corps qui repousse ; `fx` et `sfx` nomment sa signature et son son).
 
 Forme de Racine : `massue` (Massue de bois, `kind` `melee` : lent et lourd, `fx` `massue` dessiné par `scripts/racine_fx.gd`). Modificateurs de Racine : `secousse` (une fois par coup au corps à corps qui porte, le sol se soulève devant le joueur : part des dégâts aux ennemis à moins de `radius` px × taille des zones) et `aubier` (chaque coup de l'attaque donne cette part de ses dégâts en bouclier d'écorce, `player.bark`, au plus `cap` × la vie maximale ; bu après le bouclier d'écorce).
+
+Modificateur d'héritage : `fouet_mere` (Fouet de la Mère, héritage de la Mère-Ronce ; « une sur N », `stack` `min`) : une attaque sur N, quelle que soit la forme, un long fouet de ronce balaie un secteur de `arc` radians devant le joueur, à `reach` × la portée de la forme (au moins `min_reach` px, × taille des zones), pour `factor` × les dégâts, et fait saigner (`bleed` × ces dégâts par seconde pendant `duration` s × durée des saignements) ; `attack.gd › mother_lash`.
 
 Forme de Sève : `perle` (Perles de sève : lourdes gouttes lentes ; à l'impact, `splash` × les dégâts éclaboussent les ennemis à moins de `splash_radius` px (× taille des zones), et `leech` × les dégâts soignent le joueur).
 

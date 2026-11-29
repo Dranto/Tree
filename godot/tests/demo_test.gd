@@ -204,6 +204,9 @@ func _run() -> void:
 		if not done:
 			break
 	main.player.position = Regions.center("ronce")
+	# Les héritages des boss vaincus (scripts/heritage.gd) sont retrouvés au chargement : on les pose
+	# d'abord, comme le jeu à la victoire.
+	Heritage.sync(game.flags, game.cycle, Regions.ids())
 	var before := {"level": game.level, "points": game.points, "uids": game.allocated_uids(), "flags": game.flags.duplicate(true), "xp": game.xp}
 	check(save.save_now(main, PATH), "écriture (démo)")
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))

@@ -654,9 +654,17 @@ func lock_reason(id: int, owned = null) -> String:
 	if flag != "" and not flags.get(flag, false):
 		var why: String = n["requires_text"]
 		return Loc.t("Couvert de cendre : %s") % (Loc.data(why) if why != "" else Loc.t("un évènement du monde doit le libérer."))
+	var set: Dictionary = allocated if owned == null else owned
+	# Nœud clé d'héritage (scripts/heritage.gd) : un seul porté à la fois, deux après la Flétrissure.
+	if n.get("heritage", false) and not set.has(id):
+		var worn: Array = []
+		for other in set:
+			if other != id and other < tree.nodes.size() and tree.nodes[other].get("heritage", false):
+				worn.append(other)
+		if worn.size() >= Heritage.keystone_limit(flags):
+			return Loc.t("Tu portes déjà l'héritage d'un gardien : « %s ».") % SkillTree.node_name(tree.nodes[worn[0]])
 	if n["mutates"] == "" and not tree.exclusions.has(id):
 		return ""
-	var set: Dictionary = allocated if owned == null else owned
 	if n["mutates"] != "":
 		var has := false
 		for sid in tree.skill_sources.get(n["mutates"], []):
