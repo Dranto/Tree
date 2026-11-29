@@ -728,6 +728,128 @@ const SOUNDS := {
 		{"inst": "tone", "tone": "cello", "f0": 130.8, "notes": [0, 4, 7], "step": 0.35, "dur": 0.9, "vol": 0.25},
 		{"inst": "drum", "f0": 60.0, "f1": 40.0, "dur": 0.8, "vol": 0.3},
 		{"inst": "choir", "vowel": "o", "f0": 130.8, "notes": [0, 4, 7], "step": 0.0, "dur": 2.2, "vol": 0.3}]},
+	# --- Versions des boss : <son>@boss_<région>, jouées à la place de <son> pendant le combat de ce boss ----------
+	# (Sfx.boss_region). Demande d'Antoine (29/11) : les bruitages d'un boss sur les instruments et le thème de
+	# son morceau. Chaque coup garde son claquement (on sent toujours le coup), et prend une note brève de
+	# l'instrument du boss, en quinte ou à l'unisson, rendue sur la tonique de son morceau (la pour la Mère-Ronce et
+	# l'Amanite-Mère, mi pour le Harfang, sol pour le Saule, ré pour la Flétrissure et les boss sans morceau) : Sfx l'accorde sur la tonique ou la quinte du morceau, et
+	# une rafale de coups passe de l'une à l'autre (Harmony.shifts_in_key) : les coups jouent avec la musique.
+	# L'annonce (un coup va partir) devient un appel de l'instrument du boss, sur la tonique et la quinte.
+	# Chaque version est mise au niveau (énergie totale) du son qu'elle remplace : la baisse des combats de boss
+	# (Sfx.BOSS_DB) s'entend telle quelle.
+	# Mère-Ronce (épines et cordes) : la tige claque, des épines crépitent, un pizz de violoncelle.
+	"impact@boss_ronce": {"peak": 0.72, "verb": 0.1, "room": 0.4, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "bp", "cut": [2100.0, 700.0], "vol": 0.7, "res": 0.45, "decay": 2.4},
+		{"wave": "grain", "dur": 0.07, "att": 0.001, "density": 900.0, "grain": 0.003, "cut": 3200.0, "res": 0.5, "vol": 0.45, "decay": 2.5},
+		{"inst": "drum", "f0": 170.0, "f1": 70.0, "dur": 0.11, "vol": 0.45, "noise": 0.3, "cut": 1100.0},
+		{"inst": "pluck", "f0": 110.00, "notes": [0], "step": 0.0, "dur": 0.4, "tone": 0.55, "vol": 0.42}]},
+	"critique@boss_ronce": {"peak": 0.47, "verb": 0.22, "room": 0.5, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "bp", "cut": [2600.0, 900.0], "vol": 0.75, "res": 0.5, "decay": 2.2},
+		{"wave": "grain", "dur": 0.12, "att": 0.001, "density": 700.0, "grain": 0.004, "cut": 3000.0, "res": 0.5, "vol": 0.45, "decay": 2.2},
+		{"inst": "drum", "f0": 200.0, "f1": 70.0, "dur": 0.14, "vol": 0.5, "noise": 0.3, "cut": 1300.0},
+		{"inst": "pluck", "f0": 55.00, "notes": [0, 7, 12], "step": 0.0, "dur": 0.6, "tone": 0.5, "vol": 0.6},
+		{"inst": "bow", "f0": 110.00, "notes": [0, 7], "dur": 0.5, "att": 0.02, "cut": 1400.0, "vol": 0.3}]},
+	"annonce@boss_ronce": {"peak": 0.56, "verb": 0.35, "room": 0.75, "layers": [
+		{"inst": "bow", "f0": 55.00, "notes": [0, 7, 12], "dur": 0.9, "att": 0.2, "cut": 1300.0, "vol": 0.55},
+		{"wave": SINE, "f0": 55.00, "f1": 55.00, "dur": 0.9, "att": 0.2, "vol": 0.4},
+		{"wave": "grain", "dur": 0.8, "att": 0.6, "density": 260.0, "grain": 0.004, "cut": [1500.0, 4200.0], "res": 0.5, "vol": 0.35},
+		{"wave": NOISE, "dur": 0.8, "att": 0.6, "filter": "hp", "cut": [700.0, 4500.0], "vol": 0.18}]},
+	# Amanite-Mère (marais, chair et bulles) : un pouf mou, une bulle qui éclate, le marimba de bois tendre.
+	"impact@boss_spore": {"peak": 0.34, "verb": 0.12, "room": 0.4, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "bp", "cut": [1500.0, 550.0], "vol": 0.65, "res": 0.4, "decay": 2.4},
+		{"inst": "drum", "f0": 160.0, "f1": 70.0, "dur": 0.12, "vol": 0.45, "noise": 0.25, "cut": 950.0},
+		{"wave": "grain", "dur": 0.1, "att": 0.01, "density": 40.0, "grain": 0.03, "cut": [600.0, 350.0], "res": 0.85, "vol": 0.35},
+		{"inst": "mallet", "kind": "marimba", "f0": 220.00, "notes": [0], "step": 0.0, "dur": 0.35, "vol": 0.36}]},
+	"critique@boss_spore": {"peak": 0.65, "verb": 0.24, "room": 0.5, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "bp", "cut": [2000.0, 750.0], "vol": 0.7, "res": 0.5, "decay": 2.2},
+		{"inst": "drum", "f0": 190.0, "f1": 70.0, "dur": 0.14, "vol": 0.5, "noise": 0.3, "cut": 1100.0},
+		{"wave": "grain", "dur": 0.25, "att": 0.01, "density": 30.0, "grain": 0.035, "cut": [700.0, 400.0], "res": 0.85, "vol": 0.4},
+		{"inst": "mallet", "kind": "marimba", "f0": 110.00, "notes": [0, 7, 12], "step": 0.04, "dur": 0.6, "vol": 0.55}]},
+	"annonce@boss_spore": {"peak": 0.43, "verb": 0.35, "room": 0.75, "layers": [
+		{"inst": "tone", "tone": "clarinet", "f0": 55.00, "notes": [0, 7], "step": 0.0, "dur": 0.9, "vol": 0.5},
+		{"wave": SINE, "f0": 55.00, "f1": 55.00, "dur": 0.9, "att": 0.2, "vol": 0.4},
+		{"wave": "grain", "dur": 0.8, "att": 0.4, "density": 25.0, "grain": 0.04, "cut": [350.0, 900.0], "res": 0.85, "vol": 0.45},
+		{"wave": NOISE, "dur": 0.8, "att": 0.6, "filter": "lp", "cut": [300.0, 1400.0], "vol": 0.3}]},
+	# Harfang (hauts plateaux, plumes et vent) : un froissement de plumes, la harpe pincée haut.
+	"impact@boss_vent": {"peak": 0.65, "verb": 0.12, "room": 0.45, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "bp", "cut": [1800.0, 650.0], "vol": 0.6, "res": 0.4, "decay": 2.4},
+		{"wave": NOISE, "dur": 0.12, "att": 0.03, "filter": "bp", "cut": [900.0, 2600.0], "vol": 0.35, "res": 0.4, "decay": 1.8},
+		{"inst": "drum", "f0": 170.0, "f1": 75.0, "dur": 0.1, "vol": 0.42, "noise": 0.25, "cut": 1000.0},
+		{"inst": "pluck", "f0": 329.62, "notes": [0], "step": 0.0, "dur": 0.45, "tone": 0.8, "damp": 0.4, "vol": 0.36}]},
+	"critique@boss_vent": {"peak": 0.56, "verb": 0.26, "room": 0.55, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "bp", "cut": [2400.0, 900.0], "vol": 0.7, "res": 0.5, "decay": 2.2},
+		{"inst": "drum", "f0": 200.0, "f1": 70.0, "dur": 0.14, "vol": 0.48, "noise": 0.3, "cut": 1200.0},
+		{"inst": "pluck", "f0": 164.81, "notes": [0, 7, 12, 19], "step": 0.035, "dur": 0.7, "tone": 0.8, "damp": 0.4, "vol": 0.55},
+		{"inst": "tone", "tone": "flute", "f0": 659.26, "notes": [0], "step": 0.0, "dur": 0.4, "vol": 0.18, "delay": 0.05}]},
+	"annonce@boss_vent": {"peak": 0.45, "verb": 0.4, "room": 0.85, "layers": [
+		{"inst": "tone", "tone": "flute", "f0": 329.62, "notes": [0, 7], "step": 0.0, "dur": 0.9, "vol": 0.4},
+		{"wave": SINE, "f0": 82.41, "f1": 82.41, "dur": 0.9, "att": 0.2, "vol": 0.4},
+		{"wave": NOISE, "dur": 0.9, "att": 0.5, "filter": "bp", "cut": [400.0, 2200.0], "vol": 0.5, "res": 0.55, "decay": 1.2},
+		{"inst": "pluck", "f0": 164.81, "notes": [0, 7, 12], "step": 0.06, "dur": 0.5, "tone": 0.8, "damp": 0.4, "vol": 0.3, "delay": 0.5}]},
+	# Saule exsangue (vallée de Sève, bois et sève) : un toc de bois creux, un ploc de sève, la kalimba.
+	"impact@boss_seve": {"peak": 0.45, "verb": 0.14, "room": 0.45, "variants": 3, "layers": [
+		{"inst": "drum", "f0": 330.0, "f1": 230.0, "dur": 0.06, "vol": 0.42, "noise": 0.4, "cut": 1500.0},
+		{"inst": "drum", "f0": 160.0, "f1": 70.0, "dur": 0.12, "vol": 0.42, "noise": 0.25, "cut": 950.0},
+		{"wave": SINE, "f0": 900.0, "f1": 420.0, "dur": 0.05, "att": 0.002, "vol": 0.25},
+		{"inst": "mallet", "kind": "kalimba", "f0": 391.99, "notes": [0], "step": 0.0, "dur": 0.35, "vol": 0.36}]},
+	"critique@boss_seve": {"peak": 0.66, "verb": 0.28, "room": 0.55, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 340.0, "f1": 220.0, "dur": 0.07, "vol": 0.5, "noise": 0.4, "cut": 1500.0},
+		{"inst": "drum", "f0": 190.0, "f1": 70.0, "dur": 0.14, "vol": 0.5, "noise": 0.3, "cut": 1100.0},
+		{"wave": "grain", "dur": 0.3, "att": 0.01, "density": 30.0, "grain": 0.035, "cut": [700.0, 400.0], "res": 0.85, "vol": 0.3},
+		{"inst": "mallet", "kind": "kalimba", "f0": 391.99, "notes": [0, 7, 12], "step": 0.05, "dur": 0.6, "vol": 0.5},
+		{"inst": "mallet", "kind": "marimba", "f0": 195.99, "notes": [0], "step": 0.0, "dur": 0.5, "vol": 0.3}]},
+	"annonce@boss_seve": {"peak": 0.44, "verb": 0.4, "room": 0.8, "layers": [
+		{"inst": "tone", "tone": "horn", "f0": 98.00, "notes": [0, 7], "step": 0.0, "dur": 0.9, "vol": 0.5},
+		{"wave": SINE, "f0": 98.00, "f1": 98.00, "dur": 0.9, "att": 0.2, "vol": 0.4},
+		{"wave": "grain", "dur": 0.8, "att": 0.3, "density": 40.0, "grain": 0.03, "cut": [250.0, 700.0], "res": 0.8, "vol": 0.45},
+		{"inst": "mallet", "kind": "kalimba", "f0": 391.99, "notes": [0, 7], "step": 0.12, "dur": 0.4, "vol": 0.3, "delay": 0.5}]},
+	# Phalène de verre (rivage d'Aube) : un tintement de verre, le verre qui chante bref.
+	"impact@boss_aube": {"peak": 0.6, "verb": 0.16, "room": 0.5, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.04, "att": 0.001, "filter": "hp", "cut": [3500.0, 2500.0], "vol": 0.5, "res": 0.3, "decay": 2.6},
+		{"inst": "drum", "f0": 170.0, "f1": 70.0, "dur": 0.1, "vol": 0.42, "noise": 0.25, "cut": 1000.0},
+		{"inst": "mallet", "kind": "glock", "f0": 587.33, "notes": [0], "step": 0.0, "dur": 0.3, "vol": 0.26},
+		{"inst": "tone", "tone": "glass", "f0": 587.33, "notes": [0], "step": 0.0, "dur": 0.25, "vol": 0.16}]},
+	"critique@boss_aube": {"peak": 0.75, "verb": 0.3, "room": 0.6, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.06, "att": 0.001, "filter": "hp", "cut": [4000.0, 2500.0], "vol": 0.6, "res": 0.3, "decay": 2.4},
+		{"inst": "drum", "f0": 200.0, "f1": 70.0, "dur": 0.14, "vol": 0.48, "noise": 0.3, "cut": 1200.0},
+		{"inst": "mallet", "kind": "glock", "f0": 587.33, "notes": [0, 7, 12], "step": 0.03, "dur": 0.6, "vol": 0.4},
+		{"inst": "tone", "tone": "glass", "f0": 293.66, "notes": [0, 7], "step": 0.0, "dur": 0.6, "vol": 0.25}]},
+	"annonce@boss_aube": {"peak": 0.51, "verb": 0.45, "room": 0.9, "layers": [
+		{"inst": "tone", "tone": "glass", "f0": 293.66, "notes": [0, 7, 12], "step": 0.0, "dur": 0.9, "vol": 0.45},
+		{"wave": SINE, "f0": 73.42, "f1": 73.42, "dur": 0.9, "att": 0.2, "vol": 0.35},
+		{"inst": "mallet", "kind": "bell", "f0": 146.83, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.25},
+		{"wave": NOISE, "dur": 0.8, "att": 0.6, "filter": "hp", "cut": [2000.0, 6000.0], "vol": 0.18}]},
+	# Racine (forêt pétrifiée, bois et pierre) : un coup de taiko, du gravier, le marimba grave.
+	"impact@boss_racine": {"peak": 0.46, "verb": 0.12, "room": 0.45, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "lp", "cut": [1500.0, 400.0], "vol": 0.6, "res": 0.3, "decay": 2.2},
+		{"inst": "drum", "f0": 140.0, "f1": 60.0, "dur": 0.14, "vol": 0.55, "noise": 0.35, "cut": 900.0},
+		{"wave": "grain", "dur": 0.08, "att": 0.005, "density": 200.0, "grain": 0.006, "cut": 900.0, "res": 0.4, "vol": 0.4},
+		{"inst": "mallet", "kind": "marimba", "f0": 146.83, "notes": [0], "step": 0.0, "dur": 0.4, "vol": 0.38}]},
+	"critique@boss_racine": {"peak": 0.46, "verb": 0.24, "room": 0.55, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "lp", "cut": [1800.0, 400.0], "vol": 0.6, "res": 0.3, "decay": 2.0},
+		{"inst": "drum", "f0": 120.0, "f1": 50.0, "dur": 0.2, "vol": 0.6, "noise": 0.4, "cut": 800.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 146.83, "notes": [0, 7, 12], "step": 0.04, "dur": 0.6, "vol": 0.5},
+		{"inst": "tone", "tone": "cello", "f0": 73.42, "notes": [0], "step": 0.0, "dur": 0.5, "vol": 0.3}]},
+	"annonce@boss_racine": {"peak": 0.53, "verb": 0.35, "room": 0.8, "layers": [
+		{"inst": "tone", "tone": "cello", "f0": 73.42, "notes": [0, 7], "step": 0.0, "dur": 0.9, "vol": 0.5},
+		{"wave": SINE, "f0": 73.42, "f1": 73.42, "dur": 0.9, "att": 0.2, "vol": 0.4},
+		{"inst": "drum", "f0": 80.0, "f1": 45.0, "dur": 0.35, "vol": 0.5, "delay": 0.0},
+		{"inst": "drum", "f0": 80.0, "f1": 45.0, "dur": 0.35, "vol": 0.6, "delay": 0.55},
+		{"wave": "grain", "dur": 0.7, "att": 0.3, "density": 90.0, "grain": 0.012, "cut": [500.0, 1100.0], "res": 0.5, "vol": 0.3}]},
+	# Flétrissure (breakcore) : une caisse claire écrasée, et une basse 808 tenue sur la note.
+	"impact@boss_finale": {"peak": 0.52, "verb": 0.08, "room": 0.4, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.001, "filter": "bp", "cut": [2600.0, 1200.0], "vol": 0.7, "res": 0.35, "decay": 2.4, "crush": 9000.0},
+		{"inst": "drum", "f0": 190.0, "f1": 80.0, "dur": 0.1, "vol": 0.45, "noise": 0.35, "cut": 1300.0},
+		{"wave": SINE, "f0": 73.42, "f1": 73.42, "dur": 0.22, "att": 0.003, "vol": 0.5, "decay": 2.0, "drive": 0.4}]},
+	"critique@boss_finale": {"peak": 0.54, "verb": 0.2, "room": 0.5, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.09, "att": 0.001, "filter": "bp", "cut": [3000.0, 1100.0], "vol": 0.75, "res": 0.4, "decay": 2.2, "crush": 7000.0},
+		{"inst": "drum", "f0": 200.0, "f1": 70.0, "dur": 0.14, "vol": 0.5, "noise": 0.3, "cut": 1200.0},
+		{"wave": SINE, "f0": 73.42, "f1": 73.42, "dur": 0.4, "att": 0.003, "vol": 0.55, "decay": 1.6, "drive": 0.5},
+		{"inst": "mallet", "kind": "bell", "f0": 293.66, "notes": [0, 7], "step": 0.0, "dur": 0.6, "vol": 0.25}]},
+	"annonce@boss_finale": {"peak": 0.54, "verb": 0.3, "room": 0.8, "layers": [
+		{"wave": SAW, "f0": 73.42, "f1": 73.42, "dur": 0.9, "att": 0.2, "filter": "lp", "cut": [250.0, 2000.0], "res": 0.5, "vol": 0.55, "voice2": 7.0, "drive": 0.5},
+		{"wave": SINE, "f0": 36.71, "f1": 36.71, "dur": 0.9, "att": 0.15, "vol": 0.5},
+		{"wave": NOISE, "dur": 0.8, "att": 0.6, "filter": "hp", "cut": [800.0, 6000.0], "vol": 0.25, "crush": 6000.0}]},
 }
 
 

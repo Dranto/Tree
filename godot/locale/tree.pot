@@ -8590,7 +8590,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1334
+#. scripts/main.gd:1338
 msgid "%s vaincu"
 msgstr ""
 
