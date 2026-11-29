@@ -9383,23 +9383,23 @@ msgstr "Il s'ouvre au cycle suivant, en touchant le fruit de la graine."
 msgid "Il s'ouvre en purifiant les Cœurs d'une région, ou en vainquant son gardien."
 msgstr "Il s'ouvre en purifiant les Cœurs d'une région, ou en vainquant son gardien."
 
-#. scripts/tree_grafts.gd:559
+#. scripts/tree_grafts.gd:560
 msgid "Greffe de cycle : on la trouve à partir du cycle %d."
 msgstr "Greffe de cycle : on la trouve à partir du cycle %d."
 
-#. scripts/tree_grafts.gd:572
+#. scripts/tree_grafts.gd:576
 msgid "Posée ici :"
 msgstr "Posée ici :"
 
-#. scripts/tree_grafts.gd:575
+#. scripts/tree_grafts.gd:579
 msgid "Remplace « %s »."
 msgstr "Remplace « %s »."
 
-#. scripts/tree_grafts.gd:578
+#. scripts/tree_grafts.gd:582
 msgid "Posée :"
 msgstr "Posée :"
 
-#. scripts/tree_grafts.gd:581
+#. scripts/tree_grafts.gd:585
 msgid "Retirée :"
 msgstr "Retirée :"
 
