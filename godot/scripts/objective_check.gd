@@ -6,8 +6,6 @@ const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
 const CONDITION_TYPES := ["nodes", "flag", "flag_count", "keystone", "counter", "hearts"]
 const TARGET_TYPES := ["none", "group", "heart", "arena", "seed", "finale", "demo_seal"]
-## Listes du générique remplies par le jeu (data/finale.json › credits › auto).
-const CREDIT_AUTO := ["regions", "bosses"]
 
 static func validate() -> Array:
 	var errors: Array = []
@@ -85,16 +83,4 @@ static func validate_finale() -> Array:
 			errors.append("%s, boss › arena : « life_color » mal écrite" % w)
 		if float(ar.get("radius_min", 0.0)) > float(ar.get("radius", 520.0)):
 			errors.append("%s, boss › arena : « radius_min » plus grand que « radius »" % w)
-	var credits = data.get("credits", [])
-	if not credits is Array or credits.is_empty():
-		errors.append("%s : « credits » doit être une liste non vide" % w)
-	else:
-		for i in credits.size():
-			var c = credits[i]
-			if not c is Dictionary or (str(c.get("title", "")) == "" and str(c.get("head", "")) == ""):
-				errors.append("%s, credits[%d] : « title » ou « head » manque" % [w, i])
-			elif c.has("auto") and not str(c["auto"]) in CREDIT_AUTO:
-				errors.append("%s, credits[%d] : liste automatique inconnue « %s » (%s)" % [w, i, c["auto"], ", ".join(CREDIT_AUTO)])
-			elif c.has("lines") and not c["lines"] is Array:
-				errors.append("%s, credits[%d] : « lines » doit être une liste" % [w, i])
 	return errors

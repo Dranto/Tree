@@ -1,7 +1,7 @@
 ## Scénario « finale » du banc visuel (runner.gd) : la brèche ouverte au pied de la graine, le creux
 ## sous la graine et la Flétrissure endormie, chacune de ses attaques dans ses trois phases, sa
 ## transformation (le creux qui s'effondre), ses attaques combinées, sa seconde forme entière, sa mort
-## et le creux refleuri, puis l'épilogue (textes et statistiques), le générique et sa fin.
+## et le creux refleuri, puis l'épilogue (textes et statistiques), le nom du jeu dans l'herbe et sa fin.
 ## Tout est figé à un instant précis.
 extends RefCounted
 
@@ -174,12 +174,12 @@ func run(runner) -> void:
 	await _shot_at("finale_paroi_vive", finale.center + Vector2(-60, -400), finale.center)
 
 	# La fin jouée dans le monde (world_ending.gd) : le joueur au pied de la graine, les vagues de
-	# vie, le générique qui s'écrit dans l'herbe, puis tous les noms écrits.
+	# vie, le nom du jeu qui pousse dans l'herbe, puis le nom écrit.
 	var q = main.quest_ui
 	q.start_epilogue()
 	finale.finish_ascent()
 	var ending = q.world_ending
-	ending.set_time(ending.STEP * 3.0 + 1.0)
+	ending.set_time(ending.TITLE_AT + ending.GROW * 0.6)
 	main.ground.finish_waves()
 	await r._frames(3)
 	await r._shot("fin_generique", "jeu")
