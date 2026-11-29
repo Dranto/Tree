@@ -361,8 +361,13 @@ class Vital extends Control:
 	var text := ""
 	var flash := 0.0
 	var _prev := 1.0
-	## Soin bloqué par un coup reçu (player.heal_block) : le remplissage se grise.
+	## Soin bloqué par un coup reçu (player.heal_block) : le remplissage se grise et une goutte grise
+	## attend au bout de la barre (le soin reviendra).
 	var blocked := false
+	## Filet de sève (jalon 14.5) : la vie regagnée (vol de vie, régénération, compétences de la Sève)
+	## se voit en vert clair entre heal_from et ratio, puis se fond dans la barre.
+	var heal_from := 1.0
+	const HEAL_FADE := 0.3
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(300, 26)
@@ -376,6 +381,9 @@ class Vital extends Control:
 			return
 		if v < _prev - 0.001:
 			flash = 1.0
+			heal_from = v
+		elif v > _prev:
+			heal_from = minf(heal_from, _prev)
 		_prev = v
 		ratio = v
 		text = label
@@ -385,10 +393,14 @@ class Vital extends Control:
 
 	## Redessinée seulement pendant l'éclair d'un coup reçu et le rattrapage de la traînée.
 	func _process(delta: float) -> void:
-		if flash <= 0.0 and ghost <= ratio:
+		if flash <= 0.0 and ghost <= ratio and heal_from >= ratio:
 			return
 		if flash > 0.0:
 			flash = maxf(0.0, flash - delta / 0.25)
+		if heal_from < ratio:
+			heal_from = minf(ratio, heal_from + delta * HEAL_FADE)
+		else:
+			heal_from = ratio
 		if ghost > ratio:
 			ghost = maxf(ratio, ghost - delta * 0.35)
 		queue_redraw()
@@ -405,6 +417,18 @@ class Vital extends Control:
 		var fw := back.size.x * ratio
 		draw_rect(Rect2(back.position, Vector2(fw, back.size.y)), fill)
 		draw_rect(Rect2(back.position, Vector2(fw, back.size.y * 0.4)), Color(1, 1, 1, 0.12))
+		if heal_from < ratio - 0.002:
+			var hx := back.size.x * heal_from
+			draw_rect(Rect2(back.position + Vector2(hx, 0), Vector2(fw - hx, back.size.y)), Color(Art.ec("seve", "clair"), 0.8))
+		if blocked:
+			# Goutte grise posée au bout du remplissage : le soin attend.
+			var p := back.position + Vector2(fw, -3.0)
+			var drop := PackedVector2Array([Vector2(0, -6), Vector2(2.6, -1.8), Vector2(3.3, 1.2), Vector2(1.8, 3.6),
+				Vector2(0, 4.2), Vector2(-1.8, 3.6), Vector2(-3.3, 1.2), Vector2(-2.6, -1.8)])
+			for j in drop.size():
+				drop[j] = p + drop[j]
+			draw_colored_polygon(drop, Color(0.62, 0.6, 0.56))
+			draw_polyline(drop + PackedVector2Array([drop[0]]), Art.c("contour"), 1.0, true)
 		# Cœur de vie, à gauche : l'icône de la charte dans son médaillon.
 		Art.icon_badge(self, "vie", Rect2(Vector2(0, 0), Vector2(size.y, size.y)))
 		var font := UiTheme.font(true)
@@ -413,9 +437,41 @@ class Vital extends Control:
 
 ## Coin d'informations : médaillon de niveau cerclé par l'expérience, points à dépenser,
 ## monde ravivé (anneau) et Flétris purifiés. Peu de texte, des repères.
+##
+## La sève, c'est l'expérience (jalon 14.5, un testeur ne comprenait ni la mécanique ni son intérêt) :
+## l'anneau du niveau est le seul anneau vert du coin, et tout ce qui touche à la sève s'y voit, sans
+## chiffre ni phrase :
+## - chaque goutte ramassée file de l'endroit du ramassage jusqu'à l'anneau, qui s'éclaire (add_drop) ;
+## - un coup qui coûte de la sève vide une part de l'anneau en rouge sève, des gouttes en tombent
+##   (même avec les chiffres de dégâts masqués) ;
+## - la sève restée au sol après une mort est montrée en pointillés au bout de l'anneau ;
+## - découverte : tant que le premier niveau n'est pas gagné (« tuto_seve »), les gouttes sont plus
+##   grosses et l'anneau rayonne à leur arrivée ; la première perte (« tuto_seve_perte ») dure deux
+##   fois plus longtemps et secoue l'anneau. « Afficher les aides » coupe ces deux renforts.
+## L'anneau du monde ravivé est passé à l'or pour ne plus être confondu avec la sève.
 class Corner extends Control:
+	## Centre et rayon du médaillon de niveau (l'anneau de sève).
+	const RING_C := Vector2(30, 33)
+	const RING_R := 25.0
+	## Durée du vol d'une goutte jusqu'à l'anneau, gouttes en vol au plus.
+	const DROP_TIME := 0.5
+	const DROP_MAX := 12
+	## Durée de la marque d'une perte de sève, de l'éclat d'une goutte arrivée.
+	const LOSS_TIME := 1.4
+	const GAIN_TIME := 0.45
 	var level := 1
 	var xp := 0.0
+	## Part de l'expérience du niveau restée au sol (sève perdue, lost_sap.gd), de 0 à 1.
+	var ground := 0.0
+	## Gouttes en vol : {"from": départ (coordonnées locales), "t": avancée de 0 à 1, "big": découverte}.
+	var drops: Array = []
+	var gain_t := 1.0
+	## Perte en cours : part vidée de l'anneau (de loss_from à loss_to), avancée de 0 à 1, durée.
+	var loss_from := 0.0
+	var loss_to := 0.0
+	var loss_t := 1.0
+	var loss_dur := LOSS_TIME
+	var loss_strong := false
 	var points := 0
 	var tree_key := "Tab" # i18n: non (nom de touche)
 	var world := 0.0
@@ -430,13 +486,18 @@ class Corner extends Control:
 		custom_minimum_size = Vector2(210, 66)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	func set_values(lv: int, xp_ratio: float, pts: int, key: String, revived: float, k: int) -> void:
-		if lv == level and xp_ratio == xp and pts == points and key == tree_key and revived == world and k == kills:
+	func set_values(lv: int, xp_ratio: float, pts: int, key: String, revived: float, k: int, on_ground := 0.0) -> void:
+		if lv == level and xp_ratio == xp and pts == points and key == tree_key and revived == world and k == kills and on_ground == ground:
 			return
 		if pts > _prev_points:
 			points_t = 0.0
 		if lv > _prev_level:
 			level_t = 0.0
+			# Premier niveau gagné : le lien gouttes → anneau → niveau est fait, la découverte s'arrête.
+			Game.flags["tuto_seve"] = true
+		elif lv == level and xp_ratio < xp - 0.002:
+			_lose(xp_ratio, xp)
+		ground = on_ground
 		_prev_points = pts
 		_prev_level = lv
 		level = lv
@@ -447,19 +508,97 @@ class Corner extends Control:
 		kills = k
 		queue_redraw()
 
+	## Découverte de la sève : premier niveau pas encore gagné, aides affichées.
+	func discovering() -> bool:
+		return Settings.show_hints and not bool(Game.flags.get("tuto_seve", false))
+
+	## Une goutte de sève ramassée en « from » (coordonnées locales) : elle file jusqu'à l'anneau.
+	func add_drop(from: Vector2) -> void:
+		if drops.size() >= DROP_MAX:
+			return
+		drops.append({"from": from, "t": 0.0, "big": discovering()})
+
+	## Sève perdue (coup reçu, mort) : la part de l'anneau entre « to » et « from » se vide en rouge.
+	func _lose(to: float, from: float) -> void:
+		loss_to = maxf(loss_to, from) if loss_t < 1.0 else from
+		loss_from = to
+		loss_t = 0.0
+		loss_strong = Settings.show_hints and not bool(Game.flags.get("tuto_seve_perte", false))
+		loss_dur = LOSS_TIME * (2.0 if loss_strong else 1.0)
+		if loss_strong:
+			Game.flags["tuto_seve_perte"] = true
+
 	func _process(delta: float) -> void:
 		t += delta
 		points_t += delta
 		level_t += delta
-		if points > 0 or points_t < 1.0 or level_t < 1.0:
+		var moving := not drops.is_empty() or gain_t < 1.0 or loss_t < 1.0
+		for d in drops:
+			d["t"] += delta / DROP_TIME
+		for i in range(drops.size() - 1, -1, -1):
+			if drops[i]["t"] >= 1.0:
+				drops.remove_at(i)
+				gain_t = 0.0
+		gain_t = minf(1.0, gain_t + delta / GAIN_TIME)
+		loss_t = minf(1.0, loss_t + delta / loss_dur)
+		if moving or points > 0 or points_t < 1.0 or level_t < 1.0:
 			queue_redraw()
+
+	## Point de l'anneau de sève pour une part « f » (0 en haut, sens horaire).
+	static func ring_point(f: float, r := RING_R - 1.5) -> Vector2:
+		return RING_C + Vector2.from_angle(-PI / 2.0 + TAU * f) * r
+
+	## L'anneau de sève : part au sol en pointillés, perte en rouge qui s'efface, éclat des gouttes, gouttes en vol.
+	func _draw_sap(c: Vector2, r: float) -> void:
+		var clair := Art.ec("seve", "clair")
+		if ground > 0.0 and xp < 1.0:
+			var end := minf(1.0, xp + ground)
+			var n := maxi(1, int((end - xp) * 28.0))
+			for i in n:
+				var a0 := -PI / 2.0 + TAU * lerpf(xp, end, float(i) / n)
+				var a1 := -PI / 2.0 + TAU * lerpf(xp, end, (i + 0.55) / n)
+				draw_arc(c, r - 1.5, a0, a1, 4, Color(clair, 0.75), 3.0, true)
+		if loss_t < 1.0 and loss_to > loss_from:
+			var k := loss_t
+			var red := Art.ec("saignement")
+			var a0 := -PI / 2.0 + TAU * loss_from
+			var a1 := -PI / 2.0 + TAU * minf(1.0, loss_to)
+			draw_arc(c, r - 1.5, a0, a1, 24, Color(red, 1.0 - k), 4.0 if loss_strong else 3.0, true)
+			# Les gouttes qui s'en échappent tombent sous le médaillon.
+			var mid := ring_point((loss_from + minf(1.0, loss_to)) / 2.0)
+			var count := 5 if loss_strong else 3
+			for i in count:
+				var off := Vector2((i - (count - 1) / 2.0) * 5.0, 6.0 + 34.0 * k * k + 4.0 * i)
+				draw_circle(mid + off, 2.4 if loss_strong else 1.8, Color(Art.ec("seve"), 1.0 - k))
+		if gain_t < 1.0:
+			var g := 1.0 - gain_t
+			var big := discovering()
+			draw_arc(c, r + 2.0 + (6.0 if big else 3.0) * Anim.ease_out(gain_t), 0.0, TAU, 40, Color(clair, (0.9 if big else 0.5) * g), 2.0, true)
+			if big:
+				draw_circle(c, r + 4.0, Color(clair, 0.12 * g))
+		for d in drops:
+			var u := Anim.ease_in(float(d["t"]))
+			var from: Vector2 = d["from"]
+			var to := c + (from - c).normalized() * (r + 2.0)
+			var side := (to - from).orthogonal().normalized()
+			var p := from.lerp(to, u) + side * sin(PI * u) * minf(60.0, from.distance_to(to) * 0.15)
+			var sz := (5.0 if d["big"] else 3.4) * (1.0 - 0.3 * u)
+			var drop := PackedVector2Array([Vector2(0, -1.5), Vector2(0.62, -0.42), Vector2(0.78, 0.3), Vector2(0.42, 0.85),
+				Vector2(0, 1.0), Vector2(-0.42, 0.85), Vector2(-0.78, 0.3), Vector2(-0.62, -0.42)])
+			for j in drop.size():
+				drop[j] = p + drop[j] * sz
+			draw_colored_polygon(drop, Art.ec("seve"))
+			draw_circle(p + Vector2(-0.25, 0.0) * sz, sz * 0.3, clair)
 
 	func _draw() -> void:
 		var font := UiTheme.font(true)
 		var soft := UiTheme.font(false)
 		# Niveau : disque sombre, anneau d'expérience qui se remplit, chiffre au centre.
-		var c := Vector2(30, 33)
-		var r := 25.0
+		var c := RING_C
+		var r := RING_R
+		# Première perte de sève : l'anneau tremble un instant.
+		if loss_strong and loss_t < 0.3:
+			c += Vector2(sin(t * 70.0), cos(t * 53.0)) * 2.0 * (1.0 - loss_t / 0.3)
 		var pop := 1.0 + 0.25 * (1.0 - Anim.ease_out(level_t / 0.5)) if level_t < 0.5 else 1.0
 		draw_circle(c + Vector2(0, 2), r * pop, Art.c("ombre"))
 		draw_circle(c, r * pop, Art.c("contour"))
@@ -467,6 +606,7 @@ class Corner extends Control:
 		draw_arc(c, r - 1.5, 0.0, TAU, 40, Color(0.228, 0.213, 0.179), 3.0, true)
 		if xp > 0.0:
 			draw_arc(c, r - 1.5, -PI / 2.0, -PI / 2.0 + TAU * clampf(xp, 0.0, 1.0), 48, Art.c("accent"), 3.0, true)
+		_draw_sap(c, r)
 		var lv := str(level)
 		var fs := 22 if level < 100 else 16
 		var w := font.get_string_size(lv, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
@@ -496,7 +636,7 @@ class Corner extends Control:
 		var wc := Vector2(x + cr, cy)
 		draw_arc(wc, cr, 0.0, TAU, 24, Color(0.243, 0.227, 0.19), 3.0, true)
 		if world > 0.0:
-			draw_arc(wc, cr, -PI / 2.0, -PI / 2.0 + TAU * clampf(world, 0.0, 1.0), 32, Art.ec("seve"), 3.0, true)
+			draw_arc(wc, cr, -PI / 2.0, -PI / 2.0 + TAU * clampf(world, 0.0, 1.0), 32, Art.c("or"), 3.0, true)
 		UiTheme.draw_text(self, font, Vector2(x + 2 * cr + 6, cy + 6), "%d %%" % roundi(world * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.MIN_HUD_SIZE + 1, Art.c("texte"))
 		var kx := x + 80.0
 		Art.icon(self, "cendre", Rect2(Vector2(kx, cy - 10), Vector2(20, 20)), Art.c("texte_doux"))
