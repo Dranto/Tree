@@ -79,6 +79,11 @@ class Atlas:
 
 static var _cache := {}
 static var _order := []
+## Clés des atlas affichés (HeroArt.sprites et prev_sprites, posés par player.gd via pin) : jamais
+## libérés par le cache. Un atlas libéré pendant qu'on le dessine s'affiche en carré blanc.
+static var pinned := {}
+## Clés des cuissons en cours (nombre de cuissons qui les attendent) : pas libérées non plus.
+static var _baking := {}
 ## Mesures (banc, rapport) : temps de la dernière cuisson (dessin des cases, total) et mémoire.
 static var last_draw_usec := 0
 static var last_total_usec := 0
@@ -155,8 +160,36 @@ static func _keys(look: Dictionary) -> Array:
 static func cached(look: Dictionary) -> Dictionary:
 	var ks := _keys(look)
 	if _cache.has(ks[0]) and _cache.has(ks[1]):
+		_touch(ks[0])
+		_touch(ks[1])
 		return {"corps": _cache[ks[0]], "bras": _cache[ks[1]]}
 	return {}
+
+
+## Atlas encore utilisables (SubViewport vivant) : sinon il faut dessiner sans eux.
+static func alive(sp: Dictionary) -> bool:
+	if sp.is_empty():
+		return false
+	for layer in ["corps", "bras"]:
+		var a = sp.get(layer)
+		if a == null or not is_instance_valid(a.vp) or a.vp.is_queued_for_deletion():
+			return false
+	return true
+
+
+## Protège du cache les atlas affichés (des dictionnaires {corps, bras}, vides acceptés).
+static func pin(sets: Array) -> void:
+	pinned.clear()
+	for sp in sets:
+		for a in (sp as Dictionary).values():
+			pinned[a.key] = true
+
+
+## Remet un atlas en tête du cache (le plus récemment servi).
+static func _touch(key: String) -> void:
+	if _cache.has(key):
+		_order.erase(key)
+		_order.append(key)
 
 
 ## Cuit l'apparence (coroutine : quelques images de rendu, PER_FRAME cases dessinées par image pour ne
@@ -168,8 +201,12 @@ static func bake(host: Node, look: Dictionary) -> Dictionary:
 	var h := h_for(float(look.get("evol", 0.0)))
 	var holder: Node = host.get_tree().root if host.is_inside_tree() else host
 	last_draw_usec = 0
+	for kk in ks:
+		_baking[kk] = int(_baking.get(kk, 0)) + 1
 	for job in [[ks[0], "corps", BODY_CELL, BODY_FEET], [ks[1], "bras", ARM_CELL, ARM_FEET]]:
 		if _cache.has(job[0]):
+			# Déjà cuit (le corps quand seule l'arme change) : servi, donc récent.
+			_touch(job[0])
 			continue
 		var a := Atlas.new()
 		a.key = job[0]
@@ -237,13 +274,24 @@ static func _viewport(size: Vector2i) -> SubViewport:
 
 
 static func _keep(a: Atlas) -> void:
+	if _cache.has(a.key):
+		# Deux cuissons de la même couche en même temps : on garde la première (peut-être déjà affichée).
+		a.vp.queue_free()
+		_touch(a.key)
+		return
 	_cache[a.key] = a
-	_order.erase(a.key)
-	_order.append(a.key)
-	# Garde les KEEP dernières apparences (deux atlas chacune).
-	while _order.size() > keep * 2:
-		var old: Atlas = _cache[_order.pop_front()]
-		_cache.erase(old.key)
+	_touch(a.key)
+	# Garde les KEEP dernières apparences (deux atlas chacune), sauf celles affichées ou en cuisson
+	# (plusieurs cuissons peuvent se chevaucher quand on achète des nœuds coup sur coup).
+	var i := 0
+	while _order.size() > keep * 2 and i < _order.size():
+		var kk: String = _order[i]
+		if pinned.has(kk) or _baking.has(kk):
+			i += 1
+			continue
+		_order.remove_at(i)
+		var old: Atlas = _cache[kk]
+		_cache.erase(kk)
 		if is_instance_valid(old.vp):
 			old.vp.queue_free()
 
@@ -279,3 +327,4 @@ static func clear() -> void:
 			a.vp.queue_free()
 	_cache.clear()
 	_order.clear()
+	pinned.clear()
