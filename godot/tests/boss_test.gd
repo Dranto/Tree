@@ -154,9 +154,11 @@ func _run() -> void:
 		boss.hp = minf(boss.hp, boss.max_hp * (at + 0.02))
 		boss.take_damage(boss.max_hp * 0.03, false)
 		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde ; le héros tient
-		# aussi (la batterie d'un boss sur son morceau frappe sans cesse).
+		# aussi, intouchable (la batterie d'un boss sur son morceau frappe sans cesse, et le Saule qui
+		# le touche boit : il remonterait au-dessus de sa phase exaltée).
 		var keep := func() -> void:
 			main.player.hp = 1.0e6
+			main.player.invuln = maxf(main.player.invuln, 0.5)
 			if is_instance_valid(boss):
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
 		_place(arena.center + Vector2(0, arena.radius * 0.6))
