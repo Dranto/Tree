@@ -154,6 +154,11 @@ func _run() -> void:
 	gp.set_hover_slot(slot)
 	var tip_text := " ".join(gp._detail.get_children().map(func(l): return l.text))
 	check("rebondit" in tip_text and "Écorce de mûrier" in tip_text, "fiche : aperçu de la greffe tenue (effets et greffe remplacée)")
+	check(not gp._hint.visible and gp._hint.text in tip_text, "fiche : la consigne de la greffe tenue est une ligne de la fiche, jamais par-dessus son texte")
+	gp.set_hover_slot(-1)
+	var held_text := " ".join(gp._detail.get_children().map(func(l): return l.text))
+	check(not gp._hint.visible and gp._hint.text in held_text, "fiche : greffe tenue sans survol, consigne sous sa description")
+	gp.set_hover_slot(slot)
 	await _steps(2)
 	var h_tip: float = gp.size.y
 	gp.held = ""

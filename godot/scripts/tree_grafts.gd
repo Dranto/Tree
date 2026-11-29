@@ -551,8 +551,9 @@ func _refresh_detail() -> void:
 	var g: Dictionary = Content.grafts().get(id, {})
 	if g.is_empty():
 		return
-	if held == "":
-		_hint.visible = false
+	# Une fiche s'affiche : la consigne superposée disparaît. Si une greffe est tenue, la consigne
+	# devient la dernière ligne de la fiche, pour ne jamais recouvrir son texte.
+	_hint.visible = false
 	_line(Loc.data(str(g.get("name", id))), 17, UiTheme.GOLD, true)
 	if Game.graft_min_cycle(id) >= 2:
 		# Greffe de cycle (New Game+) : on dit d'où elle vient.
@@ -563,6 +564,9 @@ func _refresh_detail() -> void:
 			_line("• " + text, 15, UiTheme.INK, false, true)
 	var planner = ui.panels.planner if ui != null and ui.panels != null else null
 	if planner == null:
+		if held != "":
+			_line(_hint.text, 15, DIM)
+		_fit_detail.call_deferred()
 		return
 	var slot := Game.graft_slot(id)
 	var changes: Array = []
@@ -583,6 +587,8 @@ func _refresh_detail() -> void:
 		_line(title, 15, DIM)
 		for c in changes.slice(0, 4):
 			_line("   " + str(c["text"]), 15, PLAN, false, true)
+	if held != "":
+		_line(_hint.text, 15, DIM)
 	_fit_detail.call_deferred()
 
 
