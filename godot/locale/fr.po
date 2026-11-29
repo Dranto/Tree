@@ -8278,7 +8278,7 @@ msgstr "Exaltation"
 msgid "Entravée"
 msgstr "Entravée"
 
-#. scripts/boss_seve.gd:241
+#. scripts/boss_seve.gd:396
 msgid "Accroché !"
 msgstr "Accroché !"
 
