@@ -45,7 +45,10 @@ func _run() -> void:
 	var all_ok := true
 	for n in tree.nodes:
 		var p: Array = planner.path_to(n["id"])
-		if n["id"] != 0 and (p.size() != _bfs_distance(n["id"]) or not _is_chain(p)):
+		# Au cœur d'une grappe d'héritage encore sous la cendre (scripts/heritage.gd), aucun chemin :
+		# le planificateur ne rend rien, comme la recherche en largeur.
+		var want: int = maxi(_bfs_distance(n["id"]), 0)
+		if n["id"] != 0 and (p.size() != want or (want > 0 and not _is_chain(p))):
 			all_ok = false
 		worst = maxi(worst, p.size())
 	check(all_ok, "tous les nœuds de l'arbre ont un chemin de longueur minimale (le plus long : %d)" % worst)
