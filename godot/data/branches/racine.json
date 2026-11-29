@@ -21,15 +21,16 @@
       {"stat": "armor", "op": "add", "value": 0.15, "if": {"state": "immobile", "min": 0.5}},
       {"stat": "armor_cap", "op": "add", "value": 0.05, "if": {"state": "immobile", "min": 0.5}, "hidden": true}
     ]},
-    {"key": "coeur_pierre", "name": "Cœur de pierre", "desc": "Un corps de pierre : beaucoup plus de vie, mais tu te déplaces moins vite.", "effects": [
+    {"key": "coeur_pierre", "name": "Cœur de pierre", "desc": "Un corps de pierre : beaucoup plus de vie, et tout ce poids passe dans tes coups, mais tu te déplaces moins vite.", "effects": [
       {"stat": "max_hp", "op": "more", "value": 1.4},
-      {"stat": "damage", "op": "inc", "value": 0.1},
+      {"stat": "damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 15}, "text": "+1 % de dégâts par tranche de 15 points de vie maximale."},
       {"stat": "move_speed", "op": "more", "value": 0.9}
     ]},
-    {"key": "bastion", "name": "Bastion", "desc": "Ton armure dépasse ses limites et blesse qui la frappe.", "effects": [
+    {"key": "bastion", "name": "Bastion", "desc": "Ton armure dépasse ses limites, blesse qui la frappe et durcit tes coups.", "effects": [
       {"stat": "armor", "op": "add", "value": 0.12},
       {"stat": "armor_cap", "op": "add", "value": 0.08},
-      {"stat": "thorns", "op": "add", "value": 20}
+      {"stat": "thorns", "op": "add", "value": 20},
+      {"stat": "damage", "op": "inc", "value": 0.005, "per": {"stat": "armor", "step": 0.01}, "text": "+0,5 % de dégâts par point d'armure."}
     ]}
   ],
   "resonance": [
@@ -82,7 +83,7 @@
           "name": "Bras noueux",
           "at": [0.55, 0.35],
           "links": ["m1"],
-          "effects": [{"stat": "fire_rate", "op": "inc", "value": 0.1}, {"stat": "max_hp", "op": "inc", "value": 0.08}]
+          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.08}, {"stat": "melee_damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 20}, "text": "+1 % de dégâts au corps à corps par tranche de 20 points de vie maximale."}]
         },
         {
           "id": "m4",
@@ -139,7 +140,7 @@
           "name": "Liber épais",
           "at": [0.5, 0.4],
           "links": ["e1"],
-          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.12}, {"stat": "armor", "op": "add", "value": 0.04}]
+          "effects": [{"stat": "max_hp", "op": "inc", "value": 0.12}, {"stat": "armor", "op": "add", "value": 0.04}, {"stat": "damage", "op": "inc", "value": 0.004, "per": {"stat": "armor", "step": 0.01}, "text": "+0,4 % de dégâts par point d'armure."}]
         },
         {
           "id": "e4",
@@ -237,7 +238,7 @@
           "name": "Pied ferme",
           "at": [0.5, 0.4],
           "links": ["a1"],
-          "effects": [{"stat": "area_damage", "op": "inc", "value": 0.2}, {"stat": "max_hp", "op": "inc", "value": 0.08}]
+          "effects": [{"stat": "area_damage", "op": "inc", "value": 0.2}, {"stat": "max_hp", "op": "inc", "value": 0.08}, {"stat": "area_damage", "op": "inc", "value": 0.005, "per": {"stat": "armor", "step": 0.01}, "text": "+0,5 % de dégâts de zone par point d'armure."}]
         },
         {
           "id": "a4",
@@ -327,7 +328,7 @@
           "name": "Cernes serrés",
           "at": [0.5, 0.4],
           "links": ["c1"],
-          "effects": [{"stat": "max_hp", "op": "add", "value": 40}, {"stat": "damage", "op": "inc", "value": 0.08}]
+          "effects": [{"stat": "max_hp", "op": "add", "value": 40}, {"stat": "damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 25}, "text": "+1 % de dégâts par tranche de 25 points de vie maximale."}]
         },
         {
           "id": "c3",
@@ -399,7 +400,7 @@
           "name": "Sol traître",
           "at": [0.5, 0.4],
           "links": ["p1"],
-          "effects": [{"stat": "root_duration", "op": "inc", "value": 0.2}, {"stat": "armor", "op": "add", "value": 0.04}]
+          "effects": [{"stat": "root_duration", "op": "inc", "value": 0.2}, {"stat": "armor", "op": "add", "value": 0.04}, {"stat": "area_damage", "op": "inc", "value": 0.005, "per": {"stat": "armor", "step": 0.01}, "text": "+0,5 % de dégâts de zone par point d'armure."}]
         },
         {
           "id": "p4",
@@ -499,7 +500,7 @@
           "name": "Bois de fer",
           "at": [0.5, 0.4],
           "links": ["t1"],
-          "effects": [{"stat": "melee_damage", "op": "inc", "value": 0.15}, {"stat": "area_damage", "op": "inc", "value": 0.15}]
+          "effects": [{"stat": "melee_damage", "op": "inc", "value": 0.006, "per": {"stat": "armor", "step": 0.01}, "text": "+0,6 % de dégâts au corps à corps par point d'armure."}, {"stat": "area_damage", "op": "inc", "value": 0.15}]
         },
         {
           "id": "t4",
@@ -586,6 +587,11 @@
     {"names": ["Souche couronnée", "Écorce greffée"], "effects": [{"stat": "armor", "op": "add", "value": 0.04, "if": {"state": "greffes", "min": 3}}]},
     {"names": ["Mémoire de souche", "Racine du Cœur"], "effects": [{"stat": "max_hp", "op": "add", "value": 30, "if": {"state": "coeurs_purifies", "min": 2}}]},
     {"names": ["Pointe prompte", "Pieux qui repoussent"], "effects": [{"on": "root", "do": "reduce_cooldown", "target": "pieux", "value": 0.15, "cooldown": 0.3, "text": "Enraciner un ennemi réduit la recharge des Pieux de 0,15 s (au plus trois fois par seconde)."}]},
+    {"names": ["Tronc qui cogne", "Poids du chêne", "Souche lourde"], "effects": [{"stat": "melee_damage", "op": "inc", "value": 0.01, "per": {"stat": "max_hp", "step": 20}, "text": "+1 % de dégâts au corps à corps par tranche de 20 points de vie maximale."}]},
+    {"names": ["Contre-coup", "Bois qui répond", "Nœud rancunier"], "effects": [{"stat": "damage", "op": "inc", "value": 0.2, "if": {"state": "riposte"}}]},
+    {"names": ["Écorce qui éclate", "Écorce en échardes"], "effects": [{"on": "shield_break", "do": "burst", "scale": "base", "factor": 0.8, "radius": 160, "branch": "racine", "color": "#c49a6c", "text": "Quand ton bouclier se brise ou s'éteint, il éclate en échardes autour de toi (80 % de la taille du bouclier en dégâts)."}]},
+    {"names": ["Épine de fer", "Écorce cloutée", "Bois piquant"], "effects": [{"stat": "thorns", "op": "add", "value": 0.4, "per": {"stat": "armor", "step": 0.01}, "text": "Tes épines gagnent 0,4 par point d'armure."}]},
+    {"names": ["Bois qui tremble", "Souche frappée"], "effects": [{"on": "hurt", "do": "burst", "scale": "armor", "factor": 1.2, "radius": 110, "branch": "racine", "cooldown": 1.5, "color": "#c49a6c", "text": "Quand un coup te touche, ton bois tremble : dégâts autour de toi égaux à 1,2 × ton armure en points (au plus toutes les 1,5 s)."}]},
     {"type": "attack", "names": ["Coup de souche", "Bois secoué"], "effects": [{"attack_mod": "secousse", "value": 0.15}]},
     {"type": "attack", "names": ["Aubier vif", "Écorce de coup"], "effects": [{"attack_mod": "aubier", "value": 0.08}]},
     {"type": "attack", "names": ["Radicelle", "Racine piégeuse"], "effects": [{"attack_mod": "enracine", "value": 0.08}]}

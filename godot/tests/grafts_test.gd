@@ -127,12 +127,12 @@ func _run() -> void:
 	print("Couronne")
 	check(game.crown_size() == int(Content.crown()["start"]), "nouvelle partie : %d emplacements ouverts" % game.crown_size())
 	var slot := 0
-	var shots: int = game.stats["projectiles"]
+	var shots: int = int(game.attack()["mods"].get("ricochet", 0))
 	check(not game.place_graft(slot, "greffe_ecorce"), "une greffe non possédée ne se pose pas")
 	check(not game.place_graft(game.crown_size(), "greffe_soeurs"), "pas de pose dans un emplacement encore fermé")
-	check(game.place_graft(slot, "greffe_soeurs") and game.stats["projectiles"] == shots + 2, "greffe posée dans la couronne : +2 projectiles tout de suite")
-	check(game.place_graft(1, "greffe_soeurs") and game.graft_of(slot) == "" and game.graft_of(1) == "greffe_soeurs" and game.stats["projectiles"] == shots + 2, "déplacée d'un emplacement à l'autre : elle agit toujours")
-	check(game.unplace_graft("greffe_soeurs") and game.stats["projectiles"] == shots and game.free_grafts() == ["greffe_soeurs"], "retirée : elle revient dans l'inventaire et n'agit plus")
+	check(game.place_graft(slot, "greffe_soeurs") and int(game.attack()["mods"].get("ricochet", 0)) == shots + 2, "greffe posée dans la couronne : +2 rebonds tout de suite")
+	check(game.place_graft(1, "greffe_soeurs") and game.graft_of(slot) == "" and game.graft_of(1) == "greffe_soeurs" and int(game.attack()["mods"].get("ricochet", 0)) == shots + 2, "déplacée d'un emplacement à l'autre : elle agit toujours")
+	check(game.unplace_graft("greffe_soeurs") and int(game.attack()["mods"].get("ricochet", 0)) == shots and game.free_grafts() == ["greffe_soeurs"], "retirée : elle revient dans l'inventaire et n'agit plus")
 	game.give_graft("greffe_ecorce")
 	game.place_graft(slot, "greffe_soeurs")
 	check(game.place_graft(slot, "greffe_ecorce") and game.free_grafts() == ["greffe_soeurs"], "une greffe remplacée revient dans l'inventaire")
@@ -153,7 +153,7 @@ func _run() -> void:
 	gp.held = "greffe_soeurs"
 	gp.set_hover_slot(slot)
 	var tip_text := " ".join(gp._detail.get_children().map(func(l): return l.text))
-	check("Projectiles" in tip_text and "Écorce de mûrier" in tip_text, "fiche : aperçu de la greffe tenue (statistiques et greffe remplacée)")
+	check("rebondit" in tip_text and "Écorce de mûrier" in tip_text, "fiche : aperçu de la greffe tenue (effets et greffe remplacée)")
 	await _steps(2)
 	var h_tip: float = gp.size.y
 	gp.held = ""

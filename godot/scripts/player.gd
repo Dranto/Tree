@@ -64,6 +64,11 @@ var hurt_flash := 0.0
 ## réduite) et de soin bloqué restantes.
 var stagger := 0.0
 var heal_block := 0.0
+## Riposte : secondes pendant lesquelles un coup reçu (même bu par un bouclier) renforce les nœuds
+## « riposte » ; réserve du trop-plein de sève (soins reçus à pleine vie, action « overflow »).
+var riposte_time := 0.0
+var sap_charge := 0.0
+const RIPOSTE_TIME := 3.0
 ## Secondes d'éblouissement restantes (apply_dazzle). Côté ennemis, l'état « ebloui » est autre chose.
 var dazzle := 0.0
 ## Direction et point visés par les compétences (le curseur ; pour le robot, sa cible).
@@ -561,6 +566,7 @@ func _physics_process(delta: float) -> void:
 	dazzle = maxf(0.0, dazzle - delta)
 	stagger = maxf(0.0, stagger - delta)
 	heal_block = maxf(0.0, heal_block - delta)
+	riposte_time = maxf(0.0, riposte_time - delta)
 	for k in cds:
 		cds[k] = maxf(0.0, cds[k] - delta)
 
@@ -634,6 +640,8 @@ func _physics_process(delta: float) -> void:
 	Game.set_state("sous_ecorce", 1.0 if bark_skill != null and bark_skill.shield > 0.0 else 0.0)
 	# Nœuds originaux (jalon 11) : sous la moitié de la vie.
 	Game.set_state("vie_basse", 1.0 if hp <= 0.5 * s["max_hp"] else 0.0)
+	Game.set_state("vie_pleine", 1.0 if hp >= 0.999 * s["max_hp"] else 0.0)
+	Game.set_state("riposte", riposte_time)
 	s = Game.stats
 
 	# La terre vivante soigne : régénération triplée sur l'herbe.
@@ -812,7 +820,10 @@ func apply_dazzle(dur: float) -> void:
 func heal(v: float, force := false) -> void:
 	if heal_block > 0.0 and not force:
 		return
-	hp = minf(Game.stats["max_hp"], hp + v)
+	var top: float = Game.stats["max_hp"]
+	if hp + v > top and v > 0.0:
+		Game.fire("overheal", {"main": main, "base": hp + v - maxf(hp, top)})
+	hp = minf(top, hp + v)
 
 
 ## Part de vitesse gardée pendant l'étourdissement d'un coup reçu (1 = pas étourdi).
@@ -872,11 +883,13 @@ func take_hit(amount: float, source) -> void:
 		taken = cocoon.absorb(taken, source)
 		if taken <= 0.0:
 			invuln = 0.2
+			_retaliate(source, amount)
 			return
 	# Bouclier d'écorce, puis Aubier (Racine) : l'écorce boit ce qui reste du coup.
 	taken = _bark_absorb(taken, source)
 	if taken <= 0.0:
 		invuln = 0.2
+		_retaliate(source, amount)
 		return
 	hp -= taken
 	hurt_flash = 0.15
@@ -892,11 +905,21 @@ func take_hit(amount: float, source) -> void:
 	main.fx.player_hurt(taken / maxf(s["max_hp"], 1.0), taken, position)
 	_punish(taken, source, pz)
 	Game.fire("hurt", {"main": main, "base": amount})
-	if s["thorns"] > 0.0 and is_instance_valid(source) and not source.dead:
-		source.take_damage(s["thorns"] * main.branch_factor(source, "ronce"), false)
+	_retaliate(source, amount)
 	if hp <= 0.0:
 		if not Game.fire("lethal_hit", {"main": main}):
 			main.player_died()
+
+
+## Ce qui suit tout coup reçu, même bu par un bouclier : la riposte s'ouvre et les épines
+## blessent l'agresseur (évènement « thorns » : les nœuds qui font saigner ou enracinent par les épines).
+func _retaliate(source, amount: float) -> void:
+	riposte_time = RIPOSTE_TIME
+	var s: Dictionary = Game.stats
+	if s["thorns"] > 0.0 and is_instance_valid(source) and "dead" in source and not source.dead and source.has_method("take_damage"):
+		var dmg: float = s["thorns"] * main.branch_factor(source, "ronce")
+		source.take_damage(dmg, false)
+		Game.fire("thorns", {"main": main, "enemy": source, "base": dmg, "hit": amount})
 
 
 ## Écorce (Racine) : le bouclier d'écorce (scripts/skills/ecorce.gd) boit le coup, puis la

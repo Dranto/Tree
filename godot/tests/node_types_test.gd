@@ -183,9 +183,9 @@ func _run() -> void:
 	var open: int = game.crown_size()
 	check(open == int(Content.crown()["start"]), "la couronne a %d emplacements au départ" % open)
 	check(not game.set_graft(open, "greffe_soeurs") and not game.set_graft(0, "inconnue"), "greffe refusée hors d'un emplacement ouvert, ou si elle n'existe pas")
-	var shots: int = game.stats["projectiles"]
-	check(game.set_graft(0, "greffe_soeurs") and game.stats["projectiles"] == shots + 2, "une greffe posée dans la couronne agit tout de suite (+2 projectiles)")
-	check(game.set_graft(0, "") and game.stats["projectiles"] == shots, "greffe retirée")
+	var shots: int = int(game.attack()["mods"].get("ricochet", 0))
+	check(game.set_graft(0, "greffe_soeurs") and int(game.attack()["mods"].get("ricochet", 0)) == shots + 2, "une greffe posée dans la couronne agit tout de suite (+2 rebonds)")
+	check(game.set_graft(0, "") and int(game.attack()["mods"].get("ricochet", 0)) == shots, "greffe retirée")
 	game.set_graft(1, "greffe_soeurs")
 
 	print("Exclusion, grappe complète, résonance")

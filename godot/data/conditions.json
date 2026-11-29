@@ -9,6 +9,8 @@
   "cible_enracinee": {"label": "si la cible est enracinée"},
   "cible_eblouie": {"label": "si la cible est éblouie"},
   "vie_basse": {"label": "sous la moitié de ta vie"},
+  "vie_pleine": {"label": "à pleine vie"},
+  "riposte": {"label": "dans les 3 s qui suivent un coup reçu"},
   "terre_vive": {"label": "sur une terre vivante"},
   "terre_fletrie": {"label": "sur une terre flétrie"},
   "greffes": {"label": "avec {min} greffes posées ou plus"},

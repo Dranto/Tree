@@ -3,6 +3,8 @@
 ##
 ## Quatre familles d'effets :
 ##   {"stat": "damage", "op": "inc", "value": 0.05}        modifie une statistique
+##   {"stat": "damage", "op": "inc", "value": 0.005, "per": {"stat": "armor", "step": 0.01}, "text": "…"}
+##                                                          … au prorata d'une autre (ici +0,5 % par point d'armure)
 ##   {"skill": "nova"}                                      donne une compétence active
 ##   {"on": "kill", "do": "reduce_cooldown", ...}           réagit à un évènement
 ##   {"skill_mod": "nova", "param": "radius", "op": "more", "value": 1.5, "text": "…"}
@@ -90,20 +92,44 @@ func compute() -> Dictionary:
 	var acc := {}
 	for name in defs:
 		acc[name] = {"add": 0.0, "inc": 0.0, "more": 1.0, "flat": 0.0}
+	var per: Array = []
 	for e in _mods:
 		if not acc.has(e["stat"]) or not _passes(e, {}):
 			continue
-		var a: Dictionary = acc[e["stat"]]
-		match e["op"]:
-			"add": a["add"] += e["value"]
-			"inc": a["inc"] += e["value"]
-			"more": a["more"] *= e["value"]
-			"flat": a["flat"] += e["value"]
+		if e.has("per"):
+			per.append(e)
+			continue
+		_accumulate(acc[e["stat"]], e["op"], e["value"])
 	stats = {}
 	for name in defs:
 		_resolve(name, defs, acc)
+	# « per » : la valeur est multipliée par la statistique source divisée par « step » (la défense
+	# qui mord : +x % de dégâts par point d'armure, épines = part de la vie maximale…). Les sources
+	# sont lues après le premier calcul, sans les autres effets « per » : pas de chaîne.
+	if not per.is_empty():
+		var first := stats.duplicate()
+		for e in per:
+			var src: Dictionary = e["per"]
+			var amount: float = float(first.get(src["stat"], 0.0)) / maxf(float(src.get("step", 1.0)), 0.0001)
+			if src.has("cap"):
+				amount = minf(amount, float(src["cap"]))
+			if e["op"] == "more":
+				_accumulate(acc[e["stat"]], "more", 1.0 + (float(e["value"]) - 1.0) * amount)
+			else:
+				_accumulate(acc[e["stat"]], e["op"], float(e["value"]) * amount)
+		stats = {}
+		for name in defs:
+			_resolve(name, defs, acc)
 	_signature = _condition_signature()
 	return stats
+
+
+static func _accumulate(a: Dictionary, op: String, v: float) -> void:
+	match op:
+		"add": a["add"] += v
+		"inc": a["inc"] += v
+		"more": a["more"] *= v
+		"flat": a["flat"] += v
 
 
 ## Réglages d'une compétence (skills.json) une fois les mutations appliquées. Pour chaque réglage :
@@ -235,9 +261,9 @@ static func merged(list: Array) -> Array:
 	var out: Array = []
 	for e in list:
 		var found := false
-		if e.has("stat") and e["op"] != "more" and not e.has("if"):
+		if e.has("stat") and e["op"] != "more" and not e.has("if") and not e.has("per"):
 			for o in out:
-				if o.has("stat") and o["stat"] == e["stat"] and o["op"] == e["op"] and not o.has("if"):
+				if o.has("stat") and o["stat"] == e["stat"] and o["op"] == e["op"] and not o.has("if") and not o.has("per"):
 					o["value"] += e["value"]
 					found = true
 					break

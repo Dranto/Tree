@@ -1719,6 +1719,12 @@ msgstr ""
 msgid "Racines tenaces"
 msgstr ""
 
+#. data/branches/racine.json › racine › clusters › ancrage › nodes › a3 › effects › text
+#. data/branches/racine.json › racine › clusters › pieux › nodes › p3 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts de zone par point d'armure."
+msgstr ""
+
 #. data/branches/racine.json › racine › clusters › ancrage › nodes › a3 › name
 msgid "Pied ferme"
 msgstr ""
@@ -1808,6 +1814,12 @@ msgstr ""
 msgid "Bois de cœur"
 msgstr ""
 
+#. data/branches/racine.json › racine › clusters › aubier › nodes › c2 › effects › text
+#. data/branches/racine.json › racine › keystones › coeur_pierre › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts par tranche de {1} points de vie maximale."
+msgstr ""
+
 #. data/branches/racine.json › racine › clusters › aubier › nodes › c2 › name
 msgid "Cernes serrés"
 msgstr ""
@@ -1894,6 +1906,12 @@ msgstr ""
 #. data/branches/racine.json › racine › clusters › ecorce › nodes › e1 › name
 #. data/skills.json › ecorce › name
 msgid "Bouclier d'écorce"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › ecorce › nodes › e3 › effects › text
+#. data/branches/racine.json › racine › keystones › bastion › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts par point d'armure."
 msgstr ""
 
 #. data/branches/racine.json › racine › clusters › ecorce › nodes › e3 › name
@@ -2012,6 +2030,11 @@ msgstr ""
 msgid "Riposte"
 msgstr ""
 
+#. data/branches/racine.json › racine › clusters › epines › nodes › t3 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts au corps à corps par point d'armure."
+msgstr ""
+
 #. data/branches/racine.json › racine › clusters › epines › nodes › t3 › name
 msgid "Bois de fer"
 msgstr ""
@@ -2040,6 +2063,12 @@ msgstr ""
 
 #. data/branches/racine.json › racine › clusters › massue › complete › name
 msgid "Massue complète"
+msgstr ""
+
+#. data/branches/racine.json › racine › clusters › massue › nodes › m3 › effects › text
+#. data/branches/racine.json › racine › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts au corps à corps par tranche de {1} points de vie maximale."
 msgstr ""
 
 #. data/branches/racine.json › racine › clusters › massue › nodes › m3 › name
@@ -2159,7 +2188,7 @@ msgid "Pieux transformés"
 msgstr ""
 
 #. data/branches/racine.json › racine › keystones › bastion › desc
-msgid "Ton armure dépasse ses limites et blesse qui la frappe."
+msgid "Ton armure dépasse ses limites, blesse qui la frappe et durcit tes coups."
 msgstr ""
 
 #. data/branches/racine.json › racine › keystones › bastion › name
@@ -2167,7 +2196,7 @@ msgid "Bastion"
 msgstr ""
 
 #. data/branches/racine.json › racine › keystones › coeur_pierre › desc
-msgid "Un corps de pierre : beaucoup plus de vie, mais tu te déplaces moins vite."
+msgid "Un corps de pierre : beaucoup plus de vie, et tout ce poids passe dans tes coups, mais tu te déplaces moins vite."
 msgstr ""
 
 #. data/branches/racine.json › racine › keystones › coeur_pierre › name
@@ -2386,7 +2415,22 @@ msgstr ""
 
 #. data/branches/racine.json › racine › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand ton bouclier se brise ou s'éteint, il éclate en échardes autour de toi ({0} % de la taille du bouclier en dégâts)."
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Quand tu es touché, des échardes jaillissent autour de toi (au plus toutes les {0} s)."
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, ton bois tremble : dégâts autour de toi égaux à {0} × ton armure en points (au plus toutes les {1} s)."
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tes épines gagnent {0} par point d'armure."
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › effects › text
@@ -2411,11 +2455,27 @@ msgid "Bois natal"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
+msgid "Bois piquant"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Bois qui répond"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Bois qui tremble"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
 msgid "Bois qui éclate"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
 msgid "Bois secoué"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Contre-coup"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
@@ -2435,7 +2495,15 @@ msgid "Nœud de bois"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
+msgid "Nœud rancunier"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
 msgid "Pieux qui repoussent"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Poids du chêne"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
@@ -2491,7 +2559,15 @@ msgid "Souche couronnée"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
+msgid "Souche frappée"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
 msgid "Souche immobile"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Souche lourde"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
@@ -2503,6 +2579,14 @@ msgid "Sève de racine"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
+msgid "Tronc qui cogne"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Écorce cloutée"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
 msgid "Écorce de coup"
 msgstr ""
 
@@ -2511,11 +2595,23 @@ msgid "Écorce du dernier jour"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
+msgid "Écorce en échardes"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
 msgid "Écorce greffée"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
+msgid "Écorce qui éclate"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
 msgid "Écorce rancunière"
+msgstr ""
+
+#. data/branches/racine.json › racine › originals › names
+msgid "Épine de fer"
 msgstr ""
 
 #. data/branches/racine.json › racine › originals › names
@@ -3013,6 +3109,12 @@ msgstr ""
 msgid "Racine griffue"
 msgstr ""
 
+#. data/branches/ronce.json › ronce › clusters › souche › nodes › o3 › effects › text
+#. data/grafts.json › greffe_racine_profonde › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tes épines enracinent l'agresseur {0} s (au plus toutes les {1} s)."
+msgstr ""
+
 #. data/branches/ronce.json › ronce › clusters › souche › nodes › o3 › name
 msgid "Sol qui mord"
 msgstr ""
@@ -3164,7 +3266,12 @@ msgid "Coup affamé"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › keystones › ecorce_vive › desc
-msgid "Ton écorce rend les coups, mais tes propres attaques faiblissent. Exclut Ronce sanguinaire."
+msgid "Ton écorce rend les coups et ses épines blessent tout ce qui t'entoure, mais tes plaies se referment moins vite. Exclut Ronce sanguinaire."
+msgstr ""
+
+#. data/branches/ronce.json › ronce › keystones › ecorce_vive › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand tes épines piquent un agresseur, elles jaillissent aussi autour de toi ({0} % des épines à chaque ennemi proche, au plus deux fois par seconde)."
 msgstr ""
 
 #. data/branches/ronce.json › ronce › keystones › nova › desc
@@ -3403,6 +3510,11 @@ msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts par point d'épines (au plus +{1} %)."
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque à-coup de saignement réduit la recharge de la Saignée de {0} s (au plus quatre fois par seconde)."
 msgstr ""
 
@@ -3414,6 +3526,17 @@ msgstr ""
 #. data/branches/ronce.json › ronce › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Tes coups au corps à corps font saigner : {0} % du coup par seconde pendant {1} s."
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tes épines font saigner l'agresseur : {0} % des épines par seconde pendant {1} s."
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › effects › text
+#. data/grafts.json › greffe_racine_profonde › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tes épines gagnent {0} % de ta vie maximale."
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › effects › text
@@ -3453,6 +3576,14 @@ msgid "Dard juste"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Dard qui reste"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
+msgid "Dard rendu"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Dernier rempart"
 msgstr ""
 
@@ -3485,6 +3616,10 @@ msgid "Racine chez soi"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Rancune"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Ronce acculée"
 msgstr ""
 
@@ -3493,11 +3628,23 @@ msgid "Ronce ancienne"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Ronce armée"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Ronce assoiffée"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Ronce blessée"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Ronce conquérante"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
+msgid "Ronce cruelle"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
@@ -3506,6 +3653,10 @@ msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
 msgid "Ronce greffée"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
+msgid "Ronce nourrie"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
@@ -3539,6 +3690,10 @@ msgid "Soif d'épine"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Épine au poing"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Épine aux abois"
 msgstr ""
 
@@ -3559,7 +3714,15 @@ msgid "Épine de retour"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Épine gorgée"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Épine pionnière"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
+msgid "Épine qui grandit"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
@@ -3571,7 +3734,15 @@ msgid "Épine qui trouve"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
+msgid "Épine saignante"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
 msgid "Épine tenace"
+msgstr ""
+
+#. data/branches/ronce.json › ronce › originals › names
+msgid "Épine vengeresse"
 msgstr ""
 
 #. data/branches/ronce.json › ronce › originals › names
@@ -3700,6 +3871,11 @@ msgstr ""
 msgid "Source claire"
 msgstr ""
 
+#. data/branches/seve.json › seve › clusters › ecorce › nodes › c2 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, ta sève gicle : dégâts autour de toi égaux à {0} % de ta vie maximale (au plus toutes les {1} s)."
+msgstr ""
+
 #. data/branches/seve.json › seve › clusters › ecorce › nodes › c3 › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus quatre fois par seconde)."
@@ -3736,6 +3912,12 @@ msgstr ""
 
 #. data/branches/seve.json › seve › clusters › lianes › nodes › n2 › name
 msgid "Soif"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › lianes › nodes › n3 › effects › text
+#. data/branches/seve.json › seve › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts de zone par tranche de {1} points de vie maximale."
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › lianes › nodes › n3 › name
@@ -3812,6 +3994,11 @@ msgstr ""
 
 #. data/branches/seve.json › seve › clusters › perles › complete › name
 msgid "Perles complètes"
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › perles › nodes › p2 › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts des projectiles par tranche de {1} points de vie maximale."
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › perles › nodes › p2 › name
@@ -3966,7 +4153,13 @@ msgid "Fontaine transformée"
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › sources › nodes › f6 › desc
-msgid "Ta régénération double, mais tes coups faiblissent."
+msgid "Ta régénération double et nourrit tes coups, mais ta vie maximale baisse."
+msgstr ""
+
+#. data/branches/seve.json › seve › clusters › sources › nodes › f6 › effects › text
+#. data/branches/seve.json › seve › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "+{0} % de dégâts par point de régénération (au plus +{1} %)."
 msgstr ""
 
 #. data/branches/seve.json › seve › clusters › sources › nodes › f6 › name
@@ -3998,7 +4191,12 @@ msgid "Graine immortelle"
 msgstr ""
 
 #. data/branches/seve.json › seve › keystones › racine_de_vie › desc
-msgid "Chaque coup boit un peu plus de vie."
+msgid "Chaque coup boit un peu plus de vie, et ce que ton corps ne peut plus boire déborde en onde."
+msgstr ""
+
+#. data/branches/seve.json › seve › keystones › racine_de_vie › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "La moitié du soin reçu à pleine vie s'amasse : à {0} % de ta vie maximale, elle éclate en onde de sève (×{1} la réserve)."
 msgstr ""
 
 #. data/branches/seve.json › seve › keystones › racine_de_vie › name
@@ -4213,6 +4411,11 @@ msgstr ""
 
 #. data/branches/seve.json › seve › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Le soin reçu à pleine vie s'amasse ({0} %) : à {1} % de ta vie maximale, il éclate en onde de sève (×{2} la réserve)."
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Quand tu es touché, ta sève se referme : +{0} % de ta vie maximale (au plus toutes les {1} s)."
 msgstr ""
 
@@ -4223,6 +4426,10 @@ msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
 msgid "Bourgeon blessé"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Bourgeon gonflé"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
@@ -4239,6 +4446,10 @@ msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
 msgid "Goutte de vie"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Goutte pesante"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
@@ -4294,6 +4505,14 @@ msgid "Source calme"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
+msgid "Source qui déborde"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Sève bouillante"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
 msgid "Sève de cœur"
 msgstr ""
 
@@ -4307,6 +4526,10 @@ msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
 msgid "Sève du désespoir"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Sève débordante"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
@@ -4326,11 +4549,35 @@ msgid "Sève natale"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
+msgid "Sève pesante"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Sève pleine"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Sève qui bout"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
 msgid "Sève qui répond"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
 msgid "Sève sous l'écorce"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Sève vengeresse"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Trop-plein"
+msgstr ""
+
+#. data/branches/seve.json › seve › originals › names
+msgid "Vigueur"
 msgstr ""
 
 #. data/branches/seve.json › seve › originals › names
@@ -6206,6 +6453,11 @@ msgstr ""
 msgid "immobile depuis {min} s"
 msgstr ""
 
+#. data/conditions.json › riposte › label
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "dans les {0} s qui suivent un coup reçu"
+msgstr ""
+
 #. data/conditions.json › sous_cocon › label
 msgid "sous un cocon de sève"
 msgstr ""
@@ -6224,6 +6476,10 @@ msgstr ""
 
 #. data/conditions.json › vie_basse › label
 msgid "sous la moitié de ta vie"
+msgstr ""
+
+#. data/conditions.json › vie_pleine › label
+msgid "à pleine vie"
 msgstr ""
 
 #. data/difficulty.json › elites › affixes › ecorce › name
@@ -6508,6 +6764,11 @@ msgstr ""
 msgid "Un bourgeon qui ne cesse de repousser."
 msgstr ""
 
+#. data/grafts.json › greffe_bourgeon › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Le soin reçu à pleine vie s'amasse : à {0} % de ta vie maximale, le bourgeon éclot en onde de sève (×{1} la réserve)."
+msgstr ""
+
 #. data/grafts.json › greffe_cerf_volant › desc
 msgid "L'appel d'air s'ouvre sur toi, plus large."
 msgstr ""
@@ -6522,6 +6783,11 @@ msgstr ""
 
 #. data/grafts.json › greffe_cerne › desc
 msgid "Un anneau de bois serré, cent ans de patience."
+msgstr ""
+
+#. data/grafts.json › greffe_cerne › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, ton bois éclate : dégâts autour de toi égaux à {0} × ton armure en points (au plus toutes les {1} s)."
 msgstr ""
 
 #. data/grafts.json › greffe_cerne_passe › desc
@@ -6621,7 +6887,7 @@ msgid "Graine éclatée"
 msgstr ""
 
 #. data/grafts.json › greffe_eclat_verre › desc
-msgid "Ton rayon se brise sur le premier ennemi et vise plus juste."
+msgid "Ton attaque se brise en rayons sur le premier ennemi."
 msgstr ""
 
 #. data/grafts.json › greffe_eclat_verre › name
@@ -6629,7 +6895,7 @@ msgid "Éclat de verre"
 msgstr ""
 
 #. data/grafts.json › greffe_eclosion › desc
-msgid "L'Éclosion porte plus loin et rend un peu de vie."
+msgid "L'Éclosion porte plus loin."
 msgstr ""
 
 #. data/grafts.json › greffe_eclosion › name
@@ -6739,7 +7005,12 @@ msgid "Un ennemi vaincu fait jaillir des racines qui immobilisent ses voisins ({
 msgstr ""
 
 #. data/grafts.json › greffe_lichen › desc
-msgid "Immobile, tu te couvres de lichen : ton poison redouble."
+msgid "Ton corps se couvre de lichen : chaque coup reçu le fait fumer de spores."
+msgstr ""
+
+#. data/grafts.json › greffe_lichen › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, le lichen libère un nuage de spores autour de toi (×{0} dégâts par seconde, {1} s ; au plus toutes les {2} s)."
 msgstr ""
 
 #. data/grafts.json › greffe_lichen › name
@@ -6772,7 +7043,12 @@ msgid "Cœur de la Mère-Ronce"
 msgstr ""
 
 #. data/grafts.json › greffe_mousse › desc
-msgid "Une mousse épaisse qui amortit les coups."
+msgid "Une mousse épaisse qui colle au sol ceux qui te frappent."
+msgstr ""
+
+#. data/grafts.json › greffe_mousse › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, la mousse colle au sol les ennemis proches ({0} s, au plus toutes les {1} s)."
 msgstr ""
 
 #. data/grafts.json › greffe_mousse › name
@@ -6910,7 +7186,12 @@ msgid "Seconde floraison"
 msgstr ""
 
 #. data/grafts.json › greffe_sentinelle › desc
-msgid "Planté dans le sol, tu frappes bien plus fort ; tu marches un peu moins vite."
+msgid "Planté dans le sol, chaque coup reçu te fait riposter tout autour de toi."
+msgstr ""
+
+#. data/grafts.json › greffe_sentinelle › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Immobile, chaque coup reçu te fait tirer une salve de ton attaque de base tout autour de toi ({0} traits, au plus une fois par seconde)."
 msgstr ""
 
 #. data/grafts.json › greffe_sentinelle › name
@@ -6934,6 +7215,11 @@ msgstr ""
 msgid "Un éclat de pierre pris dans l'écorce, qui coupe qui le frappe."
 msgstr ""
 
+#. data/grafts.json › greffe_silex › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Tes épines font saigner l'agresseur ({0} % des épines par seconde, {1} s)."
+msgstr ""
+
 #. data/grafts.json › greffe_silex › name
 msgid "Silex"
 msgstr ""
@@ -6943,7 +7229,7 @@ msgid "Tes traits laissent derrière eux une traînée d'épines."
 msgstr ""
 
 #. data/grafts.json › greffe_soeurs › desc
-msgid "Chaque tir lance deux graines de plus, un peu moins fortes."
+msgid "Tes tirs rebondissent d'ennemi en ennemi."
 msgstr ""
 
 #. data/grafts.json › greffe_soeurs › name
@@ -6968,6 +7254,11 @@ msgstr ""
 
 #. data/grafts.json › greffe_source_vive › desc
 msgid "Une source cachée, plus pure que toutes les autres."
+msgstr ""
+
+#. data/grafts.json › greffe_source_vive › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "À pleine vie, un coup critique fait jaillir la sève autour de sa cible (×{0} dégâts, au plus toutes les {1} s)."
 msgstr ""
 
 #. data/grafts.json › greffe_sporange › desc
@@ -7049,6 +7340,11 @@ msgstr ""
 
 #. data/grafts.json › greffe_truffe › desc
 msgid "Une truffe enfouie au fond du marais, qui ouvre un emplacement de compétence."
+msgstr ""
+
+#. data/grafts.json › greffe_truffe › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu réduit la recharge de tes compétences de {0} s (au plus cinq fois par seconde)."
 msgstr ""
 
 #. data/grafts.json › greffe_truffe › name
@@ -8150,27 +8446,27 @@ msgstr ""
 msgid "La suite pousse dans le jeu complet."
 msgstr ""
 
-#. scripts/effects.gd:259
+#. scripts/effects.gd:285
 msgid "Nouvelle compétence"
 msgstr ""
 
-#. scripts/effects.gd:267
+#. scripts/effects.gd:293
 msgid "%s ×%s"
 msgstr ""
 
-#. scripts/effects.gd:271
+#. scripts/effects.gd:297
 msgid "%s%s %% %s"
 msgstr ""
 
-#. scripts/effects.gd:273
+#. scripts/effects.gd:299
 msgid "%s%s %s"
 msgstr ""
 
-#. scripts/effects.gd:279
+#. scripts/effects.gd:305
 msgid " (%s)"
 msgstr ""
 
-#. scripts/effects.gd:279
+#. scripts/effects.gd:305
 #. scripts/enemy.gd:261
 msgid " et "
 msgstr ""

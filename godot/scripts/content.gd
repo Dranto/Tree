@@ -14,7 +14,11 @@ const CLUSTER_TYPES := ["small", "notable", "keystone", "skill", "mutation", "ma
 ## Moments du jeu auxquels un effet peut réagir (champ « on »).
 ## bleed_tick : à-coup de saignement ; root : ennemi enraciné ; melee_hit : coup au corps à corps.
 ## hurt : le joueur est touché (« base » = dégâts du coup) ; dash : le joueur esquive.
-const EVENTS := ["kill", "crit", "lethal_hit", "bleed_tick", "root", "melee_hit", "hurt", "dash"]
+## thorns : tes épines blessent un agresseur (« enemy », « base » = dégâts des épines), même quand un
+## bouclier boit le coup ; overheal : un soin dépasse ta vie maximale (« base » = le trop-plein) ;
+## shield_break : ton bouclier d'écorce ou ton cocon se brise ou s'éteint (« base » = sa taille).
+const EVENTS := ["kill", "crit", "lethal_hit", "bleed_tick", "root", "melee_hit", "hurt", "dash",
+	"thorns", "overheal", "shield_break"]
 ## Actions disponibles (champ « do ») et leurs paramètres obligatoires.
 ## Elles sont implémentées dans effect_actions.gd.
 const ACTIONS := {
@@ -31,6 +35,7 @@ const ACTIONS := {
 	"ray": ["factor"],
 	"attack_salvo": ["count"],
 	"cloud": ["radius", "duration", "factor"],
+	"overflow": ["ratio", "threshold", "radius", "factor"],
 }
 ## Sources possibles d'une greffe (champ « sources » de grafts.json).
 const GRAFT_SOURCES := ["autel", "boss", "secret", "elite", "quete"]
@@ -596,6 +601,16 @@ static func _check_effects(list, where: String, errors: PackedStringArray) -> vo
 				errors.append("%s : opération inconnue « %s » (attendu : %s)" % [where, e.get("op", ""), ", ".join(OPS)])
 			if not (e.get("value") is float or e.get("value") is int):
 				errors.append("%s : « value » doit être un nombre pour « %s »" % [where, e["stat"]])
+			if e.has("per"):
+				var src = e["per"]
+				if not (src is Dictionary and stats().has(str(src.get("stat", "")))):
+					errors.append("%s : « per » doit nommer une statistique connue" % where)
+				elif str(src["stat"]) == str(e["stat"]):
+					errors.append("%s : « per » ne peut pas lire la statistique qu'il modifie" % where)
+				if str(e.get("op", "")) == "flat":
+					errors.append("%s : « per » n'accepte pas l'opération « flat »" % where)
+				if e.get("text", "") == "":
+					errors.append("%s : un effet « per » doit avoir un « text » affiché au joueur" % where)
 		elif e.has("skill"):
 			if not skills().has(e["skill"]):
 				errors.append("%s : compétence inconnue « %s »" % [where, e["skill"]])
