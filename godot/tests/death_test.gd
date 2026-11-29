@@ -86,7 +86,12 @@ func _run() -> void:
 	await _steps(200)
 	check(lisiere.is_lit() and game.flags.get("sanctuaire_lisiere", false) == true, "trois secondes dans le cercle : Lisière ravivée, drapeau posé")
 	check(game.flags.get("renaissance", "") == "lisiere" and main.respawn_point() == lisiere.position, "la Lisière devient le point de renaissance")
-	check(main.player.hp == game.stats["max_hp"], "toute la vie est rendue")
+	check(main.player.hp < game.stats["max_hp"] * 0.5, "la vie n'est pas rendue d'un coup")
+	var hp0: float = main.player.hp
+	await _steps(60)
+	check(main.player.hp > hp0 and lisiere.healing, "dans le cercle, la vie remonte peu à peu")
+	await _steps(600)
+	check(main.player.hp == game.stats["max_hp"], "en restant dans le cercle, toute la vie revient")
 	check(main.ground.life_at(lisiere.position) > 0.45, "la vie revient autour du sanctuaire")
 
 	print("Mort")
@@ -170,6 +175,11 @@ func _run() -> void:
 	await _steps(90)
 	check(h1.state == "siege" and h2.state == "siege", "le premier siège, laissé en plan, n'est pas encore retombé")
 	check(h2.bar.visible and not h1.bar.visible, "une seule barre de siège : celle du Cœur où l'on est")
+	# Quitter un siège pour se soigner : le sanctuaire dort tant qu'un Cœur est assiégé.
+	_place(lisiere.position)
+	main.player.hp = 5.0
+	await _steps(60)
+	check(main.siege_heart() != null and lisiere.dormant and not lisiere.healing and main.player.hp < 5.0 + game.stats["max_hp"] * 0.05, "pendant un siège, le sanctuaire ne soigne pas")
 	h1.reset_siege()
 	h2.reset_siege()
 
