@@ -870,7 +870,7 @@ func branch_factor(e, branch: String) -> float:
 ## de flétrissure purifiés (voir difficulty.gd). Sans position : là où se tient le joueur.
 func threat(pos = null) -> float:
 	var at: Vector2 = player.position if pos == null else pos
-	return Difficulty.threat(Game.level, _region_depth(at), hearts_purified())
+	return Difficulty.threat(Game.level, _region_depth(at), hearts_purified(), Game.total_points())
 
 
 ## Ancien nom de threat(), gardé le temps du jalon 4 : menace là où se tient le joueur.

@@ -59,6 +59,11 @@ var cycle := 1
 ## cycle à l'autre alors que les drapeaux qui l'ont ouverte (Cœurs, boss, finale) sont remis à zéro.
 ## Sauvegardé depuis la version 9.
 var crown_kept := 0
+## Points d'arbre gagnés depuis le début de la partie (en réserve + nœuds appris, hors la graine).
+func total_points() -> int:
+	return points + allocated.size() - 1
+
+
 ## Libellés des sources de points hors niveau (annonce du HUD).
 const POINT_SOURCES := {
 	"boss": "Boss vaincu", "coeur": "Cœur purifié", "autel": "Autel ravivé", # i18n
