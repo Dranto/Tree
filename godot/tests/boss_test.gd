@@ -153,8 +153,10 @@ func _run() -> void:
 		check(boss.phase_limits.size() == 3, "cycle %d : une phase exaltée de plus (sous %d %% de vie)" % [root.get_node("Cycles").current(), roundi(at * 100.0)])
 		boss.hp = minf(boss.hp, boss.max_hp * (at + 0.02))
 		boss.take_damage(boss.max_hp * 0.03, false)
-		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde.
+		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde ; le héros tient
+		# aussi (la batterie d'un boss sur son morceau frappe sans cesse).
 		var keep := func() -> void:
+			main.player.hp = 1.0e6
 			if is_instance_valid(boss):
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
 		_place(arena.center + Vector2(0, arena.radius * 0.6))
