@@ -48,6 +48,10 @@ func _run() -> void:
 	var deep: Vector2 = Vector2.from_angle(Regions.angle_of("ronce")) * 2400.0
 
 	print("Menace")
+	# Les vérifications ci-dessous portent sur la menace au niveau ; la menace sur les points d'arbre
+	# (threat › points, activée dans les données) est vérifiée plus bas.
+	var points_on: bool = bool(Difficulty.data()["threat"]["points"]["enabled"])
+	Difficulty.data()["threat"]["points"]["enabled"] = false
 	game.level = 20
 	main.elapsed = 0.0
 	var t0: float = main.threat(Vector2.ZERO)
@@ -60,7 +64,7 @@ func _run() -> void:
 	check(t0 > t1, "la menace monte avec le niveau (%.2f → %.2f)" % [t1, t0])
 	# Menace sur les points d'arbre (threat › points) : sans effet tant qu'elle est désactivée.
 	var th: Dictionary = Difficulty.data()["threat"]
-	check(not bool(th["points"]["enabled"]), "menace sur les points : désactivée par défaut")
+	check(points_on, "menace sur les points : activée dans les données")
 	check(is_equal_approx(Difficulty.threat(20, 0.0, 0, 40), Difficulty.threat(20, 0.0, 0)), "désactivée : les points n'ont aucun effet")
 	th["points"]["enabled"] = true
 	var p12: float = Difficulty.threat(1, 0.0, 0, 12)
