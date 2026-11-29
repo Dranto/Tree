@@ -92,12 +92,13 @@ static func draw(ci: CanvasItem, p: Vector2, r: float, facing: float, st := {}) 
 	var sp: Dictionary = sprites
 	var look: Dictionary = st.get("apparence", {})
 	var morph: float = _g(st, "morph")
-	var direct := st.has("apparence") or sp.is_empty()
+	# Atlas libérés (ne devrait plus arriver) : dessin direct plutôt qu'un carré blanc.
+	var direct := st.has("apparence") or not HeroBake.alive(sp)
 	if direct:
 		_draw_direct(ci, xf, sgn, facing, st, look)
 	else:
 		look = sp["corps"].look
-		if morph > 0.0 and not prev_sprites.is_empty():
+		if morph > 0.0 and HeroBake.alive(prev_sprites):
 			# L'ancienne tenue s'efface et se dilate, la nouvelle éclot (sans pause ni texte).
 			var g := 1.0 + 0.15 * (1.0 - morph)
 			_draw_sprites(ci, xf * Transform2D(0.0, Vector2(g, g), 0.0, Vector2.ZERO), prev_sprites, sgn, facing, st, Color(mod, mod.a * morph))
@@ -472,7 +473,7 @@ static func leaf_pts(p: Vector2, l: float, a: float) -> PackedVector2Array:
 ## Silhouette du héros d'une seule couleur (images rémanentes de l'esquive) : les cases « mono » des
 ## atlas cuits (corps et bras), teintées ; sans atlas, l'ancienne silhouette (trois feuilles, deux formes).
 static func draw_ghost(ci: CanvasItem, p: Vector2, r: float, facing: float, col: Color) -> void:
-	if not legacy and not sprites.is_empty():
+	if not legacy and HeroBake.alive(sprites):
 		var sgn := 1.0 if cos(facing) >= 0.0 else -1.0
 		var xf := base * Transform2D(0.0, Vector2(sgn, 1.0) * r / 14.0, 0.0, p + Vector2(0, r))
 		var ab = sprites["corps"]

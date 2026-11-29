@@ -238,6 +238,7 @@ func refresh_look() -> void:
 		HeroArt.prev_sprites = HeroArt.sprites
 		morph = MORPH_TIME
 	HeroArt.sprites = sp
+	HeroBake.pin([HeroArt.sprites, HeroArt.prev_sprites])
 
 
 ## Réglages d'une compétence au moment du lancer, mutations de l'arbre comprises
@@ -489,6 +490,7 @@ func _process(delta: float) -> void:
 		morph = maxf(0.0, morph - delta)
 		if morph == 0.0:
 			HeroArt.prev_sprites = {}
+			HeroBake.pin([HeroArt.sprites])
 	# Marche : la vitesse réelle (esquive comprise) fait avancer le pas.
 	var moved := position - _last_pos
 	_last_pos = position

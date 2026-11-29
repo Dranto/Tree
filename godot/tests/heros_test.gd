@@ -259,7 +259,47 @@ func _en_jeu() -> void:
 	var ghost: Image = await b.bake(Vector2i(120, 140), func(ci):
 		HeroArt.draw_ghost(ci, Vector2(60, 80), 14.0, 0.0, Color(0.5, 1.0, 0.6, 0.5)), 1)
 	check(_ink(ghost) > 200, "silhouette des images rémanentes (cases mono)")
+
+	print("Cache des atlas : l'apparence affichée n'est jamais libérée (carré blanc)")
+	# Même tenue, arme qui change souvent (nœuds et greffes appris) : le corps, cuit une seule fois,
+	# restait le plus ancien du cache et partait, libéré alors qu'il était dessiné.
+	HeroBake.clear()
+	var body := {"voie": {"ronce": 1.0}, "evol": 0.4}
+	var forms := ["fouet", "echarde", "massue", "perle", "rayon", "graine", "fouet"]
+	var all_mods: Array = Arme.ORNEMENTS
+	for n in 9:
+		var cl: Dictionary = body.duplicate(true)
+		cl["forme"] = forms[n % forms.size()]
+		cl["mods"] = all_mods.slice(0, n % (all_mods.size() + 1))
+		var sp: Dictionary = HeroBake.cached(cl)
+		if sp.is_empty():
+			sp = await HeroBake.bake(host, cl)
+		check(not sp.is_empty(), "apparence %d : cuite et servie" % n)
+		if not HeroArt.sprites.is_empty():
+			HeroArt.prev_sprites = HeroArt.sprites
+		HeroArt.sprites = sp
+		HeroBake.pin([HeroArt.sprites, HeroArt.prev_sprites])
+		await process_frame
+		check(HeroBake.alive(HeroArt.sprites), "apparence %d : atlas affichés vivants" % n)
+		check(n == 0 or HeroBake.alive(HeroArt.prev_sprites), "apparence %d : atlas de la transition vivants" % n)
+	# Cuissons qui se chevauchent (achats coup sur coup) : aucune n'efface l'autre.
+	var la: Dictionary = body.duplicate(true)
+	la.merge({"forme": "massue", "mods": ["fourche"]})
+	var lb: Dictionary = body.duplicate(true)
+	lb.merge({"forme": "rayon", "mods": ["rosee"]})
+	var lc: Dictionary = {"voie": {"vent": 1.0}, "evol": 1.0, "forme": "perle", "mods": []}
+	HeroBake.keep = 1
+	HeroBake.bake(host, la)
+	HeroBake.bake(host, lb)
+	var spc: Dictionary = await HeroBake.bake(host, lc)
+	for _i in 4:
+		await process_frame
+	check(not spc.is_empty() and HeroBake.alive(spc), "cuissons chevauchées : la dernière est servie")
+	check(HeroBake.alive(HeroArt.sprites), "cuissons chevauchées : l'apparence affichée reste vivante")
+	HeroBake.keep = 3
+
 	HeroArt.sprites = {}
+	HeroArt.prev_sprites = {}
 	HeroBake.clear()
 	HeroBake.scale = 0.0
 	host.queue_free()
