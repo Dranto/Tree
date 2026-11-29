@@ -1,0 +1,27 @@
+# Fiche de repères d'aube.wav (la Phalène de verre, boss d'Aube), morceau d'Antoine (29/11).
+# 165 BPM, 4/4 : mesures de 1,4545 s, la mesure 1 commence au début du fichier (52 mesures, 75,6 s ;
+# 49-52 ne sont que la queue de la dernière note).
+# Gamme mesurée le 29/11 (notes tenues, batterie et glissés du 808 écartés) : fa#, sol#, la, si, do#,
+# ré, mi ; la nappe tient fa# la do# mi, la partie A do# sol# fa# ré. hand_track fa# éolien
+# (audio.json › aube) : pas le la lydien de la zone (ré et non ré#).
+# Analyse du 29/11 (énergie par bande, coups de batterie et ressemblance des mesures) :
+#   1-14 la nappe seule, très douce (9-14 = 1-6, un peu plus pleine à 13-14) ; 15 la montée
+#   (charlestons) ; 16 le fill de batterie ; 17-32 partie A (phrases de 8 : 25-31 = 17-23 ; la 24
+#   coupe le 808, la 32 est un fill comme la 16) ; 33-48 partie B, plus lourde (plus de grosses
+#   caisses, moins de charlestons ; phrases de 4 : 37-40 = 41-44 = 45-48 = 34-36, la 33 a la cymbale
+#   d'entrée), puis le morceau s'arrête et sa dernière note s'éteint (49-52). Deux parties seulement :
+#   la phase 3 rejoue la montée et le fill (15-16), puis A et B d'affilée.
+bpm: 165
+mesure: 4/4
+debut: 0.0
+approche: 1-8           # la nappe, sous l'ambiance du monde, de plus en plus forte à mesure qu'on
+approche_boucle: 1-8    # approche de l'enceinte, puis en boucle tant qu'on n'est pas entré
+intro: 16               # à l'entrée : le fill d'avant le drop, pendant qu'elle charge
+boucle_1: 17-24         # le drop : le combat (phase 1), partie A
+drop_1: 31-32           # la fin de la phrase et le fill : passage en phase 2
+boucle_2: 33-40         # partie B, plus lourde
+drop_2: 15-16           # la montée et le fill, comme le tout premier drop : passage en phase 3
+boucle_3: 17-48         # A puis B, 32 mesures
+drop_3: 31-32           # phase exaltée (New Game+, cycle 2 et plus)
+boucle_4: 33-48
+fin: 49-52              # à sa mort : la dernière note qui s'éteint

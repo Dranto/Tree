@@ -5,7 +5,8 @@
 ## drop_1, phase 2, drop_2, phase 3 (et au cycle 2, « -- --cycle=2 » : drop_3, phase exaltée), mort.
 ## Les moments sont imprimés (« FILM »). Rien n'est comparé : c'est un outil. Lancer avec --write-movie.
 ## « -- --region=spore » : le même film pour l'Amanite-Mère (tools/amanite-film.sh), « -- --region=vent »
-## pour le Harfang (tools/harfang-film.sh), « -- --region=seve » pour le Saule exsangue (tools/saule-film.sh).
+## pour le Harfang (tools/harfang-film.sh), « -- --region=seve » pour le Saule exsangue (tools/saule-film.sh),
+## « -- --region=aube » pour la Phalène de verre (tools/phalene-film.sh).
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
