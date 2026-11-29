@@ -67,8 +67,16 @@ func _run() -> void:
 	check(card.visible and card.alpha > 0.9, "visible tant que la touche est tenue")
 	check(not paused, "le jeu ne s'arrête pas")
 	var txt: String = _texts(card)
-	check(txt.contains("Vie maximale") and txt.contains("Dégâts") and txt.contains("Vitesse d'attaque") and txt.contains("Vitesse de déplacement"), "vie, dégâts, vitesses")
-	check(txt.contains("Chance de critique") and txt.contains("Armure"), "critique et défense")
+	# Libellés pris dans les données, dans la langue en cours (le test tourne en français ou en anglais).
+	var defs: Dictionary = load("res://scripts/content.gd").stats()
+	var loc = load("res://scripts/loc.gd")
+	var has_all := func(names: Array) -> bool:
+		for n in names:
+			if not txt.contains(loc.data(str(defs[n]["label"]))):
+				return false
+		return true
+	check(has_all.call(["max_hp", "damage", "fire_rate", "move_speed"]), "vie, dégâts, vitesses")
+	check(has_all.call(["crit", "armor"]), "critique et défense")
 	check(txt.contains("100") and txt.contains("230"), "valeurs de départ (vie 100, vitesse 230)")
 	check(txt.contains(": "), "ligne d'attaque")
 	var before_pos: Vector2 = main.player.position
