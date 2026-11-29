@@ -57,8 +57,8 @@ const STREAK_MSEC := 900
 ## Sons exclus des limites de lassitude (signaux, interface) : seule la fenêtre WINDOW_MSEC les touche.
 const CALM_EXEMPT := ["annonce", "clic", "survol"]
 ## Baisse (dB) des bruitages pendant un combat de boss (demande d'Antoine, 29/11 : « un peu diminués pendant
-## tous les boss »). Les sons du boss (*_boss_*) n'en sont pas touchés.
-const BOSS_DB := -3.0
+## tous les boss », puis « encore plus » à l'écoute). Les sons du boss (*_boss_*) n'en sont pas touchés.
+const BOSS_DB := -6.0
 ## Au-delà de cette distance au joueur (en pixels du monde), un son localisé n'est pas joué.
 const HEARING := 1500.0
 
