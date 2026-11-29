@@ -93,6 +93,9 @@ func _run() -> void:
 	p = main.player
 	p.set_physics_process(false)
 	p.invuln = 1e9
+	# Le joueur se tient sur le sanctuaire de la Graine : son soin progressif fausserait les mesures.
+	for s in main.sanctuaries:
+		s.frozen = true
 	p.position = Vector2.ZERO
 	p.aim = Vector2.RIGHT
 	p.aim_point = Vector2(300, 0)
