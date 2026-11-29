@@ -8899,12 +8899,12 @@ msgstr ""
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr ""
 
-#. scripts/sanctuary.gd:39
-msgid "de la Graine"
+#. scripts/sanctuary.gd:109
+msgid "sanctuaire %s"
 msgstr ""
 
-#. scripts/sanctuary.gd:95
-msgid "sanctuaire %s"
+#. scripts/sanctuary.gd:48
+msgid "de la Graine"
 msgstr ""
 
 #. scripts/save_game.gd:213
