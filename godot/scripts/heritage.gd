@@ -9,7 +9,9 @@ class_name Heritage
 ## retrouve au chargement (sync, appelé par save_game.gd › apply).
 ##
 ## Nœuds clés d'héritage (« heritage »: true sur un nœud clé de grappe) : on n'en porte qu'un à la
-## fois, deux après la Flétrissure (data/tree.json › heritage). Game.lock_reason les ferme au-delà.
+## fois, deux après la Flétrissure (« Six bras », lu dans l'infobulle de la graine et ses rayons aux
+## couleurs des six branches ; data/tree.json › heritage). Game.lock_reason les ferme au-delà.
+## En finale, le bras du gardien dont on porte l'héritage nous reconnaît (boss_finale.gd › KIN).
 ## Le premier passage dans l'arbre après la victoire fait tomber la cendre de la grappe
 ## (tree_ui.gd › _start_ash_falls, drapeau "<région>_heritage_vu").
 
@@ -59,6 +61,22 @@ static func sync(flags: Dictionary, cycle: int, regions: Array) -> void:
 			flags[flag(id)] = true
 	if flags.get("finale_vaincue", false) or cycle >= 2:
 		flags[FINALE_FLAG] = true
+
+
+## Régions dont un nœud clé d'héritage est appris (« allocated » : ensemble des nœuds appris).
+## Sert à la finale : les bras de la Flétrissure reconnaissent ces héritages (boss_finale.gd › KIN).
+static func worn_regions(tree, allocated: Dictionary) -> Array:
+	var out: Array = []
+	for id in allocated:
+		if int(id) >= tree.nodes.size():
+			continue
+		var n: Dictionary = tree.nodes[int(id)]
+		var fl := str(n.get("requires_flag", ""))
+		if n.get("heritage", false) and fl.ends_with(SUFFIX):
+			var r := fl.trim_suffix(SUFFIX)
+			if not r in out:
+				out.append(r)
+	return out
 
 
 ## Nombre de nœuds clés d'héritage portés à la fois (data/tree.json › heritage).

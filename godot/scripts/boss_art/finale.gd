@@ -231,7 +231,9 @@ static func compose(ci: CanvasItem, c: Vector2, r: float, t: float, phase: int, 
 			var tipxf: Transform2D = ch[1]
 			var tip := path[8]
 			if on > 0.0:
-				Ink.halo(ci, tipxf * tip, (44.0 + 26.0 * on) * tipxf.get_scale().abs().y, Art.ec(element, "clair"), 1.4 * on)
+				# Bras d'un gardien dont le héros porte l'héritage (BossFinale.KIN) : il s'éclaire à sa couleur.
+				var glow := Art.c("joueur_accent") if bool(arms[i].get("kin", false)) else Art.ec(element, "clair")
+				Ink.halo(ci, tipxf * tip, (44.0 + 26.0 * on) * tipxf.get_scale().abs().y, glow, 1.4 * on)
 				if element == "lumiere":
 					var d: Vector2 = (tip - path[6]).normalized()
 					for j in 6:

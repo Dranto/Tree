@@ -43,6 +43,7 @@ func _run() -> void:
 	_test_save()
 	_test_attack()
 	_test_all_guardians()
+	_test_finale_arms()
 	print("RÉSULTAT %s" % ("tout est bon" if failures == 0 else "%d échec(s)" % failures))
 	quit(1 if failures > 0 else 0)
 
@@ -188,3 +189,27 @@ func _test_all_guardians() -> void:
 		check(ring <= 4.5, "%s : grappe près du tronc (anneau %.1f)" % [r, ring])
 	for g in AttackScript.GESTURES:
 		check(AttackScript.mods().has(g) and str(AttackScript.mods()[g].get("stack", "")) == "min", "geste « %s » : une attaque sur N" % g)
+
+
+func _test_finale_arms() -> void:
+	print("Les bras de la Flétrissure reconnaissent l'héritage porté")
+	var Finale = load("res://scripts/boss_finale.gd")
+	var m7 := _node("c:ronce:heritage:m7")
+	var worn: Array = Heritage.worn_regions(game.tree, {m7["id"]: true, 0: true})
+	check(worn == ["ronce"], "nœud clé de la Mère-Ronce porté : héritage de Ronce (%s)" % [worn])
+	check(Heritage.worn_regions(game.tree, {0: true}).is_empty(), "sans nœud clé d'héritage : aucun")
+	var arms: Array = Finale.kin_arms(worn)
+	check(arms.size() == Finale.ARMS.size() and arms[0]["kin"] and not arms[1]["kin"], "seul le bras des épines (Ronce) te reconnaît")
+	check(Finale.ARMS[0].get("kin", null) == null, "ARMS n'est pas modifié")
+	check(is_equal_approx(Finale.kin_hurt(10.0, 0, arms), 10.0 * Finale.KIN["hurt"]), "ses coups te blessent moins")
+	check(is_equal_approx(Finale.kin_hurt(10.0, 1, arms), 10.0) and is_equal_approx(Finale.kin_hurt(10.0, -1, arms), 10.0), "les autres bras et les ondes, non")
+	for i in Finale.ARMS.size():
+		check(Heritage.flag(Finale.ARM_REGIONS[i]) in _cluster_flags(), "le bras %s a sa grappe d'héritage" % Finale.ARMS[i]["trait"])
+
+
+func _cluster_flags() -> Array:
+	var out: Array = []
+	for n in game.tree.nodes:
+		if n["heritage"] and not n["requires_flag"] in out:
+			out.append(n["requires_flag"])
+	return out
