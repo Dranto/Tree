@@ -179,7 +179,8 @@
         "dead": {"shape": "chip", "color": "#9a9cab", "alpha": 0.4, "vel": [3.0, 10.0], "sway": [6.0, 2.0], "size": [1.2, 2.4]},
         "alive": {"shape": "glow", "color": "#fff0b8", "alpha": 0.9, "vel": [4.0, -16.0], "sway": [10.0, 3.0], "size": [1.2, 3.0]}
       },
-      "boss": {"eveil": "aube_boss_eveil", "phase": "aube_boss_phase", "mort": "aube_boss_mort", "exalte": "aube_boss_phase"}
+      "boss": {"eveil": "aube_boss_eveil", "phase": "aube_boss_phase", "mort": "aube_boss_mort", "exalte": "aube_boss_phase"},
+      "hand_track": {"tonique": "fa#", "mode": "eolien", "_doc": "Morceau de la Phalène de verre fait par Antoine (aube.wav, 165 BPM) : fa# mineur, mesuré sur le fichier le 29/11 (fa#, sol#, la, si, do#, ré, mi tenus ; la nappe tient fa# la do# mi, ni la# ni ré#). Pas le la lydien de la zone (ré et non ré#) : les bruitages s'accordent sur le morceau pendant qu'il joue (harmony.gd)."}
     },
     "racine": {
       "_doc": "Forêt pétrifiée (Racine) : accords bas et ouverts ; en terre vivante, un arpège de bois sourd. Combat aux blocs de bois ; boss aux taïkos et toms, mode phrygien. Ambiance : bois qui grince, coups de pic, oiseaux. Des cendres de bois et des poussières de mousse flottent.",

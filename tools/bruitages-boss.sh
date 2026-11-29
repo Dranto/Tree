@@ -4,11 +4,11 @@
 # (« avant », -- --sfx-boss=0 : la gamme du morceau seule, comme quand il dominait le mélange) puis le nouveau,
 # et tools/bruitages-boss.py rend 30 s de chaque combat sur la boucle du morceau, pour l'écoute.
 #
-#   tools/bruitages-boss.sh                       # ronce spore vent seve finale, graine 1
+#   tools/bruitages-boss.sh                       # ronce spore vent seve aube finale, graine 1
 #   REGIONS="ronce vent" OUT=/tmp/b tools/bruitages-boss.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-REGIONS=${REGIONS:-ronce spore vent seve finale}
+REGIONS=${REGIONS:-ronce spore vent seve aube finale}
 SEED=${SEED:-1}
 OUT=${OUT:-$ROOT/godot/autotest/bruitages-boss}
 mkdir -p "$OUT"

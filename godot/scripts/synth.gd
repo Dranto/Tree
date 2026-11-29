@@ -489,17 +489,18 @@ const SOUNDS := {
 		{"inst": "mallet", "kind": "glock", "f0": 440.0, "notes": [0, 4, 7, 11, 14], "step": 0.05, "dur": 1.0, "vol": 0.35},
 		{"inst": "mallet", "kind": "bell", "f0": 220.0, "dur": 1.6, "vol": 0.4},
 		{"wave": NOISE, "dur": 0.5, "att": 0.01, "filter": "bp", "cut": [600.0, 1800.0], "res": 0.3, "vol": 0.35}]},
-	# Réveil de la Phalène de verre : les verres montent en la, cloche, glockenspiel.
+	# Réveil de la Phalène de verre : les verres montent en la, cloche, glockenspiel (la, do#, mi, sol# : les notes
+	# communes au la lydien de la zone et au fa# mineur de son morceau, pas de ré#).
 	"aube_boss_eveil": {"peak": 0.82, "verb": 0.6, "room": 0.95, "duck": 0.6, "layers": [
 		{"inst": "tone", "tone": "glass", "f0": 220.0, "notes": [0, 7, 12], "step": 0.3, "dur": 1.0, "vol": 0.35},
 		{"inst": "bow", "f0": 110.0, "notes": [0, 7], "dur": 1.3, "att": 0.5, "cut": 900.0, "vol": 0.3},
 		{"inst": "mallet", "kind": "bell", "f0": 110.0, "notes": [0], "step": 0.0, "dur": 1.4, "vol": 0.4, "delay": 1.1},
-		{"inst": "mallet", "kind": "glock", "f0": 440.0, "notes": [0, 4, 6, 11], "step": 0.08, "dur": 0.6, "vol": 0.25, "delay": 1.1},
+		{"inst": "mallet", "kind": "glock", "f0": 440.0, "notes": [0, 4, 7, 11], "step": 0.08, "dur": 0.6, "vol": 0.25, "delay": 1.1},
 		{"wave": SINE, "f0": 55.0, "f1": 55.0, "dur": 1.3, "att": 0.4, "vol": 0.4}]},
-	# La Phalène change de phase : le glockenspiel dégringole, le verre vibre, un tambour.
+	# La Phalène change de phase : le glockenspiel dégringole, le verre vibre (sur le mi), un tambour.
 	"aube_boss_phase": {"peak": 0.78, "verb": 0.5, "room": 0.85, "duck": 0.4, "layers": [
 		{"inst": "mallet", "kind": "glock", "f0": 440.0, "notes": [16, 11, 7, 4, 0], "step": 0.05, "dur": 0.5, "vol": 0.35},
-		{"inst": "tone", "tone": "glass", "f0": 220.0, "notes": [6], "step": 0.0, "dur": 0.8, "vol": 0.3},
+		{"inst": "tone", "tone": "glass", "f0": 220.0, "notes": [7], "step": 0.0, "dur": 0.8, "vol": 0.3},
 		{"inst": "drum", "f0": 100.0, "f1": 40.0, "dur": 0.5, "vol": 0.54, "noise": 0.2, "cut": 700.0}]},
 	# La Phalène se brise : éclats de verre, puis un accord de verres et une cloche en la majeur.
 	"aube_boss_mort": {"peak": 0.85, "verb": 0.65, "room": 1.0, "duck": 0.7, "layers": [
@@ -732,7 +733,7 @@ const SOUNDS := {
 	# (Sfx.boss_region). Demande d'Antoine (29/11) : les bruitages d'un boss sur les instruments et le thème de
 	# son morceau. Chaque coup garde son claquement (on sent toujours le coup), et prend une note brève de
 	# l'instrument du boss, en quinte ou à l'unisson, rendue sur la tonique de son morceau (la pour la Mère-Ronce et
-	# l'Amanite-Mère, mi pour le Harfang, sol pour le Saule, ré pour la Flétrissure et les boss sans morceau) : Sfx l'accorde sur la tonique ou la quinte du morceau, et
+	# l'Amanite-Mère, mi pour le Harfang, sol pour le Saule, fa# pour la Phalène, ré pour la Flétrissure et Racine, sans morceau) : Sfx l'accorde sur la tonique ou la quinte du morceau, et
 	# une rafale de coups passe de l'une à l'autre (Harmony.shifts_in_key) : les coups jouent avec la musique.
 	# L'annonce (un coup va partir) devient un appel de l'instrument du boss, sur la tonique et la quinte.
 	# Chaque version est mise au niveau (énergie totale) du son qu'elle remplace : la baisse des combats de boss
@@ -803,21 +804,21 @@ const SOUNDS := {
 		{"wave": SINE, "f0": 98.00, "f1": 98.00, "dur": 0.9, "att": 0.2, "vol": 0.4},
 		{"wave": "grain", "dur": 0.8, "att": 0.3, "density": 40.0, "grain": 0.03, "cut": [250.0, 700.0], "res": 0.8, "vol": 0.45},
 		{"inst": "mallet", "kind": "kalimba", "f0": 391.99, "notes": [0, 7], "step": 0.12, "dur": 0.4, "vol": 0.3, "delay": 0.5}]},
-	# Phalène de verre (rivage d'Aube) : un tintement de verre, le verre qui chante bref.
+	# Phalène de verre (rivage d'Aube) : un tintement de verre, le verre qui chante bref (sur le fa# de son morceau).
 	"impact@boss_aube": {"peak": 0.6, "verb": 0.16, "room": 0.5, "variants": 3, "layers": [
 		{"wave": NOISE, "dur": 0.04, "att": 0.001, "filter": "hp", "cut": [3500.0, 2500.0], "vol": 0.5, "res": 0.3, "decay": 2.6},
 		{"inst": "drum", "f0": 170.0, "f1": 70.0, "dur": 0.1, "vol": 0.42, "noise": 0.25, "cut": 1000.0},
-		{"inst": "mallet", "kind": "glock", "f0": 587.33, "notes": [0], "step": 0.0, "dur": 0.3, "vol": 0.26},
-		{"inst": "tone", "tone": "glass", "f0": 587.33, "notes": [0], "step": 0.0, "dur": 0.25, "vol": 0.16}]},
+		{"inst": "mallet", "kind": "glock", "f0": 739.99, "notes": [0], "step": 0.0, "dur": 0.3, "vol": 0.26},
+		{"inst": "tone", "tone": "glass", "f0": 739.99, "notes": [0], "step": 0.0, "dur": 0.25, "vol": 0.16}]},
 	"critique@boss_aube": {"peak": 0.75, "verb": 0.3, "room": 0.6, "variants": 2, "layers": [
 		{"wave": NOISE, "dur": 0.06, "att": 0.001, "filter": "hp", "cut": [4000.0, 2500.0], "vol": 0.6, "res": 0.3, "decay": 2.4},
 		{"inst": "drum", "f0": 200.0, "f1": 70.0, "dur": 0.14, "vol": 0.48, "noise": 0.3, "cut": 1200.0},
-		{"inst": "mallet", "kind": "glock", "f0": 587.33, "notes": [0, 7, 12], "step": 0.03, "dur": 0.6, "vol": 0.4},
-		{"inst": "tone", "tone": "glass", "f0": 293.66, "notes": [0, 7], "step": 0.0, "dur": 0.6, "vol": 0.25}]},
+		{"inst": "mallet", "kind": "glock", "f0": 739.99, "notes": [0, 7, 12], "step": 0.03, "dur": 0.6, "vol": 0.4},
+		{"inst": "tone", "tone": "glass", "f0": 369.99, "notes": [0, 7], "step": 0.0, "dur": 0.6, "vol": 0.25}]},
 	"annonce@boss_aube": {"peak": 0.51, "verb": 0.45, "room": 0.9, "layers": [
-		{"inst": "tone", "tone": "glass", "f0": 293.66, "notes": [0, 7, 12], "step": 0.0, "dur": 0.9, "vol": 0.45},
-		{"wave": SINE, "f0": 73.42, "f1": 73.42, "dur": 0.9, "att": 0.2, "vol": 0.35},
-		{"inst": "mallet", "kind": "bell", "f0": 146.83, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.25},
+		{"inst": "tone", "tone": "glass", "f0": 369.99, "notes": [0, 7, 12], "step": 0.0, "dur": 0.9, "vol": 0.45},
+		{"wave": SINE, "f0": 92.50, "f1": 92.50, "dur": 0.9, "att": 0.2, "vol": 0.35},
+		{"inst": "mallet", "kind": "bell", "f0": 185.00, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.25},
 		{"wave": NOISE, "dur": 0.8, "att": 0.6, "filter": "hp", "cut": [2000.0, 6000.0], "vol": 0.18}]},
 	# Racine (forêt pétrifiée, bois et pierre) : un coup de taiko, du gravier, le marimba grave.
 	"impact@boss_racine": {"peak": 0.46, "verb": 0.12, "room": 0.45, "variants": 3, "layers": [
