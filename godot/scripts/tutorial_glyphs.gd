@@ -8,6 +8,8 @@
 ## - « competence » : au premier groupe de Flétris, avec une compétence en main ; s'efface au premier lancer.
 ## - « arbre » : un point à placer et l'Arbre jamais ouvert ; la touche pulse sous le coin, jusqu'à l'ouverture.
 ## - « stats » : au niveau 3, la touche des statistiques (à maintenir) sous le coin ; s'efface dès qu'on la tient.
+## La sève (l'expérience) s'apprend sans glyphe, par l'anneau du niveau (hud_widgets.Corner, jalon 14.5) :
+## gouttes qui y filent, perte qui le vide, drapeaux « tuto_seve » et « tuto_seve_perte ».
 ## Chaque étape réussie pose « tuto_<étape> » dans Game.flags (sauvegarde) : elle ne revient jamais.
 ## Une étape montrée trop longtemps sans être réussie s'efface aussi (MAX_SHOW) : on ne harcèle pas.
 ## Réglage « Afficher les aides » (Settings.show_hints) : coupe tout.

@@ -65,6 +65,9 @@ func _physics_process(delta: float) -> void:
 func _collect() -> void:
 	Game.add_xp(value)
 	main.fx.pickup(position, "seve", 4)
+	# La goutte file jusqu'à l'anneau du niveau : la sève, c'est l'expérience (hud.sap_drop).
+	if main.get("hud") != null:
+		main.hud.sap_drop(position)
 	var now := Time.get_ticks_msec()
 	_combo = _combo + 1 if now - _combo_at < 450 else 0
 	_combo_at = now

@@ -44,6 +44,7 @@ TESTS=(
   "vent_musique|--headless --fixed-fps 60|"
   "vent_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "death|--headless --fixed-fps 60|"
+  "seve_hud|--headless --fixed-fps 60|"
   "deaths|--headless --fixed-fps 60|"
   "cycle_tint|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"

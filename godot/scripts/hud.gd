@@ -314,6 +314,15 @@ func _process(delta: float) -> void:
 	_refresh()
 
 
+## Une goutte de sève ramassée en « world_pos » (orb.gd, sève reprise) : elle file jusqu'à l'anneau
+## du niveau, dans le coin (Widgets.Corner.add_drop). Rien pendant un combat de boss (coin masqué).
+func sap_drop(world_pos: Vector2) -> void:
+	if main == null or _corner == null or not _corner.visible:
+		return
+	var screen: Vector2 = main.get_viewport().get_canvas_transform() * world_pos
+	_corner.add_drop(screen - _corner.global_position)
+
+
 func _refresh() -> void:
 	if main == null or main.player == null:
 		return
@@ -322,7 +331,10 @@ func _refresh() -> void:
 	var hp_ratio: float = clampf(p.hp / s["max_hp"], 0.0, 1.0)
 	_vital.set_value(hp_ratio, "%d / %d" % [roundi(p.hp), roundi(s["max_hp"])], p.heal_block > 0.0)
 	var revived := minf(1.0, main.ground.ratio() / REVIVABLE)
-	_corner.set_values(Game.level, clampf(Game.xp / Game.xp_to_next(), 0.0, 1.0), Game.points, key_label("toggle_tree"), revived, Game.kills)
+	var on_ground := 0.0
+	if main.lost_sap != null and is_instance_valid(main.lost_sap):
+		on_ground = clampf(main.lost_sap.amount / Game.xp_to_next(), 0.0, 1.0)
+	_corner.set_values(Game.level, clampf(Game.xp / Game.xp_to_next(), 0.0, 1.0), Game.points, key_label("toggle_tree"), revived, Game.kills, on_ground)
 
 	var open: int = p.unlocked_slots()
 	for s2 in _slots:
