@@ -8596,17 +8596,21 @@ msgstr ""
 "%s\n"
 "Click to change skill, or drag it onto another slot."
 
-#. scripts/main.gd:1285
+#. scripts/loading_screen.gd:52
+msgid "Le monde se prépare…"
+msgstr "The world is getting ready…"
+
+#. scripts/main.gd:1329
 msgid "%s vaincu"
 msgstr "%s defeated"
 
-#. scripts/main.gd:420
+#. scripts/main.gd:439
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:209
 msgid "aucune sauvegarde"
 msgstr "no save"
 
-#. scripts/main.gd:421
+#. scripts/main.gd:440
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Unreadable save (%s): new game."
 
@@ -8836,7 +8840,7 @@ msgstr "Secondary skill 4"
 #. scripts/options_panel.gd:79
 #. scripts/pause_menu.gd:51
 #. scripts/settings.gd:848
-#. scripts/title.gd:70
+#. scripts/title.gd:71
 msgid "Options"
 msgstr "Options"
 
@@ -8861,7 +8865,7 @@ msgid "Retour au titre"
 msgstr "Back to title"
 
 #. scripts/pause_menu.gd:58
-#. scripts/title.gd:76
+#. scripts/title.gd:77
 msgid "Quitter"
 msgstr "Quit"
 
@@ -9203,43 +9207,43 @@ msgstr "Notable"
 msgid "Statistiques"
 msgstr "Stats"
 
-#. scripts/title.gd:116
+#. scripts/title.gd:122
 msgid "niveau %d"
 msgstr "level %d"
 
-#. scripts/title.gd:118
+#. scripts/title.gd:124
 msgid "niveau %d · cycle %d"
 msgstr "level %d · cycle %d"
 
-#. scripts/title.gd:118
+#. scripts/title.gd:124
 msgid "niveau %d · cycle %d · fin"
 msgstr "level %d · cycle %d · ending"
 
-#. scripts/title.gd:120
+#. scripts/title.gd:126
 msgid "niveau %d · fin"
 msgstr "level %d · ending"
 
-#. scripts/title.gd:158
+#. scripts/title.gd:164
 msgid "PLANCHE I  ·  L'ARBRE DE VIE"
 msgstr "PLATE I  ·  THE TREE OF LIFE"
 
-#. scripts/title.gd:179
+#. scripts/title.gd:185
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBARIUM  OF  THE  WITHERED  LANDS"
 
-#. scripts/title.gd:191
+#. scripts/title.gd:197
 msgid "Un monde désolé reprend vie"
 msgstr "A desolate world comes back to life"
 
-#. scripts/title.gd:192
+#. scripts/title.gd:198
 msgid "au rythme de ton arbre"
 msgstr "as your tree grows"
 
-#. scripts/title.gd:64
+#. scripts/title.gd:65
 msgid "Continuer"
 msgstr "Continue"
 
-#. scripts/title.gd:67
+#. scripts/title.gd:68
 msgid "Nouvelle partie"
 msgstr "New game"
 
@@ -9822,35 +9826,31 @@ msgstr "LEGEND"
 msgid "M ou Échap : fermer"
 msgstr "M or Esc: close"
 
-#. scripts/world_preload.gd:100
-msgid "La faune"
-msgstr "The wildlife"
-
-#. scripts/world_preload.gd:101
-msgid "Le bord du monde"
-msgstr "The edge of the world"
-
 #. scripts/world_preload.gd:102
-msgid "La musique"
-msgstr "The music"
-
-#. scripts/world_preload.gd:103
-msgid "Les couleurs"
-msgstr "The colours"
-
-#. scripts/world_preload.gd:329
-msgid "Le monde se prépare…"
-msgstr "The world is getting ready…"
-
-#. scripts/world_preload.gd:97
 msgid "Les Flétris"
 msgstr "The Witherlings"
 
-#. scripts/world_preload.gd:98
+#. scripts/world_preload.gd:103
 msgid "Le décor"
 msgstr "The scenery"
 
-#. scripts/world_preload.gd:99
+#. scripts/world_preload.gd:104
 msgid "Les lieux"
 msgstr "The landmarks"
+
+#. scripts/world_preload.gd:105
+msgid "La faune"
+msgstr "The wildlife"
+
+#. scripts/world_preload.gd:106
+msgid "Le bord du monde"
+msgstr "The edge of the world"
+
+#. scripts/world_preload.gd:107
+msgid "La musique"
+msgstr "The music"
+
+#. scripts/world_preload.gd:108
+msgid "Les couleurs"
+msgstr "The colours"
 

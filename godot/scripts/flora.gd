@@ -530,7 +530,19 @@ class LeanLayer extends Node2D:
 		_b.flush(self)
 
 
+## Vrai : _ready ne plante rien, main.gd appelle build() lui-même, étalé sur plusieurs images
+## (lancement d'une partie depuis l'écran titre).
+var deferred_build := false
+
+
 func _ready() -> void:
+	if not deferred_build:
+		build()
+
+
+## Plante le décor du monde. step (facultatif) : appelé entre deux régions du décor composé avec
+## l'avancée (0 à 1), il peut attendre une image ; sans lui, tout se fait d'un coup.
+func build(step := Callable()) -> void:
 	if trees_parent == null:
 		trees_parent = self
 	rng.seed = 7
@@ -559,7 +571,7 @@ func _ready() -> void:
 	# plan à la place du semis ; les obstacles restent où ils sont (« --decor-ancien » : le semis d'avant).
 	var compose = load("res://scripts/world_bake/decor_compose.gd")
 	if compose.enabled:
-		compose.apply(self)
+		await compose.apply(self, step)
 	Game.seed_rng(rng, 1)
 	ground.painted.connect(_on_painted)
 	var cfg: Dictionary = Content.feel().get("world", {}).get("flowers", {})
