@@ -7567,7 +7567,7 @@ msgid "Autel de la couronne"
 msgstr "Autel de la couronne"
 
 #. data/regions/ronce.json › ronce › boss › name
-#. scripts/boss_arena.gd:56
+#. scripts/boss_arena.gd:57
 msgid "La Mère-Ronce"
 msgstr "La Mère-Ronce"
 
@@ -7589,7 +7589,7 @@ msgid "Phase {0} sur {1} : la rose s'embrase"
 msgstr "Phase {0} sur {1} : la rose s'embrase"
 
 #. data/regions/ronce.json › ronce › heart › name
-#. scripts/heart.gd:57
+#. scripts/heart.gd:58
 #. scripts/regions.gd:223
 #. scripts/world_map.gd:116
 msgid "Cœur de flétrissure"
@@ -8257,24 +8257,24 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
 msgstr "Phase 1 sur 3"
 
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 msgid "Phase 2 sur 3 : les bourgeons éclosent"
 msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:538
+#. scripts/boss_base.gd:589
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:663
+#. scripts/boss_base.gd:714
 msgid "Entravée"
 msgstr "Entravée"
 
@@ -8548,11 +8548,11 @@ msgstr "Objectif accompli"
 msgid "Secret découvert"
 msgstr "Secret découvert"
 
-#. scripts/heart.gd:303
+#. scripts/heart.gd:309
 msgid "Reviens dans la zone : la flétrissure regagne du terrain"
 msgstr "Reviens dans la zone : la flétrissure regagne du terrain"
 
-#. scripts/heart.gd:303
+#. scripts/heart.gd:309
 msgid "Tiens la zone : %d s"
 msgstr "Tiens la zone : %d s"
 
@@ -8600,17 +8600,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1329
+#. scripts/main.gd:1334
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:439
+#. scripts/main.gd:444
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:209
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:440
+#. scripts/main.gd:445
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 

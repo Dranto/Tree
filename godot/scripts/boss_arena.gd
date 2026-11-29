@@ -24,6 +24,7 @@
 extends Node2D
 
 const BossSync = preload("res://scripts/boss_sync.gd")
+const Assist = preload("res://scripts/assist.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
@@ -369,6 +370,9 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	# Souffle (assist.gd) : la victoire efface l'aide de ce combat et la passe difficile.
+	Assist.note_boss_victory(self)
+	Assist.clear_struggle()
 	SteamBridge.unlock(SteamBridge.boss_achievement(region))
 	# Récompense (« boss › reward » de la région) : points d'arbre, donnés une seule fois, et une greffe au sol.
 	var reward: Dictionary = Content.rewards().get("boss", {}).get(region, {})

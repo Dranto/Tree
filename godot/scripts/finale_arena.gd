@@ -508,6 +508,9 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	# Souffle (assist.gd) : la victoire efface l'aide de ce combat et la passe difficile.
+	Assist.note_boss_victory(self)
+	Assist.clear_struggle()
 	SteamBridge.unlock_finale(Cycles.current())
 	Game.flags["stat_finale_fin"] = main.elapsed
 	Game.grant_points(reward_points, "boss", "finale_boss")

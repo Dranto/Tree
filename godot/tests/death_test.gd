@@ -56,6 +56,9 @@ func _run() -> void:
 	root.add_child(main)
 	main.autosave_enabled = false
 	main.spawn_paused = true
+	# Le Souffle (assist.gd, Normal) garderait la plus grosse flaque à la seconde mort : ce test vérifie
+	# la règle de base (celle de Difficile) ; le Souffle a le sien (souffle_test.gd).
+	main.Assist.disabled = true
 	await _steps(3)
 
 	print("Sanctuaires")

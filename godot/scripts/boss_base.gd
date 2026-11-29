@@ -27,6 +27,7 @@ class_name BossBase
 extends Node2D
 
 const Difficulty = preload("res://scripts/difficulty.gd")
+const Assist = preload("res://scripts/assist.gd")
 const FletriArt = preload("res://scripts/fletri_art.gd")
 const RegionAudio = preload("res://scripts/region_audio.gd")
 
@@ -109,6 +110,47 @@ var marks: Node2D
 var overlay: Node2D
 
 
+## Fissures d'encre du Souffle (assist.gd) : l'écorce fendue laisse voir le bois pâle. Dessinées par-dessus
+## le corps, autour de son centre, toujours au même endroit pour un même boss ; elles disparaissent à sa mort.
+class Wounds extends Node2D:
+	var boss
+	var count := 1
+
+	func _process(_delta: float) -> void:
+		# Toujours par-dessus le corps, même quand le boss ajoute ses calques de pose après coup.
+		var parent := get_parent()
+		if parent != null and get_index() != parent.get_child_count() - 1:
+			parent.move_child(self, -1)
+		queue_redraw()
+
+	func _draw() -> void:
+		if boss == null or boss.dead:
+			return
+		var r: float = boss.radius
+		# Le corps des boss volants (Phalène, Harfang) est au-dessus de leur ombre : _body_at.
+		var body = boss.get("_body_at")
+		var at: Vector2 = body if body is Vector2 and body != Vector2.ZERO else Vector2.ZERO
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7307 + hash(str(boss.region))
+		var ink := Art.bc("encre")
+		var wood := Art.bc("os")
+		for i in count:
+			var c := at + Vector2(rng.randf_range(-0.4, 0.4) * r, rng.randf_range(-0.55, 0.0) * r)
+			var dir := Vector2.from_angle(rng.randf_range(-1.2, 1.2) + PI * 0.5 * float(i % 2))
+			var pts := PackedVector2Array()
+			var steps := 5
+			var length := r * rng.randf_range(0.55, 0.8)
+			for k in steps + 1:
+				var u := float(k) / steps - 0.5
+				var side := dir.orthogonal() * rng.randf_range(-0.07, 0.07) * r * (1.0 if k % 2 == 0 else -1.0)
+				pts.append(c + dir * u * length + side)
+			# Bois pâle sous l'écorce, puis le trait d'encre, plus fin vers les bouts.
+			draw_polyline(pts, Color(wood, 0.9), 7.0, true)
+			for k in steps:
+				var w := 4.0 * (1.0 - absf(float(k) / (steps - 1) - 0.5))
+				draw_line(pts[k], pts[k + 1], ink, maxf(1.5, w), true)
+
+
 ## Annonces au sol (sous les personnages) et projectiles (au-dessus) : dessinés en coordonnées monde.
 class Layer extends Node2D:
 	var boss
@@ -133,9 +175,10 @@ func _ready() -> void:
 	_charge_rng.seed = CHARGE_SEED
 	anchor = position
 	# Le choix de difficulté des options (Facile / Normal / Difficile) vaut aussi pour les boss.
-	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult()
+	# Souffle (assist.gd) : un boss qui a déjà battu le joueur revient un peu fatigué.
+	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult() * Assist.boss_hp_mult(arena)
 	hp = max_hp
-	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult()
+	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena)
 	xp_value = 40.0 + 12.0 * Game.level
 	marks = Layer.new()
 	marks.boss = self
@@ -147,6 +190,14 @@ func _ready() -> void:
 	_last_phase = phase
 	_exalt_setup()
 	_region_sound("eveil")
+	# Souffle : un boss qui a déjà battu le joueur plusieurs fois porte des fissures, comme s'il avait
+	# souffert lui aussi (le seul signe, sans un mot, que le combat sera un peu plus clément).
+	var n_cracks: int = Assist.boss_cracks(arena)
+	if n_cracks > 0:
+		var w := Wounds.new()
+		w.boss = self
+		w.count = n_cracks
+		add_child(w)
 
 
 func _exit_tree() -> void:

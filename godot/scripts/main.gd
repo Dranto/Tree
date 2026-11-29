@@ -21,6 +21,7 @@ const TargetMarker = preload("res://scripts/target_marker.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const Orb = preload("res://scripts/orb.gd")
+const Assist = preload("res://scripts/assist.gd")
 const Hud = preload("res://scripts/hud.gd")
 const TreeUI = preload("res://scripts/tree_ui.gd")
 const PauseMenu = preload("res://scripts/pause_menu.gd")
@@ -237,6 +238,10 @@ func _ready() -> void:
 		autotest_done = true
 		if Game.forced_seed < 0:
 			rng.seed = 1
+	# Souffle (difficulté dynamique, assist.gd) : jamais pour les robots ni les bancs, dont les
+	# mesures doivent rester comparables.
+	Assist.disabled = autotest or build_bot != null or benchmark
+	Assist.reset()
 	if autotest:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://autotest"))
 
@@ -1347,12 +1352,17 @@ func player_died() -> void:
 	# (elle disparaît avec les autres ennemis, voir boss_arena._fight_lost).
 	var reset := ""
 	var fight = active_arena()
+	# Souffle (assist.gd) : la défaite est comptée face à ce boss ou à ce Cœur, et la mort dans
+	# la région ; le monde se montre un peu plus clément au prochain essai.
+	Assist.note_death(region_at(player.position), elapsed)
 	if fight != null:
 		reset = "boss"
+		Assist.note_boss_defeat(fight)
 	else:
 		for h in all_hearts:
 			if h.reset_siege():
 				reset = "coeur"
+				Assist.note_heart_fail(h.flag)
 	for e in enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -1367,7 +1377,14 @@ func player_died() -> void:
 	# Tombé face à la Mère-Ronce : la sève attend devant l'arène, pour la reprendre sans relancer
 	# le combat. Ailleurs, là où le joueur est tombé.
 	var sap_at: Vector2 = fight.entrance() if reset == "boss" else player.position
-	if dropped > 0.0:
+	# Souffle : une seconde mort avant d'avoir repris sa sève garde la plus grosse des deux flaques.
+	var keep_old: bool = Assist.keeps_sap() and lost > 0.0 and lost >= dropped
+	if keep_old:
+		# La flaque d'avant reste au sol (c'est elle que l'écran montre), la sève de cette vie est perdue.
+		var kept := lost
+		lost = dropped
+		dropped = kept
+	elif dropped > 0.0:
 		Game.flags["seve_perdue"] = dropped
 		Game.flags["seve_perdue_x"] = sap_at.x
 		Game.flags["seve_perdue_y"] = sap_at.y

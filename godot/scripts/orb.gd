@@ -7,6 +7,8 @@
 ## - impact : au contact, un éclat de sève et un son dont la hauteur monte si l'on enchaîne.
 extends Node2D
 
+const Assist = preload("res://scripts/assist.gd")
+
 var main
 var value := 3.0
 var t := 0.0
@@ -64,6 +66,7 @@ func _physics_process(delta: float) -> void:
 
 func _collect() -> void:
 	Game.add_xp(value)
+	_heal()
 	main.fx.pickup(position, "seve", 4)
 	# La goutte file jusqu'à l'anneau du niveau : la sève, c'est l'expérience (hud.sap_drop).
 	if main.get("hud") != null:
@@ -73,6 +76,19 @@ func _collect() -> void:
 	_combo_at = now
 	Sfx.play("ramasse", position, 1.0 + 0.045 * mini(_combo, 10))
 	queue_free()
+
+
+## La sève soigne un peu (data/difficulty.json › sap_heal) : plus en Facile, moins en Difficile, et
+## davantage quand le joueur bute (Souffle, assist.gd). Rien pendant le soin bloqué d'un coup reçu,
+## jamais au-delà de la vie max.
+func _heal() -> void:
+	var p = main.player
+	if p == null or p.get("heal_block") == null or p.heal_block > 0.0 or p.hp <= 0.0:
+		return
+	var top: float = Game.stats.get("max_hp", 0.0)
+	var v: float = Assist.sap_heal(top, top - p.hp, main.region_at(p.position), main.elapsed)
+	if v > 0.0:
+		p.heal(v)
 
 
 func _draw() -> void:
