@@ -21,6 +21,7 @@ const HOME_LIFE := 0.45
 const TAG_STATS := {"corps_a_corps": "melee_damage", "projectile": "projectile_damage", "zone": "area_damage"}
 const Content = preload("res://scripts/content.gd")
 const Difficulty = preload("res://scripts/difficulty.gd")
+const Assist = preload("res://scripts/assist.gd")
 ## Attaque de base : forme et modificateurs donnés par l'arbre (attack.gd, data/attack.json).
 const AttackScript = preload("res://scripts/attack.gd")
 const Regions = preload("res://scripts/regions.gd")
@@ -855,7 +856,8 @@ func _punish(taken: float, source, pz: Dictionary) -> void:
 			var away: Vector2 = (position - source.position).normalized()
 			position += away * float(pz.get("recoil", 0.0))
 	var lost := 0.0
-	var loss := float(pz.get("sap_loss", 0.0)) * boss_k
+	# Souffle (assist.gd) : le joueur qui bute dans cette région perd moins de sève à chaque coup.
+	var loss := float(pz.get("sap_loss", 0.0)) * boss_k * Assist.sap_loss_mult(main.region_at(position), main.elapsed)
 	if loss > 0.0 and Game.xp > 0.0:
 		lost = minf(Game.xp, Game.xp_to_next() * loss)
 		Game.xp -= lost
