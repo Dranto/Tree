@@ -8909,13 +8909,13 @@ msgstr "sealed"
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr "sealed  ·  %d / %d regions cleansed"
 
-#. scripts/sanctuary.gd:39
-msgid "de la Graine"
-msgstr "of the Seed"
-
-#. scripts/sanctuary.gd:95
+#. scripts/sanctuary.gd:109
 msgid "sanctuaire %s"
 msgstr "%s sanctuary"
+
+#. scripts/sanctuary.gd:48
+msgid "de la Graine"
+msgstr "of the Seed"
 
 #. scripts/save_game.gd:213
 msgid "fichier illisible ou d'un autre format"
