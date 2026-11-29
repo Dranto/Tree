@@ -2,11 +2,10 @@
   "_doc": "Greffes de Ronce et de Spore : objets trouvés dans le monde, à poser dans un emplacement de greffe de l'Arbre de vie. « sources » : d'où elles peuvent venir (autel, boss, secret, elite) ; une greffe fixée par data/rewards.json vient de cet endroit précis. « shape » : dessin de la greffe au sol et dans l'inventaire (feuille, epine, racine, fleur, coeur ; fruit, fanee, cerne, pepin pour les greffes de cycle). « min_cycle » (facultatif) : premier cycle du New Game+ où on peut la trouver (greffes de cycle, jalon 14), jamais tirée avant ; au New Game+, un autel, un secret ou un boss dont la greffe prévue est déjà possédée donne à la place une greffe de cycle de la même source (data/cycles.json › grafts).",
   "greffe_soeurs": {
     "name": "Épines sœurs",
-    "desc": "Tes tirs se fendent au premier coup, puis rebondissent d'ennemi en ennemi.",
+    "desc": "Tes tirs rebondissent d'ennemi en ennemi.",
     "sources": ["autel"], "shape": "epine", "color": "#e8b04a",
     "effects": [
-      {"attack_mod": "fourche", "value": 1},
-      {"attack_mod": "ricochet", "value": 1}
+      {"attack_mod": "ricochet", "value": 2}
     ]
   },
   "greffe_ecorce": {

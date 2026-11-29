@@ -7277,8 +7277,8 @@ msgid "Tes traits laissent derrière eux une traînée d'épines."
 msgstr "Your shots leave a trail of thorns behind them."
 
 #. data/grafts.json › greffe_soeurs › desc
-msgid "Tes tirs se fendent au premier coup, puis rebondissent d'ennemi en ennemi."
-msgstr "Your shots split on the first hit, then bounce from enemy to enemy."
+msgid "Tes tirs rebondissent d'ennemi en ennemi."
+msgstr "Your shots bounce from enemy to enemy."
 
 #. data/grafts.json › greffe_soeurs › name
 msgid "Épines sœurs"

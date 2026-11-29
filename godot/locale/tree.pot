@@ -7275,7 +7275,7 @@ msgid "Tes traits laissent derrière eux une traînée d'épines."
 msgstr ""
 
 #. data/grafts.json › greffe_soeurs › desc
-msgid "Tes tirs se fendent au premier coup, puis rebondissent d'ennemi en ennemi."
+msgid "Tes tirs rebondissent d'ennemi en ennemi."
 msgstr ""
 
 #. data/grafts.json › greffe_soeurs › name
