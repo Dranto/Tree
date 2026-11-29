@@ -123,7 +123,9 @@ func check(screen: String, bounds: Rect2, strict := true) -> Array:
 			if a["layer"] != b["layer"]:
 				continue
 			var inter: Rect2 = (a["rect"] as Rect2).intersection(b["rect"])
-			if inter.size.x > 1.0 and inter.size.y > 1.0:
+			# Au-delà d'un pixel, à l'arrondi près : deux lignes qui se touchent tout juste (1 px pile,
+			# 1,00003 selon la position de l'infobulle) ne comptent pas.
+			if inter.size.x > 1.01 and inter.size.y > 1.01:
 				var names := [a["label"], b["label"]]
 				names.sort()
 				issues.append({"key": "%s|chevauchement|%s|%s" % [screen, names[0], names[1]],
