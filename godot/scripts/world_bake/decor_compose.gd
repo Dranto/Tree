@@ -248,7 +248,8 @@ static func clear_dist(p: Vector2, geo: Dictionary) -> float:
 # --- Composition ---
 
 ## Remplace le semis sans collision par le décor composé, région par région.
-static func apply(flora) -> void:
+## step (facultatif, voir Flora.build) : appelé avec l'avancée entre deux régions.
+static func apply(flora, step := Callable()) -> void:
 	report = {}
 	var obstacles := {}
 	for b in flora.bushes:
@@ -276,9 +277,15 @@ static func apply(flora) -> void:
 	for reg in Regions.ids():
 		if LISIERES.has(reg):
 			_geos[reg] = clearings(reg)
-	for reg in Regions.ids():
+	var regs := Regions.ids()
+	for i in regs.size():
+		var reg: String = regs[i]
 		if LISIERES.has(reg):
+			if step.is_valid():
+				await step.call(i / float(regs.size() + 1))
 			all.append_array(_compose(flora, reg, removed.get(reg, 0)))
+	if step.is_valid():
+		await step.call(regs.size() / float(regs.size() + 1))
 	all.append_array(frontier_passages(flora, all))
 	var thinned := _thin(flora, all)
 	for reg in report:
