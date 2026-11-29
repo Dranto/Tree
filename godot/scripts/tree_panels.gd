@@ -245,7 +245,82 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Découverte discrète des boutons de l'arbre (jalon 14.5, lot U) : un anneau de sève pulse autour de
+## « Statistiques », puis de « Builds », jusqu'au premier clic (drapeaux « tuto_resume », « tuto_builds »
+## dans Game.flags). Jamais de texte, jamais de pause ; « Afficher les aides » coupe tout.
+const HINT_MIN_NODES := 4
+const HINT_BUILDS_NODES := 12
+const HINT_MAX_SHOW := 20.0
+var _hint_step := ""
+var _hint_shown := 0.0
+var _hint_alpha := 0.0
+var _hint_t := 0.0
+var _hint_layer: Control
+
+
+## Étape de découverte due ("" : aucune) : le résumé d'abord, puis les builds.
+func hint_due() -> String:
+	if not Settings.show_hints:
+		return ""
+	if not bool(Game.flags.get("tuto_resume", false)):
+		return "resume" if Game.allocated.size() >= HINT_MIN_NODES else ""
+	if not bool(Game.flags.get("tuto_builds", false)) and Game.allocated.size() >= HINT_BUILDS_NODES:
+		return "builds"
+	return ""
+
+
+func hint_button(step: String) -> Button:
+	return summary_button if step == "resume" else builds_button
+
+
+func _update_hint(delta: float) -> void:
+	if not bool(Game.flags.get("tuto_resume", false)) and summary_panel.visible:
+		Game.flags["tuto_resume"] = true
+	if not bool(Game.flags.get("tuto_builds", false)) and builds_panel.visible:
+		Game.flags["tuto_builds"] = true
+	var due := hint_due() if is_visible_in_tree() else ""
+	if due != _hint_step:
+		_hint_step = due
+		_hint_shown = 0.0
+	if _hint_step != "":
+		_hint_shown += delta
+		if _hint_shown > HINT_MAX_SHOW:
+			# Montré assez longtemps : on ne harcèle pas.
+			Game.flags["tuto_" + _hint_step] = true
+			_hint_step = ""
+	_hint_alpha = move_toward(_hint_alpha, 1.0 if _hint_step != "" else 0.0, delta * 3.0)
+	_hint_t += delta
+	if _hint_layer == null:
+		_hint_layer = Control.new()
+		_hint_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_hint_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hint_layer.draw.connect(_draw_hint)
+		add_child(_hint_layer)
+	if _hint_alpha > 0.01 or _hint_layer.get_meta("on", false):
+		_hint_layer.set_meta("on", _hint_alpha > 0.01)
+		_hint_layer.queue_redraw()
+
+
+func _draw_hint() -> void:
+	var step := _hint_step
+	if step == "" or _hint_alpha <= 0.01:
+		return
+	var b := hint_button(step)
+	var r := b.get_global_rect()
+	r.position -= _hint_layer.get_global_rect().position
+	var pulse := 0.5 + 0.5 * sin(_hint_t * 3.6)
+	var col: Color = Art.ec("seve", "clair")
+	var grow := 3.0 + 3.0 * pulse
+	var ring := StyleBoxFlat.new()
+	ring.bg_color = Color(0, 0, 0, 0)
+	ring.border_color = Color(col, _hint_alpha * (0.35 + 0.5 * pulse))
+	ring.set_border_width_all(2)
+	ring.set_corner_radius_all(8)
+	_hint_layer.draw_style_box(ring, r.grow(grow))
+
+
 func _process(delta: float) -> void:
+	_update_hint(delta)
 	if is_visible_in_tree():
 		undo_button.disabled = not planner.can_undo()
 	if message_time > 0.0:
