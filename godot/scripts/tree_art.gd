@@ -646,7 +646,8 @@ static func embers(c: CanvasItem, p: Vector2, r: float, t: float, key: int) -> v
 
 
 ## Rayons de la graine d'origine : une couronne qui tourne lentement et respire.
-static func seed_rays(c: CanvasItem, p: Vector2, r: float, col: Color, t: float) -> void:
+## « arms » : six couleurs (une par branche) pour les grands rayons, après la Flétrissure (« Six bras »).
+static func seed_rays(c: CanvasItem, p: Vector2, r: float, col: Color, t: float, arms: Array = []) -> void:
 	var b := Anim.breathe(t, 0.08)
 	var light := col.lerp(Art.c("or"), 0.5)
 	for i in 12:
@@ -656,6 +657,11 @@ static func seed_rays(c: CanvasItem, p: Vector2, r: float, col: Color, t: float)
 		var long := 1.0 if i % 2 == 0 else 0.7
 		var base := p + d * r * 1.12
 		var tip := p + d * r * (1.12 + 0.75 * long * b)
+		if i % 2 == 0 and arms.size() == 6:
+			var arm: Color = arms[i / 2]
+			tip = p + d * r * (1.12 + 1.0 * b)
+			tri(c, base + o * r * 0.11, tip, base - o * r * 0.11, Color(arm.lerp(Art.c("or"), 0.2), 0.6))
+			continue
 		tri(c, base + o * r * 0.09, tip, base - o * r * 0.09, Color(light, 0.32 * long))
 
 

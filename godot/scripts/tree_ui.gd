@@ -1766,7 +1766,12 @@ func _draw_life(c: CanvasItem) -> void:
 	# La graine d'origine rayonne.
 	var root: Dictionary = tree.nodes[0]
 	if view.has_point(root["pos"]):
-		TreeArt.seed_rays(c, root["pos"], _radius(root, zoom), tree.branch_color(-1), t)
+		# Après la Flétrissure (« Six bras ») : les grands rayons prennent les couleurs des six branches.
+		var arms: Array = []
+		if Game.flags.get(Heritage.FINALE_FLAG, false):
+			for bi in SkillTree.BRANCHES.size():
+				arms.append(tree.branch_color(bi))
+		TreeArt.seed_rays(c, root["pos"], _radius(root, zoom), tree.branch_color(-1), t, arms)
 	# Les nœuds appris respirent ; les nœuds flétris couverts de cendre fument.
 	for id in _owned_ids:
 		var n: Dictionary = tree.nodes[id]
@@ -2258,6 +2263,9 @@ func tooltip_lines(n: Dictionary, st: String, full := detail) -> Array:
 			raw.append(["• " + line, 14, ink, true])
 	if n["desc"] != "":
 		raw.append(["• " + Loc.data(n["desc"]), 14, ink, true])
+	# « Six bras » : la Flétrissure vaincue, la graine reprend ses six bras (scripts/heritage.gd).
+	if n["type"] == "root" and Game.flags.get(Heritage.FINALE_FLAG, false):
+		raw.append(["• " + Loc.t("Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."), 14, ink, true])
 	var id: int = n["id"]
 	var more := false
 	# Synergies où entre la forme ou le modificateur d'attaque du nœud (data/synergies.json) :

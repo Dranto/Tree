@@ -97,6 +97,11 @@ const ARMS := [
 	{"trait": "lumiere", "element": "lumiere", "phase": 3},
 	{"trait": "racines", "element": "racine", "phase": 3},
 ]
+## Lien avec les héritages (scripts/heritage.gd) : le bras d'un gardien dont tu portes le nœud clé
+## d'héritage te reconnaît. Il s'éclaire à ta couleur quand il frappe, et ses coups te blessent moins
+## (« hurt ») sans la nourrir (pas de vol de vie). Région de chaque bras, dans l'ordre de ARMS.
+const ARM_REGIONS := ["ronce", "spore", "seve", "vent", "aube", "racine"]
+const KIN := {"hurt": 0.6}
 const THORNS := {"annonce": 0.85, "between": 0.42, "damage": 11.0, "speed": 330.0, "radius": 9.0, "spread": 0.16}
 const SPORES := {"annonce": 1.0, "radius": 72.0, "spread": 175.0, "linger": 3.0, "tick": 0.5, "dps": 12.0}
 const SIPHON := {"annonce": 1.1, "radius": 230.0, "duration": 2.0, "tick": 0.5, "dps": 14.0, "drain": 1.5}
@@ -280,7 +285,30 @@ var _p3_origin := -1.0
 var reflux_count := 0
 
 
+## Bras qui te reconnaissent : ARMS, chacun avec « kin » vrai si tu portes l'héritage de son gardien.
+var arms_view: Array = ARMS
+
+
+## ARMS, avec « kin » pour les bras des gardiens dont l'héritage est porté (« worn » : régions,
+## Heritage.worn_regions).
+static func kin_arms(worn: Array) -> Array:
+	var out: Array = []
+	for i in ARMS.size():
+		var a: Dictionary = ARMS[i].duplicate()
+		a["kin"] = ARM_REGIONS[i] in worn
+		out.append(a)
+	return out
+
+
+## Dégâts d'un coup du bras « arm » (-1 : aucun bras, ondes, roulements…) selon qu'il te reconnaît.
+static func kin_hurt(amount: float, arm: int, arms: Array) -> float:
+	if arm >= 0 and arm < arms.size() and bool((arms[arm] as Dictionary).get("kin", false)):
+		return amount * float(KIN["hurt"])
+	return amount
+
+
 func _setup() -> void:
+	arms_view = kin_arms(Heritage.worn_regions(Game.tree, Game.allocated))
 	body_radius = BODY_RADIUS
 	# Corps à l'écran (héros caché derrière : player.gd) : bras et armes de la Flétrissure.
 	cover = Vector2(2.8, 3.2)
@@ -369,10 +397,14 @@ func _fight_step(delta: float) -> void:
 
 
 ## Blesse le joueur ; « drain » : elle reprend autant de vie que les dégâts portés, fois drain.
-func _hurt_player(amount: float, drain := 0.0) -> void:
+## « arm » : le bras qui porte le coup (rang dans ARMS), qui peut te reconnaître (KIN).
+func _hurt_player(amount: float, drain := 0.0, arm := -1) -> void:
 	var p = main.player
 	if p.invuln > 0.0 or p.hp <= 0.0:
 		return
+	if arm >= 0 and bool(arms_view[arm].get("kin", false)):
+		amount = kin_hurt(amount, arm, arms_view)
+		drain = 0.0
 	if on_music_grid():
 		amount *= SCORE_DAMAGE
 	var before: float = p.hp
@@ -899,7 +931,7 @@ func _strike() -> void:
 			_set_timer(SIPHON["duration"])
 		"rafale", "tempete":
 			if _in_gust(p.position, p.radius * 0.5):
-				_hurt_player(GUST["damage"] * damage_scale)
+				_hurt_player(GUST["damage"] * damage_scale, 0.0, 3)
 				p.position += aim * GUST["push"]
 			strike_flash = 0.0
 			flash_kind = "rafale"
@@ -913,7 +945,7 @@ func _strike() -> void:
 				_end_attack()
 		"lumiere", "aurore":
 			if _in_rays(p.position, p.radius * 0.5):
-				_hurt_player(LIGHT["damage"] * damage_scale)
+				_hurt_player(LIGHT["damage"] * damage_scale, 0.0, 4)
 			strike_flash = 0.0
 			flash_kind = "lumiere"
 			main.fx.shake(3.0)
@@ -959,7 +991,7 @@ func _strike_step(delta: float) -> void:
 				_siphon_tick = SIPHON["tick"]
 				var p = main.player
 				if p.position.distance_to(anchor) < SIPHON["radius"] + p.radius * 0.3:
-					_hurt_player(SIPHON["dps"] * SIPHON["tick"] * damage_scale * 2.0, SIPHON["drain"])
+					_hurt_player(SIPHON["dps"] * SIPHON["tick"] * damage_scale * 2.0, SIPHON["drain"], 2)
 
 
 ## Directions des épines d'une salve (les salves paires sont décalées d'un demi-écart).
@@ -1006,7 +1038,7 @@ func _update_thorns(delta: float) -> void:
 		s["pos"] += s["vel"] * delta
 		var pos: Vector2 = s["pos"]
 		if pos.distance_to(p.position) < float(s.get("r", THORNS["radius"])) + p.radius and p.invuln <= 0.0:
-			_hurt_player(THORNS["damage"] * damage_scale * float(s.get("dmg", ROLL["damage"] if s.get("roll", false) else 1.0)))
+			_hurt_player(THORNS["damage"] * damage_scale * float(s.get("dmg", ROLL["damage"] if s.get("roll", false) else 1.0)), 0.0, -1 if s.get("roll", false) or s.get("spark", false) else 0)
 			continue
 		if pos.distance_squared_to(arena.center) < limit * limit:
 			kept.append(s)
@@ -1032,7 +1064,7 @@ func _update_clouds(delta: float) -> void:
 		if c["time"] > 0.0:
 			kept.append(c)
 	if hurt:
-		_hurt_player(SPORES["dps"] * SPORES["tick"] * damage_scale, BLOOM["drain"] if drinks else 0.0)
+		_hurt_player(SPORES["dps"] * SPORES["tick"] * damage_scale, BLOOM["drain"] if drinks else 0.0, 1)
 	clouds = kept
 
 
@@ -1048,7 +1080,7 @@ func _update_roots(delta: float) -> void:
 			if r["fuse"] <= 0.0:
 				r["burst"] = 0.0
 				if p.position.distance_to(r["pos"]) < ROOTS["radius"] + p.radius * 0.5:
-					_hurt_player(ROOTS["damage"] * damage_scale)
+					_hurt_player(ROOTS["damage"] * damage_scale, 0.0, 5)
 				main.fx.ring(r["pos"], 8.0, ROOTS["radius"], 0.3, Color(Art.ec("racine", "clair"), 0.8), 4.0)
 		else:
 			r["burst"] += delta
@@ -1479,7 +1511,7 @@ func _bake_part(key, args: Array) -> void:
 func _compose(ci: CanvasItem, stage: String) -> void:
 	var p := _pose
 	var tint := _tint_color()
-	FinaleArt.compose(ci, Vector2.ZERO, radius, t, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], ARMS, func(cc: CanvasItem, xf: Transform2D, part):
+	FinaleArt.compose(ci, Vector2.ZERO, radius, t, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], arms_view, func(cc: CanvasItem, xf: Transform2D, part):
 		cc.draw_set_transform_matrix(xf)
 		_bakes[part].draw(cc, Vector2.ZERO, tint)
 		cc.draw_set_transform_matrix(Transform2D.IDENTITY), stage, _anim)
