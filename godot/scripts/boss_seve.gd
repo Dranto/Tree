@@ -792,7 +792,7 @@ func _draw() -> void:
 	var swell := 0.04 * charge_energy() * charge_pulse() + 0.07 * charge_overflow()
 	if drum_flash >= 0.0:
 		swell += 0.04 * (1.0 - drum_flash)
-	var xf := Transform2D(0.03 * sin(t * TAU / 5.3) * live, Vector2(1.0 + 0.01 * b, 1.0 + 0.012 * b) * (1.0 + swell), 0.0, charge_jitter())
+	var xf := Transform2D(0.0, Vector2(1.0 + 0.01 * b, 1.0 + 0.012 * b) * (1.0 + swell), 0.03 * sin(t * TAU / 5.3) * live, charge_jitter())
 	draw_exalt_aura(self, Vector2(0, -h * 0.45), h * 0.62)
 	_cache.paint(self, Art_, h, Vector2(0, radius * 0.35), pose(), xf, frozen or BodyCache.headless())
 	# Charge : la sève bue remonte sous la couronne, battue par les impulsions.
