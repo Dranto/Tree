@@ -47,6 +47,11 @@ var _detour_dir := Vector2.ZERO
 var _t := 0.0
 ## Vrai pendant une vérification du test : le robot ne joue plus et le jeu ne lui donne rien.
 var hold := false
+## Combats de boss perdus (le robot n'y gagne rien) : chacun lui fait monter BOSS_RETRY_LEVELS niveaux
+## de plus avant d'y retourner, comme un joueur qui va s'aguerrir au lieu de se jeter sur le boss.
+var boss_losses := 0
+var _was_fighting := false
+const BOSS_RETRY_LEVELS := 2
 
 
 func _init(build := "fouet", reg := "") -> void:
@@ -114,7 +119,11 @@ func step(main, delta: float) -> void:
 	if hold:
 		return
 	_t += delta
-	if main.in_boss_fight() or main.siege_heart() != null:
+	var fighting: bool = main.in_boss_fight()
+	if _was_fighting and not fighting and main.active_arena() == null and not _boss_won(main):
+		boss_losses += 1
+	_was_fighting = fighting
+	if fighting or main.siege_heart() != null:
 		pass  # pas d'expérience offerte pendant un combat : il se joue au niveau atteint
 	elif Game.level < level_cap:
 		Game.add_xp(Game.xp_to_next() * delta / LEVEL_SECONDS)
@@ -125,6 +134,17 @@ func step(main, delta: float) -> void:
 			builder.targets.erase(key)
 			builder.targets.push_front(key)
 		builder.spend(Game)
+
+
+## Niveau attendu avant d'entrer dans l'arène : BOSS_LEVEL, plus quelques niveaux par combat perdu
+## (jamais au-delà du plafond du robot d'aventure).
+func boss_level() -> int:
+	return mini(BOSS_LEVEL + BOSS_RETRY_LEVELS * boss_losses, maxi(BOSS_LEVEL, level_cap))
+
+
+func _boss_won(main) -> bool:
+	var a = arena_of(main)
+	return a == null or a.state == "vaincue"
 
 
 ## Où aller pour l'objectif en cours (ou null : rester à se battre là où il est).
@@ -159,7 +179,7 @@ func _goal_pos(main, p):
 			var c: Vector2 = heart_of(main).center
 			return c - c.normalized() * 130.0
 		"arena":
-			if Game.level < BOSS_LEVEL and not main.in_boss_fight():
+			if Game.level < boss_level() and not main.in_boss_fight():
 				goal = "monter de niveau avant le boss"
 				return null
 			goal = "boss"
