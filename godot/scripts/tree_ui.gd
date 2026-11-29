@@ -428,12 +428,15 @@ func _notification(what: int) -> void:
 ## Maj maintenue ou relâchée : l'infobulle se déplie ou se replie.
 func set_detail_key(on: bool) -> void:
 	_detail_key = on
+	if on:
+		Game.flags["tuto_detail"] = true
 	detail = _detail_key or _detail_pad
 
 
 ## Clic du stick gauche (manette) : bascule le détail de l'infobulle.
 func toggle_detail_pad() -> void:
 	_detail_pad = not _detail_pad
+	Game.flags["tuto_detail"] = true
 	detail = _detail_key or _detail_pad
 
 
@@ -2305,6 +2308,8 @@ func tooltip_lines(n: Dictionary, st: String, full := detail) -> Array:
 ## Texte du rappel de la touche de détail : « Maj : détails » (clavier, s'il y a plus à lire),
 ## « L3 : détails » ou « L3 : résumé » (manette, où la touche bascule). "" : pas de rappel.
 func detail_hint(full: bool, more: bool) -> String:
+	if not Settings.show_hints:
+		return ""
 	if pad != null and Settings.pad_active():
 		var b := Settings.pad_name_of(JOY_BUTTON_LEFT_STICK)
 		if full:
