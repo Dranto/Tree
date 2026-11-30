@@ -199,12 +199,14 @@ func _run() -> void:
 	settings.text_scale = 1.0
 	settings.load_settings()
 	check(is_equal_approx(settings.text_scale, settings.DECK_TEXT_SCALE) and settings.DECK_TEXT_SCALE in settings.TEXT_SCALES, "sur le Deck, texte plus grand par défaut (%.2f)" % settings.text_scale)
+	check(settings.fullscreen, "sur le Deck, plein écran par défaut")
 	settings.text_scale = 1.0
 	settings.save_settings()
 	settings.text_scale = 1.3
 	settings.load_settings()
 	check(is_equal_approx(settings.text_scale, 1.0), "un choix enregistré l'emporte sur le défaut du Deck")
 	OS.set_environment("SteamDeck", "")
+	settings.fullscreen = false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 	settings.text_scale = 1.0
 	settings.load_settings()

@@ -145,6 +145,11 @@ static func boss_hp_factor(region_id: String) -> float:
 	return float(h.get(region_id, 1.0)) if h is Dictionary else 1.0
 
 
+## Esquive en mesure pendant les boss (data/difficulty.json › esquive_mesure).
+static func beat_dodge() -> Dictionary:
+	return _section("esquive_mesure")
+
+
 ## Réglages des coups reçus punis (data/difficulty.json › punish).
 static func punish() -> Dictionary:
 	return _section("punish")

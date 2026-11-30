@@ -262,6 +262,13 @@ func _scenario_resolution() -> void:
 	main.tree_ui.panels.set_builds_visible(true)
 	await _frames(10)
 	await _shot("arbre_builds_" + tag, "arbre")
+	# Image de l'arbre à partager (jalon Vitrine S) : celle que « Enregistrer l'image » range dans Images.
+	var pic: Image = await main.tree_ui.picture(main.tree_ui.panels.builds_panel.picture_caption())
+	pic.convert(Image.FORMAT_RGB8)
+	_shot_image("arbre_image_" + tag, pic)
+	if not main.tree_ui.panels.visible or not main.tree_ui.panels.builds_panel.visible or main.tree_ui.picture_caption != "":
+		failures += 1
+		print("ÉCHEC arbre_image_%s : les outils de l'arbre ne sont pas revenus après l'image" % tag)
 	main.tree_ui.panels.set_builds_visible(false)
 	main.tree_ui.toggle()
 	main.queue_free()

@@ -572,14 +572,22 @@ func _draw() -> void:
 # --- Rythme à l'image (jalon Vitrine V1, beat_pulse.gd) ---
 
 
+## Vrai tant que cette arène mène le rythme (BeatPulse).
+var _beat_lead := false
+
+
 ## En combat, le boss donne le tempo aux dessins (cercle, trait d'encre, télégraphes, cadre).
 func beat_step() -> void:
 	if frozen:
 		return
 	if state == "combat" and is_instance_valid(boss) and not boss.dead:
-		BeatPulse.update(boss, region)
-	elif BeatPulse.active() and BeatPulse.region == region:
-		BeatPulse.stop()
+		BeatPulse.update(boss, region, bar_color)
+		_beat_lead = true
+	elif _beat_lead:
+		# Seule l'arène qui menait le rythme l'arrête.
+		_beat_lead = false
+		if BeatPulse.active() and BeatPulse.region == region:
+			BeatPulse.stop()
 
 
 ## Le bord de l'arène bat sur les temps : un trait d'encre qui s'épaissit sur chaque temps, plus fort

@@ -91,6 +91,12 @@ const SOUNDS := {
 	"esquive": {"peak": 0.42, "verb": 0.08, "room": 0.3, "layers": [
 		{"wave": NOISE, "dur": 0.2, "att": 0.05, "filter": "bp", "cut": [500.0, 1400.0], "vol": 0.9, "res": 0.5, "decay": 1.2},
 		{"wave": "grain", "dur": 0.12, "att": 0.01, "density": 60.0, "grain": 0.012, "cut": 1200.0, "res": 0.3, "vol": 0.3, "delay": 0.04}]},
+	# Esquive en mesure (pendant les boss, sur un temps du morceau) : un « tchac » d'encre bref et deux notes de
+	# cloche, tonique et quinte (ré, la), qu'harmony.gd transpose sur la gamme du morceau du boss.
+	"esquive_mesure": {"peak": 0.4, "verb": 0.35, "room": 0.55, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "bp", "cut": [2400.0, 900.0], "res": 0.4, "vol": 0.45, "decay": 2.5},
+		{"inst": "mallet", "kind": "bell", "f0": 587.3, "notes": [0, 7], "step": 0.0, "dur": 0.7, "vol": 0.5},
+		{"inst": "tone", "tone": "glass", "f0": 293.7, "dur": 0.3, "vol": 0.18}]},
 	# Couronne d'épines : une couronne d'épines qui jaillit en cercle (crépitement d'épines qui s'ouvre), un
 	# coup de violoncelles graves et un pizz de contrebasse.
 	"nova": {"peak": 0.8, "verb": 0.35, "room": 0.6, "duck": 0.15, "layers": [
