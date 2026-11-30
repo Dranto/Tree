@@ -19,6 +19,9 @@ const SHOTS := ["ronce_combat", "ronce_boss", "ronce_coeur", "vague", "arbre", "
 ## Captures de la page de la démo (Ronce seule, « -- --demo ») : rien hors de la région de Ronce.
 const DEMO_SHOTS := ["ronce_combat", "ronce_eveil", "ronce_coeur", "ronce_boss", "ronce_chute", "arbre", "couronne"]
 const Demo = preload("res://scripts/demo.gd")
+const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
+const HeroLook = preload("res://scripts/hero_look.gd")
+const HeroBake = preload("res://scripts/hero_bake.gd")
 ## Illustrations des capsules (sans interface), à prendre en 3840x2160 : « --shots=illustration,illustration_v »
 ## (la seconde, le héros sous le gardien, pour les capsules en hauteur).
 const ART := ["illustration", "illustration_v", "succes", "succes_cycle"]
@@ -29,6 +32,10 @@ const LEVEL := 22
 ## Caméra rapprochée des captures et des plans (jalon Vitrine V2) : le cran « Rapproché » de l'option
 ## « Zoom de la caméra » (Settings.CAMERA_ZOOM_SCALE), que le joueur peut choisir en jeu.
 const SHOT_ZOOM := 1.15
+## Le héros des illustrations et des captures de combat (retour d'Antoine, 30/11) : très avancé, la
+## tenue au dernier palier, toutes les compétences de Ronce qui partent en même temps.
+const HERO_LEVEL := 60
+const HERO_SHOTS := ["illustration", "illustration_v", "ronce_combat", "ronce_boss"]
 const INK := Color("2a1d14")
 
 ## Plans de la bande-annonce (secondes), filmés un par un par le Movie Maker de Godot
@@ -78,7 +85,7 @@ func _ready() -> void:
 			printerr("VITRINE capture inconnue : ", s)
 			continue
 		# Portraits des boss : partie neuve, sans build (rien n'est visé ni marqué).
-		await _boot("" if s in ["succes", "succes_cycle", "ronce_eveil"] else "fouet")
+		await _boot("" if s in ["succes", "succes_cycle", "ronce_eveil"] else "fouet", HERO_LEVEL if s in HERO_SHOTS else LEVEL)
 		await call("_shot_" + str(s))
 		main.queue_free()
 		await _frames(2)
@@ -86,7 +93,7 @@ func _ready() -> void:
 
 
 ## Partie neuve en milieu d'aventure : le build « fouet » de Ronce appris jusqu'au niveau LEVEL.
-func _boot(build := "fouet") -> void:
+func _boot(build := "fouet", level := LEVEL) -> void:
 	Game.reset()
 	main = MainScene.instantiate()
 	main.autotest = true
@@ -105,7 +112,7 @@ func _boot(build := "fouet") -> void:
 	bot.name = build
 	bot.targets = all[build].get("opening", []) + all[build].get("targets", [])
 	bot.choices = all[build].get("choices", {})
-	bot.start_level = LEVEL
+	bot.start_level = level
 	bot.spend(Game)
 	Game.recompute()
 	main.autotest = false
@@ -165,12 +172,18 @@ func _shot_ronce_combat() -> void:
 	var spot: Vector2 = main.region_center("ronce") * 0.55
 	_place(spot)
 	main.revive(spot + Vector2(-260, 80), 520.0, Game.tree.branch_color(0))
+	_all_ronce_skills()
+	await _dress(main.player)
 	await _run(200)
-	_ring(spot, 16, 170, 330, ["fletri", "fletri", "cendreux", "cracheur", "fletri", "chargeur"])
+	_ring(spot, 20, 170, 330, ["fletri", "fletri", "cendreux", "cracheur", "fletri", "chargeur"])
 	await _run(50)
+	# Toutes les compétences de Ronce en vol à l'image prise (retour d'Antoine : un héros très amélioré).
 	await _run(40, func(i):
-		if i == 10: _cast("volee", spot + Vector2(200, -40))
-		if i == 24: _cast("fouet", spot + Vector2(-150, 30)))
+		if i == 2: _cast("racines", spot + Vector2(170, 90))
+		if i == 14: _cast("saignee", spot + Vector2(-120, -60))
+		if i == 22: _cast("nova", spot)
+		if i == 28: _cast("volee", spot + Vector2(200, -40))
+		if i == 33: _cast("fouet", spot + Vector2(-150, 30)))
 	await _save("ronce_combat")
 
 
@@ -181,8 +194,8 @@ func _shot_ronce_combat() -> void:
 ## au premier plan, instant de la pose du gardien, tache de vie, place de la lisière entre héros et
 ## gardien (0 à 1), image où part le fouet. « illustration_v » : en hauteur, le héros sous le gardien.
 const ILLUS := {
-	"illustration": {"zoom": 1.4, "hero_scale": 2.4, "hero": Vector2(-170, 230), "bias": Vector2(-50, -180), "pose": 2.3, "life": Vector2(-330, 300), "life_r": 560.0, "split": 0.5, "whip": 140},
-	"illustration_v": {"zoom": 1.3, "hero_scale": 2.4, "hero": Vector2(-30, 250), "bias": Vector2(10, -250), "pose": 2.3, "life": Vector2(0, 420), "life_r": 560.0, "split": 0.55, "whip": 140},
+	"illustration": {"zoom": 1.4, "hero_scale": 2.4, "hero": Vector2(-170, 230), "bias": Vector2(-50, -125), "pose": 2.3, "life": Vector2(-330, 300), "life_r": 560.0, "split": 0.5, "whip": 140},
+	"illustration_v": {"zoom": 1.3, "hero_scale": 2.4, "hero": Vector2(-30, 250), "bias": Vector2(10, -205), "pose": 2.3, "life": Vector2(0, 420), "life_r": 560.0, "split": 0.55, "whip": 140},
 }
 
 
@@ -200,11 +213,12 @@ func _shot_illustration(variant := "illustration") -> void:
 	boss.intro = 0.0
 	boss.hp = boss.max_hp * 0.55
 	boss.phase = 2
-	# Le gardien se dresse, immobile : ni annonce ni projectile (une affiche, pas une capture).
-	boss.t = float(L["pose"])
-	boss.frozen = true
-	arena.frozen = true
+	_all_ronce_skills()
+	# Toutes les images cuites restent en mémoire : une texture rendue pendant la pose (budget dépassé)
+	# s'afficherait en tache blanche dans l'arène refleurie.
+	LieuxBake.budget = 1024 * 1024 * 1024
 	var p = main.player
+	await _dress(p)
 	var spot: Vector2 = arena.center + L["hero"]
 	_place(spot, L["zoom"])
 	p.scale = Vector2.ONE * float(L["hero_scale"])
@@ -214,12 +228,21 @@ func _shot_illustration(variant := "illustration") -> void:
 	main.ground.paint(life_c, L["life_r"], 1.0)
 	main.flora.spawn_patch(life_c, L["life_r"] * 0.85, 140, Color("e0675e"))
 	main.flora.spawn_patch(spot + Vector2(-40, 40), 260.0, 70, Color("e0675e"))
+	# Combat en cours : le gardien attaque, toutes les compétences du héros partent ensemble et sont
+	# en vol à l'image prise (FIRE : image de chaque lancer, dernière image = 150).
 	await _run(150, func(i):
 		p.position = spot
 		p.aim = (boss.position - spot).normalized()
-		if i == int(L["whip"]) - 14: _cast("volee", boss.position)
-		if i == int(L["whip"]): _cast("fouet", boss.position)
-		_calm(arena))
+		boss.hp = maxf(boss.hp, boss.max_hp * 0.5)
+		# Le gardien a lancé ses épines ; il se fige ensuite (plus de nouvelle annonce sous le héros),
+		# ses projectiles finissent leur vol.
+		if i == BOSS_STOP:
+			boss.frozen = true
+			boss.marks.visible = false
+		for id in FIRE:
+			if i == int(FIRE[id]):
+				_cast(id, boss.position + Vector2(rng.randf_range(-40, 40), rng.randf_range(-30, 30)))
+		_hide_bars(arena))
 	# Deux poses du même instant, le temps arrêté : l'arène flétrie, puis refleurie (comme après la
 	# victoire) ; l'affiche garde la seconde du côté du héros, la première du côté du gardien.
 	Engine.time_scale = 0.0
@@ -269,6 +292,35 @@ func _split(grey: Image, green: Image, a: Vector2, b: Vector2, at: float) -> voi
 				continue
 			var px := grey.get_pixel(x, y).lerp(green.get_pixel(x, y), m)
 			grey.set_pixel(x, y, px.lerp(INK, edge * 0.55))
+
+
+## Tenue de l'affiche : celle d'un build tout en Ronce au dernier palier de l'Arbre (la tenue
+## qu'un joueur obtient en jeu), avec l'arme et les ornements du build en cours.
+func _dress(p) -> void:
+	var lk: Dictionary = HeroLook.current().duplicate(true)
+	lk["voie"] = {"ronce": 1.0}
+	lk["evol"] = 1.0
+	p.look = lk
+	p._look_key = HeroLook.key(lk)
+	var sp: Dictionary = HeroBake.cached(lk)
+	if sp.is_empty():
+		sp = await HeroBake.bake(p, lk)
+	if not sp.is_empty():
+		HeroArt.sprites = sp
+		HeroArt.prev_sprites = {}
+		HeroBake.pin([sp])
+
+
+## Images où partent les compétences de l'illustration (capture à l'image 150).
+const FIRE := {"racines": 70, "saignee": 118, "nova": 128, "volee": 136, "fouet": 140}
+const BOSS_STOP := 112
+
+
+## Cache la barre du boss et la bannière de phase (une affiche n'a pas d'interface).
+func _hide_bars(arena) -> void:
+	if arena.get("bar") != null:
+		arena.bar.modulate.a = 0.0
+	main.hud.banner_time = 0.0
 
 
 ## Retire ce qui encombre une affiche : barre du boss, annonces, projectiles, ondes.
@@ -363,9 +415,13 @@ func _shot_ronce_boss() -> void:
 	boss.intro = 0.0
 	boss.hp = boss.max_hp * 0.55
 	boss.phase = 2
+	_all_ronce_skills()
+	await _dress(main.player)
 	await _run(150, func(i):
 		if i == 40: _cast("racines", boss.position)
-		if i == 120: _cast("volee", boss.position)
+		if i == 112: _cast("saignee", boss.position)
+		if i == 124: _cast("nova", main.player.position)
+		if i == 130: _cast("volee", boss.position)
 		if i == 138: _cast("fouet", boss.position)
 		if i >= 140:
 			boss.hit_flash = -1.0
