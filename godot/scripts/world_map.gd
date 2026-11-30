@@ -305,7 +305,8 @@ func draw_map(v: Control) -> void:
 		var arena_w := font.get_string_size(arena_label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_PX).x
 		_text(v, font, ac + Vector2(minf(-70.0, -16.0 - arena_w), 4), arena_label, UiTheme.INK)
 		var n := Regions.hearts_done(reg, Game.flags)
-		var total := list.size()
+		var total := Demo.hearts_needed(reg)
+		n = mini(n, total)
 		var label := Loc.t("Cœurs %d / %d") % [n, total] if total > 1 else Loc.t("Cœur")
 		var gc := to_map(main.hearts[reg].center, s)
 		_text(v, font, gc + Vector2(-60, 26), label, UiTheme.INK)

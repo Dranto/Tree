@@ -795,7 +795,7 @@ func _watch_region_state() -> void:
 		var done := Regions.hearts_done(id, Game.flags)
 		# Tous les Cœurs purifiés sans le drapeau de la région (drapeaux posés un à un par un test ou
 		# une sauvegarde bricolée) : il est posé, l'arène s'ouvre.
-		if done >= Regions.heart_count(id) and not Game.flags.get(Regions.heart_flag(id), false):
+		if done >= Demo.hearts_needed(id) and not Game.flags.get(Regions.heart_flag(id), false):
 			Game.flags[Regions.heart_flag(id)] = true
 		var k := float(done) / float(maxi(1, Regions.heart_count(id)))
 		if k != float(regions_purified.get(id, 0.0)):

@@ -170,6 +170,20 @@ func _run() -> void:
 	check("demo_sceau" in ids and "boss" in ids, "objectifs de Ronce et retour au sceau")
 	check(obj.current().get("id", "") != "demo_sceau", "le sceau n'est pas un objectif avant la Mère-Ronce")
 
+	print("Boss après 2 Cœurs (V5)")
+	check(Demo.hearts_needed("ronce") == 2, "démo : 2 Cœurs ouvrent l'arène")
+	Demo.forced = 0
+	check(Demo.hearts_needed("ronce") == Regions.heart_count("ronce"), "jeu complet : tous les Cœurs")
+	Demo.forced = 1
+	game.flags[Regions.heart_part_flag("ronce", 0)] = true
+	game.flags[Regions.heart_part_flag("ronce", 1)] = true
+	await _frames(30)
+	check(game.flags.get(Regions.heart_flag("ronce"), false), "2 Cœurs purifiés : le drapeau de la région est posé")
+	check(Regions.hearts_done("ronce", game.flags) == Regions.heart_count("ronce"), "le Cœur resté debout compte pour purifié")
+	for i in Regions.heart_count("ronce"):
+		game.flags.erase(Regions.heart_part_flag("ronce", i))
+	game.flags.erase(Regions.heart_flag("ronce"))
+
 	print("Fin de la démo")
 	check(not Demo.finished(game.flags), "démo pas finie au départ")
 	for i in Regions.heart_count("ronce"):
