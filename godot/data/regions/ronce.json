@@ -90,7 +90,7 @@
     "bar_color": "#c84b44",
     "place": {"dist": 1198.0, "angle": -0.265},
     "gate": {"dist": 820.0, "angle": -0.3},
-    "radius": 215.0,
+    "radius": 200.0,
     "scale": 0.62,
     "wake_bar": 2,
     "open_level": 5,

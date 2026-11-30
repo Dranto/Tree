@@ -45,7 +45,7 @@ func configure(id: String) -> void:
 	bar_color = Regions.color(data.get("bar_color", "#c84b44"))
 	phase_names = data.get("phases", [""])
 	exalted_phase_names = []
-	max_radius = float(data.get("radius", 215.0))
+	max_radius = float(data.get("radius", 200.0))
 	min_radius = max_radius
 	life_color = Regions.color(data.get("life_color", "#e0675e"))
 	boss_scale = float(data.get("scale", 0.62))
@@ -89,11 +89,32 @@ func _piece_descs() -> Array:
 	return out
 
 
-## Les pièces du mur sont celles de la région (mêmes images cuites) ; le sol, plus petit, a les siennes.
+## Les pièces du mur sont celles de la région (mêmes images cuites) ; pas de sol cuit (voir plus bas).
 func bake_key(etat: String) -> String:
 	if etat.begins_with("sol"):
 		return "arene/%s_gardien/%s" % [region, etat]
 	return super.bake_key(etat)
+
+
+## Pas d'aire dessinée au sol : la clairière garde le sol du roncier (sur l'aire claire de l'arène d'un
+## boss, les Flétris qui passent par là ne se détachaient plus assez, tests/paysages_test.gd). Le mur, le
+## cercle du combat (draw_beat_ring) et la vague de vie de la victoire suffisent à la lire.
+func _keep_floor_baked(_etat: String) -> void:
+	pass
+
+
+func bake_pending() -> bool:
+	if not baked or not LieuxBake.enabled or DisplayServer.get_name() == "headless":
+		return false
+	return not LieuxBake.ready(bake_key(_etat()))
+
+
+func draw_floor(_c: CanvasItem) -> void:
+	pass
+
+
+func draw_floor_in(_c: CanvasItem, _tile: Rect2) -> void:
+	pass
 
 
 ## Pas d'approche : le morceau part à l'entrée.

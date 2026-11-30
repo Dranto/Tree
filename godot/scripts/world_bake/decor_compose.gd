@@ -185,9 +185,6 @@ static func clearings(reg: String) -> Dictionary:
 	var boss := Regions.section(reg, "boss")
 	if not boss.is_empty():
 		lieux.append([Regions.arena_center(reg), float(boss.get("arena", {}).get("radius", 470.0)) + 60.0, 1.0])
-	var guard := Regions.guardian(reg)
-	if not guard.is_empty():
-		lieux.append([guard["pos"], float(guard["radius"]) + 60.0, 1.0])
 	var cfg := Regions.section(reg, "decor")
 	var seed_clear := float(cfg.get("clear_seed", 560.0))
 	var out := lieux.duplicate()

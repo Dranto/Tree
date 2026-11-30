@@ -338,7 +338,7 @@ static func guardian(id: String) -> Dictionary:
 		return {}
 	return {
 		"pos": place(id, g["place"]),
-		"radius": float(g.get("radius", 215.0)),
+		"radius": float(g.get("radius", 200.0)),
 		"gate": place(id, g["gate"]) if g.get("gate") is Dictionary else Vector2.ZERO,
 		"flag": guardian_flag(id),
 	}
