@@ -9047,48 +9047,44 @@ msgstr ""
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr ""
 
-#. scripts/death_screen.gd:110
+#. scripts/death_screen.gd:102
 msgid "%s sève t'attend devant l'arène."
 msgstr ""
 
-#. scripts/death_screen.gd:112
+#. scripts/death_screen.gd:104
 msgid "%s sève t'attend toujours au sol."
 msgstr ""
 
-#. scripts/death_screen.gd:114
+#. scripts/death_screen.gd:106
 msgid "%s sève t'attend là où tu es tombé."
 msgstr ""
 
-#. scripts/death_screen.gd:115
+#. scripts/death_screen.gd:107
 msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
 msgstr ""
 
-#. scripts/death_screen.gd:117
+#. scripts/death_screen.gd:109
 msgid "%s sève d'une chute précédente est perdue."
 msgstr ""
 
-#. scripts/death_screen.gd:120
+#. scripts/death_screen.gd:112
 msgid "Le gardien se rendort : le combat recommence."
 msgstr ""
 
-#. scripts/death_screen.gd:121
+#. scripts/death_screen.gd:113
 msgid "Le siège du Cœur recommence."
 msgstr ""
 
-#. scripts/death_screen.gd:123
+#. scripts/death_screen.gd:115
 msgid "Ton arbre, tes greffes et tes points sont gardés."
 msgstr ""
 
-#. scripts/death_screen.gd:132
+#. scripts/death_screen.gd:124
 msgid "Tombé"
 msgstr ""
 
-#. scripts/death_screen.gd:139
+#. scripts/death_screen.gd:131
 msgid "Tu renais au sanctuaire."
-msgstr ""
-
-#. scripts/death_screen.gd:271
-msgid "%s sève"
 msgstr ""
 
 #. scripts/demo_wall.gd:35

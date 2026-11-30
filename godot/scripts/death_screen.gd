@@ -5,7 +5,7 @@
 ## derrière (ennemis dissipés, joueur invulnérable un instant) : l'étiquette s'efface dès que le
 ## joueur s'éloigne de son point de renaissance, une fois le temps de la lire passé, et au plus
 ## tard au bout de DURATION. Ensuite, tant que la sève n'est pas reprise, une flèche au bord de
-## l'écran montre où elle est.
+## l'écran montre où elle est (sans nombre : la quantité n'est dite que dans l'étiquette).
 ##
 ## Créé par hud.gd ; rempli par main.player_died via hud.show_death(info).
 extends Control
@@ -31,7 +31,6 @@ var _panel: PanelContainer
 var _rows: VBoxContainer
 var info: Dictionary = {}
 var _pointer: Control
-var _pointer_label: Label
 ## Position de la flèche à l'écran et direction (vers la sève).
 var _arrow_pos := Vector2.ZERO
 var _arrow_dir := Vector2.RIGHT
@@ -55,12 +54,6 @@ func _ready() -> void:
 	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pointer.draw.connect(_draw_pointer)
 	add_child(_pointer)
-	_pointer_label = Label.new()
-	_pointer_label.add_theme_font_size_override("font_size", UiTheme.fs(17))
-	_pointer_label.add_theme_color_override("font_color", Art.ec("seve"))
-	_pointer_label.add_theme_color_override("font_outline_color", UiTheme.HALO)
-	_pointer_label.add_theme_constant_override("outline_size", UiTheme.OUTLINE)
-	_pointer.add_child(_pointer_label)
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_theme_stylebox_override("panel", UiTheme.cadre(false, Color(UiTheme.PAPER, 0.94), UiTheme.GOLD, 24.0))
@@ -70,7 +63,6 @@ func _ready() -> void:
 	_panel.add_child(_rows)
 	_veil.hide()
 	_panel.hide()
-	_pointer_label.hide()
 
 
 ## Affiche l'écran. info : {"place", "dropped", "lost", "reset", "where"} (voir main.player_died).
@@ -268,15 +260,8 @@ func _update_pointer() -> void:
 			var sy := (inner.size.y / 2.0) / maxf(absf(d.y), 0.001)
 			_arrow_pos = mid + d * minf(sx, sy)
 			_arrow_dir = d.normalized()
-			_pointer_label.text = Loc.t("%s sève") % Loc.num(roundf(sap.amount), 0)
-			_pointer_label.reset_size()
-			# Libellé sous la flèche (au-dessus si elle est en bas de l'écran), centré sur elle.
-			var ls := _pointer_label.size
-			var y := _arrow_pos.y + 26.0 if _arrow_pos.y < size.y / 2.0 else _arrow_pos.y - 26.0 - ls.y
-			_pointer_label.position = Vector2(_arrow_pos.x - ls.x / 2.0, y).clamp(Vector2(8, 8), size - ls - Vector2(8, 8)).floor()
 	else:
 		_pointer.remove_meta("sap")
-	_pointer_label.visible = show
 	_pointer.set_meta("show", show)
 	_pointer.queue_redraw()
 

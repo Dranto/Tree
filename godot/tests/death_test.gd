@@ -135,8 +135,8 @@ func _run() -> void:
 	var icons := _death_icons()
 	check(icons == ["seve", "arbre"] and roundi(float(main.hud.death_screen.info.get("dropped", 0.0))) == roundi(xp), "ses lignes : sève au sol, arbre intact (%s)" % [icons])
 	var said := _death_text()
-	check("Tombé" in said and "tu es tombé" in said and str(roundi(xp)) in said, "elle dit en clair qu'il est tombé et où attend sa sève")
-	check("retomber" in said and "gardés" in said, "qu'il faut la reprendre avant de retomber, et que l'arbre est gardé")
+	check(Loc.t("Tombé") in said and (Loc.t("%s sève t'attend là où tu es tombé.") % roundi(xp)) in said, "elle dit en clair qu'il est tombé et où attend sa sève")
+	check(Loc.t("Reprends-la avant de retomber, sinon tu risques de la perdre.") in said and Loc.t("Ton arbre, tes greffes et tes points sont gardés.") in said, "qu'il faut la reprendre avant de retomber, et que l'arbre est gardé")
 	var screen = main.hud.death_screen
 	main.player.position += Vector2(200, 0)
 	await _steps(10)
@@ -147,7 +147,7 @@ func _run() -> void:
 	main.player.position = lisiere.position
 	check(main.enemies.is_empty(), "les ennemis se sont dissipés")
 	await _steps(30)
-	check(main.hud.death_screen._pointer_label.visible, "une flèche au bord de l'écran montre la sève hors de vue")
+	check(main.hud.death_screen._pointer.get_meta("show", false), "une flèche au bord de l'écran montre la sève hors de vue (sans nombre)")
 
 	print("Sauvegarde entre la mort et le ramassage")
 	var data: Dictionary = JSON.parse_string(JSON.stringify(save.capture(main)))
@@ -174,7 +174,7 @@ func _run() -> void:
 	await _die_at(b)
 	check(main.lost_sap != null and main.lost_sap.position == b and main.lost_sap.amount == 3.0, "la nouvelle sève tombe au nouvel endroit")
 	check(main.orbs_layer.get_children().filter(func(n): return n.get_script() == main.LostSap and not n.is_queued_for_deletion()).size() == 1, "l'ancienne sève est perdue")
-	check("seve_perdue" in _death_icons() and "chute précédente est perdue" in _death_text(), "l'écran le dit (sève d'avant perdue, %d)" % roundi(first_drop))
+	check("seve_perdue" in _death_icons() and (Loc.t("%s sève d'une chute précédente est perdue.") % roundi(first_drop)) in _death_text(), "l'écran le dit (sève d'avant perdue, %d)" % roundi(first_drop))
 	await _die_at(a)
 	check(main.lost_sap == null and not game.flags.has("seve_perdue"), "mourir sans expérience ne laisse rien au sol et perd la sève restante")
 	check(game.points == points and game.allocated_uids() == uids, "toujours aucun point ni nœud perdu après trois morts")
@@ -186,7 +186,7 @@ func _run() -> void:
 	check(heart.state == "siege" and heart.progress > 1.5, "le siège a commencé")
 	await _die_at(heart.center + Vector2(heart.zone * 0.5, 0))
 	check(heart.state == "fletri" and heart.progress == 0.0 and not heart.bar.visible, "mourir pendant le siège remet le Cœur à zéro")
-	check("reprise" in _death_icons() and "siège du Cœur recommence" in _death_text(), "l'écran de mort le dit (le siège recommence)")
+	check("reprise" in _death_icons() and Loc.t("Le siège du Cœur recommence.") in _death_text(), "l'écran de mort le dit (le siège recommence)")
 	check(main.player.position == lisiere.position, "renaissance à la Lisière")
 
 	print("Deux sièges commencés")

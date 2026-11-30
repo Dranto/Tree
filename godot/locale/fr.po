@@ -9049,49 +9049,45 @@ msgstr "Clic droit : marcher jusqu'au point   ·   %s   ·   %s : esquive"
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr "%s : se déplacer   ·   %s   ·   %s : esquive"
 
-#. scripts/death_screen.gd:110
+#. scripts/death_screen.gd:102
 msgid "%s sève t'attend devant l'arène."
 msgstr "%s sève t'attend devant l'arène."
 
-#. scripts/death_screen.gd:112
+#. scripts/death_screen.gd:104
 msgid "%s sève t'attend toujours au sol."
 msgstr "%s sève t'attend toujours au sol."
 
-#. scripts/death_screen.gd:114
+#. scripts/death_screen.gd:106
 msgid "%s sève t'attend là où tu es tombé."
 msgstr "%s sève t'attend là où tu es tombé."
 
-#. scripts/death_screen.gd:115
+#. scripts/death_screen.gd:107
 msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
 msgstr "Reprends-la avant de retomber, sinon tu risques de la perdre."
 
-#. scripts/death_screen.gd:117
+#. scripts/death_screen.gd:109
 msgid "%s sève d'une chute précédente est perdue."
 msgstr "%s sève d'une chute précédente est perdue."
 
-#. scripts/death_screen.gd:120
+#. scripts/death_screen.gd:112
 msgid "Le gardien se rendort : le combat recommence."
 msgstr "Le gardien se rendort : le combat recommence."
 
-#. scripts/death_screen.gd:121
+#. scripts/death_screen.gd:113
 msgid "Le siège du Cœur recommence."
 msgstr "Le siège du Cœur recommence."
 
-#. scripts/death_screen.gd:123
+#. scripts/death_screen.gd:115
 msgid "Ton arbre, tes greffes et tes points sont gardés."
 msgstr "Ton arbre, tes greffes et tes points sont gardés."
 
-#. scripts/death_screen.gd:132
+#. scripts/death_screen.gd:124
 msgid "Tombé"
 msgstr "Tombé"
 
-#. scripts/death_screen.gd:139
+#. scripts/death_screen.gd:131
 msgid "Tu renais au sanctuaire."
 msgstr "Tu renais au sanctuaire."
-
-#. scripts/death_screen.gd:271
-msgid "%s sève"
-msgstr "%s sève"
 
 #. scripts/demo_wall.gd:35
 msgid "La suite pousse dans le jeu complet."
