@@ -30,12 +30,13 @@ static var beat_len := 0.5
 static var level := 1.0
 ## Temps (compté comme beats) du dernier coup de grosse caisse.
 static var kick_at := -INF
-## Région du boss qui mène (couleur des pulsations).
+## Région du boss qui mène (couleur des pulsations), et sa couleur (liseré de l'arène).
 static var region := ""
+static var color := Color("c84b44")
 
 
 ## Pose l'état du rythme pour cette image depuis le boss en combat (BossBase).
-static func update(boss, from_region := "") -> void:
+static func update(boss, from_region := "", col = null) -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
 	var s = boss.get("sync")
@@ -53,6 +54,8 @@ static func update(boss, from_region := "") -> void:
 	if kick_at == -INF:
 		kick_at = floorf(beats / 2.0) * 2.0
 	region = from_region if from_region != "" else str(boss.get("region"))
+	if col is Color:
+		color = col
 	_frame = Engine.get_process_frames()
 
 
@@ -110,3 +113,17 @@ static func kick_env() -> float:
 ## Temps (en temps) d'ici le prochain temps.
 static func to_next_beat() -> float:
 	return 1.0 - fposmod(beats, 1.0)
+
+
+## Écart (s) entre maintenant et le temps le plus proche du morceau (avant ou après) ; INF hors combat.
+static func beat_offset() -> float:
+	if not active():
+		return INF
+	var f := fposmod(beats, 1.0)
+	return minf(f, 1.0 - f) * beat_len
+
+
+## Vrai si maintenant tombe sur un temps du morceau, à « window » secondes près (esquive en mesure,
+## jalon Vitrine E).
+static func on_beat(window: float) -> bool:
+	return beat_offset() <= window

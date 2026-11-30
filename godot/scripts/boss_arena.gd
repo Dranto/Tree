@@ -560,7 +560,7 @@ func beat_step() -> void:
 	if frozen:
 		return
 	if state == "combat" and is_instance_valid(boss) and not boss.dead:
-		BeatPulse.update(boss, region)
+		BeatPulse.update(boss, region, bar_color)
 		_beat_lead = true
 	elif _beat_lead:
 		# Seule l'arène qui menait le rythme l'arrête (le gardien de lisière partage la région de son boss).
