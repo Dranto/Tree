@@ -732,6 +732,12 @@
 		"onde_duree": 0.55,
 		"onde_portee": 70.0,
 		"cadre": 0.85,
-		"cadre_px": 9.0
+		"cadre_px": 9.0,
+		"_doc_appel": "Appel d'un boss au loin, hors combat (objectif à l'arrivée) : niveau des pulsations = appel_base + appel_gain × volume de l'appel ; cadre_appel : part du cadre (× volume) ; veine : gonflement des gouttes sur les temps ; feuille : agrandissement de la feuille sur la grosse caisse.",
+		"appel_base": 0.45,
+		"appel_gain": 1.0,
+		"cadre_appel": 0.6,
+		"veine": 0.7,
+		"feuille": 0.3
 	}
 }

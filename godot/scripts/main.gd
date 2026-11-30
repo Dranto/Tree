@@ -46,6 +46,8 @@ const GraftPickup = preload("res://scripts/graft_pickup.gd")
 ## Démo (jalon 12 E) : régions hors démo fermées par une ronce épaisse (demo.gd, demo_wall.gd).
 const Demo = preload("res://scripts/demo.gd")
 const DemoWall = preload("res://scripts/demo_wall.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
+const BossTrack = preload("res://scripts/boss_track.gd")
 
 ## Apparitions par région (sortes du roncier, part selon la distance) : res://data/enemies.json.
 var region_spawn: Dictionary = _region_spawns()
@@ -618,7 +620,15 @@ func _physics_process(delta: float) -> void:
 		if ma == null and not under:
 			# Approche d'une arène ouverte : le début du morceau de son boss monte avec la distance.
 			var near = arenas.get(Regions.region_at(player.position))
-			Music.approach_boss(near, near.approach_level() if near != null else 0.0)
+			var lvl: float = near.approach_level() if near != null else 0.0
+			# L'appel d'un gardien de lisière qui attend s'entend de plus loin (dès la graine).
+			for g in guardians.values():
+				var gl: float = g.approach_level()
+				if gl > lvl:
+					near = g
+					lvl = gl
+			Music.approach_boss(near, lvl)
+			_call_pulse()
 		Music.follow_boss(ma)
 	# Bruitages du combat de boss : plus bas, à la version du boss, accordés sur son morceau (sfx.gd).
 	var fight = active_arena()
@@ -661,6 +671,19 @@ func _physics_process(delta: float) -> void:
 		for i in Difficulty.spawn_burst(Game.level, depth):
 			if enemies.size() < cap:
 				_spawn_enemy()
+
+
+## Appel d'un boss au loin (objectif à l'arrivée) : pendant que le début de son morceau monte, la veine,
+## la feuille et la pierre du gardien à la graine battent sur ses temps (beat_pulse.gd › update_call).
+func _call_pulse() -> void:
+	var hand = Music.get("hand")
+	if hand == null or not hand.has_method("approach_bars"):
+		return
+	var bars: float = hand.approach_bars()
+	if bars < 0.0 or float(hand.approach_gain) <= 0.01:
+		return
+	var id := str(hand.boss_id)
+	BeatPulse.update_call(BossTrack.track_data(id), str(hand.clip_start), bars, float(hand.approach_gain), id)
 
 
 ## Tutoriel discret (jalon 11) : dans une nouvelle partie, le premier Flétri arrive seul, sur le

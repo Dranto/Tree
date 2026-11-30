@@ -211,6 +211,16 @@ func approach(arena, lvl: float) -> void:
 		player.volume_db = SILENT_DB
 
 
+## Mesures écoulées depuis le début de l'approche qui joue (horloge audio), -1 sans approche audible.
+func approach_bars() -> float:
+	if state != "approche" or grid_t0 < 0.0 or not player.playing:
+		return -1.0
+	var data := track_data(boss_id, dir)
+	if data.is_empty():
+		return -1.0
+	return (audio_time() - grid_t0) / bar_time(data)
+
+
 ## Vrai pendant l'approche du morceau de ce boss.
 func approaching(id: String) -> bool:
 	return state == "approche" and boss_id == id
@@ -253,6 +263,9 @@ func begin(id: String, clip := "intro") -> bool:
 	var data := track_data(id, dir)
 	if data.is_empty():
 		return false
+	# Un combat qui part de l'appel déjà entendu (le gardien de la lisière reprend son clip au début) :
+	# le volume repart de celui de l'appel, sans creux.
+	var from_gain := approach_gain if state == "approche" and boss_id == id else 0.0
 	if boss_id != id or stream == null:
 		stream = build_stream(data, dir)
 		if stream == null:
@@ -270,11 +283,11 @@ func begin(id: String, clip := "intro") -> bool:
 	stream.initial_clip = clip_names(data).find(clip)
 	player.stream = stream
 	_in_t = 0.0
-	_in_from = 0.0
+	_in_from = from_gain
 	# Une intro courte (la Mère-Ronce : une mesure) ne doit pas se perdre dans le fondu.
 	var intro_len := float(data["clips"][clip].get("boucle_depuis", 0)) * bar_time(data)
 	_in_len = clampf(intro_len * 0.25, 0.2, FADE_IN)
-	player.volume_db = SILENT_DB
+	player.volume_db = linear_to_db(from_gain) if from_gain > 0.001 else SILENT_DB
 	player.play()
 	# Le premier échantillon sort au prochain mélange, après la latence de sortie.
 	grid_t0 = audio_time() + AudioServer.get_time_to_next_mix() + AudioServer.get_output_latency()

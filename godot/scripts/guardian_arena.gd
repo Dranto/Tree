@@ -117,9 +117,29 @@ func draw_floor_in(_c: CanvasItem, _tile: Rect2) -> void:
 	pass
 
 
-## Pas d'approche : le morceau part à l'entrée.
+## L'appel (objectif à l'arrivée, 30/11) : tant que le gardien attend, le début de son morceau (le clip
+## « approche », celui de son combat) s'entend de loin, dès le sanctuaire de la Graine, et monte quand on
+## s'en approche ; la veine et la pierre du gardien battent avec lui (beat_pulse.gd › update_call). À
+## l'entrée, son combat reprend le clip au début, au volume de l'appel. Réglages : « appel » de la
+## section « gardien » (portee : px depuis le mur où il s'éteint ; proche : volume au mur ; ferme : part
+## gardée tant que la clairière est fermée, un battement lointain).
 func approach_level() -> float:
-	return 0.0
+	if main == null or main.player == null or Game.flags.get(flag, false):
+		return 0.0
+	if state != "ouverte" and state != "fermee":
+		return 0.0
+	var data := BossTrackRef.track_data(region)
+	if data.is_empty() or not data["clips"].has("approche"):
+		return 0.0
+	return call_level(main.player.position.distance_to(center) - max_radius, state == "ouverte")
+
+
+## Volume de l'appel à « d » px du mur (0 au-delà de la portée).
+func call_level(d: float, open: bool) -> float:
+	var cfg: Dictionary = data.get("appel", {})
+	var reach := float(cfg.get("portee", 2000.0))
+	var k := smoothstep(0.0, 1.0, 1.0 - clampf(d / reach, 0.0, 1.0))
+	return k * float(cfg.get("proche", 0.6)) * (1.0 if open else float(cfg.get("ferme", 0.5)))
 
 
 ## Les seize premières mesures du morceau du boss : le clip « approche » (montée, puis boucle de

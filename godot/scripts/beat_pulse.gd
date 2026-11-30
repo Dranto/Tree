@@ -34,6 +34,76 @@ static var kick_at := -INF
 static var region := ""
 
 
+## Appel d'un gardien (objectif à l'arrivée, 30/11) : hors combat, pendant que le début du morceau d'un
+## boss monte au loin (boss_track.gd › approche), la veine, la feuille, la pierre du gardien à la graine
+## et (à peine) le cadre battent sur ses temps. Vrai pour l'image où update_call l'a posé.
+static var _calling := false
+## Volume de l'appel (0 → 1) à la dernière image : le cadre ne bat qu'à proportion.
+static var call_gain := 0.0
+
+
+static func calling() -> bool:
+	return _calling and active()
+
+
+## Pose l'état du rythme depuis l'approche qui joue : « bars » mesures écoulées depuis le début du clip
+## (horloge audio du lecteur), « data » le morceau (assets/music/hand/<boss>.json), « gain » le volume de
+## l'approche (0 → 1). La grosse caisse : celle notée dans la section qui joue (coups › kick, en
+## seizièmes), sinon les temps 1 et 3.
+static func update_call(data: Dictionary, clip: String, bars: float, gain: float, from_region := "") -> void:
+	if data.is_empty() or bars < 0.0:
+		return
+	var c: Dictionary = data.get("clips", {}).get(clip, {})
+	bar_beats = int(data.get("bar_beats", 4))
+	beat_len = 60.0 / maxf(1.0, float(data.get("bpm", 120.0)))
+	# Le clip boucle sur sa dernière section : la mesure jouée dans le clip.
+	var total := float(c.get("mesures", 0))
+	var loop_from := float(c.get("boucle_depuis", 0))
+	var in_clip := bars
+	if total > 0.0 and bars >= total and loop_from < total:
+		in_clip = loop_from + fposmod(bars - loop_from, total - loop_from)
+	beats = bars * bar_beats
+	kick_at = _call_kick(data, c, in_clip)
+	if kick_at == -INF:
+		kick_at = floorf(beats / 2.0) * 2.0
+	else:
+		kick_at += (bars - in_clip) * bar_beats
+	level = clampf(feel("appel_base", 0.45) + feel("appel_gain", 1.0) * gain, 0.0, 1.0)
+	region = from_region
+	call_gain = gain
+	_calling = true
+	_frame = Engine.get_process_frames()
+
+
+## Dernier coup de grosse caisse (en temps, compté comme « in_clip » × temps par mesure) de la section
+## du clip qui joue, -INF si elle n'en note pas.
+static func _call_kick(data: Dictionary, c: Dictionary, in_clip: float) -> float:
+	var sections: Array = c.get("sections", [])
+	var at := 0.0
+	for name in sections:
+		var sec: Dictionary = data.get("sections", {}).get(name, {})
+		var m: Array = sec.get("mesures", [1, 1])
+		var n := int(m[1]) - int(m[0]) + 1
+		if in_clip < at + n:
+			var kicks: Array = sec.get("coups", {}).get("kick", [])
+			if kicks.is_empty():
+				return -INF
+			var bar_i := int(floor(in_clip - at))
+			var sixteenth: float = (in_clip - floor(in_clip)) * 16.0
+			# La mesure en cours, puis les précédentes de la section.
+			for back in range(0, bar_i + 1):
+				var hits: Array = kicks[(bar_i - back) % kicks.size()]
+				var best := -1.0
+				for h in hits:
+					if back > 0 or float(h) <= sixteenth:
+						best = maxf(best, float(h))
+				if best >= 0.0:
+					return (at + bar_i - back + best / 16.0) * bar_beats
+			return -INF
+		at += n
+	return -INF
+
+
 ## Pose l'état du rythme pour cette image depuis le boss en combat (BossBase).
 static func update(boss, from_region := "") -> void:
 	if boss == null or not is_instance_valid(boss):
@@ -53,12 +123,14 @@ static func update(boss, from_region := "") -> void:
 	if kick_at == -INF:
 		kick_at = floorf(beats / 2.0) * 2.0
 	region = from_region if from_region != "" else str(boss.get("region"))
+	_calling = false
 	_frame = Engine.get_process_frames()
 
 
 ## Plus de combat : les pulsations s'arrêtent tout de suite (sans attendre l'image suivante).
 static func stop() -> void:
 	_frame = -100
+	_calling = false
 
 
 static func active() -> bool:

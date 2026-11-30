@@ -83,7 +83,7 @@
     "arena": {"radius": 470.0, "radius_min": 310.0, "offset": 800.0, "life_color": "#e0675e"}
   },
   "gardien": {
-    "_doc": "Gardien de lisière (jalon Vitrine, lot G ; guardian_arena.gd, boss_ronce_jeune.gd) : un petit boss sur le chemin du premier Cœur, entre le grand arbre et la ruine, pour qu'un combat de boss arrive dans les dix premières minutes. « place » : centre de sa clairière ; « gate » : d'où l'on arrive (la brèche s'ouvre de ce côté) ; « radius » : rayon de l'arène (px) ; « scale » : taille du dessin (la Mère-Ronce : 1) ; « wake_bar » : mesure du morceau où il s'éveille ; « open_level » : niveau du héros à partir duquel la clairière s'ouvre (avant, son mur repousse) ; « sap » : sève de sa mort (fois celle d'un boss) ; « autotest_level » : niveau du robot de « -- --autotest=boss --gardien ».",
+    "_doc": "Gardien de lisière (jalon Vitrine, lot G ; guardian_arena.gd, boss_ronce_jeune.gd) : un petit boss sur le chemin du premier Cœur, entre le grand arbre et la ruine, pour qu'un combat de boss arrive dans les dix premières minutes. « place » : centre de sa clairière ; « gate » : d'où l'on arrive (la brèche s'ouvre de ce côté) ; « radius » : rayon de l'arène (px) ; « scale » : taille du dessin (la Mère-Ronce : 1) ; « wake_bar » : mesure du morceau où il s'éveille ; « open_level » : niveau du héros à partir duquel la clairière s'ouvre (avant, son mur repousse) ; « sap » : sève de sa mort (fois celle d'un boss) ; « autotest_level » : niveau du robot de « -- --autotest=boss --gardien ». « appel » (objectif à l'arrivée) : le début de son morceau s'entend de loin tant qu'il attend ; « portee » : distance au mur (px) où il s'éteint ; « proche » : volume au mur (0 à 1) ; « ferme » : part gardée tant que la clairière est fermée.",
     "script": "res://scripts/boss_ronce_jeune.gd",
     "name": "La Jeune Ronce",
     "phases": ["Gardienne de la lisière"],
@@ -96,7 +96,8 @@
     "open_level": 5,
     "sap": 1.5,
     "life_color": "#e0675e",
-    "autotest_level": 7
+    "autotest_level": 7,
+    "appel": {"portee": 2000.0, "proche": 0.6, "ferme": 0.5}
   },
   "ambience": "roncier",
   "music": "roncier"
