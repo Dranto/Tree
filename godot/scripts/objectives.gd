@@ -391,6 +391,10 @@ func target_pos(o: Dictionary):
 		"arena":
 			var a = main.arenas.get(str(o.get("region", "")), main.arena) if "arenas" in main else main.arena
 			return a.center if a != null else null
+		"guardian":
+			# Le gardien de lisière de la région (guardian_arena.gd).
+			var g = main.guardians.get(str(o.get("region", ""))) if "guardians" in main else null
+			return g.center if g != null else null
 		"group":
 			# Le plus proche des sanctuaires (ou autels) pas encore trouvés, dans la région de
 			# l'objectif s'il en a une.

@@ -8174,6 +8174,14 @@ msgstr ""
 msgid "Phase {0} sur {1} : la rose s'embrase"
 msgstr ""
 
+#. data/regions/ronce.json › ronce › gardien › name
+msgid "La Jeune Ronce"
+msgstr ""
+
+#. data/regions/ronce.json › ronce › gardien › phases
+msgid "Gardienne de la lisière"
+msgstr ""
+
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:58
 #. scripts/regions.gd:223
@@ -8843,11 +8851,11 @@ msgstr ""
 msgid "Synergie possible « %s » : %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:484
+#. scripts/boss_arena.gd:491
 msgid "%s rejouée : vaincue en %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:486
+#. scripts/boss_arena.gd:493
 msgid "%s rejouée : tu as tenu %s"
 msgstr ""
 
@@ -9191,17 +9199,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1345
+#. scripts/main.gd:1352
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:447
+#. scripts/main.gd:451
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:448
+#. scripts/main.gd:452
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 

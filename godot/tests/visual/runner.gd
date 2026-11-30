@@ -1931,6 +1931,8 @@ func _redraw_bosses() -> void:
 	if not is_instance_valid(main):
 		return
 	var arenas: Array = main.arenas.values() if main.get("arenas") is Dictionary else []
+	if main.get("guardians") is Dictionary:
+		arenas.append_array(main.guardians.values())
 	if main.get("finale") != null:
 		arenas.append(main.finale)
 	for a in arenas:

@@ -82,6 +82,22 @@
     "phases_exaltees": ["Phase 1 sur 4", "Phase 2 sur 4 : les bourgeons éclosent", "Phase 3 sur 4 : les ronces se resserrent", "Phase 4 sur 4 : la rose s'embrase"],
     "arena": {"radius": 470.0, "radius_min": 310.0, "offset": 800.0, "life_color": "#e0675e"}
   },
+  "gardien": {
+    "_doc": "Gardien de lisière (jalon Vitrine, lot G ; guardian_arena.gd, boss_ronce_jeune.gd) : un petit boss sur le chemin du premier Cœur, entre le grand arbre et la ruine, pour qu'un combat de boss arrive dans les dix premières minutes. « place » : centre de sa clairière ; « gate » : d'où l'on arrive (la brèche s'ouvre de ce côté) ; « radius » : rayon de l'arène (px) ; « scale » : taille du dessin (la Mère-Ronce : 1) ; « wake_bar » : mesure du morceau où il s'éveille ; « open_level » : niveau du héros à partir duquel la clairière s'ouvre (avant, son mur repousse) ; « sap » : sève de sa mort (fois celle d'un boss) ; « autotest_level » : niveau du robot de « -- --autotest=boss --gardien ».",
+    "script": "res://scripts/boss_ronce_jeune.gd",
+    "name": "La Jeune Ronce",
+    "phases": ["Gardienne de la lisière"],
+    "bar_color": "#c84b44",
+    "place": {"dist": 1198.0, "angle": -0.265},
+    "gate": {"dist": 820.0, "angle": -0.3},
+    "radius": 200.0,
+    "scale": 0.62,
+    "wake_bar": 2,
+    "open_level": 5,
+    "sap": 1.5,
+    "life_color": "#e0675e",
+    "autotest_level": 7
+  },
   "ambience": "roncier",
   "music": "roncier"
 }
