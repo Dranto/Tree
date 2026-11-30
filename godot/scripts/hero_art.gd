@@ -13,6 +13,7 @@
 class_name HeroArt
 extends RefCounted
 
+const Entour = preload("res://scripts/creature_art/heros/entour.gd")
 const Esprit = preload("res://scripts/creature_art/heros/esprit.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
 const HeroBake = preload("res://scripts/hero_bake.gd")
@@ -132,8 +133,11 @@ static func _draw_direct(ci: CanvasItem, xf: Transform2D, sgn: float, facing: fl
 	o["vise"] = _vise(facing, sgn)
 	o["vol"] = false
 	ci.draw_set_transform_matrix(xf)
+	# Fané (mort) : sans cuisson pour le teinter, le dessin direct passe à la cendre.
+	Ink.ash = 0.7 * clampf(_g(st, "wither"), 0.0, 1.0)
 	Esprit.draw(ci, Vector2.ZERO, HeroBake.h_for(_evol(look)), o)
 	Ink.flash = 0.0
+	Ink.ash = 0.0
 
 
 ## Inclinaison du bras vers la visée, dans le repère du dessin (vers le bas : positive).
@@ -173,7 +177,7 @@ static func _draw_states(ci: CanvasItem, feet: Vector2, r: float, sgn: float, fa
 	var core: Vector2 = feet + Vector2(an["core"].x * sgn, an["core"].y) * fs
 	var mask: Vector2 = feet + Vector2(an["mask"].x * sgn, an["mask"].y) * fs
 	if _g(st, "home") and wither == 0.0:
-		_draw_home(ci, feet - Vector2(0, r * 0.95), r, t)
+		Entour.home(ci, feet - Vector2(0, r * 0.95), r, t)
 	var cast: float = _g(st, "cast")
 	if cast > 0.0 and wither < 0.5:
 		var cc: Color = _g(st, "cast_col")
@@ -181,32 +185,23 @@ static func _draw_states(ci: CanvasItem, feet: Vector2, r: float, sgn: float, fa
 		Ink.halo(ci, mask, r * (0.9 + 0.6 * cast), col, 1.6 * cast)
 		var sh: Vector2 = feet + Vector2(an["shoulder"].x * sgn, an["shoulder"].y) * fs
 		var hand := sh + Vector2.from_angle(facing) * r * 0.9
-		for i in 5:
-			var a: float = facing + (i - 2) * 0.35
-			ci.draw_line(hand + Vector2.from_angle(a) * r * 0.45, hand + Vector2.from_angle(a) * r * (0.85 + 0.5 * cast), Color(col.lightened(0.2), 0.85 * cast), maxf(r * 0.07, 1.0), true)
+		Entour.cast_rays(ci, hand, facing, r, cast, col)
 	var hurt: float = _g(st, "hurt")
 	if hurt > 0.0:
-		ci.draw_arc(core, r * (1.1 + 0.6 * (1.0 - hurt)), 0, TAU, 32, Color(Art.c("danger"), 0.9 * hurt), maxf(r * 0.1, 1.5), true)
+		Entour.hurt(ci, core, r, hurt)
 	var low: float = _g(st, "low")
 	if low > 0.0 and wither == 0.0:
 		# Battement de cœur : deux pulsations rapprochées, puis un silence.
 		var beat := fposmod(t * 1.3, 1.0)
 		var pulse := maxf(Anim.flash(beat / 0.18), 0.7 * Anim.flash((beat - 0.22) / 0.18) if beat > 0.22 else 0.0)
-		ci.draw_arc(core, r * (1.35 + 0.25 * pulse), 0, TAU, 32, Color(Art.c("danger"), (0.25 + 0.55 * pulse) * low), maxf(r * 0.1, 1.5), true)
-		Ink.halo(ci, core, r * 0.5 * (1.0 + 0.3 * pulse), Art.c("danger"), low * pulse)
+		Entour.low(ci, core, r, low, pulse)
 	var inv: float = _g(st, "invuln")
 	if inv > 0.0:
-		_draw_shield(ci, core, r, t, inv)
+		Entour.shield(ci, core, r, t, inv)
 	var morph: float = _g(st, "morph")
 	if morph > 0.0:
 		# Changement de tenue : un anneau de sève qui s'ouvre et des feuilles de la nouvelle branche.
-		var u := 1.0 - morph
-		var acc := Esprit.K.accent(_dominant(look))
-		ci.draw_arc(core, r * (0.8 + 2.4 * Anim.ease_out(u)), 0, TAU, 40, Color(Art.ec("seve", "clair"), 0.8 * morph), maxf(r * 0.1, 1.4), true)
-		for i in 8:
-			var a := i * TAU / 8.0 + t * 0.6
-			var q := core + Vector2.from_angle(a) * r * (0.6 + 2.0 * u) + Vector2(0, r * 0.6 * u * u)
-			ci.draw_colored_polygon(leaf_pts(q, r * 0.2, a + u * 4.0), Color(acc if i % 2 == 0 else Art.ec("seve", "clair"), morph))
+		Entour.morph(ci, core, r, t, morph, Esprit.K.accent(_dominant(look)))
 
 
 ## Centre du masque (la tête) du héros dessiné en p, rayon r, tourné vers facing.
@@ -436,16 +431,11 @@ static func _draw_home(ci: CanvasItem, p: Vector2, r: float, t: float) -> void:
 static func _draw_rebirth(ci: CanvasItem, p: Vector2, r: float, facing: float, st: Dictionary, k: float) -> void:
 	var t: float = _g(st, "t")
 	var seve := Art.ec("seve")
-	Art.glow(ci, p, r * (1.2 + 1.6 * k), "seve")
-	ci.draw_arc(p, r * (0.6 + 2.6 * Anim.ease_out(k)), 0, TAU, 40, Color(Art.ec("seve", "clair"), 0.8 * (1.0 - k)), maxf(r * 0.12, 1.5), true)
+	Ink.halo(ci, p + Vector2(0, r * 0.2), r * (1.2 + 1.6 * k), seve, 1.4)
+	Entour.ring(ci, p + Vector2(0, r * 0.5), r * (0.6 + 2.6 * Anim.ease_out(k)), maxf(r * 0.12, 1.5), Color(Art.ec("seve", "clair"), 0.8 * (1.0 - k)), 0.7, 0.45)
 	if k < 0.45:
-		# La pousse : une tige et deux cotylédons qui s'ouvrent.
-		var g := Anim.ease_out(k / 0.45)
-		var top := p + Vector2(0, r * 0.5 - r * 1.1 * g)
-		ci.draw_line(p + Vector2(0, r * 0.5), top, Art.c("accent").darkened(0.2), maxf(r * 0.12, 1.5), true)
-		for sgn: int in [-1, 1]:
-			ci.draw_colored_polygon(leaf_pts(top + Vector2(sgn * r * 0.3 * g, 0), r * 0.35 * g, PI / 2.0 + PI / 2.0 * sgn - sgn * 0.5 * g), Art.c("accent"))
-		ci.draw_circle(top, r * 0.16, Art.ec("seve", "clair"))
+		# La graine du masque se fend, la pousse en sort et ouvre ses deux cotylédons.
+		Entour.sprout(ci, p, r, t, k / 0.45)
 		return
 	var u := (k - 0.45) / 0.55
 	var s := Anim.pop(u)
@@ -457,7 +447,7 @@ static func _draw_rebirth(ci: CanvasItem, p: Vector2, r: float, facing: float, s
 	for i in 6:
 		var a := i * TAU / 6.0 + t * 0.5
 		var q := p + Vector2.from_angle(a) * r * (1.0 + 1.6 * u) + Vector2(0, r * 0.8 * u * u)
-		ci.draw_colored_polygon(leaf_pts(q, r * 0.18, a + u * 3.0), Color(seve, 1.0 - u))
+		Entour.leaf(ci, q, a + u * 3.0, r * 0.3, {"clair": Art.ec("seve", "clair"), "ombre": seve}, 1.0 - u)
 
 
 ## Feuille en amande (même forme que celle de la charte), pointe dans la direction a.
