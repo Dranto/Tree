@@ -24,7 +24,7 @@ const HeroLook = preload("res://scripts/hero_look.gd")
 const HeroBake = preload("res://scripts/hero_bake.gd")
 ## Illustrations des capsules (sans interface), à prendre en 3840x2160 : « --shots=illustration,illustration_v »
 ## (la seconde, le héros sous le gardien, pour les capsules en hauteur).
-const ART := ["illustration", "illustration_v", "succes", "succes_cycle"]
+const ART := ["illustration", "illustration_v", "succes", "succes_cycle", "heros_portrait"]
 ## Succès Steam (un par boss, steam/succes.md) : région du boss, « finale » pour la Flétrissure.
 const ACHIEVEMENTS := {"BOSS_RONCE": "ronce", "BOSS_SPORE": "spore", "BOSS_VENT": "vent", "BOSS_SEVE": "seve",
 	"BOSS_AUBE": "aube", "BOSS_RACINE": "racine", "BOSS_FINALE": "finale"}
@@ -35,7 +35,7 @@ const SHOT_ZOOM := 1.15
 ## Le héros des illustrations et des captures de combat (retour d'Antoine, 30/11) : très avancé, la
 ## tenue au dernier palier, toutes les compétences de Ronce qui partent en même temps.
 const HERO_LEVEL := 60
-const HERO_SHOTS := ["illustration", "illustration_v", "ronce_combat", "ronce_boss"]
+const HERO_SHOTS := ["illustration", "illustration_v", "ronce_combat", "ronce_boss", "heros_portrait"]
 const INK := Color("2a1d14")
 
 ## Plans de la bande-annonce (secondes), filmés un par un par le Movie Maker de Godot
@@ -201,6 +201,32 @@ const ILLUS := {
 
 func _shot_illustration_v() -> void:
 	await _shot_illustration("illustration_v")
+
+## Portrait du héros seul, fond transparent (pistes de bannière) : la tenue Ronce au dernier palier,
+## cuite en très haute définition, le reste du monde caché.
+func _shot_heros_portrait() -> void:
+	main.hud.visible = false
+	HeroBake.scale = 11.0
+	var p = main.player
+	await _dress(p)
+	var spot: Vector2 = p.position + Vector2(520, 260)
+	_place(spot, 2.0)
+	p.scale = Vector2.ONE * 3.0
+	await _run(90, func(_i):
+		p.position = spot
+		p.aim = Vector2(0.6, 0.8).normalized())
+	# Deux poses du même instant : avec et sans le héros (la différence donne sa silhouette).
+	Engine.time_scale = 0.0
+	await _frames(2)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("%s/heros_portrait.png" % out_dir))
+	p.visible = false
+	await _frames(2)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("%s/heros_portrait_fond.png" % out_dir))
+	Engine.time_scale = 1.0
+	print("VITRINE heros_portrait")
+
 
 
 func _shot_illustration(variant := "illustration") -> void:
