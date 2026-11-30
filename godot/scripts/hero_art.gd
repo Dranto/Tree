@@ -61,6 +61,10 @@ static func _g(st: Dictionary, k: String):
 ## st : pose (voir POSE), plus « apparence » ({voie, evol, forme, mods}, hero_look.gd) pour un dessin
 ## direct d'une apparence donnée. ci : le CanvasItem qui dessine (depuis son _draw).
 static func draw(ci: CanvasItem, p: Vector2, r: float, facing: float, st := {}) -> void:
+	# Sans rendu (--headless : tests de logique, robots), rien ne se voit et rien n'est cuit : le dessin
+	# direct de l'Esprit (plusieurs ms) est sauté, comme pour les boss (BossBake.no_render).
+	if DisplayServer.get_name() == "headless":
+		return
 	if legacy:
 		draw_legacy(ci, p, r, facing, st)
 		return
