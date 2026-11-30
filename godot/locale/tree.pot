@@ -8843,6 +8843,14 @@ msgstr ""
 msgid "Synergie possible « %s » : %s"
 msgstr ""
 
+#. scripts/boss_arena.gd:484
+msgid "%s rejouée : vaincue en %s"
+msgstr ""
+
+#. scripts/boss_arena.gd:486
+msgid "%s rejouée : tu as tenu %s"
+msgstr ""
+
 #. scripts/boss_arena.gd:62
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
@@ -8993,6 +9001,7 @@ msgid "Retour arrière"
 msgstr ""
 
 #. scripts/controls_text.gd:19
+#. scripts/wishlist_card.gd:109
 msgid "Échap"
 msgstr ""
 
@@ -9088,53 +9097,53 @@ msgstr ""
 msgid "étourdi"
 msgstr ""
 
-#. scripts/game.gd:329
-#. scripts/game.gd:376
+#. scripts/game.gd:333
+#. scripts/game.gd:380
 msgid "Build %d"
 msgstr ""
 
-#. scripts/game.gd:644
+#. scripts/game.gd:650
 msgid "Dans le jeu complet."
 msgstr ""
 
-#. scripts/game.gd:656
+#. scripts/game.gd:662
 msgid "Couvert de cendre : %s"
 msgstr ""
 
-#. scripts/game.gd:656
+#. scripts/game.gd:662
 msgid "un évènement du monde doit le libérer."
 msgstr ""
 
-#. scripts/game.gd:665
+#. scripts/game.gd:671
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr ""
 
-#. scripts/game.gd:675
+#. scripts/game.gd:681
 msgid "Demande la compétence « %s »."
 msgstr ""
 
-#. scripts/game.gd:678
+#. scripts/game.gd:684
 msgid "Incompatible avec « %s »."
 msgstr ""
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 msgid "Autel ravivé"
 msgstr ""
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 msgid "Boss vaincu"
 msgstr ""
 
-#. scripts/game.gd:69
-#. scripts/region_ui.gd:61
+#. scripts/game.gd:72
+#. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr ""
 
-#. scripts/game.gd:70
+#. scripts/game.gd:73
 msgid "Objectif accompli"
 msgstr ""
 
-#. scripts/game.gd:70
+#. scripts/game.gd:73
 msgid "Secret découvert"
 msgstr ""
 
@@ -9182,17 +9191,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1338
+#. scripts/main.gd:1345
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:444
+#. scripts/main.gd:447
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:445
+#. scripts/main.gd:448
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
@@ -9420,75 +9429,93 @@ msgid "Compétence secondaire 4"
 msgstr ""
 
 #. scripts/options_panel.gd:79
-#. scripts/pause_menu.gd:51
+#. scripts/pause_menu.gd:55
 #. scripts/settings.gd:848
-#. scripts/title.gd:71
+#. scripts/title.gd:74
 msgid "Options"
 msgstr ""
 
-#. scripts/pause_menu.gd:108
+#. scripts/pause_menu.gd:116
 msgid "Niveau %d  ·  %d nœuds appris"
 msgstr ""
 
-#. scripts/pause_menu.gd:31
+#. scripts/pause_menu.gd:35
 msgid "LE MONDE RETIENT SON SOUFFLE"
 msgstr ""
 
-#. scripts/pause_menu.gd:38
+#. scripts/pause_menu.gd:42
 msgid "Pause"
 msgstr ""
 
-#. scripts/pause_menu.gd:48
+#. scripts/pause_menu.gd:52
 msgid "Reprendre"
 msgstr ""
 
-#. scripts/pause_menu.gd:54
+#. scripts/pause_menu.gd:59
+#. scripts/title.gd:81
+#. scripts/wishlist_card.gd:50
+msgid "Liste de souhaits"
+msgstr ""
+
+#. scripts/pause_menu.gd:62
 msgid "Retour au titre"
 msgstr ""
 
-#. scripts/pause_menu.gd:58
-#. scripts/title.gd:77
+#. scripts/pause_menu.gd:66
+#. scripts/title.gd:87
 msgid "Quitter"
 msgstr ""
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d autels"
 msgstr ""
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d sanctuaires"
 msgstr ""
 
-#. scripts/region_ui.gd:59
+#. scripts/region_ui.gd:61
 msgid "région purifiée"
 msgstr ""
 
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:63
 msgid "Cœurs purifiés"
 msgstr ""
 
-#. scripts/region_ui.gd:63
+#. scripts/region_ui.gd:65
 msgid "%d / %d Cœurs"
 msgstr ""
 
-#. scripts/region_ui.gd:70
+#. scripts/region_ui.gd:72
 msgid "Sous la graine"
 msgstr ""
 
-#. scripts/region_ui.gd:77
+#. scripts/region_ui.gd:79
 msgid "Flétrissure vaincue"
 msgstr ""
 
-#. scripts/region_ui.gd:79
+#. scripts/region_ui.gd:81
 msgid "brèche ouverte"
 msgstr ""
 
-#. scripts/region_ui.gd:80
+#. scripts/region_ui.gd:82
 msgid "scellée"
 msgstr ""
 
-#. scripts/region_ui.gd:92
+#. scripts/region_ui.gd:94
 msgid "scellée  ·  %d / %d régions purifiées"
+msgstr ""
+
+#. scripts/replay_stone.gd:27
+msgid "Rejouer %s"
+msgstr ""
+
+#. scripts/replay_stone.gd:33
+msgid "dernier rejeu : %s"
+msgstr ""
+
+#. scripts/replay_stone.gd:34
+msgid "environ %d min"
 msgstr ""
 
 #. scripts/sanctuary.gd:109
@@ -9789,43 +9816,43 @@ msgstr ""
 msgid "Statistiques"
 msgstr ""
 
-#. scripts/title.gd:122
+#. scripts/title.gd:132
 msgid "niveau %d"
 msgstr ""
 
-#. scripts/title.gd:124
+#. scripts/title.gd:134
 msgid "niveau %d · cycle %d"
 msgstr ""
 
-#. scripts/title.gd:124
+#. scripts/title.gd:134
 msgid "niveau %d · cycle %d · fin"
 msgstr ""
 
-#. scripts/title.gd:126
+#. scripts/title.gd:136
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:164
+#. scripts/title.gd:174
 msgid "PLANCHE I  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:185
+#. scripts/title.gd:195
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:197
+#. scripts/title.gd:207
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:198
+#. scripts/title.gd:208
 msgid "au rythme de ton arbre"
 msgstr ""
 
-#. scripts/title.gd:65
+#. scripts/title.gd:68
 msgid "Continuer"
 msgstr ""
 
-#. scripts/title.gd:68
+#. scripts/title.gd:71
 msgid "Nouvelle partie"
 msgstr ""
 
@@ -10392,11 +10419,11 @@ msgstr ""
 msgid "Arène"
 msgstr ""
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœur"
 msgstr ""
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœurs %d / %d"
 msgstr ""
 

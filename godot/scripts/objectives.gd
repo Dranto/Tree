@@ -264,7 +264,8 @@ func progress(o: Dictionary) -> Array:
 			return [mini(_count_flags(c, o), int(c["count"])), int(c["count"])]
 		"hearts":
 			var reg := str(o.get("region", ""))
-			return [Regions.hearts_done(reg, Game.flags), Regions.heart_count(reg)]
+			var need := Demo.hearts_needed(reg)
+			return [mini(Regions.hearts_done(reg, Game.flags), need), need]
 		"counter":
 			return [mini(int(Game.flags.get(c["flag"], 0)), int(c["count"])), int(c["count"])]
 	return []
@@ -310,7 +311,7 @@ func condition_met(o: Dictionary) -> bool:
 		"hearts":
 			# Tous les Cœurs de la région de l'objectif (le drapeau de la région les vaut tous).
 			var reg := str(o.get("region", ""))
-			return Regions.hearts_done(reg, Game.flags) >= Regions.heart_count(reg)
+			return Regions.hearts_done(reg, Game.flags) >= Demo.hearts_needed(reg)
 		"flag_count":
 			return _count_flags(c, o) >= int(c["count"])
 		"counter":

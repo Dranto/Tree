@@ -10,6 +10,7 @@ const SapVein = preload("res://scripts/sap_vein.gd")
 const WorldEnding = preload("res://scripts/world_ending.gd")
 const WorldMap = preload("res://scripts/world_map.gd")
 const Fanfare = preload("res://scripts/region_fanfare.gd")
+const WishlistCard = preload("res://scripts/wishlist_card.gd")
 
 ## Délai entre la mort d'un boss régional et la reverdie de sa région.
 const ENDING_DELAY := 2.0
@@ -25,6 +26,8 @@ var world_ending
 var world_map
 ## Reverdie « région purifiée » en cours ou passée (region_fanfare.gd) : le jeu continue dessous.
 var fanfare
+## Démo : bouton « Liste de souhaits » après la victoire et près du sceau (wishlist_card.gd), null sinon.
+var wishlist_card
 ## "" (rien d'ouvert) ou "carte".
 var current := ""
 var ending_enabled := true
@@ -68,6 +71,11 @@ func _ready() -> void:
 	fanfare = Fanfare.new()
 	fanfare.main = main
 	fanfare_layer.add_child(fanfare)
+	if WishlistCard.Wishlist.available():
+		wishlist_card = WishlistCard.new()
+		wishlist_card.main = main
+		fanfare_layer.add_child(wishlist_card)
+		fanfare.closed.connect(wishlist_card.victory)
 	Objectives.attach(main)
 	# Pas de fin de partie pendant les bancs d'essai et les combats de test.
 	ending_enabled = main.build_bot == null and not main.autotest_boss and not main.benchmark

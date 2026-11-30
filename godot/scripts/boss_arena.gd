@@ -82,6 +82,16 @@ var life_wave := -1.0
 var life_step := 0.0
 ## Combats perdus depuis le lancement (sert au robot du mode autotest).
 var defeats := 0
+
+## Combat rejoué (replay_stone.gd) : le boss est déjà vaincu, ce combat ne touche à rien de la partie
+## (ni drapeau, ni points, ni greffe, ni sève, ni succès, ni mort comptée). Pas de classement : la durée
+## n'est qu'affichée.
+var replaying := false
+var replay_time := 0.0
+## Où ramener le héros après un rejeu perdu (la pierre de rejeu).
+var replay_from := Vector2.ZERO
+## Durée du dernier rejeu de cette session (secondes), ou 0.
+var replay_last := 0.0
 ## Figée par les tests visuels.
 var frozen := false
 ## Forme du mur : un décalage et une taille par ronce, tirés une fois.
@@ -226,7 +236,7 @@ func _physics_process(delta: float) -> void:
 	var to: Vector2 = p.position - center
 	var d := to.length()
 	# Les drapeaux font foi (partie chargée, Cœur purifié à l'instant).
-	if Game.flags.get(flag, false):
+	if Game.flags.get(flag, false) and not replaying:
 		if state != "vaincue":
 			state = "vaincue"
 			gap_open = 1.0
@@ -246,6 +256,8 @@ func _physics_process(delta: float) -> void:
 				_fight_lost()
 				return
 			gap_open = maxf(0.0, gap_open - delta / 0.6)
+			if replaying:
+				replay_time += delta
 			_shrink_step(delta)
 			var limit: float = radius - p.radius - 10.0
 			if d > limit:
@@ -260,7 +272,10 @@ func _physics_process(delta: float) -> void:
 
 func update_bar() -> void:
 	var names: Array = exalted_phase_names if boss.exalted and not exalted_phase_names.is_empty() else phase_names
-	bar.show_bar(Loc.data(boss_name), boss.hp / boss.max_hp, Loc.data(str(names[mini(boss.phase, names.size()) - 1])), bar_color)
+	var sub := Loc.data(str(names[mini(boss.phase, names.size()) - 1]))
+	if replaying:
+		sub += "  ·  " + clock(replay_time)
+	bar.show_bar(Loc.data(boss_name), boss.hp / boss.max_hp, sub, bar_color)
 
 
 ## Combat calé sur le morceau du boss (boss_sync.gd), s'il en a un ; null sinon.
@@ -345,6 +360,9 @@ func _start_fight() -> void:
 ## Le joueur est mort : la Mère-Ronce a disparu avec les autres ennemis. Elle reviendra avec toute
 ## sa vie ; le Cœur reste purifié et l'arène ouverte.
 func _fight_lost() -> void:
+	if replaying:
+		replay_end(false)
+		return
 	defeats += 1
 	state = "ouverte"
 	boss = null
@@ -362,6 +380,9 @@ func _fight_lost() -> void:
 
 ## Appelé par la Mère-Ronce quand elle meurt : drapeau, points d'arbre, l'arène refleurit.
 func boss_defeated() -> void:
+	if replaying:
+		replay_end(true)
+		return
 	state = "vaincue"
 	if sync != null:
 		sync.stop()
@@ -394,6 +415,75 @@ func boss_defeated() -> void:
 	life_step = 0.0
 	bar.hide_bar()
 	main.request_autosave()
+
+
+## Données du rejeu (« boss › replay » de la région), vides si ce boss ne se rejoue pas.
+func replay_data() -> Dictionary:
+	return Regions.section(region, "boss").get("replay", {})
+
+
+## Le boss est vaincu et la pierre de rejeu peut le relancer : rien d'autre ne se joue en ce moment.
+func can_replay() -> bool:
+	return not frozen and not replay_data().is_empty() and state == "vaincue" and not Game.replay \
+		and bool(Game.flags.get(flag, false)) and not main.in_boss_fight() and main.siege_heart() == null \
+		and not (main.quest_ui != null and (main.quest_ui.fanfare.active or main.quest_ui.world_ending.active))
+
+
+## « 2:41 » pour 161 secondes.
+static func clock(seconds: float) -> String:
+	var n := int(maxf(seconds, 0.0))
+	return "%d:%02d" % [n / 60, n % 60]
+
+
+## Relance le combat contre le boss vaincu : le héros est posé dans l'arène, du côté du Cœur, et le
+## combat commence comme la première fois (même morceau, mêmes phases, cycle courant). « from » :
+## la pierre, où l'on revient si l'on tombe.
+func start_replay(from: Vector2) -> void:
+	if not can_replay():
+		return
+	replaying = true
+	Game.replay = true
+	replay_time = 0.0
+	replay_from = from
+	main.screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, main.screen_fx.FADE_DEATH)
+	var dir: Vector2 = (heart.center - center).normalized() if heart.center.distance_to(center) > 1.0 else Vector2.DOWN
+	main.player.position = center + dir * (max_radius - 150.0)
+	main.player.invuln = 1.5
+	main.player.reset_physics_interpolation()
+	main.camera.reset_smoothing()
+	state = "ouverte"
+	_start_fight()
+
+
+## Fin du rejeu : victoire (le héros reste dans l'arène refleurie) ou défaite (il revient à la pierre,
+## avec toute sa vie, sans rien perdre ; voir main.player_died). La durée est annoncée, rien n'est gardé.
+func replay_end(won: bool) -> void:
+	var took := replay_time
+	replaying = false
+	Game.replay = false
+	if sync != null:
+		sync.stop()
+		sync = null
+	if not won:
+		if eclat != null:
+			eclat.clear()
+		boss = null
+	radius = max_radius
+	shrinking = false
+	shrink_warn = 0.0
+	main.spawn_paused = false
+	bar.hide_bar()
+	state = "vaincue"
+	gap_open = 1.0
+	if won:
+		replay_last = took
+		revive_k = 0.0
+		for i in 3:
+			main.fx.ring(center, 40.0, max_radius * (0.5 + 0.3 * i), 0.9 + 0.4 * i, Color(0.6, 1.0, 0.55, 0.9), 6.0)
+		main.screen_fx.glow(Art.ec("seve"), 0.5, 1.6)
+		main.hud.banner(Loc.t("%s rejouée : vaincue en %s") % [Loc.data(boss_name), clock(took)])
+	else:
+		main.hud.banner(Loc.t("%s rejouée : tu as tenu %s") % [Loc.data(boss_name), clock(took)])
 
 
 ## Phase 3 : le nouveau bord est annoncé au sol, puis le mur avance jusqu'à lui.

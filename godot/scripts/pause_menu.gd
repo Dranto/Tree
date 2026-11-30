@@ -3,10 +3,14 @@ extends Control
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const OptionsPanel = preload("res://scripts/options_panel.gd")
+const Wishlist = preload("res://scripts/wishlist.gd")
+const Demo = preload("res://scripts/demo.gd")
 
 var main
 var menu_panel: PanelContainer
 var resume_button: Button
+## Démo seulement : ouvre la page du jeu complet (wishlist.gd).
+var wishlist_button: Button
 var options: PanelContainer
 ## Rappel discret sous les entrées : niveau et nœuds appris.
 var footer: Label
@@ -51,6 +55,10 @@ func _ready() -> void:
 	var opt := UiTheme.menu_item(Loc.key("Options"), 30, HORIZONTAL_ALIGNMENT_CENTER, 320)
 	opt.pressed.connect(_open_options)
 	col.add_child(opt)
+	if Wishlist.available():
+		wishlist_button = UiTheme.menu_item(Loc.key("Liste de souhaits"), 30, HORIZONTAL_ALIGNMENT_CENTER, 320)
+		wishlist_button.pressed.connect(func(): Wishlist.open(SteamBridge))
+		col.add_child(wishlist_button)
 	var title_btn := UiTheme.menu_item(Loc.key("Retour au titre"), 30, HORIZONTAL_ALIGNMENT_CENTER, 320)
 	title_btn.pressed.connect(Flow.go_title)
 	col.add_child(title_btn)
@@ -106,7 +114,8 @@ func open() -> void:
 	menu_panel.visible = true
 	options.visible = false
 	footer.text = tr("Niveau %d  ·  %d nœuds appris") % [Game.level, Game.allocated.size()]
-	resume_button.grab_focus()
+	# Démo finie : la liste de souhaits d'abord, c'est ce que la carte du monde invitait à faire.
+	(wishlist_button if wishlist_button != null and Demo.finished(Game.flags) else resume_button).grab_focus()
 	queue_redraw()
 
 

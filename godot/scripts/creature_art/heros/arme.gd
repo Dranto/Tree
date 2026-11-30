@@ -19,6 +19,7 @@ extends RefCounted
 
 const Ink = preload("res://scripts/creature_art/ink.gd")
 const K = preload("res://scripts/creature_art/heros/commun.gd")
+const O = preload("res://scripts/creature_art/heros/organique.gd")
 
 const WOOD := Color("8a6a4a")
 const WOOD_DARK := Color("5b4636")
@@ -139,7 +140,7 @@ static func _fronde(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, reac
 	K.leaf(ci, xf, fk + Vector2(0, 2), -0.4, 6.0 * sz, 3.2, K.leaves("aucun"), 0.0, 0.8)
 	var pouch := (l + r) * 0.5 + Vector2(-16.0 * maxf(w, 0.0) * sz + 3.0 * minf(w, 0.0), 1.0)
 	Ink.brush(ci, xf, PackedVector2Array([l, pouch, r]), 1.4, Color("6fae58"), 1.0, 1.0)
-	Ink.part(ci, xf, Ink.oval(pouch, 2.4, 3.0, 10), {"clair": WOOD_DARK, "ombre": Color("3f3026")}, 0.8)
+	O.part(ci, xf, Ink.oval(pouch, 2.4, 3.0, 10), {"clair": WOOD_DARK, "ombre": Color("3f3026")}, 0.8)
 	var f := fly(a)
 	var seed_at := pouch if f < 0.0 else (l + r) * 0.5 + Vector2(70.0 * f * reach, -3.0 - 6.0 * sin(PI * f))
 	if f < 0.0 or _vol(c):
@@ -162,17 +163,17 @@ static func _echardes(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, re
 			continue
 		if f >= 0.0:
 			var q := h + Vector2(8.0 + 64.0 * f * reach, (j - 1) * (4.0 + 14.0 * f) - 4.0)
-			Ink.part(ci, xf, Ink.thorn(q, (j - 1) * 0.15 * f, 11.0 * sz, 3.6), BONE, 1.0, 1.0, 1.0)
+			O.part(ci, xf, Ink.thorn(q, (j - 1) * 0.15 * f, 11.0 * sz, 3.6), BONE, 1.0, 1.0, 1.0)
 			_speed(ci, xf, q, Vector2(1, 0), 10.0, Color.WHITE, 1.0 - f)
 			tip = q
 		else:
 			var q := h + Vector2.from_angle(ang) * 2.0
-			Ink.part(ci, xf, Ink.thorn(q, ang, 12.0 * sz, 3.6), BONE, 1.0, 1.0, 1.0)
+			O.part(ci, xf, Ink.thorn(q, ang, 12.0 * sz, 3.6), BONE, 1.0, 1.0, 1.0)
 			Ink.brush(ci, xf, PackedVector2Array([q, q + Vector2.from_angle(ang) * 3.0]), 2.4, Art.FEUILLES_BUILD["ronce"]["accent"], 1.0, 1.0)
 			tip = q + Vector2.from_angle(ang) * 12.0 * sz
 	if f >= 0.0 and f < 0.6:
 		# Il en tient déjà une autre.
-		Ink.part(ci, xf, Ink.thorn(h, -0.6, 10.0 * sz, 3.2), BONE, 1.0, 1.0, 1.0)
+		O.part(ci, xf, Ink.thorn(h, -0.6, 10.0 * sz, 3.2), BONE, 1.0, 1.0, 1.0)
 	return {"shaft": PackedVector2Array([h, h + Vector2.from_angle(base_a) * 10.0]), "tip": tip, "dir": Vector2.from_angle(base_a), "base": h}
 
 
@@ -202,7 +203,7 @@ static func _fouet(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, reach
 	Ink.brush(ci, xf, pts, 3.0 * sz, Color("6b2a40"), 1.0, 0.0)
 	for i in [2, 4, 6, 8, 10]:
 		var d: Vector2 = (pts[i + 1] - pts[i - 1]).normalized()
-		Ink.part(ci, xf, Ink.thorn(pts[i], d.angle() - PI * 0.55 * (1.0 if i % 4 == 2 else -1.0), 4.0 * sz, 2.0), BONE, 0.7, 1.0, 0.0)
+		O.part(ci, xf, Ink.thorn(pts[i], d.angle() - PI * 0.55 * (1.0 if i % 4 == 2 else -1.0), 4.0 * sz, 2.0), BONE, 0.7, 1.0, 0.0)
 	_stick(ci, xf, PackedVector2Array([h + Vector2(-3, 3), h + Vector2(2, -2)]), 3.6 * sz, WOOD)
 	if a >= 0.47 and a < 0.62 and not Ink.mono:
 		# Claquement.
@@ -225,7 +226,7 @@ static func _arc(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, reach: 
 	Ink.brush(ci, xf, limb, 5.4 * sz, Ink.encre(), 0.3, 0.3)
 	Ink.brush(ci, xf, limb, 3.4 * sz, Color("6b2a40"), 0.3, 0.3)
 	for q: Vector2 in [limb[1], limb[3]]:
-		Ink.part(ci, xf, Ink.thorn(q, 0.0, 4.0, 2.0), BONE, 0.6, 1.0, 0.0)
+		O.part(ci, xf, Ink.thorn(q, 0.0, 4.0, 2.0), BONE, 0.6, 1.0, 0.0)
 	K.leaf(ci, xf, top, -2.0, 6.0, 3.4, K.leaves("ronce"), 0.0, 0.8)
 	var nock := h + Vector2(-2.0 - 14.0 * w * sz, 0)
 	Ink.brush(ci, xf, PackedVector2Array([top, nock, bot]), 1.0, Color("f2e8d0"), 1.0, 1.0)
@@ -243,7 +244,7 @@ static func _arc(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, reach: 
 		arrow.append(tail.lerp(head, k) + Vector2(0, sin(k * 8.0 + float(c["t"]) * 12.0) * (1.6 if f >= 0.0 else 0.4)))
 	Ink.brush(ci, xf, arrow, 3.2, Ink.encre(), 1.0, 1.0)
 	Ink.brush(ci, xf, arrow, 1.8, Color("6b2a40"), 1.0, 1.0)
-	Ink.part(ci, xf, Ink.thorn(head, 0.0, 6.0 * sz, 3.4), BONE, 0.8, 1.0, 0.6)
+	O.part(ci, xf, Ink.thorn(head, 0.0, 6.0 * sz, 3.4), BONE, 0.8, 1.0, 0.6)
 	if f >= 0.0:
 		_speed(ci, xf, tail, Vector2(1, 0), 12.0, Art.FEUILLES_BUILD["ronce"]["accent"], 1.0 - f)
 	return {"shaft": limb, "tip": head, "dir": Vector2(1, 0), "base": bot}
@@ -265,14 +266,14 @@ static func _encensoir(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, r
 	for i in 6:
 		chain.append(h.lerp(bob, i / 5.0))
 	for q in chain:
-		Ink.part(ci, xf, Ink.oval(q, 1.4, 1.1, 8), GOLD, 0.6, 1.0, 0.0)
+		O.part(ci, xf, Ink.oval(q, 1.4, 1.1, 8), GOLD, 0.6, 1.0, 0.0)
 	var cap := PackedVector2Array()
 	for i in 13:
 		var aa := PI + PI * i / 12.0
 		cap.append(bob + Vector2(cos(aa) * 8.0 * sz, sin(aa) * 6.0 * sz))
 	var stem := Ink.oval(bob + Vector2(0, 4.0 * sz), 4.0 * sz, 5.0 * sz, 14)
-	Ink.part(ci, xf, stem, {"clair": Color("efe2f5"), "ombre": Color("b8a4c8")}, 1.2, 1.0, 0.4)
-	Ink.part(ci, xf, cap, CAP, 1.4, 1.0, 0.6)
+	O.part(ci, xf, stem, {"clair": Color("efe2f5"), "ombre": Color("b8a4c8")}, 1.2, 1.0, 0.4)
+	O.part(ci, xf, cap, CAP, 1.4, 1.0, 0.6)
 	for q: Vector2 in [Vector2(-3, -4), Vector2(2, -5), Vector2(5, -2)]:
 		Ink.flat(ci, xf, Ink.oval(bob + q * sz, 1.3, 1.1, 8), Color("efe2f5"))
 	if not Ink.mono:
@@ -284,7 +285,7 @@ static func _encensoir(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, r
 	var tip := bob
 	if f >= 0.0 and _vol(c):
 		var q := bob + Vector2(60.0 * f * reach, -30.0 * sin(PI * f) + 20.0 * f)
-		Ink.part(ci, xf, Ink.lumpy(q, 4.4 * sz, 4.0 * sz, 14, 0.15, 6.0, f * 5.0), {"clair": Art.ec("poison"), "ombre": Art.ec("poison", "sombre"), "reflet": Art.ec("poison", "clair")}, 1.0, 1.0, 0.6)
+		O.part(ci, xf, Ink.lumpy(q, 4.4 * sz, 4.0 * sz, 14, 0.15, 6.0, f * 5.0), {"clair": Art.ec("poison"), "ombre": Art.ec("poison", "sombre"), "reflet": Art.ec("poison", "clair")}, 1.0, 1.0, 0.6)
 		if not Ink.mono:
 			Ink.halo(ci, xf * q, 8.0 * float(c["u"]), Art.ec("poison"), 1.0)
 		tip = q
@@ -310,11 +311,11 @@ static func _sarbacane(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, r
 	var f := fly(a)
 	var tip := b
 	if f < 0.0:
-		Ink.part(ci, xf, Ink.thorn(b - d * 2.0, aim, 5.0 * sz, 2.4), CAP, 0.7, 1.0, 0.0)
+		O.part(ci, xf, Ink.thorn(b - d * 2.0, aim, 5.0 * sz, 2.4), CAP, 0.7, 1.0, 0.0)
 	else:
 		var q := b + Vector2(80.0 * f * reach, 0)
 		if _vol(c):
-			Ink.part(ci, xf, Ink.thorn(q, 0.0, 7.0 * sz, 2.6), CAP, 0.8, 1.0, 0.4)
+			O.part(ci, xf, Ink.thorn(q, 0.0, 7.0 * sz, 2.6), CAP, 0.8, 1.0, 0.4)
 			_speed(ci, xf, q, Vector2(1, 0), 14.0, Art.ec("poison", "clair"), 1.0 - f)
 		else:
 			q = b
@@ -354,7 +355,7 @@ static func _sickle(ci: CanvasItem, xf: Transform2D, h: Vector2, ang: float, sz:
 	for i in range(12, -1, -1):
 		var aa := ang - 0.2 + PI * 0.9 * i / 12.0
 		pts.append(h + Vector2.from_angle(ang) * r * 0.45 + Vector2.from_angle(aa) * r * 0.62)
-	Ink.part(ci, xf, pts, {"clair": Color(FEATHER["clair"], k), "ombre": FEATHER["ombre"], "reflet": Color.WHITE}, 1.2, 1.0, 1.0)
+	O.part(ci, xf, pts, {"clair": Color(FEATHER["clair"], k), "ombre": FEATHER["ombre"], "reflet": Color.WHITE}, 1.2, 1.0, 1.0)
 	for i in [3, 6, 9]:
 		var aa: float = ang - 0.2 + PI * 0.9 * i / 12.0
 		Ink.brush(ci, xf, PackedVector2Array([h + Vector2.from_angle(ang) * r * 0.35 + Vector2.from_angle(aa) * r * 0.7, h + Vector2.from_angle(ang) * r * 0.2 + Vector2.from_angle(aa) * r * 0.95]), 0.8, FEATHER["ombre"])
@@ -376,7 +377,7 @@ static func _eventail(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, re
 		var aa := axis + (i - (n - 1) * 0.5) * 0.28 * open + 0.03 * sin(t * 3.0 + i)
 		K.leaf(ci, xf, h, aa, l, 6.0 * sz, {"clair": FEATHER["clair"] if i % 2 == 0 else Color("c8daea"), "ombre": FEATHER["ombre"], "reflet": Color.WHITE}, 0.0, 1.0)
 		Ink.flat(ci, xf, Ink.oval(h + Vector2.from_angle(aa) * l * 0.82, 1.4, 1.4, 8), Art.FEUILLES_BUILD["vent"]["accent"])
-	Ink.part(ci, xf, Ink.oval(h, 2.8, 2.6, 10), GOLD, 1.0)
+	O.part(ci, xf, Ink.oval(h, 2.8, 2.6, 10), GOLD, 1.0)
 	var tip := h + Vector2.from_angle(axis) * l
 	if a >= 0.45 and a < 1.0 and not Ink.mono and _vol(c):
 		var k := clampf((a - 0.45) / 0.55, 0.0, 1.0)
@@ -432,8 +433,8 @@ static func _prisme(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, reac
 	var q := h + Vector2(4.0, -14.0 * sz)
 	var tri := PackedVector2Array([q + Vector2(0, -9.0) * sz, q + Vector2(7.0, 5.0) * sz, q + Vector2(-7.0, 5.0) * sz])
 	var frame := PackedVector2Array([q + Vector2(0, -12.0) * sz, q + Vector2(10.0, 7.0) * sz, q + Vector2(-10.0, 7.0) * sz])
-	Ink.part(ci, xf, frame, GOLD, 1.4, 1.0, 0.6)
-	Ink.part(ci, xf, tri, {"clair": Color("fffde6"), "ombre": Color("cfe4f0"), "reflet": Color.WHITE}, 0.8, 1.0, 1.0)
+	O.part(ci, xf, frame, GOLD, 1.4, 1.0, 0.6)
+	O.part(ci, xf, tri, {"clair": Color("fffde6"), "ombre": Color("cfe4f0"), "reflet": Color.WHITE}, 0.8, 1.0, 1.0)
 	_stick(ci, xf, PackedVector2Array([h + Vector2(0, 12), h, q + Vector2(0, 6) * sz]), 2.8, GOLD["ombre"])
 	if not Ink.mono:
 		Ink.halo(ci, xf * q, (8.0 + 12.0 * w) * u * sz, Art.ec("lumiere"), 0.8 + 1.6 * w)
@@ -476,7 +477,7 @@ static func _massue(ci: CanvasItem, xf: Transform2D, h: Vector2, sz: float, reac
 	_stick(ci, xf, PackedVector2Array([h - d * 4.0, h.lerp(b, 0.5), b]), 4.4 * sz, WOOD)
 	var r := 9.0 * sz
 	var head := b + d * r * 0.6
-	Ink.part(ci, xf, Ink.lumpy(head, r, r * 0.85, 20, 0.14, 5.0, 0.3), {"clair": Color("a27c56"), "ombre": Color("5e4430"), "reflet": Color("d8b88a")}, 2.0, 1.0, 0.5)
+	O.part(ci, xf, Ink.lumpy(head, r, r * 0.85, 20, 0.14, 5.0, 0.3), {"clair": Color("a27c56"), "ombre": Color("5e4430"), "reflet": Color("d8b88a")}, 2.0, 1.0, 0.5)
 	for q: Vector2 in [Vector2(-0.3, -0.4), Vector2(0.35, 0.1), Vector2(-0.2, 0.45)]:
 		Ink.flat(ci, xf, Ink.oval(head + q * r, 1.8, 1.4, 8), Color("5e4430"))
 	for j in 3:
@@ -562,7 +563,7 @@ static func _ornements(ci: CanvasItem, xf: Transform2D, g: Dictionary, mods: Arr
 			Ink.brush(ci, xf, PackedVector2Array([q + d * 2.0, q - d * 2.0]), 1.4, Color("e6d1a8"), 1.0, 1.0)
 	if mods.has("rosee"):
 		for k: float in [0.3, 0.55, 0.8]:
-			Ink.part(ci, xf, Ink.oval(a.lerp(b, k) + (b - a).normalized().orthogonal() * 2.6, 1.6, 2.0, 10), {"clair": Color("e8fbff"), "ombre": Color("8fd4e6"), "reflet": Color.WHITE}, 0.7, 1.0, 1.0)
+			O.part(ci, xf, Ink.oval(a.lerp(b, k) + (b - a).normalized().orthogonal() * 2.6, 1.6, 2.0, 10), {"clair": Color("e8fbff"), "ombre": Color("8fd4e6"), "reflet": Color.WHITE}, 0.7, 1.0, 1.0)
 	if mods.has("elan"):
 		var q := a.lerp(b, 0.25)
 		for s: float in [-1.0, 1.0]:
@@ -584,7 +585,7 @@ static func _ornements(ci: CanvasItem, xf: Transform2D, g: Dictionary, mods: Arr
 		Ink.brush(ci, xf, rb, 3.0, Color(acc, 0.85), 1.0, 0.0)
 	if mods.has("fourche"):
 		for s: float in [-1.0, 1.0]:
-			Ink.part(ci, xf, Ink.thorn(tip - dir * 3.0 + nn * s * 3.0, (dir + nn * s * 0.6).angle(), 7.0, 2.4), {"clair": Art.bc("os"), "ombre": Art.bc("os").darkened(0.3)}, 0.8, 1.0, 0.0)
+			O.part(ci, xf, Ink.thorn(tip - dir * 3.0 + nn * s * 3.0, (dir + nn * s * 0.6).angle(), 7.0, 2.4), {"clair": Art.bc("os"), "ombre": Art.bc("os").darkened(0.3)}, 0.8, 1.0, 0.0)
 	if Ink.mono:
 		return
 	var n_orb := (3 if mods.has("volee") else 0) + (2 if mods.has("repetition") else 0)
@@ -661,4 +662,4 @@ static func _spiral(ci: CanvasItem, xf: Transform2D, a: Vector2, b: Vector2, tur
 	Ink.brush(ci, xf, pts, w, col, 1.0, 1.0)
 	if thorns:
 		for i in range(2, n, 4):
-			Ink.part(ci, xf, Ink.thorn(pts[i], nn.angle() * (1.0 if i % 8 < 4 else -1.0), 3.0, 1.6), {"clair": Art.bc("os"), "ombre": Art.bc("os").darkened(0.3)}, 0.6, 1.0, 0.0)
+			O.part(ci, xf, Ink.thorn(pts[i], nn.angle() * (1.0 if i % 8 < 4 else -1.0), 3.0, 1.6), {"clair": Art.bc("os"), "ombre": Art.bc("os").darkened(0.3)}, 0.6, 1.0, 0.0)
