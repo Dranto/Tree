@@ -20,7 +20,7 @@ const DUREE := {
 	"nova": 0.6, "fouet": 0.34, "racines": 0.6, "volee": 0.24, "saignee": 0.7,
 	"cloud": 5.0, "bloom": 1.1, "chute": 1.1,
 	"vesse": 9.0, "essaim": 0.36, "eclosion": 0.75,
-	"relache": 0.24, "pret": 0.5,
+	"relache": 0.24, "pret": 0.5, "esquive_mesure": 0.5,
 }
 ## Esquive : la traînée et les images rémanentes vivent la durée de l'élan plus ESQUIVE_TRAINE,
 ## les feuilles soulevées ESQUIVE_FEUILLES.
@@ -258,6 +258,8 @@ static func draw_effect(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 				_relache(ci, e, k)
 		"pret":
 			_pret(ci, e, k, on_ground)
+		"esquive_mesure":
+			_esquive_mesure(ci, e, k, on_ground)
 
 
 # --- Graines ---
@@ -1087,6 +1089,50 @@ static func _relache(ci: CanvasItem, e: Dictionary, k: float) -> void:
 
 ## Compétence de nouveau prête : un anneau dans la couleur de l'élément se resserre sur le héros,
 ## puis la lanterne lance un éclat en étoile. Pas d'éclair d'écran : le héros seul s'allume.
+## Esquive en mesure (jalon Vitrine E, player.gd › _dash_on_beat) : l'esquive tombée sur un temps du
+## morceau fait jaillir un éclat d'encre au point de départ. Au sol, une tache d'encre aux bords déchirés
+## qui sèche ; au-dessus, des gouttes projetées en éventail de part et d'autre de l'élan et un anneau de la
+## couleur du boss (liseré de l'arène) qui s'ouvre, comme le cercle de l'arène sur le temps.
+static func _esquive_mesure(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> void:
+	var p: Vector2 = e["pos"]
+	var d: Vector2 = e.get("dir", Vector2.RIGHT)
+	var col: Color = e.get("col", Art.ec("epine"))
+	var ink := Art.c("contour")
+	var a := 1.0 - k
+	var grow := Anim.ease_out(minf(k * 4.0, 1.0))
+	if on_ground:
+		# Tache : un disque aux bords ondulés (16 points de rayons fixes), étiré le long de l'élan, avec
+		# deux gouttes satellites ; elle s'étale vite puis pâlit.
+		var pts := PackedVector2Array()
+		var side := d.orthogonal()
+		for i in 16:
+			var la := i * TAU / 16.0
+			var r := (13.0 + 2.5 * sin(i * 2.7 + 1.0) + 1.5 * sin(i * 5.1)) * grow
+			var v := Vector2.from_angle(la) * maxf(r, 1.0)
+			pts.append(p + d * v.x * 1.25 + side * v.y * 0.9)
+		ci.draw_colored_polygon(pts, Color(ink, 0.5 * a))
+		for sgn: float in [-1.0, 1.0]:
+			ci.draw_circle(p + side * sgn * 21.0 * grow - d * 4.0, 3.0 * grow + 0.5, Color(ink, 0.5 * a))
+		ci.draw_circle(p, 9.0 * grow + 1.0, Color(col, 0.25 * a))
+		return
+	# Gouttes : deux éventails perpendiculaires à l'élan, qui volent puis retombent en s'amenuisant.
+	var n := amount(10)
+	var side := d.orthogonal()
+	for i in n:
+		var sgn := 1.0 if i % 2 == 0 else -1.0
+		var spread := (float(i / 2) / maxf(float(n / 2), 1.0) - 0.4) * 1.1
+		var dir := (side * sgn).rotated(spread * sgn) - d * 0.35
+		var dist := (22.0 + 6.0 * float(i % 3)) + 34.0 * Anim.ease_out(k)
+		var q := p + dir.normalized() * dist
+		var rad := lerpf(3.4 - 0.6 * float(i % 3), 0.8, k)
+		ci.draw_circle(q, rad, Color(ink, 0.9 * a))
+		ci.draw_line(q, q - dir.normalized() * rad * 2.2, Color(ink, 0.6 * a), rad * 0.9, true)
+	# Anneau de la couleur du boss, cerné d'encre, qui s'ouvre sur le temps.
+	var rr := 14.0 + 34.0 * Anim.ease_out(k)
+	ci.draw_arc(p, rr + 1.5, 0.0, TAU, 40, Color(ink, 0.55 * a), 3.0 * a + 0.5, true)
+	ci.draw_arc(p, rr, 0.0, TAU, 40, Color(col.lerp(Color.WHITE, 0.25), 0.9 * a), 2.2 * a + 0.5, true)
+
+
 static func _pret(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> void:
 	var p: Vector2 = e["pos"]
 	var col: Color = e.get("col", Art.ec("seve"))

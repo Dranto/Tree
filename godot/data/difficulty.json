@@ -52,6 +52,12 @@
     "_doc": "Multiplicateur de la vie des six boss régionaux (jalon 10 C), par région. La finale a le sien (boss_finale.gd). Se cumule avec le mode Facile / Normal / Difficile.",
     "hp": {"ronce": 2.4, "spore": 2.2, "vent": 1.3, "seve": 2.4, "aube": 1.9, "racine": 1.8}
   },
+  "esquive_mesure": {
+    "_doc": "Esquive en mesure (jalon Vitrine E, scripts/player.gd › _dash_on_beat) : pendant un combat de boss, une esquive lancée sur un temps du morceau (à « window » secondes près, avant ou après le temps, scripts/beat_pulse.gd › on_beat) fait jaillir un éclat d'encre, sonne une note dans la gamme du morceau (son « esquive_mesure », accordé par harmony.gd) et garde le héros intouchable « invuln_bonus » secondes de plus que l'esquive normale. Aucun bonus de dégâts. enabled false : coupée. Valeurs prudentes, à régler à l'équilibrage final.",
+    "enabled": true,
+    "window": 0.1,
+    "invuln_bonus": 0.12
+  },
   "punish": {
     "_doc": "Punir les coups reçus (jalon 10 C, scripts/player.gd › take_hit). Dégâts reçus : × (1 + damage_per_level × (niveau − 1) + damage_per_heart × Cœurs purifiés). Seuls comptent (perte de sève, soin bloqué, étourdissement) les coups d'au moins min_frac de la vie max : les petites brûlures du poison n'y comptent pas. Un coup d'au moins stagger_min de la vie max étourdit : vitesse × stagger_speed pendant stagger secondes, avec un recul de recoil pixels. Chaque coup fait perdre sap_loss de l'expérience du niveau en cours (jamais un niveau). Le soin (régénération, vol de vie, compétences) est bloqué heal_block secondes ; le sanctuaire et le niveau gagné soignent toujours. « boss » : les coups des boss comptent ce multiple pour l'étourdissement et la perte de sève.",
     "damage_per_level": 0.004,

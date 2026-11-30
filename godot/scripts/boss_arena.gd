@@ -549,7 +549,7 @@ func beat_step() -> void:
 	if frozen:
 		return
 	if state == "combat" and is_instance_valid(boss) and not boss.dead:
-		BeatPulse.update(boss, region)
+		BeatPulse.update(boss, region, bar_color)
 	elif BeatPulse.active() and BeatPulse.region == region:
 		BeatPulse.stop()
 
