@@ -12,44 +12,56 @@ Visuels : `tools/steam-art.sh` (capsules, logo, icône, succès, captures) et
 
 ### Description courte (≤ 300 caractères)
 
-> {game} est un action-RPG où chaque nœud de ton Arbre de vie ravive le monde. Fends les hordes de Flétris, purifie les Cœurs de flétrissure et fais refleurir six régions mortes, au fil d'un arbre de plus de 900 nœuds et de greffes qui changent ta façon de te battre.
+> Sept gardiens colossaux dont les gestes suivent la musique, dans un herbier vivant tracé par le code. Chaque victoire fait refleurir une région morte ; ton Arbre de vie de plus de 900 nœuds et tes greffes dessinent ta façon de te battre. {game}, action-RPG.
 
 ### Description longue
 
-**Le monde s'est flétri. Ton arbre, lui, pousse encore.**
+**Le monde s'est flétri. Les gardiens dansent encore.**
 
 Dans {game}, tu incarnes la dernière pousse d'un Arbre de vie. Autour de la graine, la terre est
-grise, les sanctuaires sont éteints et les Flétris rôdent. Chaque fois que tu montes de niveau, tu
-fais pousser une branche de ton arbre… et la région qu'elle regarde reprend des couleurs.
+grise, les sanctuaires sont éteints et les Flétris rôdent. Au bout de chaque région t'attend un
+gardien immense, et son combat se joue en musique : ses gestes en trois temps tombent sur les
+temps du morceau, les percussions annoncent les coups, et chaque phase fait monter la densité.
+Lis le rythme, esquive, tiens jusqu'au drop.
+
+*L'atmosphère de Death's Door, des boss au rythme de la musique, l'arbre d'un action-RPG.*
+
+**Sept boss, sept morceaux**
+La Mère-Ronce, l'Amanite-Mère, le Harfang de cendre, le Saule exsangue, la Phalène de verre,
+l'Ancien pétrifié, et sous la graine, la Flétrissure. Chacun a sa musique, son arène, ses phases et
+son orchestre d'instruments. Le combat se règle sur la partition : tu entends ce qui arrive avant
+de le voir. Et quand un gardien tombe, sa région reprend des couleurs.
 
 **Un arbre de plus de 900 nœuds**
-Six branches (Ronce, Spore, Vent, Sève, Aube, Racine), chacune avec ses compétences, ses formes
-d'attaque et ses nœuds clés qui changent les règles. Les frontières entre deux branches mêlent leurs
-pouvoirs. Toutes les modifications d'attaque se cumulent : un fouet qui lance des épines qui
-empoisonnent, des perles de sève qui rebondissent en éclats d'aube…
+Pour affronter les gardiens, fais pousser ton arbre à chaque niveau. Six branches (Ronce, Spore,
+Vent, Sève, Aube, Racine), chacune avec ses compétences, ses formes d'attaque et ses nœuds clés qui
+changent les règles ; les frontières entre deux branches mêlent leurs pouvoirs. Toutes les
+modifications d'attaque se cumulent : un fouet qui lance des épines qui empoisonnent, des perles de
+sève qui rebondissent en éclats d'aube…
 
 **Un monde qui reverdit sous tes pas**
 Ranime les sanctuaires, tiens la zone d'un Cœur de flétrissure sous les vagues, et regarde la vie
-déferler sur la carte. Chaque région a ses Flétris, ses trois Cœurs, son climat et son boss : la
-Mère-Ronce, l'Amanite-Mère, le Harfang de cendre, le Saule exsangue, la Phalène de verre et
-l'Ancien pétrifié. Sous la graine, la Flétrissure attend.
+déferler sur la carte. Chaque région a ses Flétris, ses trois Cœurs, son climat et son boss.
 
 **Des greffes, pas de l'équipement**
 Le butin prend la forme de greffes à poser dans la couronne de ton arbre. Plusieurs builds
 enregistrés, une bascule gratuite au sanctuaire : essaie, oublie, recommence.
 
-**Sans interruption**
+**Sans interruption, et fait main… par le code**
 Pas de cinématique, pas de pause imposée, pas de texte à lire : l'histoire se lit dans le monde,
-dans la sève qui revient et les fleurs qui repoussent. Une aventure avec une vraie fin, et la partie
-qui continue ensuite, librement.
+dans la sève qui revient et les fleurs qui repoussent. Aucune image générée : chaque trait est
+tracé par le code, en vectoriel. La musique des boss est composée par le développeur. Une aventure
+avec une vraie fin, et la partie qui continue ensuite, librement.
 
 ### Fonctionnalités
 
+- Sept boss en plusieurs phases, dont les gestes suivent la musique.
+- La musique des boss est composée par le développeur.
 - Un Arbre de vie de plus de 900 nœuds, six branches et leurs frontières hybrides.
 - Attaque automatique et compétences à la souris, au clavier ou à la manette.
-- Six régions à faire refleurir, 18 Cœurs de flétrissure, 7 boss en plusieurs phases.
+- Six régions à faire refleurir, 18 Cœurs de flétrissure.
 - Des greffes à poser dans la couronne, plusieurs builds et un oubli des nœuds.
-- Tout dessiné par le code : une planche d'herbier vivante, en vectoriel.
+- Aucune image générée : tout est tracé par le code, en vectoriel, comme une planche d'herbier vivante.
 - Jouable entièrement à la manette, pensé pour le Steam Deck (texte agrandi, clavier de Steam).
 - Sauvegarde dans le Steam Cloud, succès Steam (un par boss).
 - Français et anglais.
@@ -57,7 +69,7 @@ qui continue ensuite, librement.
 ### Démo
 
 > La démo de {game} contient toute la région de Ronce : sa branche de l'arbre, ses trois Cœurs de
-> flétrissure et la Mère-Ronce. Ta partie continue dans le jeu complet.
+> flétrissure et le combat de la Mère-Ronce, sur sa musique. Ta partie continue dans le jeu complet.
 
 ---
 
@@ -65,42 +77,55 @@ qui continue ensuite, librement.
 
 ### Short description (≤ 300 characters)
 
-> {game} is an action-RPG where every node of your Tree of Life brings the world back. Cut through hordes of the Withered, cleanse the Blight Hearts and make six dead lands bloom again, across a tree of over 900 nodes and grafts that change the way you fight.
+> Seven colossal guardians whose moves follow the music, in a living herbarium drawn by code. Every victory brings a dead land back to bloom; a Tree of Life of over 900 nodes and your grafts shape the way you fight. {game}, an action-RPG.
 
 ### Long description
 
-**The world has withered. Your tree is still growing.**
+**The world has withered. The guardians still dance.**
 
 In {game}, you are the last sprout of a Tree of Life. Around the seed the ground is grey, the
-shrines are cold and the Withered roam. Each time you level up, a branch of your tree grows… and the
-land it faces regains its colours.
+shrines are cold and the Witherlings roam. At the end of each land waits a towering guardian, and
+its fight is played to music: its three-beat moves land on the beats of the track, the percussion
+announces the blows, and every phase makes the music denser. Read the rhythm, dodge, hold on until
+the drop.
+
+*The atmosphere of Death's Door, bosses to the rhythm of the music, the tree of an action-RPG.*
+
+**Seven bosses, seven tracks**
+The Bramble Mother, the Amanita Mother, the Ash Owl, the Bloodless Willow, the Glass Moth, the
+Petrified Elder, and beneath the seed, the Blight. Each has its own music, its own arena, its
+phases and its own orchestra of instruments. The fight follows the score: you hear what is coming
+before you see it. And when a guardian falls, its land regains its colours.
 
 **A tree of over 900 nodes**
-Six branches (Bramble, Spore, Wind, Sap, Dawn, Root), each with its own skills, attack forms and
-keystones that bend the rules. Where two branches meet, their powers mingle. Every attack modifier
-stacks: a whip that throws poisoned thorns, sap pearls that bounce into shards of dawn…
+To face the guardians, grow your tree at every level. Six branches (Bramble, Spore, Wind, Sap, Dawn,
+Root), each with its own skills, attack forms and keystones that bend the rules; where two branches
+meet, their powers mingle. Every attack modifier stacks: a whip that throws poisoned thorns, sap
+pearls that bounce into shards of dawn…
 
 **A world that greens beneath your feet**
-Rekindle the shrines, hold the ground around a Blight Heart against wave after wave, and watch life
-sweep across the map. Each land has its own Withered, three Hearts, weather and boss. Beneath the
-seed, the Blight is waiting.
+Rekindle the sanctuaries, hold the ground around a Blight Heart against wave after wave, and watch
+life sweep across the map. Each land has its own Witherlings, three Hearts, weather and boss.
 
 **Grafts, not gear**
-Loot comes as grafts to set in your tree's crown. Save several builds, switch for free at a shrine:
-try, forget, grow again.
+Loot comes as grafts to set in your tree's crown. Save several builds, switch for free at a
+sanctuary: try, forget, grow again.
 
-**Never interrupted**
+**Never interrupted, and handmade… by code**
 No cutscenes, no forced pauses, nothing to read: the story is told by the world itself, by the sap
-flowing back and the flowers returning. An adventure with a real ending, and a game that carries on
-freely afterwards.
+flowing back and the flowers returning. No generated images: every stroke is traced by code, in
+vector. The boss music is composed by the developer. An adventure with a real ending, and a game
+that carries on freely afterwards.
 
 ### Features
 
+- Seven multi-phase bosses whose moves follow the music.
+- The boss music is composed by the developer.
 - A Tree of Life of over 900 nodes, six branches and hybrid borders between them.
 - Auto-attack, with skills on mouse, keyboard or controller.
-- Six lands to bring back, 18 Blight Hearts, 7 multi-phase bosses.
+- Six lands to bring back, 18 Blight Hearts.
 - Grafts set in your crown, multiple builds and node respec.
-- Everything drawn in code: a living, vector herbarium plate.
+- No generated images: everything is traced by code, in vector, like a living herbarium plate.
 - Full controller support, built with Steam Deck in mind (larger text, Steam keyboard).
 - Steam Cloud saves, Steam achievements (one per boss).
 - English and French.
@@ -108,22 +133,32 @@ freely afterwards.
 ### Demo
 
 > The {game} demo holds the whole Bramble land: its branch of the tree, its three Blight Hearts and
-> the Mother Bramble. Your save carries over to the full game.
+> the Bramble Mother fight, played to its music. Your save carries over to the full game.
 
-Les noms anglais (Bramble, Withered, Blight Heart, Mother Bramble…) sont **provisoires** : ils
-suivront la liste de noms validée de la tâche B (`godot/locale/glossaire.md`).
+Les noms anglais suivent `godot/locale/glossaire.md` (validé le 25/11).
+
+**Pourquoi cette formulation** (lot V3 du jalon Vitrine) : Steam lit les vidéos en muet et la capsule
+vend surtout l'arbre ; on mène donc par les boss et la musique, l'arbre vient en second. La phrase
+de comparaison se place dans la description longue, pas dans la courte. Les deux mentions
+(« aucune image générée… », « la musique des boss est composée par le développeur ») sont vraies
+et précises ; ne jamais écrire « sans IA » ni « 100 % fait main » (le code est écrit avec un
+assistant). Le mot « rythme » est utilisé au sens musical ; le tag Rhythm n'est pas posé (voir plus bas).
 
 ---
 
 ## Tags proposés (Steam en garde 20)
 
-Action RPG, Action, Hack and Slash, Top-Down, 2D, Stylized, Fantasy, Nature, Atmospheric,
-Character Customization, Singleplayer, Exploration, Colorful, Beautiful, Relaxing *(non : le combat
-ne l'est pas)*, Bullet Hell *(à discuter : les boss en ont l'esprit, pas le jeu entier)*, Great
-Soundtrack *(non, trop tôt)*.
+Ordre = importance pour la page (les 3 premiers pèsent le plus) : **Action RPG, Action-Adventure,
+Music, Atmospheric, Hack and Slash, Top-Down, 2D, Stylized, Fantasy, Nature, Character
+Customization, Exploration, Colorful, Singleplayer, Indie.** (15 retenus.)
 
-Retenus (14) : **Action RPG, Action, Hack and Slash, Top-Down, 2D, Stylized, Fantasy, Nature,
-Atmospheric, Character Customization, Singleplayer, Exploration, Colorful, Indie.**
+Ajoutés par le lot V3 : *Action-Adventure* (l'exploration et les gardiens) et *Music* (les combats
+calés sur la musique). Beautiful et Great Soundtrack : à ajouter plus tard, quand les joueurs les
+méritent.
+
+**Rhythm** : à ne poser qu'une fois « Rythme à l'image » (V1) et « Esquive en mesure » (E) livrés ;
+sans eux, le tag promettrait un jeu de rythme que l'on ne joue pas. *Bullet Hell* : non, seuls les
+boss en ont l'esprit. *Relaxing* : non, le combat ne l'est pas.
 
 Genre Steam : Action, RPG, Indie. Fonctionnalités Steam à cocher : Solo, Succès Steam, Steam Cloud,
 Contrôleur entièrement pris en charge, Sous-titres *(sans objet : pas de voix)*, Steam Deck
