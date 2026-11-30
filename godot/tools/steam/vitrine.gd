@@ -19,12 +19,17 @@ const SHOTS := ["ronce_combat", "ronce_boss", "ronce_coeur", "vague", "arbre", "
 ## Captures de la page de la démo (Ronce seule, « -- --demo ») : rien hors de la région de Ronce.
 const DEMO_SHOTS := ["ronce_combat", "ronce_eveil", "ronce_coeur", "ronce_boss", "ronce_chute", "arbre", "couronne"]
 const Demo = preload("res://scripts/demo.gd")
-## Illustration des capsules (sans interface), à prendre en 3840x2160 : « --shots=illustration ».
-const ART := ["illustration", "succes", "succes_cycle"]
+## Illustrations des capsules (sans interface), à prendre en 3840x2160 : « --shots=illustration,illustration_v »
+## (la seconde, le héros sous le gardien, pour les capsules en hauteur).
+const ART := ["illustration", "illustration_v", "succes", "succes_cycle"]
 ## Succès Steam (un par boss, steam/succes.md) : région du boss, « finale » pour la Flétrissure.
 const ACHIEVEMENTS := {"BOSS_RONCE": "ronce", "BOSS_SPORE": "spore", "BOSS_VENT": "vent", "BOSS_SEVE": "seve",
 	"BOSS_AUBE": "aube", "BOSS_RACINE": "racine", "BOSS_FINALE": "finale"}
 const LEVEL := 22
+## Caméra rapprochée des captures et des plans (jalon Vitrine V2) : le cran « Rapproché » de l'option
+## « Zoom de la caméra » (Settings.CAMERA_ZOOM_SCALE), que le joueur peut choisir en jeu.
+const SHOT_ZOOM := 1.15
+const INK := Color("2a1d14")
 
 ## Plans de la bande-annonce (secondes), filmés un par un par le Movie Maker de Godot
 ## (tools/steam-trailer.sh). Chaque plan annonce « VITRINE debut N » à l'image N où il commence
@@ -64,6 +69,7 @@ func _ready() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	Settings.set_move_mode(Settings.MOVE_MODE_DEFAULT)
+	Settings.camera_zoom = "normal"
 	Settings.aim_mode = "auto"
 	Settings.bindings = Settings.BINDING_DEFAULTS.duplicate()
 	Settings.apply_bindings()
@@ -109,10 +115,12 @@ func _boot(build := "fouet") -> void:
 	await _frames(2)
 
 
-func _place(pos: Vector2, zoom := 1.0) -> void:
+func _place(pos: Vector2, zoom := SHOT_ZOOM) -> void:
 	var p = main.player
 	p.position = pos
 	p.reset_physics_interpolation()
+	# Zoom de base des Moments aussi : sinon un effet de caméra le ramène au zoom du jeu.
+	main.moments.zoom_base = zoom
 	main.camera.zoom = Vector2.ONE * zoom
 	main.camera.reset_smoothing()
 
@@ -166,28 +174,117 @@ func _shot_ronce_combat() -> void:
 	await _save("ronce_combat")
 
 
-## Illustration des capsules : au bord du Cœur purifié de Ronce, le héros tient tête à une horde
-## qui monte de la terre flétrie ; volée d'épines et fouet en vol. Sans interface.
-func _shot_illustration() -> void:
-	var heart = main.heart
-	Game.flags[heart.flag] = true
-	heart._set_purified(false)
-	main.ground.paint(heart.center, heart.life_radius, 1.0)
-	main.flora.spawn_patch(heart.center, heart.life_radius * 0.8, 90, Color("e0675e"))
-	var away: Vector2 = (heart.center - main.arena.center).normalized()
-	var spot: Vector2 = heart.center + away.rotated(1.2) * heart.life_radius * 0.75
-	_place(spot, 0.9)
+## Illustration des capsules (jalon Vitrine V2) : l'Esprit masqué au premier plan, en bas à gauche,
+## face à la Mère-Ronce immense qui se dresse dans son arène. La terre est coupée en deux : grise et
+## flétrie du côté du gardien, refleurie du côté du héros. Caméra rapprochée, sans interface.
+## Réglages : zoom, héros (par rapport au pied du gardien), cadrage (frame_bias), échelle du héros
+## au premier plan, instant de la pose du gardien, tache de vie, place de la lisière entre héros et
+## gardien (0 à 1), image où part le fouet. « illustration_v » : en hauteur, le héros sous le gardien.
+const ILLUS := {
+	"illustration": {"zoom": 1.4, "hero_scale": 2.4, "hero": Vector2(-170, 230), "bias": Vector2(-50, -180), "pose": 2.3, "life": Vector2(-330, 300), "life_r": 560.0, "split": 0.5, "whip": 140},
+	"illustration_v": {"zoom": 1.3, "hero_scale": 2.4, "hero": Vector2(-30, 250), "bias": Vector2(10, -250), "pose": 2.3, "life": Vector2(0, 420), "life_r": 560.0, "split": 0.55, "whip": 140},
+}
+
+
+func _shot_illustration_v() -> void:
+	await _shot_illustration("illustration_v")
+
+
+func _shot_illustration(variant := "illustration") -> void:
+	var L: Dictionary = ILLUS[variant]
 	main.hud.visible = false
-	await _run(120)
-	var out: Vector2 = (spot - heart.center).normalized()
-	for i in 22:
-		var a := rng.randf_range(-1.1, 1.1)
-		var d := rng.randf_range(190, 420)
-		main.spawn_enemy_at(spot + out.rotated(a) * d, Enemy.kind_index(["fletri", "fletri", "cendreux", "cracheur", "colosse", "chargeur", "fletri"][i % 7]))
-	await _run(40, func(i):
-		if i == 12: _cast("volee", spot + out * 240)
-		if i == 30: _cast("fouet", spot + out.rotated(0.5) * 160))
-	await _save("illustration")
+	var arena = main.arena
+	arena._start_fight()
+	arena.gap_open = 0.0
+	var boss = arena.boss
+	boss.intro = 0.0
+	boss.hp = boss.max_hp * 0.55
+	boss.phase = 2
+	# Le gardien se dresse, immobile : ni annonce ni projectile (une affiche, pas une capture).
+	boss.t = float(L["pose"])
+	boss.frozen = true
+	arena.frozen = true
+	var p = main.player
+	var spot: Vector2 = arena.center + L["hero"]
+	_place(spot, L["zoom"])
+	p.scale = Vector2.ONE * float(L["hero_scale"])
+	main.moments.frame_bias = L["bias"]
+	# Moitié refleurie : la vie gagne depuis le héros jusqu'au pied du gardien.
+	var life_c: Vector2 = spot + L["life"]
+	main.ground.paint(life_c, L["life_r"], 1.0)
+	main.flora.spawn_patch(life_c, L["life_r"] * 0.85, 140, Color("e0675e"))
+	main.flora.spawn_patch(spot + Vector2(-40, 40), 260.0, 70, Color("e0675e"))
+	await _run(150, func(i):
+		p.position = spot
+		p.aim = (boss.position - spot).normalized()
+		if i == int(L["whip"]) - 14: _cast("volee", boss.position)
+		if i == int(L["whip"]): _cast("fouet", boss.position)
+		_calm(arena))
+	# Deux poses du même instant, le temps arrêté : l'arène flétrie, puis refleurie (comme après la
+	# victoire) ; l'affiche garde la seconde du côté du héros, la première du côté du gardien.
+	Engine.time_scale = 0.0
+	main.flora.visible = false
+	await _frames(2)
+	await RenderingServer.frame_post_draw
+	var grey := get_viewport().get_texture().get_image()
+	main.flora.visible = true
+	arena.state = "vaincue"
+	arena.revive_k = 1.0
+	await _frames(40)
+	await RenderingServer.frame_post_draw
+	var green := get_viewport().get_texture().get_image()
+	Engine.time_scale = 1.0
+	arena.state = "combat"
+	var vp: Transform2D = get_viewport().get_canvas_transform()
+	_split(grey, green, vp * spot, vp * boss.position, float(L["split"]))
+	grey.convert(Image.FORMAT_RGB8)
+	grey.save_png(ProjectSettings.globalize_path("%s/%s.png" % [out_dir, variant]))
+	print("VITRINE ", variant)
+
+
+## Pose « green » sur « grey » du côté de « a » (le héros) : la frontière coupe le segment a-b en son
+## milieu, perpendiculaire, ondulée comme une lisière de vie, fondue sur quelques pixels.
+func _split(grey: Image, green: Image, a: Vector2, b: Vector2, at: float) -> void:
+	var w := grey.get_width()
+	var h := grey.get_height()
+	var k := float(w) / get_viewport().get_visible_rect().size.x
+	a *= k
+	b *= k
+	var dir := (b - a).normalized()
+	var mid := a.lerp(b, at)
+	var normal := dir.orthogonal()
+	var noise := FastNoiseLite.new()
+	noise.seed = 7
+	noise.frequency = 0.0025 / k
+	noise.fractal_octaves = 3
+	var feather := 18.0 * k
+	for y in h:
+		for x in w:
+			var q := Vector2(x, y) - mid
+			var d := q.dot(dir) + noise.get_noise_1d(q.dot(normal)) * 110.0 * k
+			var m := clampf(0.5 - d / feather, 0.0, 1.0)
+			# Lisière à l'encre (le trait de l'Herbier), juste du côté flétri.
+			var edge := 1.0 - clampf(absf(d - feather * 0.6) / (2.2 * k), 0.0, 1.0)
+			if m <= 0.0 and edge <= 0.0:
+				continue
+			var px := grey.get_pixel(x, y).lerp(green.get_pixel(x, y), m)
+			grey.set_pixel(x, y, px.lerp(INK, edge * 0.55))
+
+
+## Retire ce qui encombre une affiche : barre du boss, annonces, projectiles, ondes.
+func _calm(arena) -> void:
+	if arena.get("bar") != null:
+		arena.bar.modulate.a = 0.0
+	main.hud.banner_time = 0.0
+	main.fx.rings = []
+	var boss = arena.boss
+	for n in main.projectiles_layer.get_children():
+		if not is_instance_valid(boss) or n != boss.overlay:
+			n.queue_free()
+	if is_instance_valid(boss):
+		boss.hit_flash = -1.0
+		boss.poison_time = 0.0
+		boss.redraw()
 
 
 ## Portraits des boss pour les icônes des succès : chaque boss de près, sans héros ni interface,
@@ -208,7 +305,8 @@ func _shot_succes() -> void:
 		var boss = arena.boss
 		boss.intro = 0.0
 		boss.t = 0.6
-		_place(arena.center + Vector2(0, 30), 2.4)
+		# Zoom 1 : les portraits des succès cadrent le boss entier (le recadrage carré fait le reste).
+		_place(arena.center + Vector2(0, 30), 1.0)
 		await _frames(2)
 		boss.frozen = true
 		boss.redraw()
@@ -420,6 +518,7 @@ func _film(clip: String) -> void:
 		printerr("VITRINE plan inconnu : ", clip)
 		return
 	Settings.set_move_mode(Settings.MOVE_MODE_DEFAULT)
+	Settings.camera_zoom = "normal"
 	Settings.aim_mode = "auto"
 	Settings.bindings = Settings.BINDING_DEFAULTS.duplicate()
 	Settings.apply_bindings()

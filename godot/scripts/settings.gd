@@ -28,6 +28,13 @@ var show_hints := true
 const DAMAGE_NUMBERS := ["aucun", "critiques", "tous"]
 const DAMAGE_NUMBERS_NAMES := {"aucun": "Aucun", "critiques": "Critiques et dégâts reçus", "tous": "Tous"} # i18n
 var damage_numbers := "aucun"
+## Zoom de la caméra (jalon Vitrine V2) : trois crans, « normal » par défaut. Multiplie le zoom de base
+## de la caméra (Moments.zoom_now) : « proche » grossit le héros, les monstres et les boss, « large »
+## montre plus de terrain autour du héros. Section « video » de settings.cfg.
+const CAMERA_ZOOMS := ["large", "normal", "proche"]
+const CAMERA_ZOOM_NAMES := {"large": "Large", "normal": "Normal", "proche": "Rapproché"} # i18n
+const CAMERA_ZOOM_SCALE := {"large": 0.88, "normal": 1.0, "proche": 1.15}
+var camera_zoom := "normal"
 ## Commandes de la barre de compétences : six emplacements, alignés sur player.bar.
 ## - 0 et 1 : les deux compétences principales, sur les clics gauche et droit (actions
 ##   « skill_main_1 » et « skill_main_2 ») ;
@@ -157,6 +164,10 @@ func _ready() -> void:
 	# Toujours à l'écoute (menus et arbre mettent le jeu en pause) : suit l'appareil utilisé.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
+	# « --camera-zoom=<cran> » (bancs de performance, tools/bench.sh › CAMERA_ZOOM) : sans l'enregistrer.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--camera-zoom="):
+			set_camera_zoom(a.get_slice("=", 1))
 	apply_locale()
 	apply_bindings()
 	apply()
@@ -179,6 +190,8 @@ func load_settings() -> void:
 	ambience_volume = clampf(float(cfg.get_value("audio", "ambience_volume", ambience_volume)), 0.0, 1.0)
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	show_hints = bool(cfg.get_value("gameplay", "show_hints", show_hints))
+	var cz := str(cfg.get_value("video", "camera_zoom", camera_zoom))
+	camera_zoom = cz if cz in CAMERA_ZOOMS else "normal"
 	var dn := str(cfg.get_value("gameplay", "damage_numbers", damage_numbers))
 	damage_numbers = dn if dn in DAMAGE_NUMBERS else "aucun"
 	# Section « bindings » (jalon 6) : les anciennes touches « controls/slot_N » visaient une autre
@@ -230,6 +243,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("gameplay", "show_hints", show_hints)
 	cfg.set_value("gameplay", "damage_numbers", damage_numbers)
+	cfg.set_value("video", "camera_zoom", camera_zoom)
 	for i in SLOT_COUNT:
 		cfg.set_value("bindings", SLOT_ACTIONS[i], bindings[i])
 	cfg.set_value("bindings", "moba_main_2", moba_main_2_key)
@@ -702,6 +716,16 @@ func danger_color() -> Color:
 func set_wind(v: float) -> void:
 	wind = clampf(v, 0.0, 1.0)
 	changed.emit()
+
+
+func set_camera_zoom(id: String) -> void:
+	camera_zoom = id if id in CAMERA_ZOOMS else "normal"
+	changed.emit()
+
+
+## Facteur du zoom de la caméra choisi (1 au cran « normal »).
+func camera_zoom_scale() -> float:
+	return float(CAMERA_ZOOM_SCALE.get(camera_zoom, 1.0))
 
 
 func set_reduce_effects(on: bool) -> void:

@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 	if under:
 		return
 	var half: float = main.world_half
-	var view := get_viewport().get_visible_rect().size
+	var view := get_viewport().get_visible_rect().size / minf(main.camera.zoom.x, 1.0)
 	var c: Vector2 = main.camera.get_screen_center_position()
 	var reach := view * 0.5 + Vector2(PREPARE, PREPARE)
 	# Tout l'écran (marge comprise) dans le monde, loin du bord : rien à préparer.

@@ -16,6 +16,7 @@
 #                                   # dépôt, ex. develop) et celui-ci. Échoue seulement si ce banc dépasse
 #                                   # la limite ET la base de plus de REGRESSION (8 % par défaut) : la
 #                                   # vitesse de la machine de la CI varie de ±15 % d'un job à l'autre.
+#   CAMERA_ZOOM=large tools/bench.sh  # cran de l'option « Zoom de la caméra » (large, normal, proche)
 #   INFO_ONLY=1 tools/bench.sh      # mesure pour information : un dépassement de budget n'échoue pas
 #                                   # (bancs à budget fixe sur machine lente) ; une erreur de script ou
 #                                   # l'absence de résultat échouent toujours.
@@ -42,8 +43,9 @@ elif [ -n "$SCENE" ]; then
   SCENE_ARG=(--bench-scene="$SCENE")
 fi
 [ -n "$REGIONS" ] && SCENE_ARG+=(--regions=res://tests/regions/)
+[ -n "${CAMERA_ZOOM:-}" ] && SCENE_ARG+=(--camera-zoom="$CAMERA_ZOOM")
 # Suffixe des fichiers de résultat.
-TAG="${SCENE:+_$SCENE}${REGIONS:+_six}${RESOLUTION:+_$RESOLUTION}"
+TAG="${SCENE:+_$SCENE}${REGIONS:+_six}${RESOLUTION:+_$RESOLUTION}${CAMERA_ZOOM:+_$CAMERA_ZOOM}"
 OUT="$ROOT/godot/autotest/bench"
 mkdir -p "$OUT"
 export LIBGL_ALWAYS_SOFTWARE=1

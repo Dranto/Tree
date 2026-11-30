@@ -254,6 +254,27 @@ func _run() -> void:
 	check(not m.in_slowmo() and is_equal_approx(Engine.time_scale, 1.0), "après le combat, la vitesse est revenue à 1 (%.2f)" % Engine.time_scale)
 	check(p.z_index == z0 and p.material == null, "le héros est rendu tel quel")
 
+	print("Zoom de la caméra (option, jalon Vitrine V2)")
+	_settle(m)
+	var zoom_saved: String = settings.camera_zoom
+	for id in settings.CAMERA_ZOOMS:
+		settings.set_camera_zoom(id)
+		await _frames(2)
+		var want: float = settings.CAMERA_ZOOM_SCALE[id]
+		check(is_equal_approx(main.camera.zoom.x, want), "cran « %s » : zoom %.2f (%.2f attendu)" % [id, main.camera.zoom.x, want])
+	check(settings.CAMERA_ZOOM_SCALE["large"] < 1.0 and settings.CAMERA_ZOOM_SCALE["proche"] > 1.0, "trois crans : large, normal, rapproché")
+	settings.set_camera_zoom("proche")
+	m.zoom_pulse(1.0, 0.4)
+	await _wait_real(0.08)
+	check(main.camera.zoom.x > settings.CAMERA_ZOOM_SCALE["proche"], "le zoom bref part du cran choisi (%.3f)" % main.camera.zoom.x)
+	_settle(m)
+	settings.set_camera_zoom("inconnu")
+	check(settings.camera_zoom == "normal", "cran inconnu : normal")
+	await _frames(2)
+	check(main.camera.zoom == Vector2.ONE, "cran normal : zoom 1")
+	settings.set_camera_zoom(zoom_saved)
+	await _frames(2)
+
 	print("Pause")
 	m.slowmo(1.0, 0.3)
 	await _wait_real(0.2)

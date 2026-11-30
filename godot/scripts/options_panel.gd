@@ -1,5 +1,5 @@
 ## Panneau d'options (direction « Herbier ») : cadre orné et quatre onglets (Son, Affichage, Jeu,
-## Commandes). Volume, plein écran, glyphes du tutoriel, accessibilité (contraste, taille du texte, mode
+## Commandes). Volume, plein écran, glyphes du tutoriel, zoom de la caméra, accessibilité (contraste, taille du texte, mode
 ## daltonien, secousse, éclats, micro-pauses), rafales de vent, difficulté, déplacement, visée,
 ## pause hors focus, toutes les commandes. Les changements s'appliquent et s'enregistrent aussitôt.
 extends PanelContainer
@@ -16,6 +16,7 @@ var ambience_slider: HSlider
 var fullscreen_box: CheckBox
 var hints_box: CheckBox
 var numbers_select: OptionButton
+var zoom_select: OptionButton
 var shake_slider: HSlider
 var shake_label: Label
 var wind_slider: HSlider
@@ -138,6 +139,12 @@ func _ready() -> void:
 		numbers_select.add_item(Settings.DAMAGE_NUMBERS_NAMES[id])
 	numbers_select.select(Settings.DAMAGE_NUMBERS.find(Settings.damage_numbers))
 	numbers_select.item_selected.connect(func(i): Settings.set_damage_numbers(Settings.DAMAGE_NUMBERS[i]); Settings.save_settings())
+	# Zoom de la caméra (trois crans) : héros et boss plus grands, ou plus de terrain à l'écran.
+	zoom_select = _select_row(p_aff, Loc.key("Zoom de la caméra"))
+	for id in Settings.CAMERA_ZOOMS:
+		zoom_select.add_item(Settings.CAMERA_ZOOM_NAMES[id])
+	zoom_select.select(Settings.CAMERA_ZOOMS.find(Settings.camera_zoom))
+	zoom_select.item_selected.connect(func(i): Settings.set_camera_zoom(Settings.CAMERA_ZOOMS[i]); Settings.save_settings())
 	reduce_box = CheckBox.new()
 	reduce_box.text = "Réduire les effets (secousse, micro-pause, particules)"
 	reduce_box.button_pressed = Settings.reduce_effects
@@ -659,6 +666,7 @@ func open() -> void:
 	fullscreen_box.button_pressed = Settings.fullscreen
 	hints_box.button_pressed = Settings.show_hints
 	numbers_select.select(Settings.DAMAGE_NUMBERS.find(Settings.damage_numbers))
+	zoom_select.select(maxi(0, Settings.CAMERA_ZOOMS.find(Settings.camera_zoom)))
 	shake_slider.value = Settings.shake_scale
 	flash_slider.value = Settings.flash_scale
 	hitstop_slider.value = Settings.hitstop_scale

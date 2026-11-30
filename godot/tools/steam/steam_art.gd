@@ -16,18 +16,25 @@ const IVORY := Color("f3ead2")
 const SHADE := Color("140f0a")
 
 ## Formats demandés par Steam (Steamworks › Illustrations de la boutique et de la bibliothèque).
-##   focus : où tombe le héros de l'illustration (part de la capsule) ; zoom : agrandissement de
-##   l'illustration au-delà du simple remplissage ; title : zone du titre (parts de la capsule),
-##   vide pour les formats sans texte (Steam refuse le texte sur le héros de bibliothèque).
+##   art : illustration (« illustration » : le héros en bas à gauche du gardien ; « illustration_v » : le
+##   héros sous le gardien, pour les formats en hauteur) ; center : point de l'illustration (parts) qui
+##   tombe sur « focus » (parts de la capsule) ; zoom : agrandissement au-delà du simple remplissage ;
+##   title : zone du titre (parts de la capsule), vide pour les formats sans texte (Steam refuse le texte
+##   sur le héros de bibliothèque) ; veil : voile sombre côté titre.
+## Jalon Vitrine (V2) : le nom doit rester lisible à 184 px de large (petite capsule réduite par Steam),
+## d'où le titre en Cormorant gras qui remplit presque toute la petite capsule.
 const CAPSULES := {
-	"capsule_entete_920x430": {"size": Vector2i(920, 430), "focus": Vector2(0.72, 0.55), "zoom": 1.6, "title": Rect2(0.05, 0.16, 0.5, 0.68), "veil": "left"},
-	"capsule_petite_462x174": {"size": Vector2i(462, 174), "focus": Vector2(0.82, 0.5), "zoom": 1.7, "title": Rect2(0.04, 0.1, 0.6, 0.8), "veil": "left"},
-	"capsule_principale_1232x706": {"size": Vector2i(1232, 706), "focus": Vector2(0.68, 0.55), "zoom": 1.4, "title": Rect2(0.05, 0.2, 0.46, 0.6), "veil": "left"},
-	"capsule_verticale_748x896": {"size": Vector2i(748, 896), "focus": Vector2(0.55, 0.66), "zoom": 1.5, "title": Rect2(0.13, 0.07, 0.74, 0.26), "veil": "top"},
-	"bibliotheque_600x900": {"size": Vector2i(600, 900), "focus": Vector2(0.55, 0.66), "zoom": 1.6, "title": Rect2(0.13, 0.07, 0.74, 0.26), "veil": "top"},
-	"bibliotheque_heros_3840x1240": {"size": Vector2i(3840, 1240), "focus": Vector2(0.62, 0.5), "zoom": 1.0, "title": Rect2(), "veil": "none"},
-	"fond_page_1438x810": {"size": Vector2i(1438, 810), "focus": Vector2(0.5, 0.5), "zoom": 1.0, "title": Rect2(), "veil": "page"},
+	"capsule_entete_920x430": {"size": Vector2i(920, 430), "art": "illustration", "center": Vector2(0.68, 0.5), "focus": Vector2(0.73, 0.5), "zoom": 1.06, "title": Rect2(0.04, 0.2, 0.5, 0.6), "veil": "left"},
+	"capsule_petite_462x174": {"size": Vector2i(462, 174), "art": "illustration", "center": Vector2(0.72, 0.36), "focus": Vector2(0.84, 0.5), "zoom": 1.45, "title": Rect2(0.035, 0.08, 0.93, 0.84), "veil": "full"},
+	"capsule_principale_1232x706": {"size": Vector2i(1232, 706), "art": "illustration", "center": Vector2(0.68, 0.47), "focus": Vector2(0.71, 0.5), "zoom": 1.2, "title": Rect2(0.04, 0.22, 0.44, 0.56), "veil": "left"},
+	"capsule_verticale_748x896": {"size": Vector2i(748, 896), "art": "illustration_v", "center": Vector2(0.52, 0.6), "focus": Vector2(0.5, 0.62), "zoom": 1.05, "title": Rect2(0.08, 0.04, 0.84, 0.2), "veil": "top"},
+	"bibliotheque_600x900": {"size": Vector2i(600, 900), "art": "illustration_v", "center": Vector2(0.52, 0.6), "focus": Vector2(0.5, 0.62), "zoom": 1.0, "title": Rect2(0.07, 0.04, 0.86, 0.2), "veil": "top"},
+	"bibliotheque_heros_3840x1240": {"size": Vector2i(3840, 1240), "art": "illustration", "center": Vector2(0.62, 0.5), "focus": Vector2(0.62, 0.5), "zoom": 1.0, "title": Rect2(), "veil": "none"},
+	"fond_page_1438x810": {"size": Vector2i(1438, 810), "art": "illustration", "center": Vector2(0.5, 0.5), "focus": Vector2(0.5, 0.5), "zoom": 1.0, "title": Rect2(), "veil": "page"},
 }
+## Démo (« --demo ») : les mêmes formats, un ruban « Démo » sous le nom (Steam la présente comme
+## une application à part, avec ses propres capsules).
+const DEMO_WORD := {"fr": "DÉMO", "en": "DEMO"}   # i18n: non (capsules)
 
 
 class Capsule extends Node2D:
@@ -36,6 +43,7 @@ class Capsule extends Node2D:
 	var spec: Dictionary = {}
 	var mode := "capsule"   # capsule, logo, icone
 	var numeral := ""   # médaille d'un succès de cycle : « II », « III » sur un cartouche d'or
+	var ribbon := ""   # « DÉMO » sous le nom (capsules de la démo)
 	var _vig: ImageTexture
 
 	func _draw() -> void:
@@ -54,7 +62,7 @@ class Capsule extends Node2D:
 		var k := maxf(size_px.x / src.x, size_px.y / src.y) * float(spec["zoom"])
 		var shown := size_px / k
 		var focus: Vector2 = spec["focus"]
-		var origin := src * 0.5 - shown * focus
+		var origin := src * Vector2(spec.get("center", Vector2(0.5, 0.5))) - shown * focus
 		origin = origin.clamp(Vector2.ZERO, src - shown)
 		draw_texture_rect_region(art, Rect2(Vector2.ZERO, size_px), Rect2(origin, shown))
 		var w := size_px.x
@@ -62,12 +70,16 @@ class Capsule extends Node2D:
 		var clear := Color(SHADE, 0.0)
 		match str(spec["veil"]):
 			"left":
-				# Voile de papier brun sur la terre flétrie, à gauche, qui s'efface avant le héros.
-				_hgrad(0.0, w * 0.32, Color(SHADE, 0.82), Color(SHADE, 0.62))
-				_hgrad(w * 0.32, w * 0.62, Color(SHADE, 0.62), clear)
+				# Voile de papier brun à gauche, qui s'efface avant le héros et le gardien.
+				_hgrad(0.0, w * 0.3, Color(SHADE, 0.84), Color(SHADE, 0.66))
+				_hgrad(w * 0.3, w * 0.5, Color(SHADE, 0.66), clear)
+			"full":
+				# Petite capsule : le nom occupe presque tout, l'illustration reste en fond.
+				_hgrad(0.0, w * 0.6, Color(SHADE, 0.78), Color(SHADE, 0.62))
+				_hgrad(w * 0.6, w, Color(SHADE, 0.62), Color(SHADE, 0.25))
 			"top":
-				_vgrad(0.0, h * 0.3, Color(SHADE, 0.85), Color(SHADE, 0.6))
-				_vgrad(h * 0.3, h * 0.55, Color(SHADE, 0.6), clear)
+				_vgrad(0.0, h * 0.22, Color(SHADE, 0.85), Color(SHADE, 0.6))
+				_vgrad(h * 0.22, h * 0.4, Color(SHADE, 0.6), clear)
 			"page":
 				# Fond de page : l'illustration très assombrie, pour que le texte de Steam reste lisible.
 				draw_rect(Rect2(Vector2.ZERO, size_px), Color(SHADE, 0.72))
@@ -145,25 +157,29 @@ class Capsule extends Node2D:
 	## losange et deux feuilles. « halo » : contour sombre (logo posé par Steam sur l'illustration).
 	func _title(zone: Rect2, halo: bool) -> void:
 		var game := Loc.game_name()
-		var font := UiTheme.display(600, 2)
+		# Gras (700) : un trait fin disparaît dans les petites capsules (120 à 184 px de large).
+		var font := UiTheme.display(700, 1)
 		var fs := 400
+		# Avec un ruban, le nom laisse un peu de place dessous.
+		var room := zone.size.y * (0.62 if ribbon == "" else 0.5)
 		var sz := font.get_string_size(game, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-		var ratio := minf(zone.size.x / sz.x, zone.size.y * 0.62 / font.get_height(fs))
+		var ratio := minf(zone.size.x / sz.x, room / font.get_height(fs))
 		fs = maxi(8, int(fs * ratio))
 		sz = font.get_string_size(game, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-		var total := font.get_height(fs) + fs * 0.32
+		var rib_h := fs * 0.42 if ribbon != "" else 0.0
+		var total := font.get_height(fs) + fs * 0.32 + rib_h
 		var top := zone.position.y + (zone.size.y - total) * 0.5
 		var x := zone.position.x + (zone.size.x - sz.x) * 0.5
 		var base := top + font.get_ascent(fs)
 		var line_y := top + font.get_height(fs) + fs * 0.06
 		var half := sz.x * 0.36
 		var cx := zone.position.x + zone.size.x * 0.5
-		var lw := maxf(1.0, fs / 70.0)
+		var lw := maxf(1.0, fs / 60.0)
 		if halo:
 			draw_string_outline(font, Vector2(x, base), game, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.09), Color(SHADE, 0.9))
 			draw_line(Vector2(cx - half, line_y), Vector2(cx + half, line_y), Color(SHADE, 0.8), lw * 5.0, true)
 		else:
-			draw_string_outline(font, Vector2(x, base), game, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(fs * 0.05), Color(SHADE, 0.55))
+			draw_string_outline(font, Vector2(x, base), game, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(2, int(fs * 0.08)), Color(SHADE, 0.7))
 		draw_string(font, Vector2(x, base), game, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, IVORY)
 		# Filet d'or : deux traits, un losange au milieu, une feuille à chaque bout.
 		var gold := UiTheme.GOLD
@@ -175,6 +191,25 @@ class Capsule extends Node2D:
 			var tip := Vector2(cx + d * half, line_y)
 			UiTheme.draw_leaf(self, tip, (0.0 if d > 0 else PI) - d * 0.45, fs * 0.16, fs * 0.05, gold, Color(gold, 0.55), lw)
 			UiTheme.draw_leaf(self, tip, (0.0 if d > 0 else PI) + d * 0.35, fs * 0.12, fs * 0.04, gold, Color(0, 0, 0, 0), lw)
+		if ribbon != "":
+			_ribbon(Vector2(cx, line_y + fs * 0.12 + rib_h * 0.5), rib_h)
+
+	## Ruban d'or de la démo : le mot en encre, bouts en pointe (comme le cartouche des succès).
+	func _ribbon(c: Vector2, h: float) -> void:
+		var font := UiTheme.display(700, 3)
+		var fs := int(h * 0.78)
+		var sz := font.get_string_size(ribbon, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var w := sz.x + h * 1.1
+		var tip := h * 0.45
+		var p0 := Vector2(c.x - w * 0.5, c.y - h * 0.5)
+		var poly := PackedVector2Array([p0 + Vector2(-tip, h * 0.5), p0, p0 + Vector2(w, 0), p0 + Vector2(w + tip, h * 0.5),
+			p0 + Vector2(w, h), p0 + Vector2(0, h)])
+		draw_colored_polygon(poly, UiTheme.GOLD)
+		var ring := poly.duplicate()
+		ring.append(poly[0])
+		draw_polyline(ring, SHADE, maxf(1.0, h * 0.06), true)
+		var base := Vector2(c.x - sz.x * 0.5, c.y + (font.get_ascent(fs) - font.get_descent(fs)) * 0.5)
+		draw_string(font, base, ribbon, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, SHADE)
 
 
 func _render(node: Node2D, size: Vector2i, transparent: bool) -> Image:
@@ -196,7 +231,10 @@ func _ready() -> void:
 	var illus := ""
 	var out := ""
 	var lang := "fr"
+	var demo := false
 	for a in OS.get_cmdline_user_args():
+		if a == "--demo":
+			demo = true
 		if a.begins_with("--illustration="):
 			illus = a.get_slice("=", 1)
 		elif a.begins_with("--out="):
@@ -206,17 +244,34 @@ func _ready() -> void:
 	Loc.apply(lang)
 	await get_tree().process_frame   # la racine finit d'ajouter ses enfants
 	DirAccess.make_dir_recursive_absolute(out)
-	var art := ImageTexture.create_from_image(Image.load_from_file(illus))
+	var arts := {}
 	for id in CAPSULES:
 		var spec: Dictionary = CAPSULES[id]
+		var art_name: String = spec["art"]
+		if not arts.has(art_name):
+			# « illustration_v » est lue à côté de l'illustration principale (faute de quoi : la principale).
+			var f := illus.get_base_dir().path_join(art_name + ".png")
+			arts[art_name] = ImageTexture.create_from_image(Image.load_from_file(f if FileAccess.file_exists(f) else illus))
 		var c := Capsule.new()
-		c.art = art
+		c.art = arts[art_name]
+		if demo:
+			c.ribbon = DEMO_WORD.get(lang, DEMO_WORD["en"])
 		c.spec = spec
 		c.size_px = Vector2(spec["size"])
 		var img := await _render(c, spec["size"], false)
 		img.convert(Image.FORMAT_RGB8)
 		img.save_png(out.path_join(id + ".png"))
 		print("CAPSULE ", id)
+	if demo:
+		# La démo n'a pas de succès à elle (ceux du jeu complet) : son logo porte le ruban.
+		var dlogo := Capsule.new()
+		dlogo.mode = "logo"
+		dlogo.ribbon = DEMO_WORD.get(lang, DEMO_WORD["en"])
+		dlogo.size_px = Vector2(1280, 720)
+		(await _render(dlogo, Vector2i(1280, 720), true)).save_png(out.path_join("logo_1280x720.png"))
+		print("CAPSULE logo")
+		get_tree().quit()
+		return
 	# Icônes des succès (64 x 64) : débloqué, et grisé (verrouillé), depuis les portraits des boss.
 	var portraits := DirAccess.get_files_at(illus.get_base_dir())
 	DirAccess.make_dir_recursive_absolute(out.path_join("succes"))
