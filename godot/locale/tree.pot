@@ -9126,7 +9126,7 @@ msgid "Boss vaincu"
 msgstr ""
 
 #. scripts/game.gd:69
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr ""
 
@@ -9451,43 +9451,43 @@ msgstr ""
 msgid "Quitter"
 msgstr ""
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d autels"
 msgstr ""
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d sanctuaires"
 msgstr ""
 
-#. scripts/region_ui.gd:59
+#. scripts/region_ui.gd:61
 msgid "région purifiée"
 msgstr ""
 
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:63
 msgid "Cœurs purifiés"
 msgstr ""
 
-#. scripts/region_ui.gd:63
+#. scripts/region_ui.gd:65
 msgid "%d / %d Cœurs"
 msgstr ""
 
-#. scripts/region_ui.gd:70
+#. scripts/region_ui.gd:72
 msgid "Sous la graine"
 msgstr ""
 
-#. scripts/region_ui.gd:77
+#. scripts/region_ui.gd:79
 msgid "Flétrissure vaincue"
 msgstr ""
 
-#. scripts/region_ui.gd:79
+#. scripts/region_ui.gd:81
 msgid "brèche ouverte"
 msgstr ""
 
-#. scripts/region_ui.gd:80
+#. scripts/region_ui.gd:82
 msgid "scellée"
 msgstr ""
 
-#. scripts/region_ui.gd:92
+#. scripts/region_ui.gd:94
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr ""
 
@@ -10392,11 +10392,11 @@ msgstr ""
 msgid "Arène"
 msgstr ""
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœur"
 msgstr ""
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœurs %d / %d"
 msgstr ""
 
