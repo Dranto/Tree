@@ -134,6 +134,22 @@ static func opart(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, pal:
 		hatch(ci, w, Ink.shade(pal["ombre"]).darkened(0.45), hat, 5.0, seed, k)
 
 
+
+## Équivalent organique de Ink.part (même signature) : contour à pression, modelé doux, lissage des
+## formes courbes seulement (une épine ou un éclat gardent leurs pointes). Graine tirée de la forme.
+static func part(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, pal: Dictionary, ink := 2.2, lit := 1.0, shine := 1.0) -> void:
+	if pts.size() < 9:
+		# Petites pièces anguleuses (épines, éclats) : le contour décalé classique tient mieux les pointes.
+		Ink.part(ci, xf, pts, pal, ink, lit, shine)
+		return
+	var seed := pts[0].x * 0.37 + pts[pts.size() / 2].y * 0.61
+	var w := xf * smooth(pts, 2)
+	var k := xf.get_scale().abs().x
+	if ink > 0.0:
+		ink_live(ci, w, ink * k, seed)
+	fill_soft(ci, w, pal, lit, shine)
+
+
 ## Liseré de lumière : un fil clair, effilé, le long des bords tournés vers la lumière.
 static func rim_light(ci: CanvasItem, w: PackedVector2Array, col: Color, k: float) -> void:
 	var m := w.size()

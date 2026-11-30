@@ -145,7 +145,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 			ci.draw_polyline(xf * ring, Color(Art.FEUILLES_BUILD["aube"]["accent"], 0.9 * s["aube"]), 2.2 * u, true)
 			Ink.halo(ci, xf * (mc + Vector2(-3, -2)), rm * 1.6 * u, Art.ec("lumiere"), 0.6 * s["aube"])
 		# Capuche ronde qui enveloppe le masque, pointe molle qui retombe en arrière.
-		O.opart(ci, xf, _hood(mc, rm, sway), dark, 2.0, 4.7, 2, 0.25)
+		O.opart(ci, xf, _hood(mc, rm, sway - 1.5 * mv), dark, 2.0, 4.7, 2, 0.25)
 		# Jambes courtes, pieds-racines.
 		var sw := sin(walk) * 6.0 * mv
 		for j in 2:
@@ -164,7 +164,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 			if j == 0:
 				Ink.brush(ci, xf, PackedVector2Array([f + Vector2(4.5, -0.2), f + Vector2(7.5, 0.6), f + Vector2(9.0, 0.2)]), 1.0, Color("3f3026"), 1.0, 0.0)
 		# --- Cape en cloche ---
-		var cape := _cape_bell(top, legl, sh, hem, p, dom, sway, t)
+		var cape := _cape_bell(top, legl, sh * (1.0 + 0.025 * breath), hem, p, dom, sway, t, mv)
 		O.opart(ci, xf, cape, cpal, 2.2, 5.7, 6, 0.3, 1)
 		# Plis : courbes, de longueurs inégales, qui partent du cou et s'ouvrent vers l'ourlet.
 		for j in 4:
@@ -290,7 +290,7 @@ static func _hood(mc: Vector2, rm: float, sway: float) -> PackedVector2Array:
 
 ## Cape en cloche : épaules rondes, flancs galbés, dos plus ample que l'avant (3/4), ourlet qui ondule
 ## avec retard ; la découpe des dents dit la branche, toujours inégale.
-static func _cape_bell(top: float, legl: float, sh: float, hem: float, p: float, dom: String, sway: float, t: float) -> PackedVector2Array:
+static func _cape_bell(top: float, legl: float, sh: float, hem: float, p: float, dom: String, sway: float, t: float, trail := 0.0) -> PackedVector2Array:
 	var y0 := top + 3.0
 	var yb := -legl + 1.0
 	var cape := PackedVector2Array([
@@ -335,8 +335,11 @@ static func _cape_bell(top: float, legl: float, sh: float, hem: float, p: float,
 			_:
 				# Pétales, écorce, lamelles : festons arrondis.
 				y += dd * sin(PI * ph)
+		# En marche, le bas de la cape traîne derrière et se soulève un peu (le dos plus que l'avant).
+		x -= trail * (2.0 + 4.0 * k)
+		y -= trail * 1.5 * k
 		cape.append(Vector2(x, y))
-	cape.append(Vector2(back + sway, yb - 1.0))
+	cape.append(Vector2(back + sway - trail * 6.5, yb - 1.0 - trail * 1.5))
 	cape.append(Vector2(-hem * 1.05 + 0.6 * sway, lerpf(y0, yb, 0.62)))
 	cape.append(Vector2(lerpf(-sh, -hem, 0.6) - 2.0, lerpf(y0, yb, 0.3)))
 	cape.append(Vector2(-sh * 1.3, y0 + 4.5))
