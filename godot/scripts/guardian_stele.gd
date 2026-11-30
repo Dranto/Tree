@@ -59,6 +59,12 @@ var frozen := false
 var _since_draw := 1.0
 var body: Node2D
 var portrait: Node2D
+var live: Node2D
+## Dernier dessin : rien ne bouge (gardien dormant ou vaincu, héros loin, pas de morceau) ; on ne
+## redessine qu'au changement.
+var _still := false
+## Prochaine lecture de l'état du gardien (s) : quatre fois par seconde suffit.
+var _state_t := 0.0
 var _vp: SubViewport
 var _mat: ShaderMaterial
 var _epoch := -1
@@ -107,6 +113,13 @@ class Body extends Node2D:
 		stele.draw_body(self)
 
 
+class Live extends Node2D:
+	var stele
+
+	func _draw() -> void:
+		stele.draw_live(self)
+
+
 class Portrait extends Node2D:
 	var stele
 
@@ -123,6 +136,9 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = INK_SHADER
 	portrait.material = _mat
+	live = Live.new()
+	live.stele = self
+	body.add_child(live)
 	body.add_child(portrait)
 	var layer: Node = main.get("actors_layer") if main != null else null
 	if layer != null:
@@ -177,18 +193,31 @@ func _process(delta: float) -> void:
 		return
 	if _epoch != Cuisson.epoch:
 		_render_portrait()
+		body.queue_redraw()
+		_still = false
 	near = smoothstep(FAR, CLOSE, d)
 	_since_draw += delta
 	if _since_draw < 1.0 / 30.0 - 0.001:
 		return
 	_since_draw = 0.0
-	state = Gardiens.state(region)
-	alive = move_toward(alive, _alive_target(), delta * 2.0 + 1.0 / 30.0)
+	var was := state
+	_state_t -= 1.0 / 30.0
+	if _state_t <= 0.0:
+		_state_t = 0.25
+		state = Gardiens.state(region)
+	var target := _alive_target()
 	var b := beat()
+	# Rien ne bouge : un seul dessin, gardé jusqu'au prochain changement (banc : la graine à l'écran).
+	var still := state != "courant" and near <= 0.0 and b <= 0.0 and is_equal_approx(alive, target)
+	if still and _still and was == state:
+		return
+	_still = still
+	alive = move_toward(alive, target, delta * 2.0 + 1.0 / 30.0)
 	_mat.set_shader_parameter("ink", 1.0 - alive * 0.9)
 	_mat.set_shader_parameter("glow", 0.35 * b)
-	queue_redraw()
-	body.queue_redraw()
+	if was != state:
+		queue_redraw()
+	live.queue_redraw()
 	portrait.queue_redraw()
 
 
@@ -198,10 +227,8 @@ func _draw() -> void:
 		Gardiens.draw_flowers(self, region, Vector2(0, 4), 3 + region.length())
 
 
-## La stèle, sa niche cerclée de la couleur de sa région, son signe ; le nom à l'approche.
+## La pierre de la stèle (dessinée une fois : rien n'y bouge).
 func draw_body(ci: CanvasItem) -> void:
-	var col := Gardiens.color(region)
-	var b := beat()
 	var st: Dictionary = Lieux.pierre("", true)
 	O.cast_shadow(ci, Vector2.ZERO, HALF_W * 2.6, HEIGHT, 0.34)
 	# Socle, puis la stèle : un bloc droit à tête arrondie.
@@ -212,6 +239,12 @@ func draw_body(ci: CanvasItem) -> void:
 		pts.append(Vector2(0, -HEIGHT + 22) + Vector2(cos(a) * (HALF_W - 1), sin(a) * 22.0))
 	pts.append(Vector2(HALF_W, -6))
 	O.part(ci, pts, st, 1.6, 1.0, 0.5)
+
+
+## Ce qui change : la niche, son cadre de la couleur de la région, le signe ; le nom à l'approche.
+func draw_live(ci: CanvasItem) -> void:
+	var col := Gardiens.color(region)
+	var b := beat()
 	# Niche du portrait : un creux sombre, cerclé de la couleur de la région.
 	var r := Rect2(NICHE - NICHE_HALF, NICHE_HALF * 2.0)
 	ci.draw_rect(r.grow(1.0), Color(Art.c("contour"), 0.85))
