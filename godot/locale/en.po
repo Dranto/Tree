@@ -8155,7 +8155,7 @@ msgid "Autel de la couronne"
 msgstr "Altar of the Crown"
 
 #. data/regions/ronce.json › ronce › boss › name
-#. scripts/boss_arena.gd:57
+#. scripts/boss_arena.gd:58
 msgid "La Mère-Ronce"
 msgstr "The Bramble Mother"
 
@@ -8845,32 +8845,32 @@ msgstr "%d attack forms"
 msgid "Synergie possible « %s » : %s"
 msgstr "Possible synergy “%s”: %s"
 
-#. scripts/boss_arena.gd:482
+#. scripts/boss_arena.gd:484
 msgid "%s rejouée : vaincue en %s"
 msgstr "%s replayed: defeated in %s"
 
-#. scripts/boss_arena.gd:484
+#. scripts/boss_arena.gd:486
 msgid "%s rejouée : tu as tenu %s"
 msgstr "%s replayed: you lasted %s"
 
-#. scripts/boss_arena.gd:61
+#. scripts/boss_arena.gd:62
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
 msgstr "Phase 1 of 3"
 
-#. scripts/boss_arena.gd:61
+#. scripts/boss_arena.gd:62
 msgid "Phase 2 sur 3 : les bourgeons éclosent"
 msgstr "Phase 2 of 3: the buds burst open"
 
-#. scripts/boss_arena.gd:61
+#. scripts/boss_arena.gd:62
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 of 3: the brambles close in"
 
-#. scripts/boss_base.gd:589
+#. scripts/boss_base.gd:630
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:714
+#. scripts/boss_base.gd:755
 msgid "Entravée"
 msgstr "Snared"
 

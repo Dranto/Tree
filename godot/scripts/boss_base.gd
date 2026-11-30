@@ -461,6 +461,47 @@ func beat_step(interval: float) -> float:
 	return best
 
 
+## Rythme à l'image (beat_pulse.gd) : temps (comptés depuis le début du morceau) du dernier coup de
+## grosse caisse de la partition au plus tard « now » ; -INF sans partition calée (BeatPulse prend
+## alors les temps 1 et 3). Sources : kick_source() ; seulement l'image, rien du combat ne la lit.
+const KICK_KINDS := ["onde", "pouls", "reflux_court"]
+var _kick_src_ref = null
+var _kick_beats := PackedFloat32Array()
+
+
+func last_kick(now: float) -> float:
+	var src: Array = kick_source()
+	if src.is_empty():
+		return -INF
+	var origin: float = src[0]
+	var length: float = src[1]
+	var drums: Array = src[2]
+	if origin < 0.0 or length <= 0.0 or drums.is_empty():
+		return -INF
+	if not is_same(drums, _kick_src_ref):
+		_kick_src_ref = drums
+		_kick_beats = PackedFloat32Array()
+		for d in drums:
+			if d["kind"] in KICK_KINDS:
+				_kick_beats.append(float(d["beat"]))
+	if _kick_beats.is_empty():
+		return -INF
+	var loop_i := floorf((now - origin) / length)
+	var rel := now - origin - loop_i * length
+	var i := _kick_beats.bsearch(rel + 0.0001, true) - 1
+	if i >= 0:
+		return origin + loop_i * length + _kick_beats[i]
+	return origin + (loop_i - 1.0) * length + _kick_beats[_kick_beats.size() - 1]
+
+
+## [origine, longueur, coups de batterie] de la partition calée (boss_score.gd), [] sans elle.
+func kick_source() -> Array:
+	var sc = get("score")
+	if sc != null and sc is RefCounted and sc.get("drums") != null:
+		return [float(sc.origin), float(sc.length), sc.drums]
+	return []
+
+
 ## Vrai tant que le boss attend la musique (arrivée, transformation) : invulnérable.
 func music_waiting() -> bool:
 	return sync != null and sync.waiting()

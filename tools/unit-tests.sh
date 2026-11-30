@@ -50,6 +50,7 @@ TESTS=(
   "seve_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "aube_musique|--headless --fixed-fps 60|"
   "aube_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "rythme|--headless --fixed-fps 60|"
   "death|--headless --fixed-fps 60|"
   "seve_hud|--headless --fixed-fps 60|"
   "deaths|--headless --fixed-fps 60|"

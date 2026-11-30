@@ -718,5 +718,20 @@
 			"radius": 30.0,
 			"motes": 9
 		}
+	},
+	"rythme": {
+		"_doc": "Rythme à l'image pendant les combats de boss (scripts/beat_pulse.gd, jalon Vitrine V1) : le tempo du morceau se lit sans le son. Purement visuel. Courbes : 1 sur le coup puis retombée exponentielle (decay, s). reduced : part gardée quand « Réduire les effets » est coché (le cadre, lui, suit la secousse et s'arrête). attente : part pendant l'arrivée et les transformations. Cercle de l'arène : trait (px), épaississement sur un temps (trait_temps), retrait du bord (retrait), onde du temps fort (onde_duree s, onde_portee px). cadre : opacité du trait d'encre le long des bords de l'écran sur la grosse caisse, cadre_px : son épaisseur au plus fort (px pour 900 px de haut). Un zoom de la caméra ou une vignette en dégradé coûtaient trop cher en rendu. À régler.",
+		"decay": 0.15,
+		"decay_fort": 0.24,
+		"decay_kick": 0.11,
+		"reduced": 0.35,
+		"attente": 0.55,
+		"trait": 2.0,
+		"trait_temps": 3.0,
+		"retrait": 14.0,
+		"onde_duree": 0.55,
+		"onde_portee": 70.0,
+		"cadre": 0.85,
+		"cadre_px": 9.0
 	}
 }
