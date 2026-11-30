@@ -207,6 +207,8 @@ func _shot_illustration_v() -> void:
 func _shot_heros_portrait() -> void:
 	main.hud.visible = false
 	HeroBake.scale = 11.0
+	# Sans les feuilles-glyphes en orbite : elles se poseraient devant l'écharpe sur l'affiche.
+	preload("res://scripts/creature_art/heros/commun.gd").glyphes = false
 	var p = main.player
 	await _dress(p)
 	var spot: Vector2 = p.position + Vector2(520, 260)

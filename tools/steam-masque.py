@@ -7,6 +7,11 @@ import sys, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps, ImageChops, ImageEnhance
 
 PORT, FOND, LOGO, OUT = sys.argv[1:5]
+## Le héros garde ce qui est au-dessus de l'anneau au sol (part de sa hauteur).
+HERO_CROP = 0.78
+## Lisière vivant / fané, en part de la largeur du héros : juste à droite de la fêlure du masque
+## (« graine fendue »), pour que la fêlure et sa lueur restent du côté vivant.
+SPLIT = 0.585
 INKR = (52, 8, 10)          # encre de la gravure, rouge très sombre
 CREAM = (246, 236, 214)
 RED_HI, RED_MID, RED_LO = (206, 66, 50), (150, 34, 32), (62, 12, 14)
@@ -16,21 +21,13 @@ GREY = (132, 128, 120)
 a = Image.open(PORT).convert('RGB'); b = Image.open(FOND).convert('RGB')
 diff = ImageChops.difference(a, b).convert('L')
 mask = diff.point(lambda v: 255 if v > 10 else 0).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
-# seule la silhouette du héros (sans ses orbes ni les éclats détachés) : la composante qui touche le masque
-_m = mask.copy()
-_bb = _m.getbbox()
+# Seule la silhouette du héros (sans éclats détachés) : la composante qui contient le corps.
+_m = mask.copy(); _bb = _m.getbbox()
 ImageDraw.floodfill(_m, (_bb[0] + (_bb[2] - _bb[0]) // 2, _bb[1] + (_bb[3] - _bb[1]) // 3), 128)
 mask = _m.point(lambda v: 255 if v == 128 else 0)
 bb = mask.getbbox()
 hero = a.crop(bb); hero.putalpha(mask.crop(bb).filter(ImageFilter.GaussianBlur(0.8)))
-hero = hero.crop((0, 0, hero.width, int(hero.height * 0.86)))   # sans l'anneau au sol
-# l'orbe posée sur l'épaule (compétence en vol) : effacée au-dessus de l'écharpe
-_al = hero.getchannel('A'); _px = _al.load()
-for _y in range(318, 392):
-    for _x in range(108, 178):
-        if ((_x - 142) / 34) ** 2 + ((_y - 354) / 36) ** 2 <= 1 and _y < 400 - 0.4 * (_x - 100) - 5:
-            _px[_x, _y] = 0
-hero.putalpha(_al)
+hero = hero.crop((0, 0, hero.width, int(hero.height * HERO_CROP)))   # sans l'anneau au sol
 HW, HH = hero.size
 
 
@@ -48,7 +45,7 @@ def wither(img, cut_x, seed=4):
     g = ImageEnhance.Contrast(g).enhance(0.85)
     g = ImageEnhance.Brightness(g).enhance(0.78)
     g = Image.blend(g, Image.new('RGB', (w, h), (118, 110, 100)), 0.35)
-    off = noise_line(h, seed, w * 0.035, 0.018)
+    off = noise_line(h, seed, w * 0.018, 0.02)
     m = Image.new('L', (w, h), 0); dm = ImageDraw.Draw(m)
     for y in range(h):
         dm.line([(cut_x + off[y], y), (w, y)], fill=255)
@@ -185,7 +182,7 @@ def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=
     """hero_x : centre du héros ; hero_top : haut des bois ; title : (cx, cy, largeur) du logo."""
     k = hero_h / HH
     h = hero.resize((round(HW * k), round(HH * k)), Image.LANCZOS)
-    h, off = wither(h, int(h.width * 0.53), seed=4)
+    h, off = wither(h, int(h.width * SPLIT), seed=4)
     x0 = round(hero_x - h.width / 2); y0 = round(hero_top)
     head = (x0 + h.width * 0.54, y0 + h.height * 0.33)
     im = background(W, H, head[0], head[1], seed)
@@ -208,7 +205,7 @@ def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=
     im.paste(h, (x0, y0), h)
     d = ImageDraw.Draw(im, 'RGBA')
     # pétales côté vivant, cendres côté fané
-    cut = x0 + h.width * 0.53
+    cut = x0 + h.width * SPLIT
     if W >= 900:
         specks(d, (cut - h.width * 0.85, y0 + 80, cut - 40, H), int(22 * W / 1920), 9, 'petale')
     specks(d, (cut + 30, y0, cut + h.width * 0.8, H), int(60 * W / 1920), 10, 'cendre')
@@ -221,9 +218,9 @@ def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=
 
 out = OUT
 # Bannière officielle 1920x1080 (et sans titre, pour la presse)
-key = compose(1920, 1080, 1260, 1360, 18, title=(510, 520, 820))
+key = compose(1920, 1080, 1140, 1360, 30, title=(510, 520, 820))
 key.save(f'{out}/banniere_masque.png')
-compose(1920, 1080, 1260, 1360, 18, title=None).save(f'{out}/banniere_masque_sans_titre.png')
+compose(1920, 1080, 1140, 1360, 30, title=None).save(f'{out}/banniere_masque_sans_titre.png')
 # Capsule principale 1232x706, en-tête 920x430, petite 462x174
 compose(1232, 706, 880, 880, -30, title=(345, 355, 560)).save(f'{out}/capsule_principale_1232x706.png')
 compose(920, 430, 560, 668, -20, title=(270, 220, 440)).save(f'{out}/capsule_entete_920x430.png')

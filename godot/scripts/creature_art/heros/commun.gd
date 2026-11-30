@@ -2,6 +2,9 @@
 ## branche, aura de sève au sol, œil en amande, graine-lanterne.
 extends RefCounted
 
+## Feuilles-glyphes en orbite autour du héros mûr (false : portrait de la bannière, vitrine.gd).
+static var glyphes := true
+
 const Ink = preload("res://scripts/creature_art/ink.gd")
 
 const CREME := Color("f3ead2")

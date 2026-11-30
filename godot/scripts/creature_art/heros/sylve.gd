@@ -155,7 +155,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	if p <= 0.45:
 		K.seed(ci, xf * (hand + Vector2(8, -6 + sin(t * 2.6) * 1.4)), u, p, t, gl)
 	# Feuilles-glyphes en orbite, à maturité.
-	if p > 0.7 and not Ink.mono:
+	if p > 0.7 and not Ink.mono and K.glyphes:
 		var k := (p - 0.7) / 0.3
 		for i in 3:
 			var a := t * 1.1 + i * TAU / 3.0
