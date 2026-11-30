@@ -126,9 +126,11 @@ func _physics_process(delta: float) -> void:
 					b.take_damage(maxf(0.0, b.hp - b.max_hp * (lim - 0.02)), false)
 					_log("coup : la vie passe sous %d %%" % int(lim * 100.0))
 					_waited = false
+					_mark = t
 					step = 5
 		5:
-			if ready and _waited:
+			# Sans morceau (Racine), pas d'attente de drop : la reprise suit la transformation.
+			if ready and (_waited or t - _mark > 3.0):
 				_log("reprise en phase %d" % b.phase)
 				_mark = t
 				step = 4
