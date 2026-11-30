@@ -9129,7 +9129,7 @@ msgid "Boss vaincu"
 msgstr "Boss defeated"
 
 #. scripts/game.gd:69
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr "Heart cleansed"
 
@@ -9468,43 +9468,43 @@ msgstr "Back to title"
 msgid "Quitter"
 msgstr "Quit"
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d autels"
 msgstr "%d / %d altars"
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d sanctuaires"
 msgstr "%d / %d sanctuaries"
 
-#. scripts/region_ui.gd:59
+#. scripts/region_ui.gd:61
 msgid "région purifiée"
 msgstr "region cleansed"
 
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:63
 msgid "Cœurs purifiés"
 msgstr "Hearts cleansed"
 
-#. scripts/region_ui.gd:63
+#. scripts/region_ui.gd:65
 msgid "%d / %d Cœurs"
 msgstr "%d / %d Hearts"
 
-#. scripts/region_ui.gd:70
+#. scripts/region_ui.gd:72
 msgid "Sous la graine"
 msgstr "Beneath the seed"
 
-#. scripts/region_ui.gd:77
+#. scripts/region_ui.gd:79
 msgid "Flétrissure vaincue"
 msgstr "Blight defeated"
 
-#. scripts/region_ui.gd:79
+#. scripts/region_ui.gd:81
 msgid "brèche ouverte"
 msgstr "breach open"
 
-#. scripts/region_ui.gd:80
+#. scripts/region_ui.gd:82
 msgid "scellée"
 msgstr "sealed"
 
-#. scripts/region_ui.gd:92
+#. scripts/region_ui.gd:94
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr "sealed  ·  %d / %d regions cleansed"
 
@@ -10413,11 +10413,11 @@ msgstr "Breach"
 msgid "Arène"
 msgstr "Arena"
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœur"
 msgstr "Heart"
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœurs %d / %d"
 msgstr "Hearts %d / %d"
 
