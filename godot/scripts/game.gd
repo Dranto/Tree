@@ -52,6 +52,9 @@ var active_build := 0
 ## Le joueur se tient dans le cercle d'un sanctuaire ravivé (posé par sanctuary.gd) : oublier et
 ## changer de build y sont gratuits (data/respec.json, « free_at_sanctuary »).
 var at_sanctuary := false
+## Vrai pendant un combat de boss rejoué (pierre de rejeu, replay_stone.gd) : ni sève, ni points, ni
+## drapeaux, ni mort comptée. Jamais sauvegardé.
+var replay := false
 ## Cycle du New Game+ (jalon 14) : 1 = première aventure. Sauvegardé ; reset() le remet à 1
 ## (nouvelle partie). Lire plutôt Cycles.current(), qui suit aussi « -- --cycle=N ».
 var cycle := 1
@@ -133,6 +136,7 @@ func reset() -> void:
 	builds = []
 	active_build = 0
 	at_sanctuary = false
+	replay = false
 	cycle = 1
 	crown_kept = 0
 	recompute()
@@ -551,6 +555,8 @@ func xp_to_next() -> float:
 
 
 func add_xp(v: float) -> void:
+	if replay:
+		return
 	xp += v
 	while xp >= xp_to_next():
 		xp -= xp_to_next()

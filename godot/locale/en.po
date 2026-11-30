@@ -8845,6 +8845,14 @@ msgstr "%d attack forms"
 msgid "Synergie possible « %s » : %s"
 msgstr "Possible synergy “%s”: %s"
 
+#. scripts/boss_arena.gd:482
+msgid "%s rejouée : vaincue en %s"
+msgstr "%s replayed: defeated in %s"
+
+#. scripts/boss_arena.gd:484
+msgid "%s rejouée : tu as tenu %s"
+msgstr "%s replayed: you lasted %s"
+
 #. scripts/boss_arena.gd:61
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
@@ -9091,53 +9099,53 @@ msgstr "Sap −%d"
 msgid "étourdi"
 msgstr "stunned"
 
-#. scripts/game.gd:329
-#. scripts/game.gd:376
+#. scripts/game.gd:333
+#. scripts/game.gd:380
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:644
+#. scripts/game.gd:650
 msgid "Dans le jeu complet."
 msgstr "In the full game."
 
-#. scripts/game.gd:656
+#. scripts/game.gd:662
 msgid "Couvert de cendre : %s"
 msgstr "Covered in ash: %s"
 
-#. scripts/game.gd:656
+#. scripts/game.gd:662
 msgid "un évènement du monde doit le libérer."
 msgstr "something in the world must free it."
 
-#. scripts/game.gd:665
+#. scripts/game.gd:671
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "You already carry a guardian's legacy: “%s”."
 
-#. scripts/game.gd:675
+#. scripts/game.gd:681
 msgid "Demande la compétence « %s »."
 msgstr "Requires the “%s” skill."
 
-#. scripts/game.gd:678
+#. scripts/game.gd:684
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible with “%s”."
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 msgid "Autel ravivé"
 msgstr "Altar revived"
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 msgid "Boss vaincu"
 msgstr "Boss defeated"
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 #. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr "Heart cleansed"
 
-#. scripts/game.gd:70
+#. scripts/game.gd:73
 msgid "Objectif accompli"
 msgstr "Goal reached"
 
-#. scripts/game.gd:70
+#. scripts/game.gd:73
 msgid "Secret découvert"
 msgstr "Secret found"
 
@@ -9193,17 +9201,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/main.gd:1338
+#. scripts/main.gd:1345
 msgid "%s vaincu"
 msgstr "%s defeated"
 
-#. scripts/main.gd:444
+#. scripts/main.gd:447
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "no save"
 
-#. scripts/main.gd:445
+#. scripts/main.gd:448
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Unreadable save (%s): new game."
 
@@ -9507,6 +9515,18 @@ msgstr "sealed"
 #. scripts/region_ui.gd:94
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr "sealed  ·  %d / %d regions cleansed"
+
+#. scripts/replay_stone.gd:27
+msgid "Rejouer %s"
+msgstr "Replay %s"
+
+#. scripts/replay_stone.gd:33
+msgid "dernier rejeu : %s"
+msgstr "last replay: %s"
+
+#. scripts/replay_stone.gd:34
+msgid "environ %d min"
+msgstr "about %d min"
 
 #. scripts/sanctuary.gd:109
 msgid "sanctuaire %s"
