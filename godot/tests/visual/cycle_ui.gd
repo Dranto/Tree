@@ -37,7 +37,9 @@ func run(runner) -> void:
 	main.hud.banner_time = 0.0
 	# Le fruit, tenu à moitié.
 	var fruit = main.cycle_fruit
-	await r._place_player(fruit.position + Vector2(-30, 40))
+	# Le contact est figé (sinon la moitié tenue continue et le cycle suivant part).
+	fruit.set_physics_process(false)
+	await r._place_player(fruit.position + Vector2(-90, 60))
 	fruit.grown = 1.0
 	fruit.progress = fruit.HOLD * 0.5
 	fruit.queue_redraw()
@@ -49,6 +51,14 @@ func run(runner) -> void:
 	main.fx.ring(at, 40.0, 260.0, 4.0, Color(Art.ec("saignement", "clair"), 0.9), 10.0)
 	await r._frames(25)
 	await r._shot("cycle_ui_exaltation_" + tag, "jeu")
+	# Chiffre du cycle écrit dans l'herbe sous la graine (fin du cycle pas encore jouée).
+	var ending = main.quest_ui.world_ending
+	Game.flags.erase(Objectives.ENDING_SEEN)
+	ending.setup_numeral()
+	await r._place_player(ending.title_pos() + Vector2(0, -170))
+	await r._frames(20)
+	await r._shot("cycle_ui_chiffre_" + tag, "jeu")
+	Game.flags[Objectives.ENDING_SEEN] = true
 	# Couronne à 20 emplacements.
 	var ids: Array = Content.grafts().keys()
 	ids.sort()

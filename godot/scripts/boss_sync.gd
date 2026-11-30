@@ -79,7 +79,8 @@ func start(clip := "intro") -> void:
 	# Après l'approche (boss_track.gd › enter), la grille reste celle du morceau déjà parti : l'intro
 	# commence à la mesure qui suit l'entrée, le combat une intro plus tard. L'horloge du jeu se cale
 	# sur la même grille.
-	var h = _approach_hand()
+	# Un morceau qui commence par son approche (le gardien de la lisière) ne reprend pas celle qui joue.
+	var h = _approach_hand() if clip != "approche" else null
 	if h != null:
 		var at: int = h.enter()
 		if at >= 0:

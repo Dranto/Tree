@@ -158,6 +158,10 @@ func _goal_pos(main, p):
 			goal = "siège du Cœur"
 			var c: Vector2 = heart_of(main).center
 			return c - c.normalized() * 130.0
+		"guardian":
+			# Le gardien de lisière : il y entre tel quel (le combat suit le niveau du héros).
+			goal = "gardien"
+			return Objectives.target_pos(o)
 		"arena":
 			if Game.level < BOSS_LEVEL and not main.in_boss_fight():
 				goal = "monter de niveau avant le boss"

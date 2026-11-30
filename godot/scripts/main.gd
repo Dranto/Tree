@@ -29,6 +29,7 @@ const SpatialGrid = preload("res://scripts/spatial_grid.gd")
 const BLEED_BASE_DURATION := 4.0
 const Heart = preload("res://scripts/heart.gd")
 const BossArena = preload("res://scripts/boss_arena.gd")
+const GuardianArena = preload("res://scripts/guardian_arena.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
 const Regions = preload("res://scripts/regions.gd")
 const WorldPreload = preload("res://scripts/world_preload.gd")
@@ -115,6 +116,8 @@ var arena
 ## dans l'ordre des régions.
 var hearts: Dictionary = {}
 var arenas: Dictionary = {}
+## Gardiens de lisière (guardian_arena.gd) : région -> arène, pour les régions qui en ont un.
+var guardians: Dictionary = {}
 ## Tous les Cœurs de chaque région (identifiant -> liste, trois depuis le jalon 10), et tous ensemble.
 var region_hearts: Dictionary = {}
 ## Écran de chargement du lancement (null une fois fini ou quand il n'y en a pas).
@@ -408,6 +411,7 @@ func _ready() -> void:
 	move_child(finale, actors_layer.get_index())
 	if focus_region() == "finale":
 		arena = finale
+	_place_guardians()
 	_place_sanctuaries()
 	_place_replay_stones()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
@@ -818,9 +822,12 @@ static func focus_region() -> String:
 	return Regions.ids()[0] if not Regions.ids().is_empty() else ""
 
 
-## Arène où un combat de boss a lieu (celle d'une région ou la finale), ou null.
+## Arène où un combat de boss a lieu (celle d'une région, d'un gardien de lisière ou la finale), ou null.
 func active_arena():
 	for a in arenas.values():
+		if a.in_combat():
+			return a
+	for a in guardians.values():
 		if a.in_combat():
 			return a
 	if finale != null and finale.in_combat():
@@ -1464,6 +1471,22 @@ func _place_sanctuaries() -> void:
 		add_child(s)
 		move_child(s, actors_layer.get_index())
 		sanctuaries.append(s)
+
+
+## Gardiens de lisière (section « gardien » des régions, guardian_arena.gd). Le robot des boss joue
+## celui de sa région avec « -- --autotest=boss --region=<id> --gardien ».
+func _place_guardians() -> void:
+	for id in Regions.ids():
+		if Regions.guardian(id).is_empty():
+			continue
+		var g = GuardianArena.new()
+		g.main = self
+		g.region = id
+		guardians[id] = g
+		add_child(g)
+		move_child(g, actors_layer.get_index())
+		if autotest_boss and "--gardien" in OS.get_cmdline_user_args() and id == focus_region():
+			arena = g
 
 
 ## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de

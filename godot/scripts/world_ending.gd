@@ -7,6 +7,11 @@
 ##
 ## Une fois la fin vue (Objectives.ENDING_SEEN, dans la sauvegarde), le nom reste écrit dans l'herbe :
 ## on peut revenir le voir.
+##
+## New Game+ (30/11) : au cycle 2 et suivants, tant que la fin du cycle n'est pas jouée, c'est le chiffre
+## romain du cycle (Cycles.roman) qui est écrit au même endroit, de la même encre : il pousse quand la
+## vague de flétrissure du début du cycle est passée (cycle_wave.gd), puis reste. La fin du cycle
+## remplace le chiffre par le nom.
 ## Dessiné sous les acteurs (main.gd), comme la veine de sève.
 extends Node2D
 
@@ -23,6 +28,8 @@ const GROW := 4.0
 const DURATION := 22.0
 ## Rayon (pixels du monde) au-delà duquel le nom ne se dessine plus (le joueur est loin).
 const SEEN := 2200.0
+## Taille du chiffre du cycle (New Game+), plus grand que le nom : il est court.
+const NUMERAL_SIZE := 230
 ## Nombre de vagues de vie qui partent de la graine, et leur écart (s).
 const WAVES := 4
 const WAVE_GAP := 1.4
@@ -42,6 +49,8 @@ var _purified := {}
 const FRONT_SPEED := 1400.0
 ## Pied de la graine : là où le joueur remonte de la finale (sinon le centre du monde).
 var center := Vector2.ZERO
+## Le chiffre du cycle est écrit à la place du nom (cycle 2 et suivants, fin du cycle pas encore vue).
+var numeral := false
 
 
 func _ready() -> void:
@@ -50,6 +59,19 @@ func _ready() -> void:
 	if bool(Game.flags.get(Objectives.ENDING_SEEN, false)):
 		# Partie reprise après la fin : les noms sont déjà écrits.
 		t = INF
+	else:
+		setup_numeral()
+
+
+## Cycle 2 et suivants, fin du cycle pas encore vue : le chiffre du cycle à la place du nom. Il pousse
+## après la vague du début du cycle ; une partie reprise l'a déjà.
+func setup_numeral() -> void:
+	if Cycles.current() < 2 or bool(Game.flags.get(Objectives.ENDING_SEEN, false)):
+		return
+	numeral = true
+	title = Cycles.roman(Cycles.current())
+	_blades = []
+	t = -1.0 if Cycles.wave_pending() >= 2 else INF
 
 
 static func _center_of(m) -> Vector2:
@@ -62,6 +84,10 @@ static func _center_of(m) -> Vector2:
 func begin(m) -> void:
 	main = m
 	Game.flags[Objectives.ENDING_SEEN] = true
+	# Le nom remplace le chiffre du cycle.
+	numeral = false
+	title = Loc.game_name()
+	_blades = []
 	active = true
 	t = 0.0
 	_waves_sent = 0
@@ -95,6 +121,17 @@ var _clock := 0.0
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if numeral and not active:
+		# Le chiffre pousse quand la vague de flétrissure est passée.
+		if t < 0.0 and Cycles.wave_pending() < 2:
+			t = TITLE_AT
+		elif t >= 0.0 and t != INF:
+			t += delta
+			if t >= TITLE_AT + GROW:
+				t = INF
+		if t >= 0.0:
+			queue_redraw()
+		return
 	if not active:
 		if t == INF:
 			queue_redraw()
@@ -221,7 +258,8 @@ func _draw() -> void:
 		return
 	var font := UiTheme.serif(UiTheme.WEIGHT_BOLD, 6)
 	var at := title_pos()
-	var w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+	var size := NUMERAL_SIZE if numeral else TITLE_SIZE
+	var w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var blades := _blades_for(w)
 	# Herbe derrière les lettres, puis le nom (encre gravée, liseré d'herbe claire), puis l'herbe
 	# devant, qui pousse par-dessus le pied des lettres : le nom est posé dans l'herbe.
@@ -230,9 +268,9 @@ func _draw() -> void:
 	var a := Anim.ease_out(clampf(k * 1.4, 0.0, 1.0))
 	var o := Vector2(at.x - w / 2.0, at.y + (1.0 - a) * 18.0)
 	var ink := Color(0.1, 0.14, 0.07, a)
-	draw_string_outline(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, 12, Color(0.93, 0.95, 0.82, 0.5 * a))
-	draw_string_outline(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, 3, Color(0.42, 0.3, 0.06, 0.9 * a))
-	draw_string(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, ink)
+	draw_string_outline(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 12, Color(0.93, 0.95, 0.82, 0.5 * a))
+	draw_string_outline(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 3, Color(0.42, 0.3, 0.06, 0.9 * a))
+	draw_string(font, o, title, HORIZONTAL_ALIGNMENT_LEFT, -1, size, ink)
 	# Trait d'encre fine sous le nom, qui s'allonge depuis le milieu, avec deux feuilles à ses bouts.
 	var line_k := Anim.ease_in_out(clampf(k * 1.6 - 0.3, 0.0, 1.0))
 	if line_k > 0.0:

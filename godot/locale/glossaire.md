@@ -48,6 +48,7 @@ Statut : **validé par Antoine le 25/11.**
 |---|---|---|
 | la Mère-Ronce | the Bramble Mother | Ordre anglais, majuscules gardées. |
 | l'Amanite-Mère | the Amanita Mother | En miroir de la Mère-Ronce. |
+| la Jeune Ronce (gardienne de la lisière) | the Young Bramble (Warden of the Woodland Edge) | Sa pousse : même ordre que « the Bramble Mother ». |
 | le Harfang de cendre | the Ash Owl | « Harfang » (harfang des neiges) est inconnu en anglais ; « Snowy Owl » jure avec la cendre. |
 | le Saule exsangue | the Bloodless Willow | « Exsangue » = vidé de son sang ; « bloodless » garde l'image et le malaise. |
 | la Phalène de verre | the Glass Moth | |

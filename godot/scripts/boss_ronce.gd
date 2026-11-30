@@ -172,6 +172,14 @@ var _prick_rng := RandomNumberGenerator.new()
 ## Sursaut du corps sur une grosse caisse (0 → 1), -1 : aucun.
 var drum_flash := -1.0
 
+## Réglages lus par les attaques : ceux de la Mère-Ronce (PHASES, DRUMS_POWER, WHIP), qu'une forme
+## plus jeune (boss_ronce_jeune.gd, le gardien de la lisière) remplace dans son _setup.
+var phases_cfg: Dictionary = PHASES
+var drums_power: Dictionary = DRUMS_POWER
+var whip_length: float = WHIP["length"]
+## Échelle du dessin (1 : la Mère-Ronce).
+var body_scale := 1.0
+
 
 ## Nombres du socle (boss_base.gd) : ceux de la Mère-Ronce.
 func _setup() -> void:
@@ -192,7 +200,7 @@ func _setup() -> void:
 
 ## Ordre des attaques de la phase en cours (l'étreinte glissée en phase 3 si le cycle le veut).
 func _order() -> Array:
-	return exalted_order(PHASES[phase]["order"], EXALTED_ATTACK)
+	return exalted_order(phases_cfg[phase]["order"], EXALTED_ATTACK)
 
 
 func _exalt_color() -> Color:
@@ -273,7 +281,7 @@ func _fight_step(delta: float) -> void:
 # --- Attaques ---
 
 func _begin(kind: String, strike_at := -1.0) -> void:
-	var cfg: Dictionary = PHASES[phase]
+	var cfg: Dictionary = phases_cfg[phase]
 	if kind == "invocation" and minions.size() >= SUMMON["max_alive"]:
 		kind = "volee"
 	attack = kind
@@ -333,7 +341,7 @@ func _place_roots() -> void:
 		_roots_beat = -1.0
 		return
 	var lead := float(ANNOUNCE_BEATS["racines"])
-	var n := int(PHASES[phase]["roots"])
+	var n := int(phases_cfg[phase]["roots"])
 	while _roots_placed < n and beats_now() >= _roots_beat + _roots_placed - 0.001:
 		var fuse := (_roots_beat + _roots_placed + lead - beats_now()) * beat_len()
 		roots.append({"pos": main.player.position, "fuse": maxf(0.05, fuse), "burst": -1.0, "total": maxf(0.05, fuse)})
@@ -403,7 +411,7 @@ func _strike() -> void:
 	stage = "frappe"
 	match attack:
 		"volee":
-			volleys_left = PHASES[phase]["volleys"]
+			volleys_left = phases_cfg[phase]["volleys"]
 			volley_timer = 0.0
 			_set_timer(_volley_between() * volleys_left)
 		"fouets":
@@ -441,7 +449,7 @@ func _strike_step(delta: float) -> void:
 
 ## Directions des épines d'une volée (les salves paires sont décalées d'un demi-écart).
 func volley_dirs(offset := false) -> Array:
-	var n: int = PHASES[phase]["thorns"]
+	var n: int = phases_cfg[phase]["thorns"]
 	var out: Array = []
 	var shift := 0.5 if offset else 0.0
 	for i in n:
@@ -458,7 +466,7 @@ func _whip_hit(w: Dictionary) -> void:
 	var p = main.player
 	var to: Vector2 = p.position - anchor
 	var d := to.length()
-	if d > WHIP["length"] + p.radius:
+	if d > whip_length + p.radius:
 		return
 	var span: float = w["angle"] - w["prev"]
 	var rel := wrapf(to.angle() - w["prev"], -PI, PI)
@@ -472,7 +480,7 @@ func _end_attack() -> void:
 	attack = ""
 	stage = ""
 	whips = []
-	gap = PHASES[phase]["gap"]
+	gap = phases_cfg[phase]["gap"]
 	_strike_beat = -1.0
 
 
@@ -503,7 +511,7 @@ func _swap(kind: String) -> String:
 ## Un coup de batterie dont l'annonce part (boss_score.gd) : « fuse » s avant le coup. Ondes, pouls
 ## et piqûres s'annoncent ; épines et aiguilles partent sur le coup même.
 func _drum(kind: String, fuse: float, flood: bool) -> void:
-	var pw: Dictionary = DRUMS_POWER[phase]
+	var pw: Dictionary = drums_power[phase]
 	match kind:
 		"onde":
 			_launch_wave(fuse, flood)
@@ -533,7 +541,7 @@ func _launch_wave(fuse: float, flood: bool, small := false) -> void:
 	var gaps: Array = []
 	for i in WAVE["gaps"]:
 		gaps.append(base + TAU * i / WAVE["gaps"])
-	var reach := float(DRUMS_POWER[phase]["pulse"]) if small else INF
+	var reach := float(drums_power[phase]["pulse"]) if small else INF
 	waves.append({"r": radius * 0.9, "fuse": maxf(0.0, fuse), "total": maxf(0.05, fuse), "gaps": gaps, "hit": false, "reach": reach, "small": small})
 	if not small:
 		_wave_count += 1
@@ -761,7 +769,7 @@ func danger_time(pos: Vector2, margin := 26.0) -> float:
 				var along := to.dot(dir)
 				if along > 0.0 and absf(to.dot(dir.orthogonal())) < VOLLEY["radius"] + margin:
 					best = minf(best, wait + along / VOLLEY["speed"])
-	if attack == "fouets" and d < WHIP["length"] + margin:
+	if attack == "fouets" and d < whip_length + margin:
 		var m: float = (WHIP["width"] + margin) / maxf(d, 1.0)
 		for w in whips:
 			var span: float = w["to"] - w["angle"]
@@ -793,8 +801,8 @@ func _clear_attacks() -> void:
 ## des fouets.
 func bot_ring(arena_radius: float) -> float:
 	var ring := minf(250.0, arena_radius - 60.0)
-	if attack == "fouets" and arena_radius - 60.0 > WHIP["length"] + 40.0:
-		ring = WHIP["length"] + 50.0
+	if attack == "fouets" and arena_radius - 60.0 > whip_length + 40.0:
+		ring = whip_length + 50.0
 	return ring
 
 
@@ -862,7 +870,7 @@ func _body_xf() -> Transform2D:
 	# Elle bat la mesure : un sursaut sur chaque grosse caisse de la partition.
 	if drum_flash >= 0.0:
 		swell += 0.05 * (1.0 - drum_flash)
-	s *= 1.0 + swell
+	s *= (1.0 + swell) * body_scale
 	var sq := Vector2(1.0 + 0.06 * crouch, 1.0 - 0.1 * crouch)
 	return Transform2D(0.0, Vector2(s * facing * sq.x, s * sq.y), 0.0, Vector2(0, radius * FEET) + shift)
 
@@ -986,7 +994,7 @@ func draw_marks(c: CanvasItem) -> void:
 	if dead:
 		return
 	if attack == "volee":
-		var n: int = PHASES[phase]["thorns"]
+		var n: int = phases_cfg[phase]["thorns"]
 		var reach: float = arena.radius + anchor.distance_to(arena.center)
 		var cone := {"type": "cone", "centre": anchor, "direction": aim.angle(), "ouverture": (n - 1) * VOLLEY["spread"] + 0.14, "rayon": reach}
 		if stage == "annonce":
@@ -1003,15 +1011,15 @@ func draw_marks(c: CanvasItem) -> void:
 		for w in whips:
 			var a0: float = w["from"]
 			var a1: float = w["to"]
-			var sector := {"type": "cone", "centre": anchor, "direction": (a0 + a1) / 2.0, "ouverture": absf(a1 - a0), "rayon": WHIP["length"]}
+			var sector := {"type": "cone", "centre": anchor, "direction": (a0 + a1) / 2.0, "ouverture": absf(a1 - a0), "rayon": whip_length}
 			if stage == "annonce":
 				var k := 1.0 - clampf(timer / stage_time, 0.0, 1.0)
 				Art.telegraph(c, sector, k, -1.0, t)
 			else:
 				# Pendant le balayage : la part balayée a frappé (éclair), le reste reste menacé.
 				var cur: float = w["angle"]
-				var done := {"type": "cone", "centre": anchor, "direction": (a0 + cur) / 2.0, "ouverture": absf(cur - a0), "rayon": WHIP["length"]}
-				var left := {"type": "cone", "centre": anchor, "direction": (cur + a1) / 2.0, "ouverture": absf(a1 - cur), "rayon": WHIP["length"]}
+				var done := {"type": "cone", "centre": anchor, "direction": (a0 + cur) / 2.0, "ouverture": absf(cur - a0), "rayon": whip_length}
+				var left := {"type": "cone", "centre": anchor, "direction": (cur + a1) / 2.0, "ouverture": absf(a1 - cur), "rayon": whip_length}
 				var k := 1.0 - clampf(timer / stage_time, 0.0, 1.0)
 				if absf(a1 - cur) > 0.02:
 					Art.telegraph(c, left, 1.0, -1.0, t)
@@ -1020,11 +1028,11 @@ func draw_marks(c: CanvasItem) -> void:
 			# Le sens du balayage : bord de départ et chevrons clairs.
 			var sgn := signf(a1 - a0)
 			var col := Color(Art.c("danger_eclair"), 0.8)
-			c.draw_line(anchor, anchor + Vector2.from_angle(a0) * WHIP["length"], col, Art.TRAIT, true)
+			c.draw_line(anchor, anchor + Vector2.from_angle(a0) * whip_length, col, Art.TRAIT, true)
 			if stage == "annonce":
 				for i in 4:
 					var a := lerpf(a0, a1, (i + 0.5 + fmod(t * 1.5, 1.0) * 0.5) / 4.5)
-					var mid: Vector2 = anchor + Vector2.from_angle(a) * WHIP["length"] * 0.72
+					var mid: Vector2 = anchor + Vector2.from_angle(a) * whip_length * 0.72
 					var tang := Vector2.from_angle(a + sgn * PI / 2.0)
 					var out := Vector2.from_angle(a)
 					c.draw_polyline(PackedVector2Array([mid - tang * 10.0 + out * 12.0, mid + tang * 8.0, mid - tang * 10.0 - out * 12.0]), Color(col, 0.6), Art.TRAIT, true)
@@ -1185,7 +1193,7 @@ func draw_overlay(c: CanvasItem) -> void:
 		for w in whips:
 			var a: float = w["angle"]
 			var raised := stage == "annonce"
-			var reach: float = WHIP["length"] * (0.45 if raised else 1.0)
+			var reach: float = whip_length * (0.45 if raised else 1.0)
 			var pts := PackedVector2Array()
 			for i in 13:
 				var u := i / 12.0
@@ -1234,11 +1242,18 @@ func draw_overlay(c: CanvasItem) -> void:
 
 # --- Dessinés par l'arène (boss_arena.gd), coordonnées de l'arène ---
 
+## Échelle du dessin endormi ou vaincu : celle de l'arène (« boss_scale », 1 sans elle).
+static func _arena_scale(a: Node2D) -> float:
+	var k = a.get("boss_scale")
+	return float(k) if k != null else 1.0
+
+
 ## La Mère-Ronce endormie : repliée sur ses pattes, la rose en bouton, les yeux clos. Arène ouverte :
 ## la braise couve entre les pétales.
 static func draw_sleeper(a: Node2D) -> void:
-	var feet: Vector2 = a.center + Vector2(0, RADIUS * FEET)
-	var xf := Transform2D(0.0, feet)
+	var k := _arena_scale(a)
+	var feet: Vector2 = a.center + Vector2(0, RADIUS * FEET * k)
+	var xf := Transform2D(0.0, Vector2(k, k), 0.0, feet)
 	var atlas = BossBake.get_atlas(a, Mere)
 	if BossBake.no_render():
 		return
@@ -1252,13 +1267,14 @@ static func draw_sleeper(a: Node2D) -> void:
 	if a.state == "ouverte":
 		var ux := xf * Transform2D(0.0, Vector2.ONE * Mere.HEIGHT / 100.0, 0.0, Vector2.ZERO)
 		var pulse := 0.5 + 0.5 * sin(a.t * 2.0)
-		Ink.halo(a, ux * (Mere.HEART + Vector2(0, 18)), 34.0 * (0.8 + 0.3 * pulse), Art.bc("braise"), 0.8 + 0.8 * pulse)
+		Ink.halo(a, ux * (Mere.HEART + Vector2(0, 18)), 34.0 * k * (0.8 + 0.3 * pulse), Art.bc("braise"), 0.8 + 0.8 * pulse)
 
 
 ## Après la victoire : un roncier vivant, en fleurs et en fruits, à la place de la Mère-Ronce.
 static func draw_victory(a: Node2D) -> void:
-	var feet: Vector2 = a.center + Vector2(0, RADIUS * FEET)
-	var xf := Transform2D(0.0, feet)
+	var k := _arena_scale(a)
+	var feet: Vector2 = a.center + Vector2(0, RADIUS * FEET * k)
+	var xf := Transform2D(0.0, Vector2(k, k), 0.0, feet)
 	var atlas = BossBake.get_atlas(a, Mere)
 	if BossBake.no_render():
 		return

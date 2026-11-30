@@ -64,6 +64,10 @@ static func _count(key: String) -> int:
 # --- Boss ---
 
 static func boss_key(arena) -> String:
+	# Un gardien (guardian_arena.gd) a son compte à lui, à côté de celui du boss de sa région.
+	var own = arena.get("souffle_id") if arena != null else null
+	if own != null and str(own) != "":
+		return "souffle_boss_" + str(own)
 	return "souffle_boss_" + str(arena.get("region") if arena != null else "")
 
 
