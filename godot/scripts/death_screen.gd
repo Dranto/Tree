@@ -1,71 +1,55 @@
-## Écran de mort (direction « Herbier ») : quelques secondes au centre de l'écran pour dire ce qui est perdu, où renaît
-## le joueur et où reprendre sa sève. Le jeu continue derrière (les ennemis ont été dissipés et
-## le joueur est invulnérable un instant). Ensuite, tant que la sève perdue n'est pas reprise,
-## une flèche au bord de l'écran montre où elle est.
+## Écran de mort (direction « Herbier », piste A « étiquette d'herbier », 30/11) : une étiquette
+## posée sous le héros dit en clair ce qui s'est passé (« Tombé »), ce qu'il faut faire (aller
+## reprendre sa sève avant de retomber) et ce qui est gardé (arbre, greffes, points). Un sentier
+## d'encre pointillé relie le héros à sa sève pendant que l'étiquette est là. Le jeu continue
+## derrière (ennemis dissipés, joueur invulnérable un instant) : l'étiquette s'efface dès que le
+## joueur s'éloigne de son point de renaissance, une fois le temps de la lire passé, et au plus
+## tard au bout de DURATION. Ensuite, tant que la sève n'est pas reprise, une flèche au bord de
+## l'écran montre où elle est.
 ##
 ## Créé par hud.gd ; rempli par main.player_died via hud.show_death(info).
 extends Control
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 
-## Durée totale de l'écran (s), dont FADE_OUT de fondu à la fin.
-const DURATION := 5.0
+## Durée maximale de l'étiquette (s), dont FADE_OUT de fondu à la fin.
+const DURATION := 8.0
 const FADE_IN := 0.3
-const FADE_OUT := 1.0
+const FADE_OUT := 0.8
+## Temps de lecture garanti avant qu'un pas du joueur ne fasse partir l'étiquette.
+const READ_TIME := 2.0
+## Distance au point de renaissance (px du monde) qui compte comme « le joueur repart ».
+const MOVE_AWAY := 48.0
 const EDGE := 56.0
+## Largeur des lignes de l'étiquette (vue de base 1600×900).
+const TEXT_WIDTH := 560.0
 
 var main
 var time_left := 0.0
 var _veil: ColorRect
 var _panel: PanelContainer
-## Icônes de ce que la mort a coûté (jalon 11 : plus de phrases) : renaissance au sanctuaire, sève
-## laissée sur place (avec sa quantité), sève perdue pour de bon, siège ou boss à reprendre, Arbre intact.
-var _icons: Control
+var _rows: VBoxContainer
 var info: Dictionary = {}
-## Fil qui se consume : le temps qui reste avant que l'écran ne s'efface.
-var _fuse: Control
 var _pointer: Control
 var _pointer_label: Label
 ## Position de la flèche à l'écran et direction (vers la sève).
 var _arrow_pos := Vector2.ZERO
 var _arrow_dir := Vector2.RIGHT
+## Point de renaissance : s'en éloigner fait partir l'étiquette.
+var _home := Vector2.ZERO
+var _alpha := 0.0
 var t := 0.0
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Voile léger : le monde reste visible, la sève et le sentier aussi.
 	_veil = ColorRect.new()
-	_veil.color = Color(0.1, 0.04, 0.025, 0.78)
+	_veil.color = Color(0.16, 0.07, 0.045, 0.3)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_veil)
-	_panel = PanelContainer.new()
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Pas de boîte : une feuille flétrie gravée, le titre, un séparateur, les lignes, puis un fil
-	# rouge qui se consume pendant que l'écran reste affiché.
-	var sb := StyleBoxEmpty.new()
-	sb.set_content_margin_all(22)
-	_panel.add_theme_stylebox_override("panel", sb)
-	add_child(_panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	_panel.add_child(v)
-	var leaf := Control.new()
-	leaf.custom_minimum_size = Vector2(0, 96)
-	leaf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	leaf.draw.connect(_draw_leaf.bind(leaf))
-	v.add_child(leaf)
-	_icons = Control.new()
-	_icons.custom_minimum_size = Vector2(420, 84)
-	_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_icons.draw.connect(_draw_icons)
-	v.add_child(_icons)
-	_fuse = Control.new()
-	_fuse.custom_minimum_size = Vector2(0, 40)
-	_fuse.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fuse.draw.connect(_draw_fuse)
-	v.add_child(_fuse)
 	_pointer = Control.new()
 	_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pointer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -73,26 +57,37 @@ func _ready() -> void:
 	add_child(_pointer)
 	_pointer_label = Label.new()
 	_pointer_label.add_theme_font_size_override("font_size", UiTheme.fs(17))
-	_pointer_label.add_theme_color_override("font_color", UiTheme.GOLD)
+	_pointer_label.add_theme_color_override("font_color", Art.ec("seve"))
+	_pointer_label.add_theme_color_override("font_outline_color", UiTheme.HALO)
+	_pointer_label.add_theme_constant_override("outline_size", UiTheme.OUTLINE)
 	_pointer.add_child(_pointer_label)
+	_panel = PanelContainer.new()
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_theme_stylebox_override("panel", UiTheme.cadre(false, Color(UiTheme.PAPER, 0.94), UiTheme.GOLD, 24.0))
+	add_child(_panel)
+	_rows = VBoxContainer.new()
+	_rows.add_theme_constant_override("separation", 6)
+	_panel.add_child(_rows)
 	_veil.hide()
 	_panel.hide()
 	_pointer_label.hide()
 
 
-## Affiche l'écran. info : {"place", "dropped", "lost", "reset"} (voir main.player_died).
+## Affiche l'écran. info : {"place", "dropped", "lost", "reset", "where"} (voir main.player_died).
 func show_death(i: Dictionary) -> void:
 	info = i
 	time_left = DURATION
+	_home = main.player.position if main != null and main.player != null else Vector2.ZERO
+	_build()
 	_veil.show()
 	_panel.show()
-	_icons.queue_redraw()
 	_layout()
 
 
-## Icônes alignées, de gauche à droite (voir _icons).
+## Lignes de l'étiquette sous le titre, de haut en bas (voir _build) : sève au sol à reprendre,
+## sève d'une chute précédente perdue, siège ou boss à reprendre, Arbre intact.
 func icon_list() -> Array:
-	var out: Array = ["renaissance"]
+	var out: Array = []
 	if roundi(float(info.get("dropped", 0.0))) > 0:
 		out.append("seve")
 	if roundi(float(info.get("lost", 0.0))) > 0:
@@ -103,61 +98,136 @@ func icon_list() -> Array:
 	return out
 
 
-func _draw_icons() -> void:
-	var list := icon_list()
-	var gap := 92.0
-	var x0 := _icons.size.x / 2.0 - gap * (list.size() - 1) / 2.0
-	var font := UiTheme.font(true)
-	for i in list.size():
-		var c := Vector2(x0 + gap * i, 36.0)
-		match str(list[i]):
-			"renaissance":
-				# La flamme du sanctuaire, sur sa pierre.
-				_icons.draw_rect(Rect2(c + Vector2(-16, 14), Vector2(32, 8)), Color(UiTheme.INK, 0.8))
-				_flame(c + Vector2(0, 6), 1.0, Art.ec("seve", "clair"))
-			"seve":
-				_drop(c, Color("e8d36b"))
-				var n := str(roundi(float(info.get("dropped", 0.0))))
-				var w := font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-				_icons.draw_string(font, Vector2(c.x - w / 2.0, c.y + 44.0), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiTheme.GOLD)
-			"seve_perdue":
-				_drop(c, Color(UiTheme.RED, 0.8))
-				_icons.draw_line(c + Vector2(-18, -18), c + Vector2(18, 18), UiTheme.RED, 3.0, true)
-			"reprise":
-				# Une flèche qui revient sur elle-même : le siège ou le boss repart de zéro.
-				_icons.draw_arc(c, 16.0, 0.4, TAU - 0.4, 24, UiTheme.RED, 3.0, true)
-				var tip := c + Vector2.from_angle(0.4) * 16.0
-				_icons.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2, -9), tip + Vector2(8, 2), tip + Vector2(-6, 5)]), UiTheme.RED)
-			"arbre":
-				# Une feuille saine : l'Arbre de vie est intact.
-				UiTheme.draw_leaf(_icons, c + Vector2(-14, 10), -0.7, 34.0, 11.0, Color("8fc76f"), Color("8fc76f", 0.35), 1.6)
+## Textes de chaque ligne : [phrase, précision ou ""].
+func row_texts(kind: String) -> Array:
+	var green := Art.ec("seve").to_html(false)
+	match kind:
+		"seve":
+			var n := "[color=#%s]%s[/color]" % [green, Loc.num(roundf(float(info.get("dropped", 0.0))), 0)] # i18n: non
+			var line: String
+			match str(info.get("where", "chute")):
+				"arene":
+					line = Loc.t("%s sève t'attend devant l'arène.") % n
+				"ancienne":
+					line = Loc.t("%s sève t'attend toujours au sol.") % n
+				_:
+					line = Loc.t("%s sève t'attend là où tu es tombé.") % n
+			return [line, Loc.t("Reprends-la avant de retomber, sinon tu risques de la perdre.")]
+		"seve_perdue":
+			return [Loc.t("%s sève d'une chute précédente est perdue.") % Loc.num(roundf(float(info.get("lost", 0.0))), 0), ""]
+		"reprise":
+			if str(info.get("reset", "")) == "boss":
+				return [Loc.t("Le gardien se rendort : le combat recommence."), ""]
+			return [Loc.t("Le siège du Cœur recommence."), ""]
+		"arbre":
+			return [Loc.t("Ton arbre, tes greffes et tes points sont gardés."), ""]
+	return ["", ""]
 
 
-func _drop(c: Vector2, col: Color) -> void:
+func _build() -> void:
+	for c in _rows.get_children():
+		_rows.remove_child(c)
+		c.queue_free()
+	var title := Label.new()
+	title.text = Loc.t("Tombé")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", UiTheme.display(700, 2))
+	title.add_theme_font_size_override("font_size", UiTheme.fs(40))
+	title.add_theme_color_override("font_color", UiTheme.INK)
+	_rows.add_child(title)
+	var sub := Label.new()
+	sub.text = Loc.t("Tu renais au sanctuaire.")
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", UiTheme.fs(19))
+	sub.add_theme_color_override("font_color", UiTheme.SOFT_NORMAL)
+	_rows.add_child(sub)
+	var rule := Control.new()
+	rule.custom_minimum_size = Vector2(0, 18)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.draw.connect(func(): UiTheme.draw_divider(rule, rule.size.x / 2.0, 9.0, 90.0))
+	_rows.add_child(rule)
+	for kind in icon_list():
+		_rows.add_child(_row(str(kind)))
+
+
+## Une ligne : son icône à gauche, la phrase et sa précision à droite.
+func _row(kind: String) -> Control:
+	var texts := row_texts(kind)
+	var h := HBoxContainer.new()
+	h.name = "Ligne_" + kind
+	h.add_theme_constant_override("separation", 14)
+	var icon := Control.new()
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.draw.connect(_draw_icon.bind(icon, kind))
+	h.add_child(icon)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	h.add_child(v)
+	var main_line := RichTextLabel.new()
+	main_line.bbcode_enabled = true
+	main_line.fit_content = true
+	main_line.scroll_active = false
+	main_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	main_line.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
+	main_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main_line.add_theme_font_override("normal_font", UiTheme.serif(UiTheme.WEIGHT_BOLD))
+	main_line.add_theme_font_size_override("normal_font_size", UiTheme.fs(21))
+	var col := Color(UiTheme.RED, 0.95) if kind == "seve_perdue" else UiTheme.INK
+	main_line.add_theme_color_override("default_color", col)
+	main_line.text = str(texts[0])
+	v.add_child(main_line)
+	if str(texts[1]) != "":
+		var note := Label.new()
+		note.text = str(texts[1])
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
+		note.add_theme_font_size_override("font_size", UiTheme.fs(17))
+		note.add_theme_color_override("font_color", UiTheme.RED)
+		v.add_child(note)
+	return h
+
+
+func _draw_icon(c: Control, kind: String) -> void:
+	var p := Vector2(14, 15)
+	match kind:
+		"seve":
+			_drop(c, p, Art.ec("seve"))
+		"seve_perdue":
+			_drop(c, p, Color(UiTheme.RED, 0.7))
+			c.draw_line(p + Vector2(-11, -11), p + Vector2(11, 11), UiTheme.RED, 2.5, true)
+		"reprise":
+			# Une flèche qui revient sur elle-même : le siège ou le combat repart de zéro.
+			c.draw_arc(p, 10.0, 0.4, TAU - 0.4, 24, UiTheme.RED, 2.2, true)
+			var tip := p + Vector2.from_angle(0.4) * 10.0
+			c.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2, -7), tip + Vector2(6, 2), tip + Vector2(-5, 4)]), UiTheme.RED)
+		"arbre":
+			# Une feuille saine : l'Arbre de vie est intact.
+			UiTheme.draw_leaf(c, p + Vector2(-9, 7), -0.7, 24.0, 8.0, UiTheme.LEAF, Color(UiTheme.LEAF, 0.35), 1.4)
+
+
+## Goutte de sève : rond en bas, pointe en haut (comme la sève au sol, lost_sap.gd).
+func _drop(c: CanvasItem, p: Vector2, col: Color) -> void:
 	var pts := PackedVector2Array()
-	for i in 17:
-		var a := PI / 2.0 + TAU * i / 16.0
-		var r := 13.0
-		var p := c + Vector2(0, 6) + Vector2.from_angle(a) * r
-		if a > PI and a < TAU:
-			p.y -= (1.0 - absf(cos(a))) * 18.0 * absf(sin(a))
-		pts.append(p)
-	_icons.draw_colored_polygon(pts, Color(col, 0.85))
-
-
-func _flame(c: Vector2, k: float, col: Color) -> void:
-	var f := 1.0 + 0.08 * sin(t * 9.0)
-	var pts := PackedVector2Array([c + Vector2(0, -26) * f * k, c + Vector2(10, -6) * k, c + Vector2(6, 6) * k, c + Vector2(-6, 6) * k, c + Vector2(-10, -6) * k])
-	_icons.draw_colored_polygon(pts, Color(col, 0.9))
+	for i in 20:
+		var a := TAU * i / 20.0
+		var up := maxf(0.0, -sin(a))
+		pts.append(p + Vector2(0, 3) + Vector2(cos(a) * 8.0 * (1.0 - 0.45 * up * up), sin(a) * 8.0 * (1.0 + 0.7 * up)))
+	c.draw_colored_polygon(pts, col)
 
 
 func is_showing() -> bool:
 	return time_left > 0.0
 
 
+## L'étiquette se pose sous le héros (au centre de l'écran), dans le tiers bas, au-dessus de la barre
+## des compétences.
 func _layout() -> void:
 	_panel.reset_size()
-	_panel.position = ((size - _panel.size) / 2.0 - Vector2(0, size.y * 0.08)).floor()
+	var y := size.y * 0.58
+	y = minf(y, size.y - _panel.size.y - 120.0)
+	_panel.position = Vector2((size.x - _panel.size.x) / 2.0, maxf(y, size.y / 2.0 + 40.0)).floor()
 
 
 func _process(delta: float) -> void:
@@ -165,45 +235,30 @@ func _process(delta: float) -> void:
 	if time_left > 0.0:
 		time_left = maxf(0.0, time_left - delta)
 		var shown := DURATION - time_left
-		var a := minf(1.0, shown / FADE_IN) * minf(1.0, time_left / FADE_OUT)
-		_veil.modulate.a = a
-		_panel.modulate.a = a
+		# Le joueur repart : l'étiquette s'efface (une fois le temps de la lire passé).
+		if shown >= READ_TIME and time_left > FADE_OUT and main != null and main.player != null \
+				and main.player.position.distance_to(_home) > MOVE_AWAY:
+			time_left = FADE_OUT
+		_alpha = minf(1.0, shown / FADE_IN) * minf(1.0, time_left / FADE_OUT)
+		_veil.modulate.a = _alpha
+		_panel.modulate.a = _alpha
 		_layout()
-		_fuse.queue_redraw()
 		if time_left <= 0.0:
 			_veil.hide()
 			_panel.hide()
+			_alpha = 0.0
 	_update_pointer()
 
 
-## Feuille flétrie, gravée en rouge : elle penche et se recroqueville.
-func _draw_leaf(c: Control) -> void:
-	var p := Vector2(c.size.x / 2.0 - 30.0, 30.0)
-	var col := Color(UiTheme.RED, 0.8)
-	UiTheme.draw_leaf(c, p, 0.6, 66.0, 17.0, col, Color(UiTheme.RED, 0.12), 1.3)
-	var d := Vector2.from_angle(0.6)
-	for i in 5:
-		var q := p + d * (12.0 + i * 10.0)
-		c.draw_line(q, q + Vector2.from_angle(0.6 - 1.1) * (11.0 - i), Color(UiTheme.RED, 0.5), 0.9, true)
-		c.draw_line(q, q + Vector2.from_angle(0.6 + 1.1) * (9.0 - i), Color(UiTheme.RED, 0.35), 0.9, true)
-
-
-func _draw_fuse() -> void:
-	var cx := _fuse.size.x / 2.0
-	var y := 26.0
-	var k := clampf(time_left / DURATION, 0.0, 1.0)
-	_fuse.draw_line(Vector2(cx - 140, y), Vector2(cx + 140, y), Color(UiTheme.RED, 0.2), 1.0, true)
-	_fuse.draw_line(Vector2(cx - 140, y), Vector2(cx - 140 + 280 * k, y), Color(UiTheme.RED, 0.75), 1.5, true)
-	_fuse.draw_circle(Vector2(cx - 140 + 280 * k, y), 2.5, Color("f4b08f"))
-
-
-## Flèche au bord de l'écran vers la sève perdue, quand elle est hors de vue.
+## Flèche au bord de l'écran vers la sève perdue, quand elle est hors de vue ; sentier d'encre du
+## héros à la sève tant que l'étiquette est là.
 func _update_pointer() -> void:
 	var sap = main.lost_sap if main != null else null
 	var show := false
 	if sap != null and is_instance_valid(sap):
 		var screen: Vector2 = main.get_viewport().get_canvas_transform() * sap.global_position
 		var inner := Rect2(Vector2.ZERO, size).grow(-EDGE)
+		_pointer.set_meta("sap", screen)
 		if not inner.has_point(screen):
 			show = true
 			var mid := size / 2.0
@@ -213,23 +268,46 @@ func _update_pointer() -> void:
 			var sy := (inner.size.y / 2.0) / maxf(absf(d.y), 0.001)
 			_arrow_pos = mid + d * minf(sx, sy)
 			_arrow_dir = d.normalized()
-			_pointer_label.text = str(roundi(sap.amount))
+			_pointer_label.text = Loc.t("%s sève") % Loc.num(roundf(sap.amount), 0)
 			_pointer_label.reset_size()
 			# Libellé sous la flèche (au-dessus si elle est en bas de l'écran), centré sur elle.
 			var ls := _pointer_label.size
 			var y := _arrow_pos.y + 26.0 if _arrow_pos.y < size.y / 2.0 else _arrow_pos.y - 26.0 - ls.y
 			_pointer_label.position = Vector2(_arrow_pos.x - ls.x / 2.0, y).clamp(Vector2(8, 8), size - ls - Vector2(8, 8)).floor()
+	else:
+		_pointer.remove_meta("sap")
 	_pointer_label.visible = show
 	_pointer.set_meta("show", show)
 	_pointer.queue_redraw()
 
 
 func _draw_pointer() -> void:
+	var green := Art.ec("seve")
+	# Sentier d'encre : des points qui filent du héros vers sa sève.
+	if _alpha > 0.0 and _pointer.has_meta("sap") and main != null and main.player != null:
+		var from: Vector2 = main.get_viewport().get_canvas_transform() * main.player.global_position
+		var to: Vector2 = _pointer.get_meta("sap")
+		if _pointer.get_meta("show", false):
+			to = _arrow_pos - _arrow_dir * 18.0
+		var length := from.distance_to(to)
+		if length > 40.0:
+			var d := (to - from) / length
+			var bend := d.orthogonal() * minf(60.0, length * 0.12)
+			var step := 13.0
+			var off := fmod(t * 26.0, step)
+			var s := 22.0 + off
+			while s < length - 10.0:
+				var k := s / length
+				var p := from.lerp(to, k) + bend * sin(PI * k)
+				var fade := minf(1.0, (length - s) / 60.0) * minf(1.0, (s - 18.0) / 40.0)
+				_pointer.draw_circle(p, 3.2, Color(UiTheme.HALO, 0.6 * _alpha * fade))
+				_pointer.draw_circle(p, 2.2, Color(green, 0.95 * _alpha * fade))
+				s += step
 	if not _pointer.get_meta("show", false):
 		return
 	var p := _arrow_pos
 	var d := _arrow_dir
 	var side := d.orthogonal()
 	var pulse := 0.5 + 0.5 * sin(t * 4.0)
-	_pointer.draw_circle(p - d * 8.0, 20.0, Color(0.9, 0.83, 0.42, 0.15 + 0.1 * pulse))
-	_pointer.draw_colored_polygon(PackedVector2Array([p + d * 14.0, p - d * 10.0 + side * 11.0, p - d * 4.0, p - d * 10.0 - side * 11.0]), UiTheme.GOLD)
+	_pointer.draw_circle(p - d * 8.0, 20.0, Color(green, 0.15 + 0.1 * pulse))
+	_pointer.draw_colored_polygon(PackedVector2Array([p + d * 14.0, p - d * 10.0 + side * 11.0, p - d * 4.0, p - d * 10.0 - side * 11.0]), green)

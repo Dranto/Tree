@@ -9047,6 +9047,50 @@ msgstr ""
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr ""
 
+#. scripts/death_screen.gd:110
+msgid "%s sève t'attend devant l'arène."
+msgstr ""
+
+#. scripts/death_screen.gd:112
+msgid "%s sève t'attend toujours au sol."
+msgstr ""
+
+#. scripts/death_screen.gd:114
+msgid "%s sève t'attend là où tu es tombé."
+msgstr ""
+
+#. scripts/death_screen.gd:115
+msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
+msgstr ""
+
+#. scripts/death_screen.gd:117
+msgid "%s sève d'une chute précédente est perdue."
+msgstr ""
+
+#. scripts/death_screen.gd:120
+msgid "Le gardien se rendort : le combat recommence."
+msgstr ""
+
+#. scripts/death_screen.gd:121
+msgid "Le siège du Cœur recommence."
+msgstr ""
+
+#. scripts/death_screen.gd:123
+msgid "Ton arbre, tes greffes et tes points sont gardés."
+msgstr ""
+
+#. scripts/death_screen.gd:132
+msgid "Tombé"
+msgstr ""
+
+#. scripts/death_screen.gd:139
+msgid "Tu renais au sanctuaire."
+msgstr ""
+
+#. scripts/death_screen.gd:271
+msgid "%s sève"
+msgstr ""
+
 #. scripts/demo_wall.gd:35
 msgid "La suite pousse dans le jeu complet."
 msgstr ""
