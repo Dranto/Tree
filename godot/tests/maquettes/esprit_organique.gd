@@ -15,6 +15,10 @@ const E = preload("res://scripts/creature_art/heros/esprit.gd")
 
 const HEIGHT := 56.0
 
+## Finitions (style « b2 ») : encre minimale côté lumière, liseré de lumière sur les bords éclairés.
+static var mink := 0.35
+static var rim := 0.0
+
 
 # ---------------------------------------------------------------- outils « organiques »
 
@@ -69,7 +73,7 @@ static func ink_live(ci: CanvasItem, w: PackedVector2Array, iw: float, seed: flo
 		var nrm := -d.orthogonal() * sg
 		var shadow := clampf(0.5 - 0.5 * nrm.dot(Ink.LIGHT), 0.0, 1.0)
 		var pr := 0.75 + 0.25 * sin(i * 0.23 + seed) + 0.15 * sin(i * 0.71 + seed * 3.0)
-		var k := iw * Ink.INK * (0.35 + 1.15 * shadow) * pr
+		var k := iw * Ink.INK * (mink + (1.5 - mink) * shadow) * pr
 		outer.append(w[i] + nrm * k)
 	Ink._poly(ci, outer, Ink.encre())
 
@@ -136,8 +140,32 @@ static func opart(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, pal:
 	if ink > 0.0:
 		ink_live(ci, w, ink * k, seed)
 	fill_soft(ci, w, pal)
+	if rim > 0.0 and hat > 0 and not Ink.mono and pal.has("reflet"):
+		_rim(ci, w, pal["reflet"], k)
 	if hat > 0:
 		hatch(ci, w, Ink.shade(pal["ombre"]).darkened(0.45), hat, 5.0, seed, k)
+
+
+## Liseré de lumière : un fil clair, effilé, le long des bords tournés vers la lumière.
+static func _rim(ci: CanvasItem, w: PackedVector2Array, col: Color, k: float) -> void:
+	var m := w.size()
+	var area := 0.0
+	for i in m:
+		area += w[i].cross(w[(i + 1) % m])
+	var sg := 1.0 if area > 0.0 else -1.0
+	var run := PackedVector2Array()
+	for i in m + 1:
+		var q := w[i % m]
+		var d := (w[(i + 1) % m] - w[(i - 1 + m) % m]).normalized()
+		var nrm := -d.orthogonal() * sg
+		if nrm.dot(Ink.LIGHT) > 0.35:
+			run.append(q - nrm * 1.6 * k)
+		else:
+			if run.size() >= 3:
+				Ink.brush(ci, Transform2D.IDENTITY, run, 1.3 * k * rim, Color(Ink.shade(col), 0.55), 0.0, 0.0)
+			run = PackedVector2Array()
+	if run.size() >= 3:
+		Ink.brush(ci, Transform2D.IDENTITY, run, 1.3 * k * rim, Color(Ink.shade(col), 0.55), 0.0, 0.0)
 
 
 ## Branche de bois vivante : tige courbe effilée, rameaux de longueurs inégales, bourgeons.
@@ -197,6 +225,10 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var flip := cos(look) < 0.0
 	var rnd := style != "a"
 	var grow := style == "c"
+	var fin := style == "b2"
+	mink = 0.7 if fin else 0.35
+	rim = 1.0 if fin else 0.0
+	var masque: String = o.get("masque", "")
 	Ink.flash = o.get("hit", 0.0)
 	var base := Ink.frame(feet, h * (0.62 + 0.38 * p), flip)
 	var u := absf(base.get_scale().y)
@@ -294,7 +326,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 			Ink.part(ci, xf, Ink.leaf(f + Vector2(-3, -1.5), 0.0, 9.0, 4.0), {"clair": Color("5b4636"), "ombre": Color("3f3026")}, 1.0, 1.0, 0.0)
 
 	# --- Cape ---
-	var cape := _cape_round(top, legl, sh, hem, p, dom, sway, t, seed) if rnd else _cape_a(top, legl, sh, hem, p, dom, sway, seed)
+	var cape := _cape_round(top, legl, sh, hem, p, dom, sway, t, seed, fin) if rnd else _cape_a(top, legl, sh, hem, p, dom, sway, seed)
 	var cpal := {"clair": lv["ombre"].lightened(0.14), "ombre": lv["ombre"].darkened(0.38), "reflet": lv["clair"]}
 	opart(ci, xf, cape, cpal, 2.2, seed + 2.0, 6 if rnd else 4, 0.3, 1)
 	# Plis : courbes, de longueurs inégales, qui partent du cou et s'ouvrent vers l'ourlet.
@@ -317,9 +349,16 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	opn.append(Vector2(-hem * 0.12, bot))
 	opn.append(Vector2(-1.5, lerpf(top, bot, 0.45)))
 	opart(ci, xf, opn, {"clair": K.CREME, "ombre": K.CREME.darkened(0.2), "reflet": Color.WHITE}, 1.0, seed + 4.0, 1, 0.2, 3 if rnd else 2)
+	if fin:
+		# Plis du plastron et fermoir en graine de bois au col.
+		for j in 2:
+			var x0 := 1.5 + j * 3.5
+			Ink.brush(ci, xf, PackedVector2Array([Vector2(x0, top + 12.0), Vector2(x0 + hem * 0.08 + j, lerpf(top, bot, 0.6)), Vector2(x0 + hem * 0.12 + j * 2.0, bot - 2.0)]), 1.0, Color(K.CREME.darkened(0.3), 0.7), 0.0, 0.0)
+		opart(ci, xf, Ink.oval(Vector2(3.2, top + 6.5), 2.2, 2.8, 10), {"clair": Color("a27c56"), "ombre": Color("5e4430"), "reflet": Color("d8b88a")}, 0.9, seed + 9.0, 0, 0.0, 2)
+		Ink.brush(ci, xf, PackedVector2Array([Vector2(3.2, top + 4.2), Vector2(3.4, top + 8.8)]), 0.7, Color("3f3026"), 0.0, 0.0)
 	# Ourlet teint : une bande de couleur qui épouse les dents de la cape (plus de zigzag tracé à part).
 	var band := PackedVector2Array()
-	var yl := -legl + (2.5 if rnd else 1.0)
+	var yl := -legl + (2.5 if rnd else 1.0) + (1.8 if fin else 0.0)
 	for i in 13:
 		var k := i / 12.0
 		band.append(Vector2(lerpf(hem * 1.6, -hem * 1.8, k), yl + sin(k * 7.0 + seed) * 1.2 + sway * k))
@@ -328,7 +367,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var hc: Color = acc if dom != "aube" else Art.c("or")
 	var capes := smooth(cape, 1 if not rnd else 1)
 	for poly in Geometry2D.intersect_polygons(capes, band):
-		fill_soft(ci, xf * poly, {"clair": hc.lerp(lv["ombre"], 0.15), "ombre": hc.lerp(lv["ombre"], 0.45)}, 1.0, 0.0)
+		fill_soft(ci, xf * poly, {"clair": hc.lerp(lv["ombre"], 0.35 if fin else 0.15), "ombre": hc.lerp(lv["ombre"], 0.62 if fin else 0.45)}, 1.0, 0.0)
 	E._cape_overlay(ci, xf, top, legl, hem, s, t, cpal)
 	E._shoulders(ci, xf, Vector2(0, top + 3.0), sh, p, dom, s, lv, dark, t, sway)
 	if sec != "" and s[sec] > 0.15:
@@ -349,7 +388,10 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		opart(ci, xf, Ink.oval(core, 2.6 + 1.6 * k, 3.2 + 1.8 * k, 12), {"clair": gl, "ombre": gl.darkened(0.3), "reflet": Color.WHITE}, 1.0, seed + 5.0, 0, 0.0, 2)
 
 	# --- Masque ---
-	_mask(ci, xf, mc, rm, p, acc, acc2, gl, cast, rnd, seed)
+	if masque != "":
+		mask_id(ci, xf, mc, rm, p, acc, gl, cast, masque, t)
+	else:
+		_mask(ci, xf, mc, rm, p, acc, acc2, gl, cast, rnd, seed)
 	E._headgear(ci, xf, mc, rm, s, dom, lv, t, sway, p)
 	if p > 0.25 and s["spore"] < 0.5:
 		if rnd:
@@ -373,8 +415,15 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		var elbow := sp.lerp(hand, 0.5) + (hand - sp).orthogonal().normalized() * -2.5
 		var sleeve := PackedVector2Array([sp, elbow, hand])
 		Ink.brush(ci, xf, sleeve, 9.6, Ink.encre(), 1.0, 0.7)
-		Ink.brush(ci, xf, sleeve, 7.2, cpal["clair"].lerp(K.CREME, 0.7), 1.0, 0.7)
-		Ink.brush(ci, xf, PackedVector2Array([sp, elbow]), 2.0, K.CREME.darkened(0.2), 0.3, 0.0)
+		if fin:
+			# Manche de la cape (même étoffe), poignet crème.
+			Ink.brush(ci, xf, sleeve, 7.2, cpal["clair"], 1.0, 0.7)
+			Ink.brush(ci, xf, PackedVector2Array([sp, elbow]), 1.6, cpal["reflet"], 0.3, 0.0)
+			var cuff := hand + (sp - hand).normalized() * 3.2
+			Ink.part(ci, xf, Ink.oval(cuff, 3.4, 3.0, 10, (hand - sp).angle()), {"clair": K.CREME, "ombre": K.CREME.darkened(0.2)}, 0.8, 1.0, 0.0)
+		else:
+			Ink.brush(ci, xf, sleeve, 7.2, cpal["clair"].lerp(K.CREME, 0.7), 1.0, 0.7)
+			Ink.brush(ci, xf, PackedVector2Array([sp, elbow]), 2.0, K.CREME.darkened(0.2), 0.3, 0.0)
 		opart(ci, xf, Ink.oval(hand + Vector2(0.4, 0.2), 3.2, 2.8, 8), {"clair": Color("6a5240"), "ombre": Color("3f3026")}, 1.0, seed + 6.0, 0, 0.0)
 	else:
 		var arm := PackedVector2Array([sp, sp.lerp(hand, 0.5) + (hand - sp).orthogonal().normalized() * -2.0, hand])
@@ -475,7 +524,7 @@ static func _cape_a(top: float, legl: float, sh: float, hem: float, p: float, do
 
 ## Cape « b » : en cloche. Épaules rondes, flancs galbés, dos plus ample que l'avant (3/4), ourlet qui
 ## ondule avec retard et dont la découpe dit la branche, toujours inégale.
-static func _cape_round(top: float, legl: float, sh: float, hem: float, p: float, dom: String, sway: float, t: float, seed: float) -> PackedVector2Array:
+static func _cape_round(top: float, legl: float, sh: float, hem: float, p: float, dom: String, sway: float, t: float, seed: float, fin := false) -> PackedVector2Array:
 	var y0 := top + 3.0
 	var yb := -legl + 1.0
 	var cape := PackedVector2Array([
@@ -510,7 +559,12 @@ static func _cape_round(top: float, legl: float, sh: float, hem: float, p: float
 		match dom:
 			"ronce", "vent", "aucun":
 				# Dents en feuille : flanc doux d'un côté, pointe arrondie.
-				y += dd * pow(sin(PI * pow(ph, 0.8 + 0.5 * h1(ti + 3, seed))), 1.1)
+				var sk := pow(ph, 0.8 + 0.5 * h1(ti + 3, seed))
+				if fin:
+					# Feuille de ronce : ventre arrondi, petite pointe au bout.
+					y += dd * (0.62 * sin(PI * sk) + 0.38 * pow(sin(PI * sk), 6.0))
+				else:
+					y += dd * pow(sin(PI * sk), 1.1)
 				if dom == "vent":
 					x -= 2.0 * sin(PI * ph)
 			_:
@@ -558,3 +612,185 @@ static func _vine(ci: CanvasItem, xf: Transform2D, top: float, legl: float, hem:
 		var a := TAU * i / 5.0 + 0.3
 		Ink.part(ci, xf, Ink.leaf(fl, a, 3.6 * p + 1.5, 2.6), {"clair": acc.lightened(0.25), "ombre": acc.darkened(0.2)}, 0.6, 1.0, 0.0)
 	Ink.flat(ci, xf, Ink.oval(fl, 1.1, 1.1, 8), Color("f3d77a"))
+
+
+# ---------------------------------------------------------------- identités du masque
+
+const MBOIS := {"clair": Color("fbf6e8"), "ombre": Color("d6c6a6"), "reflet": Color.WHITE}
+
+
+## Contour du masque selon l'identité (repère local, centre mc, rayon rm).
+static func mask_shape(mc: Vector2, rm: float, kind: String) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	match kind:
+		"feuille":
+			# Une feuille : pointe en haut (le pétiole), pointe douce au menton, ventre plein, bord à peine ondulé.
+			var n := 16
+			var right := PackedVector2Array()
+			var left := PackedVector2Array()
+			for i in n + 1:
+				var u := i / float(n)
+				var y := lerpf(-rm * 1.15, rm * 1.05, u)
+				var wd := rm * 0.95 * pow(sin(PI * pow(u, 0.85)), 0.7)
+				var wob := 0.5 * sin(i * 2.1)
+				right.append(mc + Vector2(rm * 0.08 + wd * 0.92 + wob, y))
+				left.append(mc + Vector2(rm * 0.08 - wd * 1.05 - wob, y))
+			pts.append_array(right)
+			left.reverse()
+			for i in range(1, left.size() - 1):
+				pts.append(left[i])
+		"graine":
+			# Une graine : pointe en haut (là où elle germe), base ronde et pleine.
+			for i in 24:
+				var a := TAU * i / 24.0
+				var d := Vector2(cos(a), sin(a))
+				var r := Vector2(rm * 0.88, rm)
+				if d.y < 0.0:
+					r.x *= 1.0 - 0.42 * d.y * d.y
+					r.y *= 1.0 + 0.2 * pow(-d.y, 3.0)
+				else:
+					r.x *= 1.0 - 0.12 * d.y * d.y
+				r.x *= 1.0 + (0.06 if d.x < 0.0 else -0.04) * absf(d.x)
+				pts.append(mc + d * r)
+		_:
+			for i in 24:
+				var a := TAU * i / 24.0
+				var d := Vector2(cos(a), sin(a))
+				var r := Vector2(rm * 0.9, rm)
+				if d.y > 0.0:
+					r.x *= 1.0 - 0.22 * d.y * d.y
+				r.x *= 1.0 + (0.06 if d.x < 0.0 else -0.04) * absf(d.x)
+				pts.append(mc + d * r)
+	return pts
+
+
+## Le masque, avec son signe propre :
+##   graine : fendu de haut en bas, la fente laisse passer la lueur de la branche ; une pousse sort de la
+##            pointe. La fente s'allonge et se ramifie avec la progression (kintsugi de sève).
+##   feuille : une nervure centrale fait l'arête du nez, des nervures latérales peintes ; pétiole enroulé.
+##   cernes : les cernes d'un tronc coupé tournent autour d'un œil ; un cerne de plus à chaque palier.
+static func mask_id(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, p: float, acc: Color, gl: Color, cast: float, kind: String, t: float) -> void:
+	var mask := mask_shape(mc, rm, kind)
+	var sm := smooth(mask, 2)
+	opart(ci, xf, mask, MBOIS, 2.0, 17.0, 0, 0.1, 2)
+	var u := xf.get_scale().abs().x
+	var w := xf * sm
+	if not Ink.mono:
+		var cheek := Ink.oval(mc + Vector2(-rm * 0.6, rm * 0.05), rm * 0.5, rm * 1.0, 24)
+		for poly in Geometry2D.intersect_polygons(w, xf * cheek):
+			Ink._poly(ci, poly, Color(Color("b9a37e"), 0.4))
+	var e1 := mc + Vector2(-rm * 0.14, -rm * 0.06)
+	var e2 := mc + Vector2(rm * 0.5, -rm * 0.08)
+	match kind:
+		"graine":
+			var k := clampf(p, 0.0, 1.0)
+			var y_end := lerpf(-rm * 0.35, rm * 0.95, k)
+			var crack := PackedVector2Array([mc + Vector2(rm * 0.1, -rm * 1.18)])
+			# Fente franche : peu de brisures, un seul crochet entre les yeux.
+			var xs := [0.16, 0.08, 0.2, 0.12, 0.17]
+			var n := 4
+			for i in range(1, n + 1):
+				var v := i / float(n)
+				var y := lerpf(-rm * 1.18, y_end, v)
+				crack.append(mc + Vector2(rm * float(xs[i]), y))
+			# Fente : encre, puis lueur au cœur (la couleur de la branche).
+			_jag(ci, xf, crack, 1.7 + 0.9 * k, Ink.encre())
+			if not Ink.mono:
+				Ink.halo(ci, xf * crack[1], (3.0 + 3.0 * k) * u, gl, 0.4 + 0.5 * k + cast)
+				_jag(ci, xf, crack, 0.7 + 0.6 * k, gl.lerp(Color.WHITE, 0.25))
+			if k > 0.45:
+				# Rameaux de la fente, comme une réparation d'or.
+				for j in 2:
+					var b0 := crack[2 + j]
+					var sd := -1.0 if j == 0 else 1.0
+					var br := PackedVector2Array([b0, b0 + Vector2(sd * rm * 0.18, rm * 0.08), b0 + Vector2(sd * rm * 0.3 * (k - 0.3), rm * 0.2)])
+					_jag(ci, xf, br, 1.1, Ink.encre())
+					_jag(ci, xf, br, 0.45, gl)
+			# Pousse qui sort de la pointe.
+			var tip := mc + Vector2(rm * 0.1, -rm * 1.16)
+			var stem_top := tip + Vector2(-rm * 0.05, -rm * (0.18 + 0.28 * k))
+			Ink.brush(ci, xf, PackedVector2Array([tip, tip.lerp(stem_top, 0.5) + Vector2(rm * 0.05, 0), stem_top]), 2.4, Ink.encre(), 1.0, 0.3)
+			Ink.brush(ci, xf, PackedVector2Array([tip, tip.lerp(stem_top, 0.5) + Vector2(rm * 0.05, 0), stem_top]), 1.2, Color("6f8f45"), 1.0, 0.3)
+			K.leaf(ci, xf, stem_top, -PI * 0.5 - 0.9, rm * (0.25 + 0.2 * k), rm * 0.16, K.leaves("aucun"), 0.08, 0.8)
+			K.leaf(ci, xf, stem_top, -PI * 0.5 + 0.8, rm * (0.2 + 0.18 * k), rm * 0.14, K.leaves("aucun"), -0.08, 0.8)
+			# Larme peinte : la seule peinture, à la couleur de la branche.
+			Ink.brush(ci, xf, PackedVector2Array([e1 + Vector2(-rm * 0.06, rm * 0.2), e1 + Vector2(-rm * 0.04, rm * 0.42), e1 + Vector2(-rm * 0.08, rm * 0.62)]), 2.6, acc, 0.0, 0.0)
+		"feuille":
+			var top := mc + Vector2(rm * 0.05, -rm * 1.1)
+			var chin := mc + Vector2(rm * 0.2, rm * 1.0)
+			var vein := smooth(PackedVector2Array([top, mc + Vector2(rm * 0.2, -rm * 0.5), mc + Vector2(rm * 0.3, rm * 0.1), mc + Vector2(rm * 0.28, rm * 0.55), chin]), 3, false)
+			Ink.brush(ci, xf, vein, 2.0, Color("a8946a"), 0.6, 0.0)
+			Ink.brush(ci, xf, vein, 0.8, Color.WHITE, 0.4, 0.0)
+			for j in 4:
+				var q: Vector2 = vein[3 + j * 3]
+				for sd: float in [-1.0, 1.0]:
+					if j == 1:
+						continue
+					var l := rm * (0.55 - 0.08 * j) * (1.1 if sd < 0.0 else 0.75)
+					var side := PackedVector2Array([q, q + Vector2(sd * l * 0.45, -l * 0.3), q + Vector2(sd * l * 0.8, -l * 0.75)])
+					Ink.brush(ci, xf, side, 1.4, Color("b7a37f"), 0.8, 0.0)
+			# La nervure du front prend la couleur de la branche.
+			var vtop := PackedVector2Array()
+			for i in 6:
+				vtop.append(vein[i])
+			Ink.brush(ci, xf, vtop, 2.4, acc, 0.6, 0.0)
+			# Pétiole enroulé au sommet.
+			var curl := PackedVector2Array()
+			for i in 10:
+				var a := -PI * 0.5 + i * 0.5
+				var rr := rm * (0.28 - 0.022 * i)
+				curl.append(top + Vector2(-rm * 0.02, -rm * 0.3) + Vector2(cos(a), sin(a)) * rr + Vector2(0, rm * 0.28 * (1.0 - i / 9.0)))
+			Ink.brush(ci, xf, curl, 3.0, Ink.encre(), 1.0, 0.0)
+			Ink.brush(ci, xf, curl, 1.6, Color("8a6a4a"), 1.0, 0.0)
+		"cernes":
+			# Cernes autour de l'œil arrière ; un cerne par palier, légèrement ondulés.
+			var nr := 2 + roundi(4.0 * p)
+			for j in nr:
+				var r := rm * (0.32 + 0.17 * j)
+				var ring := PackedVector2Array()
+				for i in 41:
+					var a := TAU * i / 40.0
+					var rr := r * (1.0 + 0.04 * sin(a * 3.0 + j * 1.7))
+					ring.append(e1 + Vector2(cos(a) * rr * 1.05, sin(a) * rr * 0.95))
+				var segs := PackedVector2Array()
+				for q in ring:
+					if Geometry2D.is_point_in_polygon(xf * q, w):
+						segs.append(q)
+					elif segs.size() > 2:
+						Ink.brush(ci, xf, segs, 1.5 if j % 2 == 0 else 1.0, Color("9c8660"), 0.0, 0.0)
+						segs = PackedVector2Array()
+					else:
+						segs = PackedVector2Array()
+				if segs.size() > 2:
+					Ink.brush(ci, xf, segs, 1.5 if j % 2 == 0 else 1.0, Color("9c8660"), 0.0, 0.0)
+			# Fente radiale du bois sec, et la couleur de la branche dans le dernier cerne.
+			Ink.brush(ci, xf, PackedVector2Array([e1 + Vector2(rm * 0.1, rm * 0.25), e1 + Vector2(rm * 0.2, rm * 0.55), e1 + Vector2(rm * 0.18, rm * 0.95)]), 1.8, Color("8a7650"), 0.6, 0.0)
+			# Le cœur des cernes (autour de l'œil) prend la couleur de la branche.
+			var heart := PackedVector2Array()
+			for i in 25:
+				var a := TAU * i / 24.0
+				heart.append(e1 + Vector2(cos(a) * rm * 0.24, sin(a) * rm * 0.2))
+			Ink.brush(ci, xf, heart, 1.8, acc, 1.0, 1.0)
+	K.slit(ci, xf, e1, -0.22, 8.0 + 1.0 * p, 4.4, gl, 0.6 + 0.6 * p + cast)
+	K.slit(ci, xf, e2, -0.34, 5.2, 3.4, gl, 0.6 + 0.6 * p + cast)
+	for q: Vector3 in [Vector3(e1.x, e1.y, 8.0), Vector3(e2.x, e2.y, 5.2)]:
+		var c0 := Vector2(q.x, q.y - 2.6)
+		Ink.brush(ci, xf, PackedVector2Array([c0 + Vector2(-q.z * 0.5, 1.0), c0 + Vector2(0, -0.6), c0 + Vector2(q.z * 0.5, 0.2)]), 1.0, Color(Color("a8946a"), 0.7), 0.0, 0.0)
+
+
+## Fente à arêtes vives (pas de lissage) : demi-largeur hw au départ, effilée jusqu'à la pointe.
+static func _jag(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, hw: float, col: Color) -> void:
+	if Ink.mono or pts.size() < 2:
+		return
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var n := pts.size()
+	for i in n:
+		var v := i / float(n - 1)
+		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized().orthogonal()
+		var wv := hw * (1.0 - 0.85 * v) * (1.25 if i % 2 == 1 else 0.85)
+		left.append(pts[i] + d * wv)
+		right.append(pts[i] - d * wv)
+	right.reverse()
+	left.append_array(right)
+	Ink._poly(ci, xf * left, Ink.shade(col) if col != Ink.encre() else col)
