@@ -9826,35 +9826,35 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/title.gd:132
+#. scripts/title.gd:143
 msgid "niveau %d"
 msgstr "niveau %d"
 
-#. scripts/title.gd:134
+#. scripts/title.gd:145
 msgid "niveau %d · cycle %d"
 msgstr "niveau %d · cycle %d"
 
-#. scripts/title.gd:134
+#. scripts/title.gd:145
 msgid "niveau %d · cycle %d · fin"
 msgstr "niveau %d · cycle %d · fin"
 
-#. scripts/title.gd:136
+#. scripts/title.gd:147
 msgid "niveau %d · fin"
 msgstr "niveau %d · fin"
 
-#. scripts/title.gd:174
-msgid "PLANCHE I  ·  L'ARBRE DE VIE"
-msgstr "PLANCHE I  ·  L'ARBRE DE VIE"
+#. scripts/title.gd:185
+msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
+msgstr "PLANCHE %s  ·  L'ARBRE DE VIE"
 
-#. scripts/title.gd:195
+#. scripts/title.gd:206
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBIER  DES  TERRES  FLÉTRIES"
 
-#. scripts/title.gd:207
+#. scripts/title.gd:218
 msgid "Un monde désolé reprend vie"
 msgstr "Un monde désolé reprend vie"
 
-#. scripts/title.gd:208
+#. scripts/title.gd:219
 msgid "au rythme de ton arbre"
 msgstr "au rythme de ton arbre"
 
