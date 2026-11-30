@@ -9834,35 +9834,35 @@ msgstr "Notable"
 msgid "Statistiques"
 msgstr "Stats"
 
-#. scripts/title.gd:132
+#. scripts/title.gd:143
 msgid "niveau %d"
 msgstr "level %d"
 
-#. scripts/title.gd:134
+#. scripts/title.gd:145
 msgid "niveau %d · cycle %d"
 msgstr "level %d · cycle %d"
 
-#. scripts/title.gd:134
+#. scripts/title.gd:145
 msgid "niveau %d · cycle %d · fin"
 msgstr "level %d · cycle %d · ending"
 
-#. scripts/title.gd:136
+#. scripts/title.gd:147
 msgid "niveau %d · fin"
 msgstr "level %d · ending"
 
-#. scripts/title.gd:174
-msgid "PLANCHE I  ·  L'ARBRE DE VIE"
-msgstr "PLATE I  ·  THE TREE OF LIFE"
+#. scripts/title.gd:185
+msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
+msgstr "PLATE %s  ·  THE TREE OF LIFE"
 
-#. scripts/title.gd:195
+#. scripts/title.gd:206
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBARIUM  OF  THE  WITHERED  LANDS"
 
-#. scripts/title.gd:207
+#. scripts/title.gd:218
 msgid "Un monde désolé reprend vie"
 msgstr "A desolate world comes back to life"
 
-#. scripts/title.gd:208
+#. scripts/title.gd:219
 msgid "au rythme de ton arbre"
 msgstr "as your tree grows"
 

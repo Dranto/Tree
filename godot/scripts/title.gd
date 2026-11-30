@@ -120,9 +120,20 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(bench)
 
 
+## New Game+ (30/11) : la planche suit le cycle de la partie enregistrée (« PLANCHE II »), son
+## feuillage se fane avec lui, et, la fin du cycle jouée, un fruit de sève pend à l'arbre gravé : le
+## fruit de la graine attend dans le monde.
+var plate_cycle := 1
+var plate_fruit := false
+## Bouts des rameaux de l'arbre gravé (dessin en cours), pour y pendre le fruit.
+var _twig_ends: Array = []
+
+
 ## Note de « Continuer » : niveau de la partie enregistrée.
 func _update_note() -> void:
 	var sum := Flow.save_summary()
+	plate_cycle = maxi(1, int(sum.get("cycle", 1))) if not continue_button.disabled else 1
+	plate_fruit = not continue_button.disabled and bool(sum.get("ended", false))
 	if not continue_button.disabled and sum.has("level"):
 		var lv := int(sum["level"])
 		var cy := int(sum.get("cycle", 1))
@@ -171,7 +182,7 @@ func _draw() -> void:
 	var base := Vector2(maxf(w * 0.74, w - h * 0.5), h * 0.86)
 	_engraved_tree(base, h * 0.7)
 	var cap_font := UiTheme.serif(600, 3)
-	var cap := tr("PLANCHE I  ·  L'ARBRE DE VIE")
+	var cap := tr("PLANCHE %s  ·  L'ARBRE DE VIE") % Cycles.roman(plate_cycle)
 	var cap_size := UiTheme.legible(13)
 	var cap_w := cap_font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, cap_size).x
 	var cap_pos := Vector2(base.x - cap_w / 2.0, base.y + 66)
@@ -226,7 +237,32 @@ func _engraved_tree(base: Vector2, h: float) -> void:
 		var end := base + Vector2(cos(a) * rng.randf_range(85, 170), sin(a) * rng.randf_range(16, 40))
 		draw_polyline(UiTheme.bez(base + Vector2(cos(a) * 14, 0), base + Vector2(cos(a) * 36, 12), end + Vector2(-cos(a) * 36, -10), end), Color(UiTheme.INK, 0.33), 1.0, true)
 	draw_line(base + Vector2(-210, 2), base + Vector2(210, 2), Color(UiTheme.GOLD, 0.35), 1.0, true)
+	_twig_ends = []
 	_tree_branch(top, -PI / 2.0, h * 0.16, 6, rng)
+	if plate_fruit and _twig_ends.size() > 40:
+		_plate_fruit(_twig_ends[int(_twig_ends.size() * 0.8)], h)
+
+
+## Le fruit de sève qui pend à l'arbre gravé, une fois la fin du cycle jouée.
+func _plate_fruit(at: Vector2, h: float) -> void:
+	var r := h * 0.022
+	var hang := at + Vector2(sin(t * 0.8) * 1.5, r * 1.6)
+	draw_line(at, hang + Vector2(0, -r), Color(UiTheme.INK, 0.6), 1.1, true)
+	var pulse := 0.5 + 0.5 * sin(t * 2.0)
+	for j in 4:
+		draw_circle(hang, r * (1.3 + 0.35 * j + 0.2 * pulse), Color(Art.ec("seve", "clair"), 0.05))
+	draw_circle(hang, r, Color(Art.ec("seve"), 0.92))
+	draw_circle(hang + Vector2(-0.3, -0.35) * r, r * 0.3, Color(1, 1, 1, 0.4))
+	draw_arc(hang, r, 0.0, TAU, 32, Color(UiTheme.INK, 0.8), 1.2, true)
+	for i in 3:
+		var a := -PI / 2.0 + (i - 1) * 0.55
+		draw_line(hang + Vector2.from_angle(a) * r * 0.8, hang + Vector2.from_angle(a) * r * 1.4, Color(UiTheme.INK, 0.8), 1.1, true)
+
+
+## Teinte des feuilles pleines de la planche : l'or, qui se fane vers la cendre de cycle en cycle.
+func _leaf_fill() -> Color:
+	var g := clampf((plate_cycle - 1) * 0.5, 0.0, 1.0)
+	return Color(UiTheme.GOLD.lerp(Color(0.52, 0.5, 0.45), g), 0.35 - 0.1 * g)
 
 
 func _tree_branch(p: Vector2, ang: float, length: float, depth: int, rng: RandomNumberGenerator) -> void:
@@ -236,10 +272,11 @@ func _tree_branch(p: Vector2, ang: float, length: float, depth: int, rng: Random
 	var mid := (p + end) / 2.0 + Vector2.from_angle(a).orthogonal() * length * 0.08
 	draw_polyline(UiTheme.bez(p, mid, mid, end, 10), Color(UiTheme.INK, 0.5), maxf(0.9, depth * 0.6), true)
 	if depth == 0:
+		_twig_ends.append(end)
 		for k in 3:
 			var la := a + rng.randf_range(-1.2, 1.2) + sin(t * 1.3 + k + p.y * 0.02) * 0.06
 			var filled := rng.randf() < 0.35
-			UiTheme.draw_leaf(self, end, la, rng.randf_range(17, 26), rng.randf_range(4.5, 7), Color(UiTheme.INK, 0.6), Color(UiTheme.GOLD, 0.35) if filled else Color(0, 0, 0, 0), 0.9)
+			UiTheme.draw_leaf(self, end, la, rng.randf_range(17, 26), rng.randf_range(4.5, 7), Color(UiTheme.INK, 0.6), _leaf_fill() if filled else Color(0, 0, 0, 0), 0.9)
 		return
 	var l := rng.randf_range(0.35, 0.65)
 	var r := rng.randf_range(0.35, 0.65)

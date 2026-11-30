@@ -544,6 +544,25 @@ class Corner extends Control:
 		if moving or points > 0 or points_t < 1.0 or level_t < 1.0:
 			queue_redraw()
 
+	## New Game+ (30/11) : à partir du cycle 2, un cartouche d'or au chiffre romain du cycle se pose
+	## sur le bas du médaillon, comme sur les icônes des succès de cycle.
+	func _draw_cycle(c: Vector2, r: float) -> void:
+		var n := Cycles.current()
+		if n < 2:
+			return
+		var font := UiTheme.font(true)
+		var num := Cycles.roman(n)
+		var fs := UiTheme.MIN_HUD_SIZE
+		var w := font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var box := Rect2(c + Vector2(-w / 2.0 - 7.0, r - 9.0), Vector2(w + 14.0, 17.0))
+		draw_rect(Rect2(box.position + Vector2(0, 2), box.size), Art.c("ombre"))
+		draw_rect(box, Color(0.16, 0.13, 0.08))
+		draw_rect(box, Art.c("or"), false, 1.5)
+		# Petites encoches aux bouts, comme un cartouche gravé.
+		for sx in [box.position.x, box.end.x]:
+			draw_line(Vector2(sx, box.position.y + 4.0), Vector2(sx, box.end.y - 4.0), Art.c("contour"), 1.0)
+		UiTheme.draw_text(self, font, Vector2(c.x - w / 2.0, box.end.y - 3.5), num, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Art.c("or"), 2)
+
 	## Point de l'anneau de sève pour une part « f » (0 en haut, sens horaire).
 	static func ring_point(f: float, r := RING_R - 1.5) -> Vector2:
 		return RING_C + Vector2.from_angle(-PI / 2.0 + TAU * f) * r
@@ -611,6 +630,7 @@ class Corner extends Control:
 		var fs := 22 if level < 100 else 16
 		var w := font.get_string_size(lv, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		UiTheme.draw_text(self, font, c + Vector2(-w / 2.0, fs * 0.36), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Art.c("texte"), 3)
+		_draw_cycle(c, r)
 		# Points à dépenser : un repère or qui pulse tant qu'il en reste.
 		var x := 68.0
 		if points > 0:
