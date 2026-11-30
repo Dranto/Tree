@@ -6,6 +6,7 @@ extends SceneTree
 
 const Demo = preload("res://scripts/demo.gd")
 const Regions = preload("res://scripts/regions.gd")
+const Wishlist = preload("res://scripts/wishlist.gd")
 const PATH := "user://tests/demo_test.json"
 
 var failures := 0
@@ -190,6 +191,37 @@ func _run() -> void:
 	check(main.demo_wall.finished and main.demo_wall.line_k > 0.0, "le sceau bat, la ligne s'écrit")
 	check(not main.quest_ui.world_ending.active, "pas de fin d'aventure ni d'écran")
 
+	print("Liste de souhaits")
+	var card = main.quest_ui.wishlist_card
+	check(card != null and Wishlist.available(), "démo : la carte « Liste de souhaits » existe")
+	check(card.due(), "démo finie, héros au sceau : la carte est due")
+	await _frames(60)
+	check(card._panel.visible and card.k >= 0.99, "la carte est visible près du sceau")
+	check(card.button.text == "Liste de souhaits" and not card.button.disabled, "bouton cliquable")
+	main.player.position = Regions.center("ronce")
+	await _frames(2)
+	check(not card.due(), "loin du sceau, plus de carte")
+	card.victory()
+	check(card.due() and card.remaining > 0.0, "après la victoire : la carte se montre un moment")
+	await _frames(60)
+	check(card.k >= 0.99, "la carte est visible après la victoire")
+	var TitleScene = load("res://scripts/title.gd")
+	var title = TitleScene.new()
+	root.add_child(title)
+	await process_frame
+	check(title.wishlist_button != null and title.wishlist_button.get_parent() == title.menu, "écran titre : entrée « Liste de souhaits »")
+	title.queue_free()
+	var PauseMenu = load("res://scripts/pause_menu.gd")
+	var pm = PauseMenu.new()
+	pm.main = main
+	root.add_child(pm)
+	await process_frame
+	check(pm.wishlist_button != null, "pause : entrée « Liste de souhaits »")
+	pm.queue_free()
+	game.flags.erase(Regions.boss_flag("ronce"))
+	check(not card.due(), "démo pas finie : pas de carte")
+	game.flags[Regions.boss_flag("ronce")] = true
+
 	print("Sauvegarde de la démo reprise par le jeu complet")
 	game.add_xp(600.0)
 	var learned := 0
@@ -216,6 +248,7 @@ func _run() -> void:
 	game.reset()
 	await _new_main()
 	check(main.demo_wall == null, "jeu complet : pas de haie")
+	check(main.quest_ui.wishlist_card == null and not Wishlist.available() and Wishlist.open() == "", "jeu complet : pas de bouton « Liste de souhaits »")
 	check(save.load_into(main, PATH), "chargement dans le jeu complet")
 	check(game.level == before["level"] and game.points == before["points"] and is_equal_approx(game.xp, before["xp"]), "niveau, points, expérience")
 	check(game.allocated_uids() == before["uids"], "nœuds appris (%d)" % before["uids"].size())
@@ -235,6 +268,7 @@ func _run() -> void:
 	Demo.forced = 1
 	game.reset()
 	await _new_main()
+	check(main.quest_ui.wishlist_card != null, "démo : carte de la liste de souhaits")
 	check(save.load_into(main, PATH), "chargement dans la démo")
 	check(Demo.allowed(main.player.position, main.player.radius), "le héros repart de ce côté de la ronce")
 	check(game.allocated_uids() == before["uids"], "nœuds appris gardés")
