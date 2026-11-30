@@ -6,13 +6,13 @@
 ## lisent ensuite, tant que active() est vrai :
 ##   - beat_env()  : 1 sur chaque temps, retombe en ~0,15 s (cercle de l'arène, trait d'encre) ;
 ##   - down_env()  : idem sur le premier temps de la mesure (temps fort) ;
-##   - kick_env()  : idem sur chaque coup de grosse caisse du morceau (le cadre bat, moments.gd) ;
+##   - kick_env()  : idem sur chaque coup de grosse caisse du morceau (le cadre bat, screen_fx.gd) ;
 ##   - beats       : temps écoulés depuis le début du morceau (télégraphes, art.gd › telegraph).
 ## Grille : celle du morceau fait main (boss_sync.gd : horloge audio, ou temps du jeu sans son), sinon
 ## la couche « boss » du code (music_synth.gd, temps de BossBase.LOOP_BEAT) ; grosse caisse : la
 ## partition du boss (boss_score.gd, ou celle de la Flétrissure), à défaut les temps 1 et 3.
 ## Dosage : data/feel.json › rythme. « Réduire les effets » garde des pulsations plus douces (part
-## reduced), et le cadre ne bat plus (Settings.shake_strength à 0).
+## reduced), cadre compris.
 extends RefCounted
 
 const Content = preload("res://scripts/content.gd")

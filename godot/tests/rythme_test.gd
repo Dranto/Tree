@@ -3,7 +3,7 @@
 ##   - en combat, le rythme est actif et suit la grille du boss (morceau fait main, ou couche « boss »
 ##     du code) : la pulsation est haute juste après chaque temps, basse entre deux temps ;
 ##   - la grosse caisse vient de la partition (un coup de batterie de la boucle), et le cadre bat ;
-##   - « Réduire les effets » adoucit les pulsations et arrête le battement du cadre ;
+##   - « Réduire les effets » adoucit les pulsations, cadre compris ;
 ##   - hors combat (boss parti), plus rien ne pulse.
 ## Sans son : la même grille sur le temps du jeu (boss_sync.gd).
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/rythme_test.gd
@@ -117,21 +117,21 @@ func _fight(arena, id: String) -> void:
 						found = true
 				kick_in_score = kick_in_score and found
 		future += int(BeatPulse.kick_at > BeatPulse.beats + 0.001)
-		zoom_seen = maxf(zoom_seen, main.moments._beat_zoom)
+		zoom_seen = maxf(zoom_seen, main.screen_fx.beat_alpha)
 	check(hi_n > 0 and hi_ok == hi_n, "%s : la pulsation est haute sur chaque temps (%d/%d)" % [id, hi_ok, hi_n])
 	check(lo_n > 0 and lo_ok == lo_n, "%s : et retombe entre deux temps (%d/%d)" % [id, lo_ok, lo_n])
 	check(future == 0, "%s : la grosse caisse retenue n'est jamais à venir" % id)
 	check(kicks >= 2, "%s : la grosse caisse frappe (%d coups en %d images)" % [id, kicks, frames])
 	check(kick_in_score, "%s : chaque coup de grosse caisse vient de la partition%s" % [id, "" if not src.is_empty() else " (pas de partition : temps 1 et 3)"])
-	check(zoom_seen > 0.001, "%s : le cadre bat sur la grosse caisse (zoom +%.4f)" % [id, zoom_seen])
+	check(zoom_seen > 0.4, "%s : le cadre bat sur la grosse caisse (bord d'encre %.2f)" % [id, zoom_seen])
 	settings.reduce_effects = true
 	var reduced_zoom := 0.0
 	var reduced_k := 0.0
 	for i in 40:
 		await process_frame
-		reduced_zoom = maxf(reduced_zoom, main.moments._beat_zoom)
+		reduced_zoom = maxf(reduced_zoom, main.screen_fx.beat_alpha)
 		reduced_k = maxf(reduced_k, BeatPulse.strength())
-	check(reduced_zoom == 0.0 and reduced_k > 0.0 and reduced_k < 0.5, "%s : effets réduits : pulsations adoucies (%.2f), cadre immobile" % [id, reduced_k])
+	check(reduced_zoom < zoom_seen * 0.5 and reduced_k > 0.0 and reduced_k < 0.5, "%s : effets réduits : pulsations adoucies (%.2f), cadre plus discret (%.2f)" % [id, reduced_k, reduced_zoom])
 	settings.reduce_effects = false
 	# Le héros sort (sinon l'arène réveille un nouveau boss), puis le boss part.
 	p.position = arena.center + Vector2(arena.max_radius + 600.0, 0.0)
@@ -140,8 +140,7 @@ func _fight(arena, id: String) -> void:
 	check(await _until(func(): return arena.state != "combat", 120), "%s : le combat s'arrête" % id)
 	await _steps(3)
 	check(not BeatPulse.active(), "%s : hors combat, plus rien ne pulse" % id)
-	main.moments._step_camera(0.016)
-	check(main.moments._beat_zoom == 0.0, "%s : le cadre revient à sa place" % id)
+	check(main.screen_fx.beat_alpha == 0.0, "%s : le cadre ne bat plus" % id)
 	if id == "finale":
 		return
 	root.get_node("Game").flags[Regions.boss_flag(id)] = true
