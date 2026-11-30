@@ -38,7 +38,7 @@ Préparé le 30/11/2026 (lot D du jalon Vitrine, pistes P7 et P18). Objectif : v
 3. **Contenu** : y envoyer le même build que la démo (ou le jeu complet plus tard) via SteamPipe, branche « default » de l'app Playtest.
 4. **Accès** : les joueurs demandent l'accès depuis la page ; vous les acceptez par lots, ou par lien secret (« Keys ») pour les trois testeurs filmés. Choisir l'accès par clés pour cette étape : on garde le contrôle.
 5. **Retours** : activer le forum de discussion du Playtest ; ajouter un lien vers un formulaire (la grille ci-dessus, simplifiée) dans le message de bienvenue.
-6. **Limites** : garder à 50 à 200 joueurs pour commencer ; le Playtest n'a aucun effet sur la liste de souhaits de la page du jeu (c'est un autre application), donc rappeler d'ajouter le jeu à la liste de souhaits dans le message de bienvenue.
+6. **Limites** : garder à 50 à 200 joueurs pour commencer ; le Playtest n'a aucun effet sur la liste de souhaits de la page du jeu (c'est une autre application), donc rappeler d'ajouter le jeu à la liste de souhaits dans le message de bienvenue.
 7. **Succès et Cloud** : désactivés ou propres à l'app Playtest ; ne pas s'inquiéter de leur état.
 8. **Clôture** : à la fin, fermer l'accès, exporter les retours, supprimer l'app Playtest si elle ne sert plus.
 
