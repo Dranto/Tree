@@ -76,6 +76,10 @@ func _physics_process(delta: float) -> void:
 	p.hp = Game.stats["max_hp"]
 	var b = arena.boss
 	var alive: bool = b != null and is_instance_valid(b) and not b.dead
+	if step <= 2 and int((t - delta) * 0.5) != int(t * 0.5):
+		var h = Music.get("hand")
+		_log("appel : %s, volume %.2f, à %d px du mur" % [str(h.state) if h != null else "?", float(h.approach_gain) if h != null else 0.0,
+			int(p.position.distance_to(arena.center) - arena.max_radius)])
 	match step:
 		1:
 			if t >= LOOK:
