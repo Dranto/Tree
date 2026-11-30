@@ -9209,17 +9209,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1352
+#. scripts/main.gd:1375
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:451
+#. scripts/main.gd:453
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:452
+#. scripts/main.gd:454
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
@@ -9536,11 +9536,11 @@ msgstr "dernier rejeu : %s"
 msgid "environ %d min"
 msgstr "environ %d min"
 
-#. scripts/sanctuary.gd:109
+#. scripts/sanctuary.gd:113
 msgid "sanctuaire %s"
 msgstr "sanctuaire %s"
 
-#. scripts/sanctuary.gd:48
+#. scripts/sanctuary.gd:50
 msgid "de la Graine"
 msgstr "de la Graine"
 
