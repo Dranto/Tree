@@ -44,6 +44,8 @@ var _glow: Node2D
 var _seal: Node2D
 var t := 0.0
 var finished := false
+## Le héros est près du sceau, la démo finie (la carte de la liste de souhaits, wishlist_card.gd).
+var near_seal := false
 ## Ligne de fin : 0 (invisible) à 1.
 var line_k := 0.0
 
@@ -71,7 +73,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	finished = Demo.finished(Game.flags)
-	var near_seal := false
+	near_seal = false
 	if main != null and is_instance_valid(main) and main.player != null:
 		var p: Vector2 = main.player.position
 		near_seal = finished and p.distance_to(SEAL) < Demo.wall_value("seal_reach", 260.0)

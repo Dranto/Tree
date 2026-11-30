@@ -7,6 +7,7 @@ const UiTheme = preload("res://scripts/ui_theme.gd")
 const OptionsPanel = preload("res://scripts/options_panel.gd")
 const ControlsCard = preload("res://scripts/controls_card.gd")
 const LaunchBench = preload("res://scripts/launch_bench.gd")
+const Wishlist = preload("res://scripts/wishlist.gd")
 
 ## Position horizontale (part de la largeur) de la colonne du titre et des boutons.
 const MENU_X := 0.1
@@ -15,6 +16,8 @@ var menu: VBoxContainer
 var continue_button: Button
 var new_button: Button
 var options_button: Button
+## Démo seulement : ouvre la page du jeu complet (wishlist.gd).
+var wishlist_button: Button
 var quit_button: Button
 var options: PanelContainer
 ## Rappel des commandes, en bas à gauche (caché quand les options sont ouvertes).
@@ -71,6 +74,13 @@ func _ready() -> void:
 	options_button = UiTheme.menu_item(Loc.key("Options"), 32)
 	options_button.pressed.connect(_open_options)
 	menu.add_child(options_button)
+	# Démo seulement : la page du jeu complet (overlay Steam, sinon navigateur).
+	if Wishlist.available():
+		# Une entrée de plus : la colonne remonte d'autant pour ne pas toucher le rappel des commandes.
+		menu.offset_top -= 52
+		wishlist_button = UiTheme.menu_item(Loc.key("Liste de souhaits"), 32)
+		wishlist_button.pressed.connect(func(): Wishlist.open(SteamBridge))
+		menu.add_child(wishlist_button)
 	if OS.has_feature("web"):
 		pass
 	else:

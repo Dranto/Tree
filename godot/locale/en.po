@@ -8995,6 +8995,7 @@ msgid "Retour arrière"
 msgstr "Backspace"
 
 #. scripts/controls_text.gd:19
+#. scripts/wishlist_card.gd:109
 msgid "Échap"
 msgstr "Esc"
 
@@ -9430,34 +9431,40 @@ msgid "Compétence secondaire 4"
 msgstr "Secondary skill 4"
 
 #. scripts/options_panel.gd:79
-#. scripts/pause_menu.gd:51
+#. scripts/pause_menu.gd:55
 #. scripts/settings.gd:848
-#. scripts/title.gd:71
+#. scripts/title.gd:74
 msgid "Options"
 msgstr "Options"
 
-#. scripts/pause_menu.gd:108
+#. scripts/pause_menu.gd:116
 msgid "Niveau %d  ·  %d nœuds appris"
 msgstr "Level %d  ·  %d nodes learned"
 
-#. scripts/pause_menu.gd:31
+#. scripts/pause_menu.gd:35
 msgid "LE MONDE RETIENT SON SOUFFLE"
 msgstr "THE WORLD HOLDS ITS BREATH"
 
-#. scripts/pause_menu.gd:38
+#. scripts/pause_menu.gd:42
 msgid "Pause"
 msgstr "Pause"
 
-#. scripts/pause_menu.gd:48
+#. scripts/pause_menu.gd:52
 msgid "Reprendre"
 msgstr "Resume"
 
-#. scripts/pause_menu.gd:54
+#. scripts/pause_menu.gd:59
+#. scripts/title.gd:81
+#. scripts/wishlist_card.gd:50
+msgid "Liste de souhaits"
+msgstr "Wishlist"
+
+#. scripts/pause_menu.gd:62
 msgid "Retour au titre"
 msgstr "Back to title"
 
-#. scripts/pause_menu.gd:58
-#. scripts/title.gd:77
+#. scripts/pause_menu.gd:66
+#. scripts/title.gd:87
 msgid "Quitter"
 msgstr "Quit"
 
@@ -9799,43 +9806,43 @@ msgstr "Notable"
 msgid "Statistiques"
 msgstr "Stats"
 
-#. scripts/title.gd:122
+#. scripts/title.gd:132
 msgid "niveau %d"
 msgstr "level %d"
 
-#. scripts/title.gd:124
+#. scripts/title.gd:134
 msgid "niveau %d · cycle %d"
 msgstr "level %d · cycle %d"
 
-#. scripts/title.gd:124
+#. scripts/title.gd:134
 msgid "niveau %d · cycle %d · fin"
 msgstr "level %d · cycle %d · ending"
 
-#. scripts/title.gd:126
+#. scripts/title.gd:136
 msgid "niveau %d · fin"
 msgstr "level %d · ending"
 
-#. scripts/title.gd:164
+#. scripts/title.gd:174
 msgid "PLANCHE I  ·  L'ARBRE DE VIE"
 msgstr "PLATE I  ·  THE TREE OF LIFE"
 
-#. scripts/title.gd:185
+#. scripts/title.gd:195
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBARIUM  OF  THE  WITHERED  LANDS"
 
-#. scripts/title.gd:197
+#. scripts/title.gd:207
 msgid "Un monde désolé reprend vie"
 msgstr "A desolate world comes back to life"
 
-#. scripts/title.gd:198
+#. scripts/title.gd:208
 msgid "au rythme de ton arbre"
 msgstr "as your tree grows"
 
-#. scripts/title.gd:65
+#. scripts/title.gd:68
 msgid "Continuer"
 msgstr "Continue"
 
-#. scripts/title.gd:68
+#. scripts/title.gd:71
 msgid "Nouvelle partie"
 msgstr "New game"
 

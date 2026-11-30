@@ -7,6 +7,9 @@ signal gamepad_text_input_dismissed(submitted: bool, entered_text: String, app_i
 var init_ok := true
 var deck := false
 var big_picture := false
+var overlay := true
+## Pages boutique ouvertes dans l'overlay : [app_id, drapeau].
+var store_opened: Array = []
 var cloud_enabled := true
 var achievements: Array = []
 var stores := 0
@@ -77,6 +80,14 @@ func fileRead(name: String, size: int) -> Dictionary:
 
 func getFileTimestamp(name: String) -> int:
 	return int(cloud[name]["time"]) if cloud.has(name) else 0
+
+
+func isOverlayEnabled() -> bool:
+	return overlay
+
+
+func activateGameOverlayToStore(app_id: int, flag: int = 0) -> void:
+	store_opened.append([app_id, flag])
 
 
 func isSteamRunningOnSteamDeck() -> bool:
