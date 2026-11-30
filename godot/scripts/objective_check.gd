@@ -5,7 +5,7 @@ extends RefCounted
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
 const CONDITION_TYPES := ["nodes", "flag", "flag_count", "keystone", "counter", "hearts"]
-const TARGET_TYPES := ["none", "group", "heart", "arena", "seed", "finale", "demo_seal"]
+const TARGET_TYPES := ["none", "group", "heart", "arena", "guardian", "seed", "finale", "demo_seal"]
 
 static func validate() -> Array:
 	var errors: Array = []

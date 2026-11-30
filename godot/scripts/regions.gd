@@ -330,6 +330,24 @@ static func boss_flag(id: String) -> String:
 	return id + "_boss_vaincu"
 
 
+## Gardien de lisière de la région (section « gardien », guardian_arena.gd) : {pos, radius, gate, flag},
+## ou {} si la région n'en a pas. Le décor laisse sa clairière libre (decor_roncier, decor_compose).
+static func guardian(id: String) -> Dictionary:
+	var g := section(id, "gardien")
+	if g.is_empty() or not g.get("place") is Dictionary:
+		return {}
+	return {
+		"pos": place(id, g["place"]),
+		"radius": float(g.get("radius", 215.0)),
+		"gate": place(id, g["gate"]) if g.get("gate") is Dictionary else Vector2.ZERO,
+		"flag": guardian_flag(id),
+	}
+
+
+static func guardian_flag(id: String) -> String:
+	return id + "_gardien_vaincu"
+
+
 ## Séquence « région purifiée » déjà montrée (la fin de la tranche Ronce, avant le jalon 7).
 static func ending_flag(id: String) -> String:
 	return id + "_fin_vue"

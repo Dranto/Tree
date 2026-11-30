@@ -35,6 +35,8 @@ func spawn() -> void:
 	var brambles := int(cfg.get("brambles", 130))
 	var clear_center := float(cfg.get("clear_center", 340.0))
 	var clear_seed := float(cfg.get("clear_seed", 560.0))
+	# La clairière du gardien de lisière (Regions.guardian) reste libre de buissons.
+	var guard := Regions.guardian(region)
 	for i in brambles + int(cfg.get("bushes", 46)):
 		var bush := i >= brambles
 		var a := mid + r.randf_range(-half, half) * 0.97
@@ -45,6 +47,8 @@ func spawn() -> void:
 		if absf(p.x) > h or absf(p.y) > h or Regions.weight(p, region) < 0.6:
 			continue
 		if bush and (Regions.near_heart(region, p, clear_center) or p.length() < clear_seed):
+			continue
+		if bush and not guard.is_empty() and p.distance_to(guard["pos"]) < float(guard["radius"]) + 60.0:
 			continue
 		var t = F.DecorBush.new() if bush else F.DecorBramble.new()
 		t.position = p

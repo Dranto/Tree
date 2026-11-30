@@ -420,6 +420,8 @@ func _log_boss_phase() -> void:
 		return
 	_boss_phase = ph
 	var where: String = _region() if idx < order.size() else "finale"
+	if str(a.get("souffle_id") if a.get("souffle_id") != null else "") != "":
+		where += " (gardien de lisière)"
 	var exalted: bool = a.boss.has_method("is_exalted_phase") and a.boss.is_exalted_phase()
 	print("AVENTURE %4d s  boss %s : phase %d%s (cycle %d)" % [int(t), where, ph, " EXALTÉE" if exalted else "", game.cycle])
 	var seen: Array = _boss_phases.get(where, [])

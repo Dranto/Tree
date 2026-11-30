@@ -212,8 +212,10 @@ func _step_lieux(base: float, share: float) -> void:
 	for a in main.altars:
 		if is_instance_valid(a):
 			a._keep_baked()
-	for id in main.arenas:
-		var a = main.arenas[id]
+	var all_arenas: Array = main.arenas.values()
+	if main.get("guardians") is Dictionary:
+		all_arenas.append_array(main.guardians.values())
+	for a in all_arenas:
 		if is_instance_valid(a) and a.has_method("_sync_pieces") and a.baked:
 			a._sync_pieces()
 	var total := maxi(1, LieuxBake._pending.size())
