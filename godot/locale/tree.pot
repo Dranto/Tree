@@ -8760,7 +8760,7 @@ msgstr ""
 #. scripts/attack.gd:1283
 #. scripts/attack.gd:1444
 #. scripts/skill_tree.gd:1051
-#. scripts/tree_ui.gd:1050
+#. scripts/tree_ui.gd:1088
 msgid "%s : %s"
 msgstr ""
 
@@ -8948,8 +8948,9 @@ msgstr ""
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:86
-#. scripts/tree_ui.gd:2179
-#. scripts/tree_ui.gd:2218
+#. scripts/tree_ui.gd:2220
+#. scripts/tree_ui.gd:2239
+#. scripts/tree_ui.gd:2267
 msgid "Arbre de vie"
 msgstr ""
 
@@ -9856,94 +9857,162 @@ msgstr ""
 msgid "Nouvelle partie"
 msgstr ""
 
-#. scripts/tree_builds.gd:139
-msgid "Renommer"
-msgstr ""
-
-#. scripts/tree_builds.gd:142
-msgid "actif"
-msgstr ""
-
-#. scripts/tree_builds.gd:147
-msgid "Charger"
-msgstr ""
-
-#. scripts/tree_builds.gd:147
-msgid "Nouveau"
-msgstr ""
-
-#. scripts/tree_builds.gd:150
-msgid "Coûte %d essence hors d'un sanctuaire."
-msgstr ""
-
-#. scripts/tree_builds.gd:152
-msgid "Copier ici"
-msgstr ""
-
-#. scripts/tree_builds.gd:154
-msgid "Vider"
-msgstr ""
-
-#. scripts/tree_builds.gd:159
-msgid "Vide"
-msgstr ""
-
-#. scripts/tree_builds.gd:161
-#. scripts/tree_planner.gd:216
-msgid "%d nœud(s) appris"
-msgstr ""
-
-#. scripts/tree_builds.gd:163
-msgid "%d prévu(s)"
-msgstr ""
-
-#. scripts/tree_builds.gd:164
-msgid "%d greffe(s)"
-msgstr ""
-
-#. scripts/tree_builds.gd:181
-msgid "Nom du build"
-msgstr ""
-
-#. scripts/tree_builds.gd:198
-msgid "Changer de build ici coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
-msgstr ""
-
-#. scripts/tree_builds.gd:203
-msgid "Build « %s » chargé"
-msgstr ""
-
-#. scripts/tree_builds.gd:205
-msgid " (%d essence)"
-msgstr ""
-
-#. scripts/tree_builds.gd:207
-msgid " : %d nœud(s) attendent dans le plan"
-msgstr ""
-
-#. scripts/tree_builds.gd:215
-msgid "Build actif copié dans « %s »"
-msgstr ""
-
-#. scripts/tree_builds.gd:221
-msgid "« %s » vidé"
-msgstr ""
-
-#. scripts/tree_builds.gd:47
-#. scripts/tree_panels.gd:98
-msgid "Builds"
-msgstr ""
-
-#. scripts/tree_builds.gd:83
+#. scripts/tree_builds.gd:101
 msgid ""
 "Au sanctuaire : oublier des nœuds et changer de build est gratuit.\n"
 "« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
 msgstr ""
 
-#. scripts/tree_builds.gd:84
+#. scripts/tree_builds.gd:102
 msgid ""
 "Près de la graine (anneaux 1 à %d), oublier est gratuit. Plus loin, cela coûte de l'essence, prise sur le niveau en cours (%d en réserve). Au sanctuaire, tout est gratuit.\n"
 "« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
+msgstr ""
+
+#. scripts/tree_builds.gd:157
+msgid "Renommer"
+msgstr ""
+
+#. scripts/tree_builds.gd:160
+msgid "actif"
+msgstr ""
+
+#. scripts/tree_builds.gd:165
+msgid "Charger"
+msgstr ""
+
+#. scripts/tree_builds.gd:165
+msgid "Nouveau"
+msgstr ""
+
+#. scripts/tree_builds.gd:168
+msgid "Coûte %d essence hors d'un sanctuaire."
+msgstr ""
+
+#. scripts/tree_builds.gd:170
+msgid "Copier ici"
+msgstr ""
+
+#. scripts/tree_builds.gd:172
+msgid "Vider"
+msgstr ""
+
+#. scripts/tree_builds.gd:177
+msgid "Vide"
+msgstr ""
+
+#. scripts/tree_builds.gd:179
+#. scripts/tree_planner.gd:216
+msgid "%d nœud(s) appris"
+msgstr ""
+
+#. scripts/tree_builds.gd:181
+msgid "%d prévu(s)"
+msgstr ""
+
+#. scripts/tree_builds.gd:182
+msgid "%d greffe(s)"
+msgstr ""
+
+#. scripts/tree_builds.gd:199
+msgid "Nom du build"
+msgstr ""
+
+#. scripts/tree_builds.gd:216
+msgid "Changer de build ici coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
+msgstr ""
+
+#. scripts/tree_builds.gd:221
+msgid "Build « %s » chargé"
+msgstr ""
+
+#. scripts/tree_builds.gd:223
+msgid " (%d essence)"
+msgstr ""
+
+#. scripts/tree_builds.gd:225
+msgid " : %d nœud(s) attendent dans le plan"
+msgstr ""
+
+#. scripts/tree_builds.gd:233
+msgid "Build actif copié dans « %s »"
+msgstr ""
+
+#. scripts/tree_builds.gd:239
+msgid "« %s » vidé"
+msgstr ""
+
+#. scripts/tree_builds.gd:249
+msgid "Code du build copié : colle-le dans un message pour le partager."
+msgstr ""
+
+#. scripts/tree_builds.gd:258
+msgid "Ce n'est pas un code de build d'Arborescence."
+msgstr ""
+
+#. scripts/tree_builds.gd:262
+msgid "Aucun emplacement libre : vide un build pour y coller ce code."
+msgstr ""
+
+#. scripts/tree_builds.gd:267
+msgid "Code collé dans « %s » : %d nœud(s)"
+msgstr ""
+
+#. scripts/tree_builds.gd:269
+msgid ", %d dans le plan"
+msgstr ""
+
+#. scripts/tree_builds.gd:271
+msgid ", %d greffe(s) pas encore trouvée(s)"
+msgstr ""
+
+#. scripts/tree_builds.gd:272
+msgid ". « Charger » pour l'essayer."
+msgstr ""
+
+#. scripts/tree_builds.gd:280
+msgid "%s  ·  Niveau %d  ·  %d nœud(s) appris"
+msgstr ""
+
+#. scripts/tree_builds.gd:282
+msgid "  ·  Cycle %d"
+msgstr ""
+
+#. scripts/tree_builds.gd:297
+msgid "L'image n'a pas pu être enregistrée."
+msgstr ""
+
+#. scripts/tree_builds.gd:299
+msgid "Image enregistrée : %s"
+msgstr ""
+
+#. scripts/tree_builds.gd:57
+#. scripts/tree_panels.gd:98
+msgid "Builds"
+msgstr ""
+
+#. scripts/tree_builds.gd:76
+msgid "Copier le code"
+msgstr ""
+
+#. scripts/tree_builds.gd:76
+msgid "Met le code du build actif dans le presse-papiers, à envoyer à un ami."
+msgstr ""
+
+#. scripts/tree_builds.gd:77
+msgid "Coller un code"
+msgstr ""
+
+#. scripts/tree_builds.gd:77
+msgid "Range le build du presse-papiers dans un emplacement vide, à charger ensuite."
+msgstr ""
+
+#. scripts/tree_builds.gd:78
+msgid "Enregistre une image de l'arbre entier dans le dossier Images."
+msgstr ""
+
+#. scripts/tree_builds.gd:78
+msgid "Enregistrer l'image"
 msgstr ""
 
 #. scripts/tree_grafts.gd:485
@@ -10260,98 +10329,102 @@ msgstr ""
 msgid "frontière %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:1001
+#. scripts/tree_ui.gd:1037
+msgid "Choisis comment « %s » se transforme. Le choix tient tant que ce nœud reste appris."
+msgstr ""
+
+#. scripts/tree_ui.gd:1039
 msgid "Choisis un bonus. Tu pourras en changer quand tu veux, sans rien dépenser."
 msgstr ""
 
-#. scripts/tree_ui.gd:1011
+#. scripts/tree_ui.gd:1049
 msgid "   (choix actuel)"
 msgstr ""
 
-#. scripts/tree_ui.gd:1029
+#. scripts/tree_ui.gd:1067
 msgid "Fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:1029
+#. scripts/tree_ui.gd:1067
 msgid "Plus tard"
 msgstr ""
 
-#. scripts/tree_ui.gd:2181
-#. scripts/tree_ui.gd:2219
+#. scripts/tree_ui.gd:2222
+#. scripts/tree_ui.gd:2268
 msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2183
-#. scripts/tree_ui.gd:2221
+#. scripts/tree_ui.gd:2224
+#. scripts/tree_ui.gd:2270
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr ""
 
-#. scripts/tree_ui.gd:2197
+#. scripts/tree_ui.gd:2246
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:2254
+#. scripts/tree_ui.gd:2303
 msgid " · frontière %s et %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2256
+#. scripts/tree_ui.gd:2305
 msgid " · %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2268
+#. scripts/tree_ui.gd:2317
 msgid "Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."
 msgstr ""
 
-#. scripts/tree_ui.gd:2285
+#. scripts/tree_ui.gd:2334
 msgid "Transforme « %s » : un seul choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2287
+#. scripts/tree_ui.gd:2336
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr ""
 
-#. scripts/tree_ui.gd:2290
+#. scripts/tree_ui.gd:2339
 msgid "› %s : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2291
+#. scripts/tree_ui.gd:2340
 msgid "  (choisi)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2293
+#. scripts/tree_ui.gd:2342
 msgid "Clic pour faire ton choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2295
+#. scripts/tree_ui.gd:2344
 msgid "Clic pour changer de bonus"
 msgstr ""
 
-#. scripts/tree_ui.gd:2301
+#. scripts/tree_ui.gd:2350
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2303
+#. scripts/tree_ui.gd:2352
 msgid "Grappe complète : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2323
+#. scripts/tree_ui.gd:2372
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2325
+#. scripts/tree_ui.gd:2374
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2331
+#. scripts/tree_ui.gd:2380
 msgid "Ce nœud apporte :"
 msgstr ""
 
-#. scripts/tree_ui.gd:2367
+#. scripts/tree_ui.gd:2416
 msgid "%s : résumé"
 msgstr ""
 
-#. scripts/tree_ui.gd:2368
-#. scripts/tree_ui.gd:2371
+#. scripts/tree_ui.gd:2417
+#. scripts/tree_ui.gd:2420
 msgid "%s : détails"
 msgstr ""
 
@@ -10359,16 +10432,12 @@ msgstr ""
 msgid "Origine"
 msgstr ""
 
-#. scripts/tree_ui.gd:918
+#. scripts/tree_ui.gd:956
 msgid "Une mutation est définitive : oublie ce nœud (clic droit) pour en choisir une autre."
 msgstr ""
 
-#. scripts/tree_ui.gd:928
+#. scripts/tree_ui.gd:966
 msgid "Ce chemin passe par « %s ». %s"
-msgstr ""
-
-#. scripts/tree_ui.gd:999
-msgid "Choisis comment « %s » se transforme. Le choix tient tant que ce nœud reste appris."
 msgstr ""
 
 #. scripts/world_map.gd:106
