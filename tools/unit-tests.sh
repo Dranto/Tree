@@ -55,6 +55,7 @@ TESTS=(
   "seve_hud|--headless --fixed-fps 60|"
   "deaths|--headless --fixed-fps 60|"
   "cycle_tint|--headless --fixed-fps 60|"
+  "cycle_signs|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"

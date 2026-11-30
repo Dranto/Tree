@@ -9816,35 +9816,35 @@ msgstr ""
 msgid "Statistiques"
 msgstr ""
 
-#. scripts/title.gd:132
+#. scripts/title.gd:143
 msgid "niveau %d"
 msgstr ""
 
-#. scripts/title.gd:134
+#. scripts/title.gd:145
 msgid "niveau %d · cycle %d"
 msgstr ""
 
-#. scripts/title.gd:134
+#. scripts/title.gd:145
 msgid "niveau %d · cycle %d · fin"
 msgstr ""
 
-#. scripts/title.gd:136
+#. scripts/title.gd:147
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:174
-msgid "PLANCHE I  ·  L'ARBRE DE VIE"
+#. scripts/title.gd:185
+msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:195
+#. scripts/title.gd:206
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:207
+#. scripts/title.gd:218
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:208
+#. scripts/title.gd:219
 msgid "au rythme de ton arbre"
 msgstr ""
 
