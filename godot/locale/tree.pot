@@ -9052,27 +9052,27 @@ msgstr ""
 msgid "La suite pousse dans le jeu complet."
 msgstr ""
 
-#. scripts/effects.gd:285
+#. scripts/effects.gd:312
 msgid "Nouvelle compétence"
 msgstr ""
 
-#. scripts/effects.gd:293
+#. scripts/effects.gd:320
 msgid "%s ×%s"
 msgstr ""
 
-#. scripts/effects.gd:297
+#. scripts/effects.gd:324
 msgid "%s%s %% %s"
 msgstr ""
 
-#. scripts/effects.gd:299
+#. scripts/effects.gd:326
 msgid "%s%s %s"
 msgstr ""
 
-#. scripts/effects.gd:305
+#. scripts/effects.gd:332
 msgid " (%s)"
 msgstr ""
 
-#. scripts/effects.gd:305
+#. scripts/effects.gd:332
 #. scripts/enemy.gd:261
 msgid " et "
 msgstr ""
@@ -9200,7 +9200,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1352
+#. scripts/main.gd:1355
 msgid "%s vaincu"
 msgstr ""
 
@@ -10512,31 +10512,31 @@ msgstr ""
 msgid "M ou Échap : fermer"
 msgstr ""
 
-#. scripts/world_preload.gd:102
+#. scripts/world_preload.gd:103
 msgid "Les Flétris"
 msgstr ""
 
-#. scripts/world_preload.gd:103
+#. scripts/world_preload.gd:104
 msgid "Le décor"
 msgstr ""
 
-#. scripts/world_preload.gd:104
+#. scripts/world_preload.gd:105
 msgid "Les lieux"
 msgstr ""
 
-#. scripts/world_preload.gd:105
+#. scripts/world_preload.gd:106
 msgid "La faune"
 msgstr ""
 
-#. scripts/world_preload.gd:106
+#. scripts/world_preload.gd:107
 msgid "Le bord du monde"
 msgstr ""
 
-#. scripts/world_preload.gd:107
+#. scripts/world_preload.gd:108
 msgid "La musique"
 msgstr ""
 
-#. scripts/world_preload.gd:108
+#. scripts/world_preload.gd:109
 msgid "Les couleurs"
 msgstr ""
 

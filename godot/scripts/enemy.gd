@@ -544,7 +544,11 @@ func take_damage(amount: float, crit: bool, dot := false) -> void:
 	var before := hp
 	hp -= amount
 	if _over:
-		_over.queue_redraw()
+		# Barre de vie : redessinée au prochain tour du calque des états (_over_step).
+		if over_period > 0.0:
+			_over_hit = true
+		else:
+			_over.queue_redraw()
 	if not dot:
 		_hit_feel(shown, crit)
 	if hp <= 0.0:
@@ -824,13 +828,29 @@ func _redraw_parts(delta: float) -> void:
 	var knock := (hit_dir if hit_dir != Vector2.ZERO else -face) * radius * hit_kick * kk * kk
 	_body.position = knock
 	_over.position = knock
-	_over_step()
+	_over_step(delta)
 
 
-func _over_step() -> void:
-	if elite or guard_time > 0.0 or root_time > 0.0 or poison_time > 0.0 or dazzle_time > 0.0 or not bleed_stacks.is_empty() or _over_dirty:
-		_over_dirty = root_time > 0.0 or poison_time > 0.0 or dazzle_time > 0.0 or not bleed_stacks.is_empty() or guard_time > 0.0
-		_over.queue_redraw()
+## États, barre de vie et signes d'élite (_draw_over). En fin de partie, chaque Flétri porte poison,
+## saignement, racines et éblouissement à la fois et il est touché à chaque image : redessiné à chaque
+## image, ce calque coûtait ~0,1 ms par Flétri (20 ms par image à 200 Flétris, banc --bench-save).
+## En jeu (OVER_PERIOD > 0, voir main.gd), il est redessiné au plus 24 fois par seconde, comme l'image
+## cuite du corps, et pas hors de l'écran ; les captures le redessinent à chaque image, comme avant.
+static var over_period := 0.0
+var _over_clock := 0.0
+
+func _over_step(delta := 0.0) -> void:
+	var live := root_time > 0.0 or poison_time > 0.0 or dazzle_time > 0.0 or not bleed_stacks.is_empty() or guard_time > 0.0
+	if not (elite or live or _over_dirty or _over_hit):
+		return
+	if over_period > 0.0:
+		_over_clock -= delta
+		if _over_clock > 0.0 or not _on_screen():
+			return
+		_over_clock = maxf(_over_clock + over_period, 0.0)
+	_over_dirty = live
+	_over_hit = false
+	_over.queue_redraw()
 
 
 ## Rendu cuit : retournement gauche/droite au lieu de tourner, regard cuit en trois angles, image de
@@ -866,7 +886,7 @@ func _redraw_sprite(delta: float, busy: bool) -> void:
 	_body.position = knock
 	_sprite.position = knock
 	_over.position = knock
-	_over_step()
+	_over_step(delta)
 
 
 func _draw_sprite(ci: CanvasItem) -> void:
@@ -893,6 +913,8 @@ func _on_screen() -> bool:
 
 ## Vrai tant qu'un état visible vient de finir : un dernier dessin l'efface.
 var _over_dirty := false
+## Touché depuis le dernier dessin du calque des états (barre de vie à refaire).
+var _over_hit := false
 
 
 func _draw() -> void:
