@@ -36,9 +36,12 @@ static var _combo_at := -1000
 
 
 ## Animation seulement (pulsation, apparition).
+## Hors de l'écran, rien n'est redessiné (en fin de partie, une centaine d'essences traînent).
 func _process(delta: float) -> void:
 	t += delta
-	queue_redraw()
+	var vp := get_viewport()
+	if vp == null or (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(40.0).has_point(position):
+		queue_redraw()
 
 
 ## Logique à pas fixe : attirée par le joueur, ramassée au contact.

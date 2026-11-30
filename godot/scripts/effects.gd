@@ -83,6 +83,7 @@ func rebuild(nodes: Array) -> void:
 				if not _triggers.has(e["on"]):
 					_triggers[e["on"]] = []
 				_triggers[e["on"]].append({"uid": "synergie:%d" % i, "effect": e})
+	_build_watch()
 	compute()
 
 
@@ -188,12 +189,38 @@ func _resolve(name: String, defs: Dictionary, acc: Dictionary):
 
 ## Met à jour un état (par exemple « immobile » et sa durée). Renvoie true si un effet
 ## conditionnel vient de s'activer ou de s'éteindre : les statistiques ont alors été recalculées.
+## Le héros en pose sept à chaque pas de jeu (durées « immobile », « en_mouvement »…) : seuls les seuils
+## des conditions qui lisent cet état peuvent changer la signature (_watch, construit par rebuild). Un
+## état qu'aucune condition ne lit, ou qui ne franchit aucun seuil, ne recalcule plus la signature de
+## toutes les conditions (~0,2 ms par pas de jeu avec un arbre de fin de partie).
 func set_state(name: String, value: float) -> bool:
+	var old: float = states.get(name, 0.0)
 	states[name] = value
-	if _condition_signature() == _signature:
+	var mins = _watch.get(name)
+	if mins == null:
+		return false
+	var crossed := false
+	for m in mins:
+		if (old > 0.0 and old >= m) != (value > 0.0 and value >= m):
+			crossed = true
+			break
+	if not crossed or _condition_signature() == _signature:
 		return false
 	compute()
 	return true
+
+
+## État -> seuils (« min ») des conditions des effets de statistiques qui le lisent.
+var _watch: Dictionary = {}
+
+func _build_watch() -> void:
+	_watch = {}
+	for e in _mods:
+		for cond in conditions_of(e):
+			var n := str(cond["state"])
+			if not _watch.has(n):
+				_watch[n] = []
+			_watch[n].append(float(cond.get("min", 0.0)))
 
 
 func _condition_signature() -> String:

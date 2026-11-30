@@ -12,10 +12,15 @@ import sys
 
 root = pathlib.Path(sys.argv[1])
 targets = {"_process", "_physics_process", "_draw"} | set(sys.argv[2:])
-FUNC = re.compile(r"^(\t*)(static )?func (\w+)\((.*?)\)(\s*->\s*void)?:\s*$")
+FUNC = re.compile(r"^(\t*)(static )?func (\w+)\((.*?)\)(\s*->\s*([\w\[\], ]+))?:\s*$")
+def args_of(line):
+    """Arguments de la signature : une valeur par défaut avec parenthèses (Vector2(0, 0)) n'est pas gérée."""
+    return line[line.index("(") + 1:line.rindex(")")]
+
+
 CLASS = re.compile(r"^(\t*)class (\w+)")
 
-for path in sorted((root / "scripts").glob("*.gd")):
+for path in sorted((root / "scripts").rglob("*.gd")):
     if path.name == "prof.gd":
         continue
     out, cls, changed = [], "", False
@@ -24,16 +29,27 @@ for path in sorted((root / "scripts").glob("*.gd")):
         if m:
             cls = m.group(2)
         m = FUNC.match(line)
-        if m and m.group(3) in targets and m.group(5) is not None:
-            ind, st, name, args = m.group(1), m.group(2) or "", m.group(3), m.group(4)
+        # Fonctions sans type de retour : pas touchées (on ne sait pas si elles renvoient quelque chose).
+        if m and m.group(3) in targets and m.group(5) is not None and "(" not in args_of(line):
+            ind, st, name, args, ret = m.group(1), m.group(2) or "", m.group(3), m.group(4), m.group(6).strip()
             key = f"{path.stem}.{cls + '.' if ind else ''}{name}"
             names = ", ".join(a.split(":")[0].split("=")[0].strip() for a in args.split(",") if a.strip())
-            out += [f"{ind}{st}func {name}({args}) -> void:",
-                    f"{ind}\tvar __p := Prof.t0()",
-                    f"{ind}\t_prof{name}({names})",
-                    f"{ind}\tProf.add(\"{key}\", __p)",
-                    "",
-                    f"{ind}{st}func _prof{name}({args}) -> void:"]
+            if ret == "void":
+                out += [f"{ind}{st}func {name}({args}) -> void:",
+                        f"{ind}\tvar __p := Prof.t0()",
+                        f"{ind}\t_prof{name}({names})",
+                        f"{ind}\tProf.add(\"{key}\", __p)",
+                        "",
+                        f"{ind}{st}func _prof{name}({args}) -> void:"]
+            else:
+                # Fonction qui renvoie une valeur (-- FUNCS="auto_target set_state") : même mesure.
+                out += [f"{ind}{st}func {name}({args}) -> {ret}:",
+                        f"{ind}\tvar __p := Prof.t0()",
+                        f"{ind}\tvar __r = _prof{name}({names})",
+                        f"{ind}\tProf.add(\"{key}\", __p)",
+                        f"{ind}\treturn __r",
+                        "",
+                        f"{ind}{st}func _prof{name}({args}) -> {ret}:"]
             changed = True
             continue
         out.append(line)

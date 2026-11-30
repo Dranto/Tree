@@ -473,8 +473,11 @@ func _ready() -> void:
 		arena.autotest_begin()
 	_set_direct_to_screen(get_tree().current_scene == self and ((benchmark and bench_shot == "") or "--rendu-direct" in OS.get_cmdline_user_args()))
 	# En jeu et dans le banc, les carrés de sol salis sont refaits peu à peu (pas pendant une capture).
+	# De même, le calque des états des Flétris est redessiné 24 fois par seconde au plus (enemy.gd).
+	Enemy.over_period = 0.0
 	if get_tree().current_scene == self and (not autotest or benchmark):
 		ground.tile_budget = ground.TILE_BUDGET
+		Enemy.over_period = 1.0 / 24.0
 	if benchmark and bench_scene == "coeur":
 		_bench_coeur_begin()
 	if benchmark:
@@ -1452,8 +1455,10 @@ func player_died() -> void:
 	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
 	fx.ring(player.position, 16.0, 150.0, 0.9, Art.ec("seve"), 5.0)
 	fx.pickup(player.position, "seve", 10)
+	# Où attend la sève montrée par l'écran : là où il est tombé, devant l'arène, ou la flaque d'avant.
+	var where := "ancienne" if keep_old else ("arene" if reset == "boss" else "chute")
 	hud.show_death({"place": spot.place if spot != null else "de la Graine", # i18n: non (lieu jamais affiché)
-		 "dropped": dropped, "lost": lost, "reset": reset})
+		 "dropped": dropped, "lost": lost, "reset": reset, "where": where})
 	# Les annonces de l'endroit où il est tombé n'ont plus lieu d'être.
 	hud.drop_combat_banners()
 	request_autosave()
@@ -1857,11 +1862,11 @@ func _set_direct_to_screen(on: bool) -> void:
 ## les cuisent ; le banc, qui pose le héros au Cœur dès la première image, mesurait ces cuissons (les 8
 ## premières secondes) et les Flétris cuits à froid au lieu du siège.
 func bench_prepared() -> bool:
-	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur"):
+	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur" and resume_from == ""):
 		return true
 	# La finale (finale_arena.gd) lance son combat tout de suite : le banc ne l'attend pas.
 	var busy := false
-	if bench_scene == "coeur":
+	if bench_scene == "coeur" or (bench_scene == "" and resume_from != ""):
 		# Le bord prépare une tuile par image : il est prêt quand rien n'a été mis en cuisson depuis
 		# BENCH_PREP_CALM images.
 		var f := Engine.get_process_frames()
@@ -1874,7 +1879,7 @@ func bench_prepared() -> bool:
 		busy = arena.bake_pending() or (world_edge != null and world_edge.pending() > 0) or DecorBake.pending()
 	if not busy or _bench_prep_frames >= BENCH_PREP_MAX:
 		_bench_prep_done = true
-		print("BENCHMARK préparation du %s : %d images (cuissons de l'approche)" % ["siège" if bench_scene == "coeur" else "combat", _bench_prep_frames])
+		print("BENCHMARK préparation du %s : %d images (cuissons de l'approche)" % ["combat" if bench_scene == "boss" else "siège" if bench_scene == "coeur" else "banc", _bench_prep_frames])
 	return _bench_prep_done
 
 
@@ -1901,6 +1906,10 @@ func _benchmark_setup() -> void:
 			bench_orbit = float(a.substr(14))
 		elif a.begins_with("--bench-run="):
 			bench_run = maxf(0.0, float(a.substr(12)))
+		elif a.begins_with("--bench-save="):
+			# Fin de partie chargée : le build, les greffes et le monde d'une sauvegarde (le héros joue
+			# avec ses sorts et ses attaques cumulées face aux 120 Flétris).
+			resume_from = a.substr(13)
 	get_tree().process_frame.connect(func(): _seg_start = Time.get_ticks_usec())
 	RenderingServer.frame_pre_draw.connect(func(): _seg_pre = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func():

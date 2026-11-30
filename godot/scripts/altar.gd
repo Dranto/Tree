@@ -105,16 +105,34 @@ func _process(delta: float) -> void:
 	t += delta
 	var v := visibility()
 	if v > 0.0 or _was_near:
-		queue_redraw()
+		# Un autel déjà vu reste visible de loin : hors de l'écran, il n'est pas redessiné (en fin de
+		# partie, tous les autels vus étaient redessinés à chaque image, ~3 ms). Le dernier dessin
+		# (v = 0) est toujours fait.
+		var shown := v <= 0.0 or _near_view()
+		if shown:
+			queue_redraw()
 		if body != null:
 			body.modulate.a = v
 			body.visible = v > 0.01
-			body.queue_redraw()
+			if shown:
+				body.queue_redraw()
 			_bake_wait -= delta
 			if _bake_wait <= 0.0:
 				_bake_wait = 0.25
 				_keep_baked()
 	_was_near = v > 0.0
+
+
+## L'autel (et sa lueur) touche le cadre visible, marge comprise.
+func _near_view() -> bool:
+	var vp := get_viewport()
+	if vp == null:
+		return true
+	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	return view.grow(VIEW_MARGIN).has_point(position)
+
+
+const VIEW_MARGIN := 320.0
 
 
 ## Part de visibilité (0 à 1) selon la distance au joueur ; un autel déjà vu reste discret mais visible.
