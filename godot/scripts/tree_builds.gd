@@ -9,12 +9,18 @@
 ## - « Copier ici » : enregistre le build actif, avec son plan, dans cet emplacement.
 ## - « Vider » : efface un emplacement qui n'est pas le build actif.
 ##
+## En bas, le partage (build_share.gd) : « Copier le code » met le code du build actif dans le
+## presse-papiers ; « Coller un code » range le build d'un code dans le premier emplacement vide (à
+## charger ensuite, aux conditions habituelles) ; « Enregistrer l'image » range une image de l'arbre
+## entier dans le dossier Images.
+##
 ## Préparer un build sans dépenser : le mode plan (tree_panels.gd) trace des nœuds sans points ; le plan
 ## appartient au build actif et le suit d'un emplacement à l'autre. Un build qui demande plus de points
 ## que la partie n'en a garde ses nœuds en trop dans son plan.
 extends PanelContainer
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
+const BuildShare = preload("res://scripts/build_share.gd")
 
 const DIM := Color(0.731, 0.683, 0.574)
 const PLAN := Color("f2d06b")
@@ -25,6 +31,10 @@ const WIDTH := 372.0
 var ui
 var panels
 var _rows: VBoxContainer
+var _share: HFlowContainer
+## Dernière image enregistrée (chemin complet), pour les tests.
+var last_picture := ""
+var _picturing := false
 var _rule: Label
 var _names: Array = []
 var _sig := ""
@@ -58,6 +68,14 @@ func _ready() -> void:
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 8)
 	box.add_child(_rows)
+	_share = HFlowContainer.new()
+	_share.add_theme_constant_override("h_separation", 4)
+	_share.add_theme_constant_override("v_separation", 6)
+	_share.custom_minimum_size = Vector2(WIDTH - 24.0, 0)
+	box.add_child(_share)
+	_button(_share, Loc.key("Copier le code"), copy_code).tooltip_text = Loc.key("Met le code du build actif dans le presse-papiers, à envoyer à un ami.")
+	_button(_share, Loc.key("Coller un code"), func(): paste_code(DisplayServer.clipboard_get())).tooltip_text = Loc.key("Range le build du presse-papiers dans un emplacement vide, à charger ensuite.")
+	_button(_share, Loc.key("Enregistrer l'image"), save_picture).tooltip_text = Loc.key("Enregistre une image de l'arbre entier dans le dossier Images.")
 	Game.tree_changed.connect(refresh)
 	refresh()
 
@@ -110,7 +128,7 @@ func pad_controls() -> Array:
 	var out: Array = []
 	if _rows == null:
 		return out
-	for b in _rows.find_children("*", "Button", true, false):
+	for b in _rows.find_children("*", "Button", true, false) + _share.find_children("*", "Button", true, false):
 		if not b.is_queued_for_deletion():
 			out.append(b)
 	return out
@@ -220,6 +238,66 @@ func clear(i: int) -> void:
 	if Game.clear_build(i):
 		_say(Loc.t("« %s » vidé") % Game.build_name(i))
 		_autosave()
+
+
+# --- Partage ---
+
+## Code du build actif (build_share.gd), mis dans le presse-papiers. Renvoie le code.
+func copy_code() -> String:
+	var code := BuildShare.encode(Game.capture_build())
+	DisplayServer.clipboard_set(code)
+	_say(Loc.t("Code du build copié : colle-le dans un message pour le partager."))
+	return code
+
+
+## Range le build d'un code dans le premier emplacement vide. Renvoie le résultat de BuildShare.store
+## ({"ok": false, …} si le code est illisible ou qu'aucun emplacement n'est libre).
+func paste_code(code: String) -> Dictionary:
+	var build: Dictionary = BuildShare.decode(code)
+	if build.is_empty():
+		_say(Loc.t("Ce n'est pas un code de build d'Arborescence."))
+		return {"ok": false}
+	var slot: int = BuildShare.free_slot(Game)
+	if slot < 0:
+		_say(Loc.t("Aucun emplacement libre : vide un build pour y coller ce code."))
+		return {"ok": false}
+	var res: Dictionary = BuildShare.store(Game, build, slot)
+	if not res["ok"]:
+		return res
+	var text := Loc.t("Code collé dans « %s » : %d nœud(s)") % [Game.build_name(slot), res["nodes"]]
+	if res["planned"] > 0:
+		text += Loc.t(", %d dans le plan") % res["planned"]
+	if res["missing_grafts"] > 0:
+		text += Loc.t(", %d greffe(s) pas encore trouvée(s)") % res["missing_grafts"]
+	_say(text + Loc.t(". « Charger » pour l'essayer."))
+	refresh()
+	_autosave()
+	return res
+
+
+## En-tête de l'image de l'arbre : build actif, niveau, nœuds appris et cycle du New Game+.
+func picture_caption() -> String:
+	var caption := Loc.t("%s  ·  Niveau %d  ·  %d nœud(s) appris") % [Game.build_name(Game.active_build), Game.level, Game.allocated.size() - 1]
+	if Game.cycle > 1:
+		caption += Loc.t("  ·  Cycle %d") % Game.cycle
+	return caption
+
+
+## Image de l'arbre entier, enregistrée dans le dossier Images. Renvoie le chemin ("" en cas d'échec).
+func save_picture() -> String:
+	if _picturing or ui == null:
+		return ""
+	_picturing = true
+	var nm: String = Game.build_name(Game.active_build)
+	var img: Image = await ui.picture(picture_caption())
+	var path := BuildShare.save_picture(img, nm)
+	_picturing = false
+	last_picture = path
+	if path == "":
+		_say(Loc.t("L'image n'a pas pu être enregistrée."))
+	else:
+		_say(Loc.t("Image enregistrée : %s") % path)
+	return path
 
 
 func _say(text: String) -> void:

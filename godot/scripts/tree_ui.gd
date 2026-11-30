@@ -140,6 +140,8 @@ var label_rects: Array[Rect2] = []
 
 ## Faux pour sauter l'onde d'ouverture (bancs de captures qui photographient l'arbre juste après l'ouverture).
 var play_intro := true
+## En-tête de l'image partagée (picture) : vide hors de la prise de vue.
+var picture_caption := ""
 var _ambient: Control
 var _world: Node2D
 var _anim: Node2D
@@ -488,6 +490,42 @@ func fit_view() -> void:
 	zoom = fit_zoom()
 	cam = Vector2.ZERO
 	_fitted = true
+
+
+## Image de l'arbre entier, pour la partager (bouton « Enregistrer l'image » des builds,
+## build_share.gd) : vue d'ensemble, sans outils, légende ni infobulle, et un en-tête au nom du jeu
+## avec « caption » (build, niveau). La vue et les panneaux reviennent ensuite comme ils étaient.
+## Coroutine : attendre son résultat (await ui.picture(...)).
+func picture(caption: String) -> Image:
+	var keep := {"cam": cam, "zoom": zoom, "fitted": _fitted, "min": min_zoom, "hover": hover, "detail": detail}
+	var hidden: Array = []
+	for c in [panels, grafts_panel, legend, pad]:
+		if c != null and c.visible:
+			c.visible = false
+			hidden.append(c)
+	_glide = {}
+	hover = -1
+	detail = false
+	picture_caption = caption
+	fit_view()
+	_invalidate()
+	_overlay.queue_redraw()
+	# Une image pour refaire la couche fixe (_process), une pour l'afficher, une de marge.
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	picture_caption = ""
+	for c in hidden:
+		c.visible = true
+	_fitted = keep["fitted"]
+	min_zoom = keep["min"]
+	zoom = keep["zoom"]
+	cam = keep["cam"]
+	hover = keep["hover"]
+	detail = keep["detail"]
+	_invalidate()
+	_overlay.queue_redraw()
+	return img
 
 
 func _on_resized() -> void:
@@ -2176,6 +2214,9 @@ func _draw_overlay(c: CanvasItem) -> void:
 	# Un fondu sous le bandeau, pour que l'arbre y glisse doucement.
 	for i in 6:
 		c.draw_rect(Rect2(0, HEADER_H + TOOLBAR_H + 1 + i * 3, size.x, 3), Color(BG, 0.35 * (1.0 - i / 6.0)))
+	if picture_caption != "":
+		_draw_picture_header(c)
+		return
 	c.draw_string(font, Vector2(24, 30), tr("Arbre de vie"), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiTheme.INK)
 	var pts_col := UiTheme.GOLD if Game.points > 0 else UiTheme.SOFT
 	c.draw_string(font, Vector2(24, 57), tr("%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds") % [Game.points, Game.level, Game.allocated.size(), tree.nodes.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, pts_col)
@@ -2188,6 +2229,14 @@ func _draw_overlay(c: CanvasItem) -> void:
 		var top := HEADER_H + TOOLBAR_H
 		c.draw_rect(Rect2(0, top, size.x, size.y - top), Color(_flash_col, _flash_k * float(_cfg("flower").get("flash_alpha", 0.14)) * Settings.flash_strength()))
 	_audit_texts()
+
+
+## En-tête de l'image partagée : le nom du jeu, le build et la partie, sans aide ni outils.
+func _draw_picture_header(c: CanvasItem) -> void:
+	var title_font: Font = UiTheme.font(true)
+	c.draw_string(title_font, Vector2(24, 50), "Arborescence", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, UiTheme.GOLD) # i18n: non (nom du jeu)
+	c.draw_string(font, Vector2(24, HEADER_H + 34), picture_caption, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 20, UiTheme.INK)
+	c.draw_string(font, Vector2(0, 46), tr("Arbre de vie"), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 24, 22, UiTheme.SOFT)
 
 
 ## Aide de l'en-tête : souris, ou manette quand la dernière entrée en vient (tree_pad.gd).
