@@ -15,6 +15,7 @@
 ##     « saved_at » de la sauvegarde, date du fichier pour les options) ;
 ##   - présence enrichie : la région où se trouve le héros (set_region, appelé par main.gd) ;
 ##     les textes sont dans steam/rich_presence.vdf, à déposer sur Steamworks ;
+##   - liste de souhaits de la démo : open_store() ouvre la page du jeu complet dans l'overlay (wishlist.gd) ;
 ##   - Steam Deck : is_deck() (échelle de texte par défaut, settings.gd) et clavier virtuel pour
 ##     renommer un build (tree_builds.gd › show_keyboard / ask_text).
 ##
@@ -51,7 +52,7 @@ const API := {"steamInitEx": 0, "run_callbacks": 0, "setAchievement": 1, "storeS
 	"setRichPresence": 2, "clearRichPresence": 0, "isCloudEnabledForAccount": 0,  # i18n: non
 	"isCloudEnabledForApp": 0, "fileExists": 1, "fileWrite": 3, "fileRead": 2, "getFileSize": 1,  # i18n: non
 	"getFileTimestamp": 1, "isSteamInBigPictureMode": 0, "showFloatingGamepadTextInput": 5,  # i18n: non
-	"showGamepadTextInput": 5}  # i18n: non  # i18n: non
+	"showGamepadTextInput": 5, "activateGameOverlayToStore": 2, "isOverlayEnabled": 0}  # i18n: non  # i18n: non
 ## Mode du clavier flottant du Deck : une seule ligne (EFloatingGamepadTextInputMode).
 const FLOATING_SINGLE_LINE := 0
 
@@ -332,6 +333,20 @@ static func _write_local(path: String, bytes: PackedByteArray) -> void:
 	if f != null:
 		f.store_buffer(bytes)
 		f.close()
+
+
+# --- Page de boutique ---
+
+## Ouvre la page boutique du jeu « id » dans l'overlay Steam. Renvoie false sans Steam ou si l'overlay
+## est coupé : l'appelant ouvre alors le navigateur.
+func open_store(id: int) -> bool:
+	if _steam == null or not _steam.has_method("activateGameOverlayToStore"):  # i18n: non
+		return false
+	if _steam.has_method("isOverlayEnabled") and not bool(_steam.isOverlayEnabled()):  # i18n: non
+		return false
+	# 0 : k_EOverlayToStoreFlag_None, la page sans rien ajouter au panier.
+	_steam.activateGameOverlayToStore(id, 0)
+	return true
 
 
 # --- Steam Deck et clavier virtuel ---

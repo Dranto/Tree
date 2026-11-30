@@ -343,7 +343,8 @@ func purify() -> void:
 	if main.get("moments") != null:
 		main.moments.on_heart(self)
 	var done := Regions.hearts_done(region, Game.flags) if Regions.exists(region) else count
-	if done >= count:
+	var needed := Demo.hearts_needed(region) if Regions.exists(region) else count
+	if done >= needed:
 		Game.flags[region_flag] = true
 		# Récompense de la région (« heart › reward ») : une fois, avec le dernier Cœur.
 		var reward: Dictionary = Content.rewards().get("coeur", {}).get(region, {})

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
+const Demo = preload("res://scripts/demo.gd")
 
 
 ## Couleur de la région : celle de sa branche dans l'Arbre de vie.
@@ -36,7 +37,8 @@ static func progress(id: String, flags: Dictionary = Game.flags) -> Dictionary:
 			if bool(flags.get(pair[2] + str(spot.get("id", "")), false)):
 				done += 1
 		out[pair[0]] = [done, total]
-	out["coeurs"] = [Regions.hearts_done(id, flags), Regions.heart_count(id)]
+	var need := Demo.hearts_needed(id)
+	out["coeurs"] = [mini(Regions.hearts_done(id, flags), need), need]
 	out["coeur"] = bool(flags.get(Regions.heart_flag(id), false))
 	out["boss"] = bool(flags.get(Regions.boss_flag(id), false))
 	return out

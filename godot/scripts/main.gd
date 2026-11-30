@@ -38,6 +38,7 @@ const Difficulty = preload("res://scripts/difficulty.gd")
 const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
+const ReplayStone = preload("res://scripts/replay_stone.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
@@ -128,6 +129,7 @@ var finale
 var cycle_fruit
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
+var replay_stones: Array = []
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -407,6 +409,7 @@ func _ready() -> void:
 	if focus_region() == "finale":
 		arena = finale
 	_place_sanctuaries()
+	_place_replay_stones()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
 	cycle_fruit = CycleFruit.new()
 	cycle_fruit.main = self
@@ -509,7 +512,8 @@ func _launch_step(p: float) -> void:
 
 ## Demande une sauvegarde automatique, regroupée sur une seconde (fonctionne aussi en pause).
 func request_autosave() -> void:
-	if not autosave_enabled or autosave_pending:
+	# Combat rejoué : la partie enregistrée reste celle d'avant.
+	if not autosave_enabled or autosave_pending or Game.replay:
 		return
 	autosave_pending = true
 	await get_tree().create_timer(1.0, true).timeout
@@ -520,7 +524,7 @@ func request_autosave() -> void:
 
 func save_game() -> void:
 	autosave_timer = AUTOSAVE_EVERY
-	if autosave_enabled:
+	if autosave_enabled and not Game.replay:
 		SaveGame.save_now(self)
 
 
@@ -795,7 +799,7 @@ func _watch_region_state() -> void:
 		var done := Regions.hearts_done(id, Game.flags)
 		# Tous les Cœurs purifiés sans le drapeau de la région (drapeaux posés un à un par un test ou
 		# une sauvegarde bricolée) : il est posé, l'arène s'ouvre.
-		if done >= Regions.heart_count(id) and not Game.flags.get(Regions.heart_flag(id), false):
+		if done >= Demo.hearts_needed(id) and not Game.flags.get(Regions.heart_flag(id), false):
 			Game.flags[Regions.heart_flag(id)] = true
 		var k := float(done) / float(maxi(1, Regions.heart_count(id)))
 		if k != float(regions_purified.get(id, 0.0)):
@@ -1235,7 +1239,8 @@ func enemy_sound(e, key: String, fallback: String) -> String:
 
 
 func on_enemy_killed(e) -> void:
-	Game.kills += 1
+	if not Game.replay:
+		Game.kills += 1
 	# Une élite laisse une gerbe d'essences, et parfois une greffe (tâche B).
 	var is_elite: bool = e.get("elite") == true
 	# Monde vivant (world_life.gd) : l'herbe se redresse, la faune proche s'enfuit.
@@ -1243,6 +1248,8 @@ func on_enemy_killed(e) -> void:
 	# Une élite meurt avec un son à elle (s'il existe, sinon celui de sa sorte).
 	Sfx.play("mort_elite" if is_elite and Sfx.has_sound("mort_elite") else enemy_sound(e, "sound_death", "mort"), e.position)
 	var n_orbs := 6 if is_elite else 1
+	if Game.replay:
+		n_orbs = 0   # combat rejoué : pas de sève
 	for i in n_orbs:
 		var o = Orb.new()
 		o.main = self
@@ -1342,6 +1349,10 @@ func _on_elite_killed(e) -> void:
 
 
 func player_died() -> void:
+	# Combat rejoué : tomber ne coûte rien (ni sève lâchée, ni mort comptée, ni Souffle).
+	if Game.replay:
+		_replay_died()
+		return
 	deaths += 1
 	if Objectives.main == self:
 		Objectives.note_death()
@@ -1413,6 +1424,28 @@ func player_died() -> void:
 	request_autosave()
 
 
+## Le héros tombe pendant un rejeu : tout s'arrête, il revient à la pierre avec toute sa vie.
+func _replay_died() -> void:
+	var fight = active_arena()
+	for e in enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	enemies.clear()
+	for p in projectiles_layer.get_children():
+		p.queue_free()
+	var back: Vector2 = fight.replay_from if fight != null else respawn_point()
+	if fight != null:
+		fight.replay_end(false)
+	else:
+		Game.replay = false
+	player.respawn(back)
+	player.reset_physics_interpolation()
+	camera.reset_smoothing()
+	Sfx.play("chute")
+	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
+	hud.drop_combat_banners()
+
+
 # --- Sanctuaires et sève perdue ---
 
 ## Pose les sanctuaires (la Graine et ceux des régions), écartés des buissons d'épines (la graine
@@ -1431,6 +1464,32 @@ func _place_sanctuaries() -> void:
 		add_child(s)
 		move_child(s, actors_layer.get_index())
 		sanctuaries.append(s)
+
+
+## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de
+## la région le plus proche de l'arène, sur le côté (hors de l'axe qui mène à l'arène).
+func _place_replay_stones() -> void:
+	for a in arenas.values():
+		if a.replay_data().is_empty():
+			continue
+		var near = null
+		for s in sanctuaries:
+			if s.region == a.region and (near == null or s.position.distance_to(a.center) < near.position.distance_to(a.center)):
+				near = s
+		if near == null:
+			continue
+		var side: Vector2 = (a.center - near.position).normalized().rotated(PI / 2.0)
+		var pos: Vector2 = near.position + side * (Sanctuary.RADIUS + ReplayStone.RADIUS + 60.0)
+		for i in 6:
+			pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+		var st = ReplayStone.new()
+		st.main = self
+		st.arena = a
+		st.position = pos
+		st.frozen = build_bot != null or benchmark
+		add_child(st)
+		move_child(st, actors_layer.get_index())
+		replay_stones.append(st)
 
 
 ## Sanctuaire d'identifiant donné, ou null.

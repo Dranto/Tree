@@ -8846,6 +8846,14 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
+#. scripts/boss_arena.gd:482
+msgid "%s rejouée : vaincue en %s"
+msgstr "%s rejouée : vaincue en %s"
+
+#. scripts/boss_arena.gd:484
+msgid "%s rejouée : tu as tenu %s"
+msgstr "%s rejouée : tu as tenu %s"
+
 #. scripts/boss_arena.gd:61
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
@@ -8894,7 +8902,7 @@ msgstr "Souris"
 
 #. scripts/controls_text.gd:123
 #. scripts/controls_text.gd:8
-#. scripts/settings.gd:512
+#. scripts/settings.gd:516
 msgid "Clic droit"
 msgstr "Clic droit"
 
@@ -8971,41 +8979,42 @@ msgid "Réserve de compétences"
 msgstr "Réserve de compétences"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:559
+#. scripts/settings.gd:563
 msgid "Ctrl"
 msgstr "Ctrl"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:559
+#. scripts/settings.gd:563
 msgid "Entrée"
 msgstr "Entrée"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:559
+#. scripts/settings.gd:563
 msgid "Espace"
 msgstr "Espace"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:559
+#. scripts/settings.gd:563
 msgid "Maj"
 msgstr "Maj"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:559
+#. scripts/settings.gd:563
 msgid "Retour arrière"
 msgstr "Retour arrière"
 
 #. scripts/controls_text.gd:19
+#. scripts/wishlist_card.gd:109
 msgid "Échap"
 msgstr "Échap"
 
 #. scripts/controls_text.gd:36
-#. scripts/settings.gd:516
+#. scripts/settings.gd:520
 msgid "Souris %d"
 msgstr "Souris %d"
 
 #. scripts/controls_text.gd:7
-#. scripts/settings.gd:511
+#. scripts/settings.gd:515
 msgid "Clic gauche"
 msgstr "Clic gauche"
 
@@ -9091,53 +9100,53 @@ msgstr "Sève −%d"
 msgid "étourdi"
 msgstr "étourdi"
 
-#. scripts/game.gd:329
-#. scripts/game.gd:376
+#. scripts/game.gd:333
+#. scripts/game.gd:380
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:644
+#. scripts/game.gd:650
 msgid "Dans le jeu complet."
 msgstr "Dans le jeu complet."
 
-#. scripts/game.gd:656
+#. scripts/game.gd:662
 msgid "Couvert de cendre : %s"
 msgstr "Couvert de cendre : %s"
 
-#. scripts/game.gd:656
+#. scripts/game.gd:662
 msgid "un évènement du monde doit le libérer."
 msgstr "un évènement du monde doit le libérer."
 
-#. scripts/game.gd:665
+#. scripts/game.gd:671
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "Tu portes déjà l'héritage d'un gardien : « %s »."
 
-#. scripts/game.gd:675
+#. scripts/game.gd:681
 msgid "Demande la compétence « %s »."
 msgstr "Demande la compétence « %s »."
 
-#. scripts/game.gd:678
+#. scripts/game.gd:684
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible avec « %s »."
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 msgid "Autel ravivé"
 msgstr "Autel ravivé"
 
-#. scripts/game.gd:69
+#. scripts/game.gd:72
 msgid "Boss vaincu"
 msgstr "Boss vaincu"
 
-#. scripts/game.gd:69
-#. scripts/region_ui.gd:61
+#. scripts/game.gd:72
+#. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr "Cœur purifié"
 
-#. scripts/game.gd:70
+#. scripts/game.gd:73
 msgid "Objectif accompli"
 msgstr "Objectif accompli"
 
-#. scripts/game.gd:70
+#. scripts/game.gd:73
 msgid "Secret découvert"
 msgstr "Secret découvert"
 
@@ -9193,17 +9202,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1338
+#. scripts/main.gd:1345
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:444
+#. scripts/main.gd:447
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:445
+#. scripts/main.gd:448
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
@@ -9386,7 +9395,7 @@ msgid "%s est déjà utilisé : %s."
 msgstr "%s est déjà utilisé : %s."
 
 #. scripts/options_panel.gd:61
-#. scripts/settings.gd:865
+#. scripts/settings.gd:869
 msgid "Affichage"
 msgstr "Affichage"
 
@@ -9435,76 +9444,94 @@ msgid "Compétence secondaire 4"
 msgstr "Compétence secondaire 4"
 
 #. scripts/options_panel.gd:80
-#. scripts/pause_menu.gd:51
-#. scripts/settings.gd:868
-#. scripts/title.gd:71
+#. scripts/pause_menu.gd:55
+#. scripts/settings.gd:872
+#. scripts/title.gd:74
 msgid "Options"
 msgstr "Options"
 
-#. scripts/pause_menu.gd:108
+#. scripts/pause_menu.gd:116
 msgid "Niveau %d  ·  %d nœuds appris"
 msgstr "Niveau %d  ·  %d nœuds appris"
 
-#. scripts/pause_menu.gd:31
+#. scripts/pause_menu.gd:35
 msgid "LE MONDE RETIENT SON SOUFFLE"
 msgstr "LE MONDE RETIENT SON SOUFFLE"
 
-#. scripts/pause_menu.gd:38
+#. scripts/pause_menu.gd:42
 msgid "Pause"
 msgstr "Pause"
 
-#. scripts/pause_menu.gd:48
+#. scripts/pause_menu.gd:52
 msgid "Reprendre"
 msgstr "Reprendre"
 
-#. scripts/pause_menu.gd:54
+#. scripts/pause_menu.gd:59
+#. scripts/title.gd:81
+#. scripts/wishlist_card.gd:50
+msgid "Liste de souhaits"
+msgstr "Liste de souhaits"
+
+#. scripts/pause_menu.gd:62
 msgid "Retour au titre"
 msgstr "Retour au titre"
 
-#. scripts/pause_menu.gd:58
-#. scripts/title.gd:77
+#. scripts/pause_menu.gd:66
+#. scripts/title.gd:87
 msgid "Quitter"
 msgstr "Quitter"
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d autels"
 msgstr "%d / %d autels"
 
-#. scripts/region_ui.gd:51
+#. scripts/region_ui.gd:53
 msgid "%d / %d sanctuaires"
 msgstr "%d / %d sanctuaires"
 
-#. scripts/region_ui.gd:59
+#. scripts/region_ui.gd:61
 msgid "région purifiée"
 msgstr "région purifiée"
 
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:63
 msgid "Cœurs purifiés"
 msgstr "Cœurs purifiés"
 
-#. scripts/region_ui.gd:63
+#. scripts/region_ui.gd:65
 msgid "%d / %d Cœurs"
 msgstr "%d / %d Cœurs"
 
-#. scripts/region_ui.gd:70
+#. scripts/region_ui.gd:72
 msgid "Sous la graine"
 msgstr "Sous la graine"
 
-#. scripts/region_ui.gd:77
+#. scripts/region_ui.gd:79
 msgid "Flétrissure vaincue"
 msgstr "Flétrissure vaincue"
 
-#. scripts/region_ui.gd:79
+#. scripts/region_ui.gd:81
 msgid "brèche ouverte"
 msgstr "brèche ouverte"
 
-#. scripts/region_ui.gd:80
+#. scripts/region_ui.gd:82
 msgid "scellée"
 msgstr "scellée"
 
-#. scripts/region_ui.gd:92
+#. scripts/region_ui.gd:94
 msgid "scellée  ·  %d / %d régions purifiées"
 msgstr "scellée  ·  %d / %d régions purifiées"
+
+#. scripts/replay_stone.gd:27
+msgid "Rejouer %s"
+msgstr "Rejouer %s"
+
+#. scripts/replay_stone.gd:33
+msgid "dernier rejeu : %s"
+msgstr "dernier rejeu : %s"
+
+#. scripts/replay_stone.gd:34
+msgid "environ %d min"
+msgstr "environ %d min"
 
 #. scripts/sanctuary.gd:109
 msgid "sanctuaire %s"
@@ -9558,60 +9585,60 @@ msgstr "Large"
 msgid "Rapproché"
 msgstr "Rapproché"
 
-#. scripts/settings.gd:414
-#. scripts/settings.gd:916
+#. scripts/settings.gd:418
+#. scripts/settings.gd:920
 msgid "compétence %d"
 msgstr "compétence %d"
 
-#. scripts/settings.gd:416
+#. scripts/settings.gd:420
 msgid "compétence principale 2 (MOBA)"
 msgstr "compétence principale 2 (MOBA)"
 
-#. scripts/settings.gd:426
+#. scripts/settings.gd:430
 msgid "le menu"
 msgstr "le menu"
 
-#. scripts/settings.gd:499
+#. scripts/settings.gd:503
 msgid "Clic G"
 msgstr "Clic G"
 
-#. scripts/settings.gd:500
+#. scripts/settings.gd:504
 msgid "Clic D"
 msgstr "Clic D"
 
-#. scripts/settings.gd:501
+#. scripts/settings.gd:505
 msgid "Clic M"
 msgstr "Clic M"
 
-#. scripts/settings.gd:513
+#. scripts/settings.gd:517
 msgid "Clic milieu"
 msgstr "Clic milieu"
 
-#. scripts/settings.gd:514
+#. scripts/settings.gd:518
 msgid "Bouton 4"
 msgstr "Bouton 4"
 
-#. scripts/settings.gd:515
+#. scripts/settings.gd:519
 msgid "Bouton 5"
 msgstr "Bouton 5"
 
-#. scripts/settings.gd:558
+#. scripts/settings.gd:562
 msgid "Flèche bas"
 msgstr "Flèche bas"
 
-#. scripts/settings.gd:558
+#. scripts/settings.gd:562
 msgid "Flèche droite"
 msgstr "Flèche droite"
 
-#. scripts/settings.gd:558
+#. scripts/settings.gd:562
 msgid "Flèche gauche"
 msgstr "Flèche gauche"
 
-#. scripts/settings.gd:558
+#. scripts/settings.gd:562
 msgid "Flèche haut"
 msgstr "Flèche haut"
 
-#. scripts/settings.gd:559
+#. scripts/settings.gd:563
 msgid "Tab"
 msgstr "Tab"
 
@@ -9643,103 +9670,103 @@ msgstr "Normale"
 msgid "Très grande"
 msgstr "Très grande"
 
-#. scripts/settings.gd:780
+#. scripts/settings.gd:784
 msgid "L'attaque de base part toute seule vers la souris, même sans ennemi."
 msgstr "L'attaque de base part toute seule vers la souris, même sans ennemi."
 
-#. scripts/settings.gd:781
+#. scripts/settings.gd:785
 msgid "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 msgstr "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 
-#. scripts/settings.gd:789
+#. scripts/settings.gd:793
 msgid "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 msgstr "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 
-#. scripts/settings.gd:791
+#. scripts/settings.gd:795
 msgid "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 msgstr "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 
-#. scripts/settings.gd:792
+#. scripts/settings.gd:796
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 
-#. scripts/settings.gd:865
+#. scripts/settings.gd:869
 msgid "Menu"
 msgstr "Menu"
 
-#. scripts/settings.gd:866
+#. scripts/settings.gd:870
 msgid "Stick D"
 msgstr "Stick D"
 
-#. scripts/settings.gd:866
+#. scripts/settings.gd:870
 msgid "Stick G"
 msgstr "Stick G"
 
-#. scripts/settings.gd:867
+#. scripts/settings.gd:871
 msgid "Carré"
 msgstr "Carré"
 
-#. scripts/settings.gd:867
+#. scripts/settings.gd:871
 msgid "Croix"
 msgstr "Croix"
 
-#. scripts/settings.gd:867
+#. scripts/settings.gd:871
 msgid "Rond"
 msgstr "Rond"
 
-#. scripts/settings.gd:867
+#. scripts/settings.gd:871
 msgid "Triangle"
 msgstr "Triangle"
 
-#. scripts/settings.gd:868
+#. scripts/settings.gd:872
 msgid "Partage"
 msgstr "Partage"
 
-#. scripts/settings.gd:870
+#. scripts/settings.gd:874
 msgid "Croix bas"
 msgstr "Croix bas"
 
-#. scripts/settings.gd:870
+#. scripts/settings.gd:874
 msgid "Croix gauche"
 msgstr "Croix gauche"
 
-#. scripts/settings.gd:870
+#. scripts/settings.gd:874
 msgid "Croix haut"
 msgstr "Croix haut"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:875
 msgid "Croix droite"
 msgstr "Croix droite"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:875
 msgid "Palette 1"
 msgstr "Palette 1"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:875
 msgid "Palette 2"
 msgstr "Palette 2"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:876
 msgid "Palette 3"
 msgstr "Palette 3"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:876
 msgid "Palette 4"
 msgstr "Palette 4"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:876
 msgid "Stick droit"
 msgstr "Stick droit"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:876
 msgid "Stick gauche"
 msgstr "Stick gauche"
 
-#. scripts/settings.gd:873
+#. scripts/settings.gd:877
 msgid "Croix directionnelle"
 msgstr "Croix directionnelle"
 
-#. scripts/settings.gd:883
+#. scripts/settings.gd:887
 msgid "Bouton %d"
 msgstr "Bouton %d"
 
@@ -9812,43 +9839,43 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/title.gd:122
+#. scripts/title.gd:132
 msgid "niveau %d"
 msgstr "niveau %d"
 
-#. scripts/title.gd:124
+#. scripts/title.gd:134
 msgid "niveau %d · cycle %d"
 msgstr "niveau %d · cycle %d"
 
-#. scripts/title.gd:124
+#. scripts/title.gd:134
 msgid "niveau %d · cycle %d · fin"
 msgstr "niveau %d · cycle %d · fin"
 
-#. scripts/title.gd:126
+#. scripts/title.gd:136
 msgid "niveau %d · fin"
 msgstr "niveau %d · fin"
 
-#. scripts/title.gd:164
+#. scripts/title.gd:174
 msgid "PLANCHE I  ·  L'ARBRE DE VIE"
 msgstr "PLANCHE I  ·  L'ARBRE DE VIE"
 
-#. scripts/title.gd:185
+#. scripts/title.gd:195
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBIER  DES  TERRES  FLÉTRIES"
 
-#. scripts/title.gd:197
+#. scripts/title.gd:207
 msgid "Un monde désolé reprend vie"
 msgstr "Un monde désolé reprend vie"
 
-#. scripts/title.gd:198
+#. scripts/title.gd:208
 msgid "au rythme de ton arbre"
 msgstr "au rythme de ton arbre"
 
-#. scripts/title.gd:65
+#. scripts/title.gd:68
 msgid "Continuer"
 msgstr "Continuer"
 
-#. scripts/title.gd:68
+#. scripts/title.gd:71
 msgid "Nouvelle partie"
 msgstr "Nouvelle partie"
 
@@ -10419,11 +10446,11 @@ msgstr "Brèche"
 msgid "Arène"
 msgstr "Arène"
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœur"
 msgstr "Cœur"
 
-#. scripts/world_map.gd:309
+#. scripts/world_map.gd:310
 msgid "Cœurs %d / %d"
 msgstr "Cœurs %d / %d"
 
