@@ -37,6 +37,7 @@ const Sprites = preload("res://scripts/sprite_bake.gd")
 const Remains = preload("res://scripts/enemy_remains.gd")
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
 ## Plans de dessin : le fond de l'impact frame au-dessus de tout le monde, les silhouettes devant.
 const Z_BACK := 4000
@@ -83,6 +84,8 @@ var zoom_base := 1.0
 ## Distorsion du dernier coup en cours (final_blow.gd), ou null.
 var _warp = null
 var _cam_dirty := false
+## Battement du cadre sur la grosse caisse pendant les boss (beat_pulse.gd) : zoom ajouté.
+var _beat_zoom := 0.0
 
 ## Horloge en secondes réelles (avance même pendant un arrêt sur image ou un ralenti).
 var _clock := 0.0
@@ -567,8 +570,8 @@ static func _envelope(e: Dictionary, rise := 0.2) -> float:
 
 func zoom_now() -> float:
 	if _zoom.is_empty():
-		return zoom_base
-	return zoom_base + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, 0.18)
+		return zoom_base + _beat_zoom
+	return zoom_base + _beat_zoom + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, 0.18)
 
 
 func focus_offset() -> Vector2:
@@ -597,6 +600,11 @@ func _step_camera(real: float) -> void:
 	if cam == null or not is_instance_valid(cam):
 		return
 	var shake: Vector2 = main.fx.shake_offset if main.get("fx") != null else Vector2.ZERO
+	# Le cadre bat sur la grosse caisse du morceau du boss : un rapprochement à peine visible.
+	var bz := BeatPulse.feel("cadre", 0.007) * Settings.shake_strength() * BeatPulse.kick_env() * BeatPulse.strength()
+	if absf(bz - _beat_zoom) > 0.00005 or (bz == 0.0 and _beat_zoom != 0.0):
+		_beat_zoom = bz
+		_cam_dirty = true
 	var active := _kick != Vector2.ZERO or not _zoom.is_empty() or not _focus.is_empty()
 	if Settings.shake_strength() <= 0.0:
 		_kick = Vector2.ZERO
