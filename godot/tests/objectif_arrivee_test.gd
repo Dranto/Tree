@@ -3,8 +3,8 @@
 ##     qui reste à la Flétrissure ; chaque région a la pierre la plus proche de son axe ;
 ##   - au départ, seul le gardien de la Ronce est « courant » ; vaincu, sa pierre fleurit et le suivant
 ##     s'allume ; toutes les régions libérées, c'est la Flétrissure ;
-##   - l'appel du gardien de lisière s'entend dès la graine, monte en approchant, plus bas tant que la
-##     clairière est fermée, et se tait une fois le gardien vaincu ;
+##   - l'appel de la Mère-Ronce s'entend dès la graine, monte en approchant, étouffé tant que ses Cœurs
+##     ne sont pas purifiés, et se tait une fois vaincue ;
 ##   - beat_pulse.update_call suit la grille du clip « approche » (grosse caisse de la boucle notée) et
 ##     ne vaut que pour l'image où il est posé.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/objectif_arrivee_test.gd
@@ -96,24 +96,29 @@ func _states() -> void:
 
 
 func _call() -> void:
-	var g = main.guardians.get("ronce")
-	check(g != null, "le gardien de la Ronce est posé")
+	var g = main.arenas.get("ronce")
+	check(g != null, "l'arène de la Mère-Ronce est posée")
 	if g == null:
 		return
 	var p = main.player
 	var keep: Vector2 = p.position
 	p.position = Vector2.ZERO
-	var at_seed: float = g.approach_level()
-	check(at_seed > 0.05, "l'appel s'entend dès la graine (%.2f)" % at_seed)
+	var at_seed: float = g.call_level()
+	check(at_seed > 0.03, "l'appel s'entend dès la graine (%.2f)" % at_seed)
 	var wall: Vector2 = g.center + (Vector2.ZERO - g.center).normalized() * (g.max_radius + 60.0)
 	p.position = wall
-	var near: float = g.approach_level()
+	var near: float = g.call_level()
 	check(near > at_seed, "il monte en approchant (%.2f)" % near)
-	check(g.call_level(60.0, false) < g.call_level(60.0, true), "plus bas tant que la clairière est fermée")
-	check(g.call_level(5000.0, true) == 0.0, "rien au-delà de sa portée")
+	var cfg: Dictionary = {"portee": 2600.0, "proche": 0.6, "ferme": 0.45}
+	check(g.call_at(60.0, false, cfg) < g.call_at(60.0, true, cfg), "étouffé tant que ses Cœurs ne sont pas purifiés")
+	check(g.call_at(5000.0, true, cfg) == 0.0, "rien au-delà de sa portée")
 	game().flags[g.flag] = true
-	check(g.approach_level() == 0.0, "vaincu : il se tait")
+	check(g.call_level() == 0.0, "vaincue : elle se tait")
 	game().flags.erase(g.flag)
+	var other = main.arenas.get("spore")
+	if other != null:
+		p.position = Vector2.ZERO
+		check(other.call_level() == 0.0, "un boss sans « appel » ne s'entend pas de loin")
 	p.position = keep
 
 

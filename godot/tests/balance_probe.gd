@@ -144,10 +144,7 @@ func step(main, delta: float, game, t: float) -> void:
 	# Combat de boss.
 	if boss_now:
 		if _fight.is_empty():
-			# Le gardien de lisière (guardian_arena.gd) se compte à part du boss de sa région.
-			var fa = main.active_arena()
-			var guard: bool = fa != null and str(fa.get("souffle_id") if fa.get("souffle_id") != null else "") != ""
-			_fight = {"region": _seg + ("_gardien" if guard else ""), "debut": t, "duree": 0.0, "vie_perdue": 0.0, "morts": 0, "niveau": game.level}
+			_fight = {"region": _seg, "debut": t, "duree": 0.0, "vie_perdue": 0.0, "morts": 0, "niveau": game.level}
 		_fight["duree"] += delta
 		_fight["vie_perdue"] += lost
 	elif not _fight.is_empty():

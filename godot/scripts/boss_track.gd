@@ -362,12 +362,11 @@ func follow(arena) -> void:
 		if arena != _arena or not _following:
 			_arena = arena
 			_following = true
-			var sync = arena.get("sync")
-			var from_approach: bool = sync != null and sync.intro_clip == "approche"
-			if state == "approche" and boss_id == str(arena.region) and not from_approach:
+			if state == "approche" and boss_id == str(arena.region):
 				# L'arène l'a peut-être déjà fait (boss_sync.gd › start) : l'intro part à la mesure suivante.
 				enter()
 			elif state == "" or state == "fondu" or state == "fin" or state == "defaite" or state == "approche":
+				var sync = arena.get("sync")
 				begin(str(arena.region), sync.intro_clip if sync != null else "intro")
 		if state == "combat" and arena.boss != null and is_instance_valid(arena.boss):
 			if arena.boss.dead:

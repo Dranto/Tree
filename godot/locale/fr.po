@@ -8155,7 +8155,7 @@ msgid "Autel de la couronne"
 msgstr "Autel de la couronne"
 
 #. data/regions/ronce.json › ronce › boss › name
-#. scripts/boss_arena.gd:58
+#. scripts/boss_arena.gd:59
 msgid "La Mère-Ronce"
 msgstr "La Mère-Ronce"
 
@@ -8175,14 +8175,6 @@ msgstr "Phase {0} sur {1} : les ronces se resserrent"
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1} : la rose s'embrase"
 msgstr "Phase {0} sur {1} : la rose s'embrase"
-
-#. data/regions/ronce.json › ronce › gardien › name
-msgid "La Jeune Ronce"
-msgstr "La Jeune Ronce"
-
-#. data/regions/ronce.json › ronce › gardien › phases
-msgid "Gardienne de la lisière"
-msgstr "Gardienne de la lisière"
 
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:58
@@ -8853,24 +8845,24 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
-#. scripts/boss_arena.gd:491
+#. scripts/boss_arena.gd:512
 msgid "%s rejouée : vaincue en %s"
 msgstr "%s rejouée : vaincue en %s"
 
-#. scripts/boss_arena.gd:493
+#. scripts/boss_arena.gd:514
 msgid "%s rejouée : tu as tenu %s"
 msgstr "%s rejouée : tu as tenu %s"
 
-#. scripts/boss_arena.gd:62
+#. scripts/boss_arena.gd:63
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
 msgstr "Phase 1 sur 3"
 
-#. scripts/boss_arena.gd:62
+#. scripts/boss_arena.gd:63
 msgid "Phase 2 sur 3 : les bourgeons éclosent"
 msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 
-#. scripts/boss_arena.gd:62
+#. scripts/boss_arena.gd:63
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
@@ -9209,17 +9201,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1375
+#. scripts/main.gd:1368
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:453
+#. scripts/main.gd:449
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:454
+#. scripts/main.gd:450
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 

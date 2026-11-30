@@ -32,13 +32,6 @@
       "target": {"type": "none"}
     },
     {
-      "id": "gardien", "region": "ronce", "main": true,
-      "title": "Vaincre la gardienne de la lisière",
-      "text": "Une jeune pousse de la Mère-Ronce garde la lisière, entre le grand arbre et la ruine. Abats-la : sa sève est à toi.",
-      "condition": {"type": "flag", "flag": "ronce_gardien_vaincu"},
-      "target": {"type": "guardian"}
-    },
-    {
       "id": "coeur", "region": "ronce", "main": true, "milestone": true,
       "title": "Purifier les trois Cœurs de flétrissure",
       "text": "Trois Cœurs gardent l'arène du roncier. Tiens la zone de chacun pendant que les vagues de Flétris déferlent.",

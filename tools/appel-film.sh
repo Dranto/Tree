@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Film du départ avec le son (objectif à l'arrivée, tests/visual/appel_film.gd) : les pierres des
-# gardiens à la graine, puis la marche vers la Jeune Ronce pendant que son appel monte, et le début du
-# combat. Movie Maker de Godot (image et son calés). Sortie : DOSSIER/appel_depart.mp4.
+# gardiens à la graine, puis la marche vers l'arène de la Mère-Ronce pendant que son appel monte, jusqu'à son mur
+# Movie Maker de Godot (image et son calés). Sortie : DOSSIER/appel_depart.mp4.
 #   tools/appel-film.sh DOSSIER [LARGEURxHAUTEUR]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

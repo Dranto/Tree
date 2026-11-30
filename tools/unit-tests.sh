@@ -38,8 +38,6 @@ TESTS=(
   "boss@aube_cycle2|--headless --fixed-fps 60|--region=aube --cycle=2"
   "boss@racine_cycle2|--headless --fixed-fps 60|--region=racine --cycle=2"
   "boss_eclat|--headless --fixed-fps 60|"
-  "gardien|--headless --fixed-fps 60|"
-  "gardien@cycle2|--headless --fixed-fps 60|--cycle=2"
   "boss_track|--headless|"
   "exalte_b1|--headless --fixed-fps 60|--cycle=2"
   "ronce_musique|--headless --fixed-fps 60|"

@@ -28,6 +28,7 @@ const Assist = preload("res://scripts/assist.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
+const Demo = preload("res://scripts/demo.gd")
 const BossEclat = preload("res://scripts/boss_eclat.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 const BeatPulse = preload("res://scripts/beat_pulse.gd")
@@ -94,9 +95,6 @@ var replay_from := Vector2.ZERO
 var replay_last := 0.0
 ## Figée par les tests visuels.
 var frozen := false
-## Échelle du boss endormi ou vaincu que dessine l'arène (boss_script.draw_sleeper) : 1, sauf pour un
-## boss plus petit (guardian_arena.gd).
-var boss_scale := 1.0
 ## Forme du mur : un décalage et une taille par ronce, tirés une fois.
 var _wall: Array = []
 var rng := RandomNumberGenerator.new()
@@ -171,7 +169,12 @@ func configure(id: String) -> void:
 
 func _ready() -> void:
 	configure(region)
-	center = _home()
+	if Regions.exists(region):
+		center = Regions.arena_center(region)
+	else:
+		var dir: Vector2 = heart.center.normalized() if heart.center.length() > 1.0 else Vector2.UP
+		var limit: float = main.world_half - max_radius - Regions.WORLD_MARGIN
+		center = (heart.center + dir * offset).clamp(Vector2(-limit, -limit), Vector2(limit, limit))
 	var shape := RandomNumberGenerator.new()
 	shape.seed = 97
 	for i in 72:
@@ -187,15 +190,6 @@ func _ready() -> void:
 	bar.marks = probe.phase_limits
 	probe.free()
 	main.hud.get_parent().add_child(bar)
-
-
-## Centre de l'arène : au-delà du Grand Cœur de la région (Regions.arena_center).
-func _home() -> Vector2:
-	if Regions.exists(region):
-		return Regions.arena_center(region)
-	var dir: Vector2 = heart.center.normalized() if heart.center.length() > 1.0 else Vector2.UP
-	var limit: float = main.world_half - max_radius - Regions.WORLD_MARGIN
-	return (heart.center + dir * offset).clamp(Vector2(-limit, -limit), Vector2(limit, limit))
 
 
 func in_combat() -> bool:
@@ -307,6 +301,33 @@ func approach_level() -> float:
 		return 0.0
 	var d: float = main.player.position.distance_to(center) - max_radius - APPROACH_FULL
 	return smoothstep(0.0, 1.0, 1.0 - clampf(d / APPROACH_RANGE, 0.0, 1.0))
+
+
+## L'appel (objectif à l'arrivée, 30/11) : tant que le boss attend, le début de son morceau s'entend de
+## loin, dès la graine, et monte à mesure qu'on s'approche ; étouffé tant que ses Cœurs ne sont pas
+## purifiés. La veine, la feuille et sa pierre à la graine battent avec lui (beat_pulse.gd ›
+## update_call). Réglages : « boss › appel » de la région (portee, proche, ferme) ; sans section, pas
+## d'appel. Muet pendant un siège.
+func call_level() -> float:
+	if main == null or main.player == null or Game.flags.get(flag, false):
+		return 0.0
+	if state != "ouverte" and state != "fermee":
+		return 0.0
+	var cfg: Dictionary = Regions.section(region, "boss").get("appel", {})
+	if cfg.is_empty() or not Demo.region_open(region):
+		return 0.0
+	if main.has_method("siege_heart") and main.siege_heart() != null:
+		return 0.0
+	var data := BossTrackRef.track_data(region)
+	if data.is_empty() or not data["clips"].has("approche"):
+		return 0.0
+	return call_at(main.player.position.distance_to(center) - max_radius, state == "ouverte", cfg)
+
+
+## Volume de l'appel à « d » px du mur (0 au-delà de la portée).
+static func call_at(d: float, open: bool, cfg: Dictionary) -> float:
+	var k := smoothstep(0.0, 1.0, 1.0 - clampf(d / float(cfg.get("portee", 2600.0)), 0.0, 1.0))
+	return k * float(cfg.get("proche", 0.6)) * (1.0 if open else float(cfg.get("ferme", 0.45)))
 
 
 ## Vrai pendant que le morceau du boss joue hors combat (la finale : la descente). Lu par boss_track.gd.
@@ -551,22 +572,14 @@ func _draw() -> void:
 # --- Rythme à l'image (jalon Vitrine V1, beat_pulse.gd) ---
 
 
-## Vrai tant que cette arène mène le rythme (BeatPulse).
-var _beat_lead := false
-
-
 ## En combat, le boss donne le tempo aux dessins (cercle, trait d'encre, télégraphes, cadre).
 func beat_step() -> void:
 	if frozen:
 		return
 	if state == "combat" and is_instance_valid(boss) and not boss.dead:
 		BeatPulse.update(boss, region)
-		_beat_lead = true
-	elif _beat_lead:
-		# Seule l'arène qui menait le rythme l'arrête (le gardien de lisière partage la région de son boss).
-		_beat_lead = false
-		if BeatPulse.active() and BeatPulse.region == region:
-			BeatPulse.stop()
+	elif BeatPulse.active() and BeatPulse.region == region:
+		BeatPulse.stop()
 
 
 ## Le bord de l'arène bat sur les temps : un trait d'encre qui s'épaissit sur chaque temps, plus fort
@@ -613,7 +626,7 @@ func _build_pieces() -> void:
 		_in_ground = g
 		_floor.visible = false
 		g.add_floor_host(self)
-	_descs = _piece_descs()
+	_descs = art.arena_pieces(region, self)
 	var layer: Node = main.get("actors_layer") if main != null else null
 	for i in _descs.size():
 		var pc := ArenaPiece.new()
@@ -633,12 +646,6 @@ func _build_pieces() -> void:
 	tree_exiting.connect(_free_pieces)
 	# Pas de cuisson pendant le _ready : la racine pose encore ses enfants (le SubViewport de la cuisson
 	# n'y entrerait pas et l'atlas sortirait vide). _process s'en charge dès la première image.
-
-
-## Pièces du mur ({key, ang, out, ring, flip, size}) : celles de la région (art.arena_pieces) ; une
-## arène plus petite (guardian_arena.gd) en pose moins.
-func _piece_descs() -> Array:
-	return art.arena_pieces(region, self)
 
 
 func _free_pieces() -> void:
