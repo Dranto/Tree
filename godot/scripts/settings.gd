@@ -168,6 +168,7 @@ func load_settings() -> void:
 	# Chargé ici et non nommé : steam_bridge.gd est un autoload.
 	if load("res://scripts/steam_bridge.gd").detect_deck():
 		text_scale = DECK_TEXT_SCALE
+		fullscreen = true  # Steam Deck Vérifié : le jeu occupe l'écran sans fenêtre à gérer.
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
