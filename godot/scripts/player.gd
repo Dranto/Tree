@@ -1099,8 +1099,5 @@ func _draw_over(ci: Node2D) -> void:
 	# Barre de vie : fine, sous les pieds, cachée quand la vie est pleine.
 	var ratio: float = clampf(hp / Game.stats["max_hp"], 0.0, 1.0)
 	if ratio < 0.999 and reborn >= 1.0:
-		var w := 36.0
-		var y := radius + 14.0
-		ci.draw_rect(Rect2(-w / 2.0 - 1.0, y - 1.0, w + 2.0, 6.0), Art.c("contour"))
-		ci.draw_rect(Rect2(-w / 2.0, y, w * ratio, 4.0), Art.c("danger") if ratio < LOW_HP else Art.c("accent"))
-		ci.draw_rect(Rect2(-w / 2.0, y, w * ratio, 1.5), Color(1, 1, 1, 0.25))
+		# Une tige au pinceau que la sève remplit (creature_art/heros/entour.gd).
+		HeroArt.Entour.life_bar(ci, ratio, radius + 16.0, 38.0, ratio < LOW_HP)
