@@ -5,6 +5,9 @@
 ##     s'allume ; toutes les régions libérées, c'est la Flétrissure ;
 ##   - l'appel de la Mère-Ronce s'entend dès la graine, monte en approchant, étouffé tant que ses Cœurs
 ##     ne sont pas purifiés, et se tait une fois vaincue ;
+##   - six stèles au bord de l'îlot, une par région, de son côté : devant l'une, l'aperçu de son morceau
+##     (boucle de batterie du clip « approche ») l'emporte sur l'appel ; boss_track passe d'un boss à
+##     l'autre par un fondu court ;
 ##   - beat_pulse.update_call suit la grille du clip « approche » (grosse caisse de la boucle notée) et
 ##     ne vaut que pour l'image où il est posé.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/objectif_arrivee_test.gd
@@ -16,6 +19,7 @@ const BossTrack = preload("res://scripts/boss_track.gd")
 const Regions = preload("res://scripts/regions.gd")
 const Gardiens = preload("res://scripts/world_art/gardiens_pierres.gd")
 const Lieux = preload("res://scripts/world_art/lieux.gd")
+const Stele = preload("res://scripts/guardian_stele.gd")
 
 var failures := 0
 var main
@@ -50,6 +54,8 @@ func _run() -> void:
 	_stones()
 	_states()
 	_call()
+	_steles()
+	await _preview()
 	await _pulse()
 	print("RÉSULTAT : " + ("tout est bon" if failures == 0 else "%d échec(s)" % failures))
 	quit(1 if failures > 0 else 0)
@@ -120,6 +126,59 @@ func _call() -> void:
 		p.position = Vector2.ZERO
 		check(other.call_level() == 0.0, "un boss sans « appel » ne s'entend pas de loin")
 	p.position = keep
+
+
+func _steles() -> void:
+	check(main.steles.size() == Regions.ids().size(), "une stèle par région (%d)" % main.steles.size())
+	var p = main.player
+	var keep: Vector2 = p.position
+	var ronce = main.arenas.get("ronce")
+	for st in main.steles:
+		var reg: String = st.region
+		var d: float = st.position.length()
+		check(absf(d - Stele.RING) < 60.0, "%s : sa stèle au bord de l'îlot (%.0f px)" % [reg, d])
+		var da := absf(angle_difference(st.position.angle(), Regions.angle_of(reg)))
+		check(da < PI / 6.0, "%s : sa stèle de son côté (écart %.0f°)" % [reg, rad_to_deg(da)])
+		check(Stele.ARTS.has(reg) and ResourceLoader.exists(Stele.ARTS[reg][0]), "%s : le portrait de son gardien" % reg)
+		p.position = Vector2.ZERO
+		check(st.preview_level() == 0.0, "%s : rien depuis la graine" % reg)
+		p.position = st.position + Vector2(0, 30)
+		var lv: float = st.preview_level()
+		if st.has_preview():
+			var cl: float = ronce.call_level() if ronce != null else 0.0
+			check(lv > 0.5 and lv > cl, "%s : devant sa stèle, son morceau (%.2f, appel %.2f)" % [reg, lv, cl])
+		else:
+			check(lv == 0.0, "%s : sans aperçu, rien" % reg)
+	p.position = keep
+
+
+## Aperçu dans boss_track : boucle de batterie, puis passage à l'appel d'un autre boss.
+func _preview() -> void:
+	var bt = BossTrack.new()
+	root.add_child(bt)
+	var spore = main.arenas.get("spore")
+	var ronce = main.arenas.get("ronce")
+	if spore == null or ronce == null:
+		check(false, "arènes posées")
+		return
+	bt.approach(spore, 0.8, true)
+	check(bt.state == "approche" and bt.preview and bt.boss_id == "spore", "aperçu de l'Amanite-Mère lancé")
+	check(not bt.approaching("spore") and bt.enter() == -1, "un aperçu n'est pas une approche d'arène")
+	var data := BossTrack.track_data("spore")
+	var loop_from := float(data["clips"]["approche"].get("boucle_depuis", 0))
+	await _steps(2)
+	var bars: float = bt.approach_bars()
+	check(bars < 0.0 or bars >= loop_from - 0.1, "l'aperçu part de la batterie (mesure %.2f)" % bars)
+	bt.approach(ronce, 0.4)
+	check(bt.boss_id == "spore" and bt.approach_target == 0.0, "un autre boss : celui-ci s'efface d'abord")
+	for i in 60:
+		bt.approach(ronce, 0.4)
+		await process_frame
+		if bt.boss_id == "ronce":
+			break
+	check(bt.boss_id == "ronce" and not bt.preview and bt.state == "approche", "puis l'appel de la Mère-Ronce reprend")
+	bt.stop()
+	bt.queue_free()
 
 
 func _pulse() -> void:

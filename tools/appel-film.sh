@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Film du départ avec le son (objectif à l'arrivée, tests/visual/appel_film.gd) : les pierres des
-# gardiens à la graine, puis la marche vers l'arène de la Mère-Ronce pendant que son appel monte, jusqu'à son mur
+# gardiens à la graine et l'appel de la Mère-Ronce, puis le tour des six stèles des gardiens (aperçu de chaque morceau).
 # Movie Maker de Godot (image et son calés). Sortie : DOSSIER/appel_depart.mp4.
 #   tools/appel-film.sh DOSSIER [LARGEURxHAUTEUR]
 set -euo pipefail

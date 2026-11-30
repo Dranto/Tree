@@ -1,35 +1,35 @@
 ## Film du départ (objectif à l'arrivée, tools/appel-film.sh) : le vrai jeu, au réveil près du
-## sanctuaire de la Graine (les pierres des gardiens, le fil de la Ronce), puis la marche vers l'arène
-## de la Mère-Ronce, encore fermée, pendant que son appel monte, jusqu'au pied de son mur. Le héros est
-## invulnérable, rien ne naît. Rien n'est comparé. Lancer avec --write-movie (image et son calés :
-## c'est le son qui compte ici).
+## sanctuaire de la Graine (les pierres des gardiens, le fil de la Ronce, l'appel de la Mère-Ronce au
+## loin), puis le tour des six stèles des gardiens : devant chacune, quelques mesures du morceau de son
+## boss, le portrait en mesure. Le héros est invulnérable, rien ne naît. Rien n'est comparé. Lancer avec
+## --write-movie (image et son calés : c'est le son qui compte ici).
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
 
-## Secondes à regarder les pierres avant de partir, de combat avant le coup final, après la victoire.
-const LOOK := 6.0
-const END_AFTER := 4.0
-## On s'arrête à cette distance du mur (px).
-const STOP := 80.0
-## Allure de la marche (part de la vitesse) : lente, pour entendre l'appel monter.
-const WALK := 0.45
+## Secondes à regarder les pierres avant de partir, devant chaque stèle, à la fin.
+const LOOK := 5.0
+const STAY := 6.0
+const END_AFTER := 3.0
+## Allure de la marche (part de la vitesse).
+const WALK := 0.7
 
 var main
-var arena
 var t := 0.0
 var step := 0
 var _mark := 0.0
+var _stops: Array = []
+var _k := 0
 
 
 class FilmBot:
-	var arena
+	var target := Vector2.ZERO
 	var walk := false
 
 	func input(_m, p) -> Dictionary:
-		if not walk or p.position.distance_to(arena.center) < arena.max_radius + STOP:
+		var to: Vector2 = target - p.position
+		if not walk or to.length() < 8.0:
 			return {"move": Vector2.ZERO, "aim": p.position + Vector2.UP * 50.0, "dash": false}
-		var to: Vector2 = arena.center - p.position
 		return {"move": to.normalized() * WALK, "aim": p.position + to.normalized() * 50.0, "dash": false}
 
 	func step(_m, _delta: float) -> void:
@@ -48,15 +48,14 @@ func _ready() -> void:
 	await get_tree().process_frame
 	main.spawn_timer = 1.0e9
 	Game.level = 5
-	arena = main.arenas["ronce"]
-	# Au bord du cercle de la Graine, du côté de la Ronce.
-	var dir: Vector2 = arena.center.normalized()
-	main.player.position = dir * 150.0 + dir.orthogonal() * 40.0
+	main.player.position = Vector2(0, 60)
 	main.player.reset_physics_interpolation()
 	main.camera.reset_smoothing()
 	main.hud.glyphs.hide()
+	# Devant chaque stèle (un peu en dessous : on voit le portrait), dans l'ordre des branches.
+	for st in main.steles:
+		_stops.append([st.region, st.position + Vector2(0, 34)])
 	var bot := FilmBot.new()
-	bot.arena = arena
 	main.zone_bot = bot
 	step = 1
 	_log("réveil à la graine")
@@ -71,27 +70,44 @@ func _physics_process(delta: float) -> void:
 		return
 	t += delta
 	var p = main.player
+	var bot = main.zone_bot
 	p.invuln = maxf(p.invuln, 1.0)
 	p.hp = Game.stats["max_hp"]
-	if step <= 4 and int((t - delta) * 0.5) != int(t * 0.5):
+	if int((t - delta) * 0.5) != int(t * 0.5):
 		var h = Music.get("hand")
-		_log("appel : %s, volume %.2f, à %d px du mur" % [str(h.state) if h != null else "?", float(h.approach_gain) if h != null else 0.0,
-			int(p.position.distance_to(arena.center) - arena.max_radius)])
+		_log("morceau : %s %s%s, volume %.2f" % [str(h.boss_id) if h != null else "?", str(h.state) if h != null else "?",
+			" (aperçu)" if h != null and h.preview else "", float(h.approach_gain) if h != null else 0.0])
 	match step:
 		1:
 			if t >= LOOK:
-				main.zone_bot.walk = true
-				_log("départ vers la clairière")
-				step = 2
+				_next()
 		2:
-			if p.position.distance_to(arena.center) < arena.max_radius + STOP + 5.0:
-				_log("au pied du mur")
+			if p.position.distance_to(bot.target) < 10.0:
+				_log("devant la stèle : " + str(_stops[_k][0]))
 				_mark = t
-				step = 4
+				step = 3
+		3:
+			if t - _mark >= STAY:
+				_k += 1
+				_next()
 		4:
-			if t - _mark >= END_AFTER:
+			if p.position.distance_to(bot.target) < 10.0 and t - _mark >= END_AFTER:
 				_log("fin du film")
 				get_tree().quit(0)
 	if t > 200.0:
 		_log("ÉCHEC : trop long")
 		get_tree().quit(1)
+
+
+func _next() -> void:
+	var bot = main.zone_bot
+	bot.walk = true
+	if _k >= _stops.size():
+		bot.target = Vector2(0, 60)
+		_mark = t
+		_log("retour à la graine")
+		step = 4
+		return
+	bot.target = _stops[_k][1]
+	_log("vers la stèle : " + str(_stops[_k][0]))
+	step = 2

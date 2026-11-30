@@ -39,6 +39,7 @@ const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
+const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
@@ -132,6 +133,8 @@ var cycle_fruit
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
+## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
+var steles: Array = []
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -412,6 +415,7 @@ func _ready() -> void:
 		arena = finale
 	_place_sanctuaries()
 	_place_replay_stones()
+	_place_steles()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
 	cycle_fruit = CycleFruit.new()
 	cycle_fruit.main = self
@@ -623,7 +627,15 @@ func _physics_process(delta: float) -> void:
 				if cl > lvl:
 					near = a
 					lvl = cl
-			Music.approach_boss(near, lvl)
+			# Devant une stèle de gardien, quelques mesures de son morceau (aperçu : sa batterie).
+			var preview := false
+			for st in steles:
+				var sl: float = st.preview_level()
+				if sl > lvl:
+					near = st.arena
+					lvl = sl
+					preview = true
+			Music.approach_boss(near, lvl, preview)
 			_call_pulse()
 		Music.follow_boss(ma)
 	# Bruitages du combat de boss : plus bas, à la version du boss, accordés sur son morceau (sfx.gd).
@@ -1487,6 +1499,24 @@ func _place_sanctuaries() -> void:
 		add_child(s)
 		move_child(s, actors_layer.get_index())
 		sanctuaries.append(s)
+
+
+## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région
+## (guardian_stele.gd), écartées des buissons.
+func _place_steles() -> void:
+	for reg in Regions.ids():
+		var st = GuardianStele.new()
+		st.main = self
+		st.region = reg
+		st.arena = arenas.get(reg)
+		var pos: Vector2 = GuardianStele.spot(reg)
+		for i in 6:
+			pos = flora.push_out(pos, GuardianStele.HALF_W + 14.0)
+		st.position = pos
+		st.frozen = build_bot != null or benchmark
+		add_child(st)
+		move_child(st, actors_layer.get_index())
+		steles.append(st)
 
 
 ## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de

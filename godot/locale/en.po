@@ -9201,17 +9201,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/main.gd:1368
+#. scripts/main.gd:1380
 msgid "%s vaincu"
 msgstr "%s defeated"
 
-#. scripts/main.gd:449
+#. scripts/main.gd:453
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "no save"
 
-#. scripts/main.gd:450
+#. scripts/main.gd:454
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Unreadable save (%s): new game."
 
@@ -10476,10 +10476,4 @@ msgstr "The music"
 #. scripts/world_preload.gd:108
 msgid "Les couleurs"
 msgstr "The colours"
-
-#~ msgid "Gardienne de la lisière"
-#~ msgstr "Warden of the Woodland Edge"
-
-#~ msgid "La Jeune Ronce"
-#~ msgstr "The Young Bramble"
 
