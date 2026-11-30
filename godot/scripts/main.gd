@@ -1427,8 +1427,10 @@ func player_died() -> void:
 	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
 	fx.ring(player.position, 16.0, 150.0, 0.9, Art.ec("seve"), 5.0)
 	fx.pickup(player.position, "seve", 10)
+	# Où attend la sève montrée par l'écran : là où il est tombé, devant l'arène, ou la flaque d'avant.
+	var where := "ancienne" if keep_old else ("arene" if reset == "boss" else "chute")
 	hud.show_death({"place": spot.place if spot != null else "de la Graine", # i18n: non (lieu jamais affiché)
-		 "dropped": dropped, "lost": lost, "reset": reset})
+		 "dropped": dropped, "lost": lost, "reset": reset, "where": where})
 	# Les annonces de l'endroit où il est tombé n'ont plus lieu d'être.
 	hud.drop_combat_banners()
 	request_autosave()
