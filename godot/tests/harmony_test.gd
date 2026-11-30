@@ -39,6 +39,15 @@ func _names(cases: Array) -> Array:
 	return out
 
 
+## Régions dont le boss a un morceau fait à la main (regions › <id> › hand_track).
+func _hand_ids() -> Array:
+	var out: Array = []
+	for id in RegionAudio.all_music_styles().keys() + ["ronce"]:
+		if not Harmony.hand_track(id).is_empty() and not id in out:
+			out.append(id)
+	return out
+
+
 func _zones() -> Array:
 	return [""] + RegionAudio.all_music_styles().keys()
 
@@ -78,7 +87,7 @@ func _run() -> void:
 		var h := Harmony.region(id)
 		for c in MusicSynth.CHORDS:
 			contexts.append([("ronce" if id == "" else id) + " accord %d" % (c + 1), Harmony.context(h, c * MusicSynth.CHORD_TIME + 0.1)])
-	for id in ["ronce", "finale"]:
+	for id in _hand_ids():
 		contexts.append([id + " (morceau fait à la main)", Harmony.context(Harmony.hand_track(id))])
 	for name in Synth.SOUNDS:
 		var notes := Harmony.notes_of(name)
@@ -101,6 +110,36 @@ func _run() -> void:
 		("" if bad.is_empty() else " : %d cas, sons %s" % [bad.size(), ", ".join(_names(bad))]))
 	check(worst <= MAX_SHIFT, "transposition d'au plus %d demi-tons (%d)" % [MAX_SHIFT, worst])
 
+	# Un son répété en rafale marche sur les notes de l'accord (sfx.gd) : chaque note essayée reste dans la gamme.
+	var vary_bad: Array = []
+	var varied := 0
+	var cases := 0
+	for name in Synth.SOUNDS:
+		var notes := Harmony.notes_of(name)
+		if notes.is_empty():
+			continue
+		for ctx in contexts:
+			var all := Harmony.shifts_in_key(notes, ctx[1])
+			cases += 1
+			varied += 1 if all.size() >= 2 else 0
+			if all[0] != Harmony.best_shift(notes, ctx[1]):
+				vary_bad.append("%s sur %s : la première note n'est pas la meilleure" % [name, ctx[0]])
+			for s in all.slice(1):
+				var rub := false
+				for n in notes:
+					rub = rub or Harmony.note_cost(posmod(int(roundf(float(n[0]))) + s, 12), ctx[1]) > Harmony.COST_SCALE
+				if absi(s - all[0]) > Harmony.VARY_RANGE or Harmony._wrong(notes, s, ctx[1]) > 0 or rub:
+					vary_bad.append("%s sur %s (%+d)" % [name, ctx[0], s])
+	check(vary_bad.is_empty(), "rafale : chaque note de la marche est dans la gamme de la zone ou sur l'accord, sans frotter" + ("" if vary_bad.is_empty() else " : " + ", ".join(vary_bad.slice(0, 6))))
+	check(varied >= int(cases * 0.5), "rafale : la plupart des sons à notes ont au moins deux notes justes où aller (%d sur %d)" % [varied, cases])
+	# Les sons des attaques les plus fréquentes : une autre note juste sur presque tous les accords (pas sur
+	# les accords de passage chromatiques, où seule la meilleure note est juste).
+	for name in ["aube_rayon", "impact@aube", "impact@vent", "critique", "seve_goutte"]:
+		var ok := 0
+		for ctx in contexts:
+			ok += 1 if Harmony.shifts_in_key(Harmony.notes_of(name), ctx[1]).size() >= 2 else 0
+		check(ok >= int(contexts.size() * 0.85), "%s : répété, il change de note sur presque tous les accords (%d sur %d)" % [name, ok, contexts.size()])
+
 	var ronce := Harmony.context(Harmony.region(""), 0.1)
 	check(absf(Harmony.pitch_for("critique", ronce) - 1.0) < 0.001, "un son en ré mineur dans Ronce, sur ré mineur : joué tel quel")
 	var p1 := Harmony.pitch_for("critique", ronce, 1)
@@ -119,6 +158,61 @@ func _run() -> void:
 		var n := posmod(int(roundf(Harmony.midi(146.8) + 12.0 * log(p) / log(2.0))), 12)
 		climbs = climbs and (n in ronce["scale"] or n in ronce["chord"])
 	check(climbs, "ramassages enchaînés : la hauteur monte, note après note, dans la gamme")
+
+	print("Combats de boss : tonique et quinte du morceau, instruments du boss")
+	var boss_regions := ["ronce", "spore", "vent", "seve", "aube", "racine", "finale"]
+	for id in _hand_ids():
+		var h := Harmony.hand_track(id)
+		var want := [int(h["tonic"]), posmod(int(h["tonic"]) + 7, 12)]
+		check(h["chords"].size() == 1 and h["chords"][0] == want, "%s : l'accord du morceau est sa tonique et sa quinte (%s, %s)" % [id, Harmony.pc_name(want[0]), Harmony.pc_name(want[1])])
+	var themed_bad: Array = []
+	for id in boss_regions:
+		for base in ["impact", "critique", "annonce"]:
+			var name: String = base + "@boss_" + id
+			if not Synth.SOUNDS.has(name) or not Harmony.is_tonal(name):
+				themed_bad.append(name)
+	check(themed_bad.is_empty(), "chaque boss a son coup, son critique et son annonce, avec des notes" + ("" if themed_bad.is_empty() else " : manque " + ", ".join(themed_bad)))
+	# Sur le morceau d'un boss, les sons de ce boss tombent tout entiers sur sa tonique et sa quinte, et une
+	# rafale de coups passe de l'une à l'autre.
+	var on_bad: Array = []
+	var walk_bad: Array = []
+	for id in _hand_ids():
+		var hc := Harmony.context(Harmony.hand_track(id))
+		for base in ["impact", "critique", "annonce"]:
+			var name: String = base + "@boss_" + id
+			if not Synth.SOUNDS.has(name):
+				continue
+			var notes := Harmony.notes_of(name)
+			var s := Harmony.best_shift(notes, hc)
+			for n in notes:
+				if not posmod(int(roundf(float(n[0]))) + s, 12) in hc["chord"]:
+					on_bad.append(name)
+					break
+		var walk := Harmony.shifts_in_key(Harmony.notes_of("impact@boss_" + id), hc)
+		var on_chord := 0
+		for st in walk:
+			if posmod(int(roundf(float(Harmony.notes_of("impact@boss_" + id)[0][0]))) + int(st), 12) in hc["chord"]:
+				on_chord += 1
+		if on_chord < 2:
+			walk_bad.append(id)
+	check(on_bad.is_empty(), "sur le morceau de son boss, coup, critique et annonce sur la tonique et la quinte" + ("" if on_bad.is_empty() else " : " + ", ".join(on_bad)))
+	check(walk_bad.is_empty(), "une rafale de coups passe de la tonique à la quinte" + ("" if walk_bad.is_empty() else " : " + ", ".join(walk_bad)))
+	# Les attaques du héros les plus entendues en combat de boss : au moins une note sur la tonique ou la quinte
+	# (les racines descendent en mineur : pas toutes ; la saignée, qui frotte au demi-ton, reste dans la gamme).
+	var hero_bad: Array = []
+	for id in _hand_ids():
+		var hc := Harmony.context(Harmony.hand_track(id))
+		for name in ["fouet", "critique", "racines", "volee", "seve_goutte", "aube_rayon", "racine_massue", "nova"]:
+			var notes := Harmony.notes_of(name)
+			if notes.is_empty():
+				continue
+			var s := Harmony.best_shift(notes, hc)
+			var on := false
+			for n in notes:
+				on = on or posmod(int(roundf(float(n[0]))) + s, 12) in hc["chord"]
+			if not on:
+				hero_bad.append("%s sur %s" % [name, id])
+	check(hero_bad.is_empty(), "attaques du héros sur un morceau de boss : au moins une note sur la tonique ou la quinte" + ("" if hero_bad.is_empty() else " : " + ", ".join(hero_bad)))
 
 	print("Nappes d'ambiance")
 	var beds := RegionAudio.all_beds()
@@ -206,6 +300,14 @@ func _run() -> void:
 	check(music.harmony()["scale"] == Harmony.region("")["scale"], "morceau encore à peine audible : la gamme de la région")
 	music.hand = old_hand
 	fake_hand.free()
+	# Combat de boss (Sfx.boss_region, posé par main.gd) : les bruitages baissent, sauf ceux du boss, et
+	# suivent le morceau du boss dès le début du combat.
+	sfx.boss_region = "spore"
+	check(sfx.boss_db("impact") == sfx.BOSS_DB and sfx.BOSS_DB < 0.0, "combat de boss : les bruitages baissent (%.1f dB)" % sfx.BOSS_DB)
+	check(sfx.boss_db("spore_boss_mort") == 0.0, "combat de boss : les sons du boss lui-même gardent leur volume")
+	check(sfx.harmony()["chord"] == Harmony.hand_track("spore")["chords"][0], "combat de boss : les bruitages suivent la tonique et la quinte du morceau du boss")
+	sfx.boss_region = ""
+	check(sfx.boss_db("impact") == 0.0, "hors combat de boss : volume normal")
 	music.hand_k = 0.0
 	music.groups = {}
 	music.region = ""

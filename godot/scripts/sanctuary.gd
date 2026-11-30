@@ -2,10 +2,15 @@
 ## est éteinte (refonte du monde, vague 1 C : formes de world_art/lieux.gd, vues de trois quarts).
 ##
 ## On le ravive en se tenant dans le cercle LIGHT_TIME secondes (l'avancée retombe si on en sort).
-## Ravivé, il pose Game.flags["sanctuaire_<id>"] = true, devient le point de renaissance
-## (Game.flags["renaissance"] = id, lu par main.respawn_point) et rend toute la vie.
-## Revenir dans le cercle d'un sanctuaire déjà ravivé en refait le point de renaissance et
-## rend aussi toute la vie. Celui de la Graine est ravivé dès le départ.
+## Ravivé, il pose Game.flags["sanctuaire_<id>"] = true et devient le point de renaissance
+## (Game.flags["renaissance"] = id, lu par main.respawn_point). Revenir dans le cercle d'un sanctuaire
+## déjà ravivé en refait le point de renaissance. Celui de la Graine est ravivé dès le départ.
+##
+## Soin (retour d'Antoine, 29/11) : plus de vie rendue d'un coup. Dans le cercle d'un sanctuaire
+## ravivé, la vie remonte peu à peu (HEAL_RATE), en lueurs de sève qui filent de la vasque au héros.
+## Tant qu'un Cœur est assiégé ou qu'un boss combat, la flamme retombe en braise et le sanctuaire ne
+## soigne plus : on ne quitte plus un siège pour revenir plein de vie. La renaissance après une mort
+## rend toujours toute la vie (player.respawn).
 ##
 ## Les sanctuaires sont posés par main.gd à partir de sites() ; chacun est un nœud au niveau du sol
 ## (sous les personnages). Ils ne font rien pour le robot d'équilibrage ni pendant le banc de
@@ -30,6 +35,10 @@ const LIGHT_TIME := 3.0
 const DECAY := 1.0
 ## Rayon de la vague de vie lancée quand le sanctuaire est ravivé.
 const LIFE_RADIUS := 170.0
+## Part de la vie maximale rendue par seconde dans le cercle (équilibrage reporté : à revoir à la fin).
+const HEAL_RATE := 0.12
+## Intervalle entre deux lueurs de soin (secondes).
+const HEAL_MOTE_EVERY := 0.22
 const STONES := Lieux.STONES
 
 ## Sanctuaire de la Graine, au centre du monde. Les autres sont décrits par les régions
@@ -58,6 +67,11 @@ var _since_draw := 1.0
 ## Éclat qui suit le moment où le sanctuaire est ravivé (1 puis retombe à 0).
 var flash := 0.0
 var _stones: Array = []
+## Vrai pendant un siège de Cœur ou un combat de boss : la flamme est en braise, pas de soin.
+var dormant := false
+## Le héros reprend de la vie ici en ce moment (lueurs de sève).
+var healing := false
+var _mote_timer := 0.0
 
 
 ## Tous les emplacements : la Graine, puis ceux de chaque région (dans l'ordre des régions).
@@ -133,10 +147,14 @@ func _physics_process(delta: float) -> void:
 		Game.flags["sanctuaire_graine"] = true
 	var p = main.player
 	var near: bool = p.position.distance_squared_to(position) < RADIUS * RADIUS
+	dormant = is_lit() and _combat_nearby()
+	healing = false
 	if is_lit():
 		progress = LIGHT_TIME
 		if near and not inside:
 			rest(false)
+		if near:
+			_heal_step(delta)
 		# Dans le cercle d'un sanctuaire ravivé, oublier et changer de build sont gratuits (Game.refund_cost).
 		if near:
 			Game.at_sanctuary = true
@@ -153,7 +171,31 @@ func _physics_process(delta: float) -> void:
 		progress = maxf(0.0, progress - delta * DECAY)
 
 
-## Ravive le sanctuaire : drapeau, vague de vie, point de renaissance, toute la vie rendue.
+## Un Cœur est assiégé ou un boss combat (n'importe où) : le sanctuaire dort.
+func _combat_nearby() -> bool:
+	if main.has_method("siege_heart") and main.siege_heart() != null:
+		return true
+	return main.has_method("in_boss_fight") and main.in_boss_fight()
+
+
+## Soin progressif dans le cercle : jamais au-delà du maximum (pas de « trop-plein » déclenché).
+func _heal_step(delta: float) -> void:
+	if dormant:
+		return
+	var p = main.player
+	var top: float = Game.stats["max_hp"]
+	var missing: float = top - p.hp
+	if missing <= 0.0 or p.hp <= 0.0:
+		return
+	healing = true
+	p.heal(minf(missing, top * HEAL_RATE * delta), true)
+	_mote_timer -= delta
+	if _mote_timer <= 0.0:
+		_mote_timer = HEAL_MOTE_EVERY
+		main.fx.pickup(position + Vector2(0, -20), "seve", 2, p.position)
+
+
+## Ravive le sanctuaire : drapeau, vague de vie, point de renaissance (le soin suit, peu à peu).
 func light() -> void:
 	Game.flags["sanctuaire_" + id] = true
 	progress = LIGHT_TIME
@@ -178,10 +220,8 @@ func on_lit() -> void:
 	lit.emit()
 
 
-## Le joueur se repose ici : toute sa vie, et il renaîtra ici.
+## Le joueur se repose ici : il renaîtra ici (la vie remonte peu à peu, _heal_step).
 func rest(just_lit: bool) -> void:
-	var p = main.player
-	p.heal(Game.stats["max_hp"], true)
 	var before := str(Game.flags.get("renaissance", "graine"))
 	Game.flags["renaissance"] = id
 	# Plus d'annonce : la flamme qui s'allume dit qu'on renaîtra ici. Un autre sanctuaire déjà
@@ -317,7 +357,8 @@ func draw_piece(c: CanvasItem, i: int) -> void:
 	if i < 0:
 		if not LieuxBake.draw(c, key, "v%d" % int(lit_now)):
 			Lieux.sanct_vasque(c, region, Vector2.ZERO, lit_now)
-		Lieux.sanct_flame(c, Vector2.ZERO, lit_now, _k(), t, flash)
+		# Endormi (siège ou boss) : la flamme retombe en braise froide qui fume.
+		Lieux.sanct_flame(c, Vector2.ZERO, lit_now and not dormant, 0.35 if dormant else _k(), t, flash)
 		return
 	var on := stone_on(i)
 	var lean := stone_lean(i)
@@ -353,9 +394,12 @@ func _draw() -> void:
 		if main != null and main.get("player") != null:
 			var dist: float = main.player.position.distance_to(position)
 			Prompt.draw(self, RADIUS, 0.0, t, Prompt.nearness(dist, RADIUS))
-	if lit_now:
+	if lit_now and dormant:
+		# Endormi : la lueur du centre tourne à la cendre.
+		draw_circle(Vector2.ZERO, RADIUS * 0.5, Color(Art.ec("cendre", "sombre"), 0.12))
+	elif lit_now:
 		var b := 0.5 + 0.5 * sin(t * TAU / Anim.DUREE["respiration"])
-		draw_circle(Vector2.ZERO, RADIUS * 0.5, Color(Art.ec("seve"), 0.04 + 0.03 * b + 0.25 * flash))
+		draw_circle(Vector2.ZERO, RADIUS * 0.5, Color(Art.ec("seve"), 0.04 + 0.03 * b + 0.25 * flash + (0.06 * b if healing else 0.0)))
 	if flash > 0.0:
 		var u := 1.0 - flash
 		draw_arc(Vector2.ZERO, ring_r + 70.0 * Anim.ease_out(u), 0.0, TAU, 64, Color(Art.ec("seve", "clair"), flash), Art.TRAIT_FORT * flash + 1.0, true)

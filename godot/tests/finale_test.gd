@@ -360,15 +360,12 @@ func _run() -> void:
 	check(finale.ascending and finale.holds(main.player.position), "un geyser de sève le soulève dans le creux")
 	check(await _until(func(): return not finale.ascending, int(finale.ASCENT * 60.0) + 30), "il sort de la brèche")
 	check(not finale.holds(main.player.position) and main.player.position.distance_to(finale.entrance()) < 2.0 and main.player.is_physics_processing(), "le joueur est remonté au pied de la graine")
-	var names: Array = []
-	for g in ending.groups:
-		names.append_array(g["lines"])
-	check(Regions.section("essai", "boss").get("name", "?") in names and "La Flétrissure" in names, "le générique nomme les gardiens et la Flétrissure")
-	check(ending.group_k(ending.groups.size() - 1) == 0.0, "le générique s'écrit peu à peu dans l'herbe")
+	check(ending.title == Loc.game_name() and ending.title != "", "le générique : le seul nom du jeu")
+	check(ending.title_k() < 1.0, "le nom pousse peu à peu dans l'herbe")
 	ending.set_time(ending.duration() + 1.0)
 	main.ground.finish_waves()
 	check(main.ground.life_at(Regions.center("aube")) > 0.9 and main.ground.life_at(Regions.center("essai")) > 0.9, "le monde entier reverdit")
-	check(not ending.active and ending.group_k(ending.groups.size() - 1) == 1.0 and not main.spawn_paused, "tous les noms sont écrits, le jeu continue")
+	check(not ending.active and ending.title_k() == 1.0 and not main.spawn_paused, "le nom est écrit, le jeu continue")
 	await _steps(int(q.EPILOGUE_DELAY * 60.0) + 30)
 	check(not ending.active and not objectives.epilogue_due(), "la fin ne revient pas")
 	finale.descend()

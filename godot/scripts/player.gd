@@ -21,6 +21,7 @@ const HOME_LIFE := 0.45
 const TAG_STATS := {"corps_a_corps": "melee_damage", "projectile": "projectile_damage", "zone": "area_damage"}
 const Content = preload("res://scripts/content.gd")
 const Difficulty = preload("res://scripts/difficulty.gd")
+const Assist = preload("res://scripts/assist.gd")
 ## Attaque de base : forme et modificateurs donnés par l'arbre (attack.gd, data/attack.json).
 const AttackScript = preload("res://scripts/attack.gd")
 const Regions = preload("res://scripts/regions.gd")
@@ -64,6 +65,11 @@ var hurt_flash := 0.0
 ## réduite) et de soin bloqué restantes.
 var stagger := 0.0
 var heal_block := 0.0
+## Riposte : secondes pendant lesquelles un coup reçu (même bu par un bouclier) renforce les nœuds
+## « riposte » ; réserve du trop-plein de sève (soins reçus à pleine vie, action « overflow »).
+var riposte_time := 0.0
+var sap_charge := 0.0
+const RIPOSTE_TIME := 3.0
 ## Secondes d'éblouissement restantes (apply_dazzle). Côté ennemis, l'état « ebloui » est autre chose.
 var dazzle := 0.0
 ## Direction et point visés par les compétences (le curseur ; pour le robot, sa cible).
@@ -106,6 +112,10 @@ var _skill_objects: Dictionary = {}
 var cds: Dictionary = {}
 ## Compétence de chaque emplacement de la barre ("" = vide), gardée dans Game.flags (voir sync_bar).
 var bar: Array = []
+## Compétence de la réserve prise pour être posée sur la barre ("" : aucune), et temps restant.
+var pick_id := ""
+var pick_t := 0.0
+const PICK_TIME := 4.0
 var t := 0.0
 
 # --- Animation (dessin seulement, voir HeroArt) ---
@@ -137,6 +147,11 @@ const LOW_HP := 0.3
 const HeroLook = preload("res://scripts/hero_look.gd")
 const HeroBake = preload("res://scripts/hero_bake.gd")
 const FLASH_SHADER = preload("res://shaders/hero_flash.gdshader")
+const GHOST_SHADER = preload("res://shaders/hero_ghost.gdshader")
+## Silhouette du héros caché derrière un boss : vitesse du fondu (par seconde) et boîte du dessin
+## du héros (pieds en +radius, tête et arme au-dessus), pour savoir si le corps du boss la couvre.
+const GHOST_FADE := 10.0
+const HERO_BOX := Rect2(-14.0, -52.0, 28.0, 66.0)
 ## Durée de la transition quand la tenue ou l'arme change.
 const MORPH_TIME := 0.7
 var look: Dictionary = {}
@@ -146,6 +161,9 @@ var _side := 1.0
 ## Le héros (matériau de l'éclair du coup reçu) et ce qui se dessine par-dessus (visée, barre de vie).
 var _hero_node: Node2D
 var _over_node: Node2D
+## Le héros redessiné à l'encre ivoire par-dessus les acteurs quand un boss le cache (0 → 1).
+var _ghost_node: Node2D
+var behind := 0.0
 
 
 func _ready() -> void:
@@ -166,6 +184,15 @@ func _ready() -> void:
 	_over_node = _Layer.new()
 	_over_node.drawer = _draw_over
 	add_child(_over_node)
+	# Au-dessus de tous les acteurs triés en profondeur (z 1), sous les impact frames (moments.gd).
+	_ghost_node = _Layer.new()
+	_ghost_node.drawer = _draw_ghost
+	_ghost_node.z_index = 1
+	var gm := ShaderMaterial.new()
+	gm.shader = GHOST_SHADER
+	gm.set_shader_parameter("ink_col", Art.c("texte"))
+	_ghost_node.material = gm
+	add_child(_ghost_node)
 	Game.tree_changed.connect(refresh_look)
 	Game.build_switched.connect(func(_i): refresh_look())
 	get_tree().root.size_changed.connect(_on_window_resized)
@@ -211,6 +238,7 @@ func refresh_look() -> void:
 		HeroArt.prev_sprites = HeroArt.sprites
 		morph = MORPH_TIME
 	HeroArt.sprites = sp
+	HeroBake.pin([HeroArt.sprites, HeroArt.prev_sprites])
 
 
 ## Réglages d'une compétence au moment du lancer, mutations de l'arbre comprises
@@ -274,6 +302,36 @@ func cycle_slot(i: int) -> void:
 	Game.flags["barre"] = ",".join(bar)
 
 
+## Pose une compétence acquise sur un emplacement débloqué. Si elle était déjà sur la barre, les
+## deux emplacements échangent ; sinon, celle qui était là rejoint la réserve (barre du HUD).
+func place_skill(i: int, id: String) -> void:
+	if i < 0 or i >= unlocked_slots() or not skills.has(id) or not Game.has_key(id):
+		return
+	var j := bar.find(id)
+	if j >= 0:
+		bar[j] = bar[i]
+	bar[i] = id
+	pick_id = ""
+	Game.flags["barre"] = ",".join(bar)
+
+
+## Choix dans la réserve (compétences acquises hors de la barre) : la compétence « prise » se pose
+## sur l'emplacement dont on presse ensuite la commande (touche, bouton de manette ou clic sur le HUD).
+## Rien ne se met en pause : sans commande pressée, le choix retombe après PICK_TIME secondes.
+func pick(id: String) -> void:
+	pick_id = id if id != pick_id and unbarred_skills().has(id) else ""
+	pick_t = PICK_TIME
+
+
+## Bouton de la réserve à la manette : prend la compétence suivante de la réserve ; après la
+## dernière, le choix est abandonné.
+func pick_next() -> void:
+	var reserve := unbarred_skills()
+	var at := reserve.find(pick_id)
+	pick_id = "" if reserve.is_empty() or (pick_id != "" and at + 1 >= reserve.size()) else reserve[at + 1]
+	pick_t = PICK_TIME
+
+
 ## Échange les compétences de deux emplacements débloqués (glisser-déposer dans la barre).
 func swap_slots(i: int, j: int) -> void:
 	var open := unlocked_slots()
@@ -291,9 +349,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		mouse_live = true
 		return
+	if InputMap.has_action("bar_pick") and event.is_action_pressed("bar_pick"):
+		pick_next()
+		get_viewport().set_input_as_handled()
+		return
 	for i in MAX_SLOTS:
 		var action := Settings.slot_action(i)
 		if InputMap.has_action(action) and event.is_action_pressed(action):
+			if pick_id != "":
+				# Une compétence de la réserve est prise : la commande de l'emplacement l'y pose
+				# (un clic dans le monde abandonne le choix et lance la compétence, comme d'habitude).
+				if event is InputEventMouseButton:
+					pick_id = ""
+				else:
+					place_skill(i, pick_id)
+					get_viewport().set_input_as_handled()
+					return
 			_pressed[i] = true
 			_held[i] = true
 	var mb := event as InputEventMouseButton
@@ -406,6 +477,10 @@ func mouse_move(keys: Vector2, delta: float) -> Vector2:
 ## Animation seulement (marche, lanterne, feuilles, états) : suit la fréquence d'affichage.
 func _process(delta: float) -> void:
 	t += delta
+	if pick_id != "":
+		pick_t -= delta
+		if pick_t <= 0.0 or bar.has(pick_id):
+			pick_id = ""
 	since_shot += delta
 	cast_anim = maxf(0.0, cast_anim - delta)
 	shoot_anim = maxf(0.0, shoot_anim - delta)
@@ -415,6 +490,7 @@ func _process(delta: float) -> void:
 		morph = maxf(0.0, morph - delta)
 		if morph == 0.0:
 			HeroArt.prev_sprites = {}
+			HeroBake.pin([HeroArt.sprites])
 	# Marche : la vitesse réelle (esquive comprise) fait avancer le pas.
 	var moved := position - _last_pos
 	_last_pos = position
@@ -444,6 +520,12 @@ func _process(delta: float) -> void:
 	if _hero_node != null:
 		_hero_node.queue_redraw()
 		_over_node.queue_redraw()
+		var was := behind
+		behind = move_toward(behind, 1.0 if hidden_by_boss() else 0.0, delta * GHOST_FADE)
+		if behind > 0.0 or was > 0.0:
+			_ghost_node.queue_redraw()
+			# Visée et barre de vie restent lisibles par-dessus le boss.
+			_over_node.z_index = 1 if behind > 0.0 else 0
 
 
 ## Couleur des feuilles semées (esquive, coups) : la tenue de la branche dominante.
@@ -487,6 +569,7 @@ func _physics_process(delta: float) -> void:
 	dazzle = maxf(0.0, dazzle - delta)
 	stagger = maxf(0.0, stagger - delta)
 	heal_block = maxf(0.0, heal_block - delta)
+	riposte_time = maxf(0.0, riposte_time - delta)
 	for k in cds:
 		cds[k] = maxf(0.0, cds[k] - delta)
 
@@ -560,6 +643,8 @@ func _physics_process(delta: float) -> void:
 	Game.set_state("sous_ecorce", 1.0 if bark_skill != null and bark_skill.shield > 0.0 else 0.0)
 	# Nœuds originaux (jalon 11) : sous la moitié de la vie.
 	Game.set_state("vie_basse", 1.0 if hp <= 0.5 * s["max_hp"] else 0.0)
+	Game.set_state("vie_pleine", 1.0 if hp >= 0.999 * s["max_hp"] else 0.0)
+	Game.set_state("riposte", riposte_time)
 	s = Game.stats
 
 	# La terre vivante soigne : régénération triplée sur l'herbe.
@@ -738,7 +823,10 @@ func apply_dazzle(dur: float) -> void:
 func heal(v: float, force := false) -> void:
 	if heal_block > 0.0 and not force:
 		return
-	hp = minf(Game.stats["max_hp"], hp + v)
+	var top: float = Game.stats["max_hp"]
+	if hp + v > top and v > 0.0:
+		Game.fire("overheal", {"main": main, "base": hp + v - maxf(hp, top)})
+	hp = minf(top, hp + v)
 
 
 ## Part de vitesse gardée pendant l'étourdissement d'un coup reçu (1 = pas étourdi).
@@ -770,7 +858,8 @@ func _punish(taken: float, source, pz: Dictionary) -> void:
 			var away: Vector2 = (position - source.position).normalized()
 			position += away * float(pz.get("recoil", 0.0))
 	var lost := 0.0
-	var loss := float(pz.get("sap_loss", 0.0)) * boss_k
+	# Souffle (assist.gd) : le joueur qui bute dans cette région perd moins de sève à chaque coup.
+	var loss := float(pz.get("sap_loss", 0.0)) * boss_k * Assist.sap_loss_mult(main.region_at(position), main.elapsed)
 	if loss > 0.0 and Game.xp > 0.0:
 		lost = minf(Game.xp, Game.xp_to_next() * loss)
 		Game.xp -= lost
@@ -798,11 +887,13 @@ func take_hit(amount: float, source) -> void:
 		taken = cocoon.absorb(taken, source)
 		if taken <= 0.0:
 			invuln = 0.2
+			_retaliate(source, amount)
 			return
 	# Bouclier d'écorce, puis Aubier (Racine) : l'écorce boit ce qui reste du coup.
 	taken = _bark_absorb(taken, source)
 	if taken <= 0.0:
 		invuln = 0.2
+		_retaliate(source, amount)
 		return
 	hp -= taken
 	hurt_flash = 0.15
@@ -818,11 +909,21 @@ func take_hit(amount: float, source) -> void:
 	main.fx.player_hurt(taken / maxf(s["max_hp"], 1.0), taken, position)
 	_punish(taken, source, pz)
 	Game.fire("hurt", {"main": main, "base": amount})
-	if s["thorns"] > 0.0 and is_instance_valid(source) and not source.dead:
-		source.take_damage(s["thorns"] * main.branch_factor(source, "ronce"), false)
+	_retaliate(source, amount)
 	if hp <= 0.0:
 		if not Game.fire("lethal_hit", {"main": main}):
 			main.player_died()
+
+
+## Ce qui suit tout coup reçu, même bu par un bouclier : la riposte s'ouvre et les épines
+## blessent l'agresseur (évènement « thorns » : les nœuds qui font saigner ou enracinent par les épines).
+func _retaliate(source, amount: float) -> void:
+	riposte_time = RIPOSTE_TIME
+	var s: Dictionary = Game.stats
+	if s["thorns"] > 0.0 and is_instance_valid(source) and "dead" in source and not source.dead and source.has_method("take_damage"):
+		var dmg: float = s["thorns"] * main.branch_factor(source, "ronce")
+		source.take_damage(dmg, false)
+		Game.fire("thorns", {"main": main, "enemy": source, "base": dmg, "hit": amount})
 
 
 ## Écorce (Racine) : le bouclier d'écorce (scripts/skills/ecorce.gd) boit le coup, puis la
@@ -917,25 +1018,63 @@ func _draw() -> void:
 
 ## Le héros (calque enfant : son matériau porte l'éclair du coup reçu).
 func _draw_hero(ci: Node2D) -> void:
-	# L'élan de l'esquive (traînée, images rémanentes) est dessiné par sa signature (skill_fx.gd).
-	# Au repos (world_fx.gd) : le héros respire, se penche pour semer, regarde une fleur. Dessin seulement.
+	var st := _hero_pose()
+	(ci.material as ShaderMaterial).set_shader_parameter("flash", 0.75 * float(st["hurt"]))
+	_paint_hero(ci, st)
+
+
+## Le héros caché derrière un boss : le même dessin, à l'encre ivoire et en transparence
+## (shaders/hero_ghost.gdshader), par-dessus le corps du boss.
+func _draw_ghost(ci: Node2D) -> void:
+	if behind <= 0.0:
+		return
+	(ci.material as ShaderMaterial).set_shader_parameter("amount", Anim.ease_out(behind))
+	_paint_hero(ci, _hero_pose())
+
+
+## Vrai si le corps d'un boss, dessiné après le héros (plus bas à l'écran), couvre son dessin.
+func hidden_by_boss() -> bool:
+	if main == null or reborn < 1.0:
+		return false
+	var me := Rect2(position + HERO_BOX.position, HERO_BOX.size)
+	for b in main.big_enemies:
+		if not is_instance_valid(b) or not b.visible or b.position.y <= position.y:
+			continue
+		if not b.has_method("cover_rect"):
+			continue
+		var r: Rect2 = b.cover_rect()
+		if Rect2(b.position + r.position, r.size).intersects(me):
+			return true
+	return false
+
+
+## Pose du héros, tourné vers sa visée ; retournement gauche/droite avec un peu d'hystérésis
+## (visée presque verticale : il ne clignote pas).
+func _hero_pose() -> Dictionary:
 	var wfx = main.get("world_fx") if main != null else null
 	var face := facing().angle()
-	if wfx != null and (wfx.breath > 0.0 or wfx.crouch > 0.0):
-		var br: float = wfx.breath * sin(t * 2.1) * 0.022 - wfx.crouch * 0.1
-		# Échelle autour des pieds : le sol ne bouge pas.
-		HeroArt.base = Transform2D(0.0, Vector2(1.0 - br * 0.5, 1.0 + br), 0.0, Vector2(0.0, -radius * br))
 	if wfx != null:
 		face = wfx.facing_angle(face)
 	var st := pose()
-	# Retournement gauche/droite avec un peu d'hystérésis : visée presque verticale, il ne clignote pas.
 	if cos(face) > 0.2:
 		_side = 1.0
 	elif cos(face) < -0.2:
 		_side = -1.0
 	st["side"] = _side
-	(ci.material as ShaderMaterial).set_shader_parameter("flash", 0.75 * float(st["hurt"]))
-	HeroArt.draw(ci, Vector2.ZERO, radius, face, st)
+	st["face"] = face
+	return st
+
+
+## Dessine le héros dans le calque ci (le héros lui-même ou sa silhouette).
+func _paint_hero(ci: Node2D, st: Dictionary) -> void:
+	# L'élan de l'esquive (traînée, images rémanentes) est dessiné par sa signature (skill_fx.gd).
+	# Au repos (world_fx.gd) : le héros respire, se penche pour semer, regarde une fleur. Dessin seulement.
+	var wfx = main.get("world_fx") if main != null else null
+	if wfx != null and (wfx.breath > 0.0 or wfx.crouch > 0.0):
+		var br: float = wfx.breath * sin(t * 2.1) * 0.022 - wfx.crouch * 0.1
+		# Échelle autour des pieds : le sol ne bouge pas.
+		HeroArt.base = Transform2D(0.0, Vector2(1.0 - br * 0.5, 1.0 + br), 0.0, Vector2(0.0, -radius * br))
+	HeroArt.draw(ci, Vector2.ZERO, radius, st["face"], st)
 	HeroArt.base = Transform2D.IDENTITY
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -960,8 +1099,5 @@ func _draw_over(ci: Node2D) -> void:
 	# Barre de vie : fine, sous les pieds, cachée quand la vie est pleine.
 	var ratio: float = clampf(hp / Game.stats["max_hp"], 0.0, 1.0)
 	if ratio < 0.999 and reborn >= 1.0:
-		var w := 36.0
-		var y := radius + 14.0
-		ci.draw_rect(Rect2(-w / 2.0 - 1.0, y - 1.0, w + 2.0, 6.0), Art.c("contour"))
-		ci.draw_rect(Rect2(-w / 2.0, y, w * ratio, 4.0), Art.c("danger") if ratio < LOW_HP else Art.c("accent"))
-		ci.draw_rect(Rect2(-w / 2.0, y, w * ratio, 1.5), Color(1, 1, 1, 0.25))
+		# Une tige au pinceau que la sève remplit (creature_art/heros/entour.gd).
+		HeroArt.Entour.life_bar(ci, ratio, radius + 16.0, 38.0, ratio < LOW_HP)

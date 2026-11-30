@@ -52,6 +52,17 @@ static func region_open(id: String) -> bool:
 	return id == "" or not active() or id in regions()
 
 
+## Cœurs à purifier pour ouvrir l'arène de la région (V5, jalon Vitrine) : tous dans le jeu complet,
+## en démo « hearts_needed » de data/demo.json (au plus le nombre de Cœurs ; 0 ou absent = tous).
+## Le dernier Cœur resté debout est purifié d'office avec le drapeau de la région (hearts_done).
+static func hearts_needed(id: String) -> int:
+	var count := Regions.heart_count(id)
+	if not active():
+		return count
+	var n := int(data().get("hearts_needed", 0))
+	return count if n <= 0 else clampi(n, 1, count)
+
+
 ## Branche de l'arbre ouverte (secteur d'une région de la démo).
 static func branch_open(branch: String) -> bool:
 	if not active():

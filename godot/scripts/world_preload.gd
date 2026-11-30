@@ -27,6 +27,7 @@ const DecorBake = preload("res://scripts/world_bake/decor_bake.gd")
 const Vie = preload("res://scripts/world_life_vie.gd")
 const Sprites = preload("res://scripts/sprite_bake.gd")
 const EdgePainter = preload("res://scripts/world_edge_painter.gd")
+const LoadingScreen = preload("res://scripts/loading_screen.gd")
 
 ## Budgets mémoire relevés pendant une partie préparée (octets) : tout le monde y tient (mesures du
 ## 27/11 à ×3 : Flétris ~190 Mo avec les élites des sortes régionales, ~210 Mo après une partie, décor ~107 Mo, lieux ~62 Mo, faune ~30 Mo).
@@ -48,7 +49,8 @@ var done := false
 ## Force la préparation (tests/preparation_test.gd).
 static var force := false
 var _screen: Control
-var _t := 0.0
+## Part du filet déjà remplie par le lancement (flow.gd) quand l'écran vient de lui.
+var _offset := 0.0
 
 
 ## Vrai si la partie doit être préparée (voir l'en-tête).
@@ -68,20 +70,23 @@ static func wanted(m) -> bool:
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_screen = Screen.new()
-	_screen.prep = self
-	add_child(_screen)
+	# Lancé depuis l'écran titre : l'écran du lancement continue (même filet, sans clignement).
+	_screen = Flow.take_launch_screen(self)
+	if _screen != null:
+		_offset = _screen.progress
+	else:
+		_screen = LoadingScreen.new()
+		add_child(_screen)
+	_sync_screen()
 
 
-## Pendant la préparation, aucune touche n'atteint le jeu (le menu pause relancerait l'arbre).
-func _input(event: InputEvent) -> void:
-	if not done:
-		get_viewport().set_input_as_handled()
+func _process(_delta: float) -> void:
+	_sync_screen()
 
 
-func _process(delta: float) -> void:
-	_t += delta
-	_screen.queue_redraw()
+func _sync_screen() -> void:
+	_screen.progress = _offset + (1.0 - _offset) * progress
+	_screen.step_name = step_name
 
 
 ## Prépare tout, puis rend la main au jeu (l'arbre est en pause pendant ce temps).
@@ -112,6 +117,9 @@ func run() -> void:
 		base += s[2]
 		progress = base
 	progress = 1.0
+	# Lancé depuis l'écran titre : le monde, caché jusqu'ici, fait son premier dessin sous l'écran.
+	if main.has_method("reveal_world"):
+		await main.reveal_world()
 	while Time.get_ticks_msec() - t_start < MIN_SHOW_MSEC:
 		await tree.process_frame
 	var parts := PackedStringArray()
@@ -126,6 +134,7 @@ func run() -> void:
 		main.world_edge.fields_bytes / 1048576.0 if main.world_edge != null else 0.0, vie / 1048576.0])
 	tree.paused = was_paused
 	done = true
+	_screen.blocking = false
 	finished.emit()
 	# Le monde apparaît en fondu sous l'écran qui s'efface.
 	var tw := create_tween()
@@ -204,8 +213,10 @@ func _step_lieux(base: float, share: float) -> void:
 	for a in main.altars:
 		if is_instance_valid(a):
 			a._keep_baked()
-	for id in main.arenas:
-		var a = main.arenas[id]
+	var all_arenas: Array = main.arenas.values()
+	if main.get("guardians") is Dictionary:
+		all_arenas.append_array(main.guardians.values())
+	for a in all_arenas:
 		if is_instance_valid(a) and a.has_method("_sync_pieces") and a.baked:
 			a._sync_pieces()
 	var total := maxi(1, LieuxBake._pending.size())
@@ -299,35 +310,3 @@ class ShaderWarm extends Node2D:
 			s2.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			s2.position = s.position + Vector2(0, 40)
 			add_child(s2)
-
-
-## L'écran : papier sombre, nom du jeu, étape en cours et filet d'or qui se remplit.
-class Screen extends Control:
-	var prep
-
-	func _ready() -> void:
-		set_anchors_preset(Control.PRESET_FULL_RECT)
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-	func _draw() -> void:
-		var sz := get_viewport_rect().size
-		# Opaque : le monde en préparation (et les carrés de compilation des shaders) restent cachés.
-		var bg := UiTheme.PANEL_BG.darkened(0.35)
-		bg.a = 1.0
-		draw_rect(Rect2(Vector2.ZERO, sz), bg)
-		var k := sz.y / UiTheme.BASE_VIEW.y
-		var title_font := UiTheme.display(500, 2)
-		var font := UiTheme.serif()
-		var c := Vector2(sz.x * 0.5, sz.y * 0.5)
-		draw_string(title_font, Vector2(0, c.y - 40.0 * k), Loc.game_name(), HORIZONTAL_ALIGNMENT_CENTER, sz.x, int(54 * k), UiTheme.PAPER)
-		var w := 360.0 * k
-		var y := c.y + 10.0 * k
-		draw_line(Vector2(c.x - w * 0.5, y), Vector2(c.x + w * 0.5, y), UiTheme.FILET_NORMAL, maxf(1.0, 2.0 * k))
-		draw_line(Vector2(c.x - w * 0.5, y), Vector2(c.x - w * 0.5 + w * clampf(prep.progress, 0.0, 1.0), y), UiTheme.GOLD, maxf(2.0, 3.0 * k))
-		# Une feuille qui se balance au bout du filet : l'écran vit, même pendant une longue cuisson.
-		var tip := Vector2(c.x - w * 0.5 + w * clampf(prep.progress, 0.0, 1.0), y)
-		draw_colored_polygon(UiTheme.leaf_points(tip + Vector2(0, -2.0 * k), -PI / 2.0 + sin(prep._t * 3.0) * 0.35, 16.0 * k, 7.0 * k), UiTheme.LEAF)
-		var line := tr("Le monde se prépare…")
-		if prep.step_name != "":
-			line = tr(prep.step_name)
-		draw_string(font, Vector2(0, y + 40.0 * k), line, HORIZONTAL_ALIGNMENT_CENTER, sz.x, int(22 * k), UiTheme.SOFT_NORMAL)

@@ -2,6 +2,11 @@
   "branches": ["ronce", "spore", "seve", "vent", "aube", "racine"],
   "ring_scale": 0.06,
   "notable_factor": 2.5,
+  "heritage": {
+    "_doc": "Héritages des gardiens (scripts/heritage.gd) : nombre de nœuds clés d'héritage portés à la fois (« keystones »), et en plus après la Flétrissure (« after_finale »).",
+    "keystones": 1,
+    "after_finale": 1
+  },
   "root": {
     "name": "Graine de l'Arbre-Monde",
     "desc": "Le cœur de l'arbre. Tout part d'ici.",

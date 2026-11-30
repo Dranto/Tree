@@ -5,7 +5,15 @@
     "per_level": 0.1,
     "depth": 0.4,
     "per_heart": 0.25,
-    "max": 6.0
+    "max": 6.0,
+    "points": {
+      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Désactivée (enabled false) : la menace suit le niveau. Activée, elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max. Réglage à faire à l'équilibrage final.",
+      "enabled": true,
+      "per_point": 0.1,
+      "free": 12,
+      "quad": 0.004,
+      "max": 9.0
+    }
   },
   "scaling": {
     "hp": 1.0,
@@ -56,6 +64,30 @@
     "sap_loss": 0.02,
     "heal_block": 1.2,
     "boss": 1.5
+  },
+  "assist": {
+    "_doc": "Souffle (difficulté dynamique, 29/11, scripts/assist.gd) : une aide invisible qui ne s'éveille qu'après l'échec au même endroit et s'éteint à la victoire. Boss : par défaite face au même boss, vie − boss_hp et dégâts − boss_damage, au plus boss_max défaites comptées ; des fissures d'encre apparaissent sur lui dès cracks_from défaites. Cœur : par siège perdu au même Cœur, temps à tenir − heart_hold et heart_wave créature(s) de moins par vague, au plus heart_max échecs. Difficulté : struggle_deaths morts (facile_struggle_deaths en Facile) dans la même région en struggle_window secondes ; tant qu'elle dure, la perte de sève sur coup est × struggle_sap_loss et la sève soigne × struggle_heal. Seconde mort avant d'avoir repris sa sève : la plus grosse des deux flaques reste (keep_sap). « modes » : intensité du Souffle par mode (0 le coupe) ; « cycle » : × au New Game+. Le robot d'équilibrage ne l'a jamais. Valeurs à régler à l'équilibrage final.",
+    "boss_hp": 0.06,
+    "boss_damage": 0.04,
+    "boss_max": 4,
+    "cracks_from": 2,
+    "heart_hold": 0.08,
+    "heart_wave": 1,
+    "heart_max": 3,
+    "struggle_deaths": 2,
+    "struggle_window": 600.0,
+    "struggle_sap_loss": 0.5,
+    "struggle_heal": 2.0,
+    "keep_sap": true,
+    "modes": {"facile": 1.5, "normal": 1.0, "difficile": 0.0},
+    "facile_struggle_deaths": 1,
+    "cycle": 0.5
+  },
+  "sap_heal": {
+    "_doc": "La sève soigne (29/11, orb.gd) : chaque essence ramassée rend per_orb de la vie max, au plus per_second de la vie max par seconde (les grosses vagues ne remplissent pas la barre d'un coup). Jamais au-delà de la vie max (pas de trop-plein), et rien pendant le soin bloqué d'un coup reçu. « modes » : multiplicateur par mode de difficulté ; le Souffle (assist › struggle_heal) le renforce quand le joueur bute.",
+    "per_orb": 0.004,
+    "per_second": 0.03,
+    "modes": {"facile": 1.5, "normal": 1.0, "difficile": 0.5}
   },
   "modes": {
     "facile": {

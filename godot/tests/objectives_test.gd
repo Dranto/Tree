@@ -5,6 +5,8 @@
 ## Ne lit ni n'écrit la sauvegarde par défaut.
 extends SceneTree
 
+const Regions = preload("res://scripts/regions.gd")
+
 var failures := 0
 var main
 var done_log: Array = []
@@ -54,7 +56,7 @@ func _run() -> void:
 	print("Départ")
 	# Les objectifs de Ronce et les objectifs communs (les autres régions ont les leurs).
 	var ronce_list: Array = obj.list().filter(func(o): return str(o.get("region", "")) in ["", "ronce"])
-	check(ronce_list.size() == 10 and ronce_list.filter(func(o): return o.get("main", false)).size() == 7, "10 objectifs dont 7 principaux (la finale comprise)")
+	check(ronce_list.size() == 11 and ronce_list.filter(func(o): return o.get("main", false)).size() == 8, "11 objectifs dont 8 principaux (le gardien de lisière et la finale compris)")
 	check(obj.current().get("id", "") == "premier_noeud", "le premier objectif est le premier nœud")
 	check(obj.main_done_count() == 0, "aucun objectif accompli")
 	check(main.quest_ui != null and obj.main == main, "l'interface des objectifs est branchée")
@@ -98,7 +100,8 @@ func _run() -> void:
 	check(not obj.is_done("noeud_cle"), "pas de nœud clé au départ")
 	var key_id := -1
 	for n in game.tree.nodes:
-		if n["branch"] == 0 and n["type"] == "keystone":
+		# Hors des grappes d'héritage, fermées tant que le boss n'est pas vaincu (scripts/heritage.gd).
+		if n["branch"] == 0 and n["type"] == "keystone" and n["requires_flag"] == "":
 			key_id = n["id"]
 			break
 	var planner = main.tree_ui.panels.planner
@@ -107,7 +110,11 @@ func _run() -> void:
 	planner.learn_path(path)
 	obj.check()
 	check(game.allocated.has(key_id) and obj.is_done("noeud_cle"), "apprendre un nœud clé de Ronce accomplit l'objectif")
-	check(obj.current().get("id", "") == "coeur", "le Cœur suit")
+	check(obj.current().get("id", "") == "gardien", "le gardien de lisière suit")
+	check(main.guardians.has("ronce") and obj.target_pos(obj.current()) == main.guardians["ronce"].center, "la flèche vise la clairière du gardien")
+	game.flags["ronce_gardien_vaincu"] = true
+	obj.check()
+	check(obj.is_done("gardien") and obj.current().get("id", "") == "coeur", "le gardien vaincu, le Cœur suit")
 	check(obj.target_pos(obj.current()) == main.heart.center, "la flèche vise le Cœur")
 
 	print("Étape sautée")
@@ -206,6 +213,9 @@ func _run() -> void:
 
 	print("Sauvegarde")
 	var data: Dictionary = root.get_node("SaveGame").capture(main)
+	# Les héritages des boss vaincus (scripts/heritage.gd) sont retrouvés au chargement : on les pose d'abord.
+	Heritage.sync(game.flags, game.cycle, Regions.ids())
+	data = root.get_node("SaveGame").capture(main)
 	var flags_before: Dictionary = game.flags.duplicate(true)
 	game.reset()
 	check(not obj.is_done("boss"), "une nouvelle partie remet les objectifs à zéro")

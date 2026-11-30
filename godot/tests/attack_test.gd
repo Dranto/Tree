@@ -308,6 +308,15 @@ func _test_every_mod_every_form() -> void:
 			if not ok:
 				bad.append("%s + %s (%d contre %d)" % [form, name, int(with), int(base)])
 	check(bad.is_empty(), "chaque forme profite de fourche, ricochet, saut, traînée, réfraction et secousse (%s)" % ", ".join(bad))
+	# Gestes des gardiens (héritages, scripts/heritage.gd) : une attaque sur 1, ils blessent en plus.
+	var gbad: Array = []
+	for form in ["graine", "fouet"]:
+		var base := await _volley_damage([{"attack_form": form, "priority": 99}], form)
+		for g in ["fouet_mere"] + AttackScript.GESTURES:
+			var with := await _volley_damage([{"attack_form": form, "priority": 99}, {"attack_mod": g, "value": 1}], form)
+			if with <= base + 0.5:
+				gbad.append("%s + %s (%d contre %d)" % [form, g, int(with), int(base)])
+	check(gbad.is_empty(), "chaque geste de gardien ajoute des dégâts (%s)" % ", ".join(gbad))
 	_with([])
 
 

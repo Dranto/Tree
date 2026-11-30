@@ -48,6 +48,10 @@ func _run() -> void:
 	var deep: Vector2 = Vector2.from_angle(Regions.angle_of("ronce")) * 2400.0
 
 	print("Menace")
+	# Les vérifications ci-dessous portent sur la menace au niveau ; la menace sur les points d'arbre
+	# (threat › points, activée dans les données) est vérifiée plus bas.
+	var points_on: bool = bool(Difficulty.data()["threat"]["points"]["enabled"])
+	Difficulty.data()["threat"]["points"]["enabled"] = false
 	game.level = 20
 	main.elapsed = 0.0
 	var t0: float = main.threat(Vector2.ZERO)
@@ -58,6 +62,20 @@ func _run() -> void:
 	var t1: float = main.threat(Vector2.ZERO)
 	check(is_equal_approx(t1, float(Difficulty.data()["threat"]["base"])), "au niveau 1 près de la graine, la menace vaut la base (%.2f)" % t1)
 	check(t0 > t1, "la menace monte avec le niveau (%.2f → %.2f)" % [t1, t0])
+	# Menace sur les points d'arbre (threat › points) : sans effet tant qu'elle est désactivée.
+	var th: Dictionary = Difficulty.data()["threat"]
+	check(points_on, "menace sur les points : activée dans les données")
+	check(is_equal_approx(Difficulty.threat(20, 0.0, 0, 40), Difficulty.threat(20, 0.0, 0)), "désactivée : les points n'ont aucun effet")
+	th["points"]["enabled"] = true
+	var p12: float = Difficulty.threat(1, 0.0, 0, 12)
+	var p30: float = Difficulty.threat(1, 0.0, 0, 30)
+	var p45: float = Difficulty.threat(1, 0.0, 0, 45)
+	check(is_equal_approx(p12, 1.0 + 0.1 * 11), "activée : jusqu'à « free » points la pente est linéaire (%.2f)" % p12)
+	check(p30 - p12 > 0.1 * 18 and p45 - p30 > p30 - p12, "activée : la menace accélère au-delà de « free » (%.2f, %.2f, %.2f)" % [p12, p30, p45])
+	check(Difficulty.threat(1, 1.0, 9, 999) <= float(th["points"]["max"]) + 0.001, "activée : plafond propre (points › max)")
+	check(is_equal_approx(Difficulty.threat(50, 0.0, 0), 1.0 + 0.1 * 49), "activée sans points connus : retombe sur le niveau")
+	th["points"]["enabled"] = false
+
 	game.level = 20
 	var t_deep: float = main.threat(deep)
 	check(t_deep > t0, "la menace est plus forte au fond du roncier (%.2f) qu'à la graine (%.2f)" % [t_deep, t0])

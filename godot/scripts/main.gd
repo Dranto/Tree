@@ -21,6 +21,7 @@ const TargetMarker = preload("res://scripts/target_marker.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const Orb = preload("res://scripts/orb.gd")
+const Assist = preload("res://scripts/assist.gd")
 const Hud = preload("res://scripts/hud.gd")
 const TreeUI = preload("res://scripts/tree_ui.gd")
 const PauseMenu = preload("res://scripts/pause_menu.gd")
@@ -28,6 +29,7 @@ const SpatialGrid = preload("res://scripts/spatial_grid.gd")
 const BLEED_BASE_DURATION := 4.0
 const Heart = preload("res://scripts/heart.gd")
 const BossArena = preload("res://scripts/boss_arena.gd")
+const GuardianArena = preload("res://scripts/guardian_arena.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
 const Regions = preload("res://scripts/regions.gd")
 const WorldPreload = preload("res://scripts/world_preload.gd")
@@ -37,6 +39,7 @@ const Difficulty = preload("res://scripts/difficulty.gd")
 const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
+const ReplayStone = preload("res://scripts/replay_stone.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
@@ -113,10 +116,15 @@ var arena
 ## dans l'ordre des régions.
 var hearts: Dictionary = {}
 var arenas: Dictionary = {}
+## Gardiens de lisière (guardian_arena.gd) : région -> arène, pour les régions qui en ont un.
+var guardians: Dictionary = {}
 ## Tous les Cœurs de chaque région (identifiant -> liste, trois depuis le jalon 10), et tous ensemble.
 var region_hearts: Dictionary = {}
 ## Écran de chargement du lancement (null une fois fini ou quand il n'y en a pas).
 var world_preload = null
+## Lancement depuis l'écran titre (flow.gd) : le monde se construit en plusieurs images sous l'écran
+## de chargement, l'arbre en pause, au lieu d'une seule image figée de plusieurs secondes.
+var _staged := false
 var all_hearts: Array = []
 ## Arène de la finale, sous la graine (finale_arena.gd) : ouverte quand toutes les régions sont purifiées.
 var finale
@@ -124,6 +132,7 @@ var finale
 var cycle_fruit
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
+var replay_stones: Array = []
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -203,6 +212,12 @@ var _seg_pre := 0
 
 
 func _ready() -> void:
+	_staged = Flow.launching() and get_tree().current_scene == self
+	if _staged:
+		get_tree().paused = true
+		# Le monde reste caché sous l'écran jusqu'à la fin de la préparation (reveal_world) : son
+		# premier dessin, encore direct (rien n'est cuit), coûtait à lui seul ~2 s d'image figée.
+		visible = false
 	Game.seed_rng(rng)
 	_setup_input()
 	# Un banc de test peut activer le robot avant d'ajouter la scène (pas de sauvegarde dans ce mode).
@@ -228,11 +243,17 @@ func _ready() -> void:
 		autotest_done = true
 		if Game.forced_seed < 0:
 			rng.seed = 1
+	# Souffle (difficulté dynamique, assist.gd) : jamais pour les robots ni les bancs, dont les
+	# mesures doivent rester comparables.
+	Assist.disabled = autotest or build_bot != null or benchmark
+	Assist.reset()
 	if autotest:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://autotest"))
 
+	await _launch_step(0.02)
 	ground = Ground.new()
 	add_child(ground)
+	await _launch_step(0.1)
 	# Le décor du bord du monde, juste au-dessus du sol (voir world_edge.gd).
 	world_edge = WorldEdge.new()
 	world_edge.main = self
@@ -248,7 +269,11 @@ func _ready() -> void:
 	flora.ground = ground
 	flora.trees_parent = trees_layer
 	DecorCompose.configure()
+	# En lancement, le décor se plante région par région, une image chacune (flora.build).
+	flora.deferred_build = _staged
 	add_child(flora)
+	if _staged:
+		await flora.build(func(f: float): await _launch_step(0.1 + 0.6 * f))
 	# Décor cuit (refonte du monde, vague 1 D) : un atlas par région, cuit quand elle entre dans le
 	# champ ; « --decor-direct » revient au dessin direct.
 	DecorBake.configure()
@@ -345,9 +370,13 @@ func _ready() -> void:
 	pause_menu.main = self
 	pause_layer.add_child(pause_menu)
 
+	await _launch_step(0.72)
 	# Les Cœurs et l'arène de chaque région (data/regions/<id>.json) : leurs marques au sol se
 	# dessinent sous les personnages. heart et arena restent ceux de la région suivie (la première).
+	var region_i := 0
 	for id in Regions.ids():
+		region_i += 1
+		await _launch_step(0.72 + 0.25 * region_i / float(Regions.ids().size()))
 		var list: Array = []
 		var h = null
 		for i in Regions.heart_count(id):
@@ -382,7 +411,9 @@ func _ready() -> void:
 	move_child(finale, actors_layer.get_index())
 	if focus_region() == "finale":
 		arena = finale
+	_place_guardians()
 	_place_sanctuaries()
+	_place_replay_stones()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
 	cycle_fruit = CycleFruit.new()
 	cycle_fruit.main = self
@@ -451,19 +482,45 @@ func _ready() -> void:
 		_benchmark_hide({"sol": ground, "decor": trees_layer, "fleurs": flora, "ennemis": enemies_layer, "sol_ennemis": enemy_ground_layer,
 			"joueur": player, "acteurs": actors_layer, "effets": fx, "ambiance": ambience, "hud": hud_layer, "monde": self,
 			"bord": world_edge, "vivant": world_fx, "vivant_dessus": world_fx.over, "competences": skill_fx})
+	if _staged:
+		Flow.launch_progress(1.0)
+		get_tree().paused = false
 	# Écran de chargement : tout ce qui se cuisait à l'entrée d'une zone est cuit d'avance (world_preload.gd).
 	if WorldPreload.wanted(self):
 		world_preload = WorldPreload.new()
 		world_preload.main = self
 		add_child(world_preload)
 		world_preload.run()
+	elif _staged:
+		await reveal_world()
+		Flow.launch_finished()
 	# New Game+ : un cycle qui vient de commencer par le fruit de la graine l'annonce (cycles.gd).
 	Cycles.main_ready(self)
 
 
+## Montre le monde caché pendant le lancement (voir _staged) et laisse passer son premier dessin
+## sous l'écran de chargement, encore opaque.
+func reveal_world() -> void:
+	if visible:
+		return
+	visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## Une étape de la construction du monde en lancement (voir _staged) : l'écran avance et une image
+## passe. Hors lancement, rien (tout reste dans la même image, comme dans les tests).
+func _launch_step(p: float) -> void:
+	if not _staged:
+		return
+	Flow.launch_progress(p)
+	await get_tree().process_frame
+
+
 ## Demande une sauvegarde automatique, regroupée sur une seconde (fonctionne aussi en pause).
 func request_autosave() -> void:
-	if not autosave_enabled or autosave_pending:
+	# Combat rejoué : la partie enregistrée reste celle d'avant.
+	if not autosave_enabled or autosave_pending or Game.replay:
 		return
 	autosave_pending = true
 	await get_tree().create_timer(1.0, true).timeout
@@ -474,7 +531,7 @@ func request_autosave() -> void:
 
 func save_game() -> void:
 	autosave_timer = AUTOSAVE_EVERY
-	if autosave_enabled:
+	if autosave_enabled and not Game.replay:
 		SaveGame.save_now(self)
 
 
@@ -499,6 +556,7 @@ func _pause_on_focus_loss() -> bool:
 ## Quitter la scène (« Retour au titre » ou « Quitter » du menu pause) sauvegarde la partie.
 func _exit_tree() -> void:
 	Sfx.listener = null
+	Sfx.boss_region = ""
 	_set_direct_to_screen(false)
 	save_game()
 
@@ -565,6 +623,9 @@ func _physics_process(delta: float) -> void:
 			var near = arenas.get(Regions.region_at(player.position))
 			Music.approach_boss(near, near.approach_level() if near != null else 0.0)
 		Music.follow_boss(ma)
+	# Bruitages du combat de boss : plus bas, à la version du boss, accordés sur son morceau (sfx.gd).
+	var fight = active_arena()
+	Sfx.boss_region = str(fight.region) if fight != null else ""
 	autosave_timer -= delta
 	if autosave_timer <= 0.0:
 		save_game()
@@ -745,7 +806,7 @@ func _watch_region_state() -> void:
 		var done := Regions.hearts_done(id, Game.flags)
 		# Tous les Cœurs purifiés sans le drapeau de la région (drapeaux posés un à un par un test ou
 		# une sauvegarde bricolée) : il est posé, l'arène s'ouvre.
-		if done >= Regions.heart_count(id) and not Game.flags.get(Regions.heart_flag(id), false):
+		if done >= Demo.hearts_needed(id) and not Game.flags.get(Regions.heart_flag(id), false):
 			Game.flags[Regions.heart_flag(id)] = true
 		var k := float(done) / float(maxi(1, Regions.heart_count(id)))
 		if k != float(regions_purified.get(id, 0.0)):
@@ -764,9 +825,12 @@ static func focus_region() -> String:
 	return Regions.ids()[0] if not Regions.ids().is_empty() else ""
 
 
-## Arène où un combat de boss a lieu (celle d'une région ou la finale), ou null.
+## Arène où un combat de boss a lieu (celle d'une région, d'un gardien de lisière ou la finale), ou null.
 func active_arena():
 	for a in arenas.values():
+		if a.in_combat():
+			return a
+	for a in guardians.values():
 		if a.in_combat():
 			return a
 	if finale != null and finale.in_combat():
@@ -873,7 +937,7 @@ func branch_factor(e, branch: String) -> float:
 ## de flétrissure purifiés (voir difficulty.gd). Sans position : là où se tient le joueur.
 func threat(pos = null) -> float:
 	var at: Vector2 = player.position if pos == null else pos
-	return Difficulty.threat(Game.level, _region_depth(at), hearts_purified())
+	return Difficulty.threat(Game.level, _region_depth(at), hearts_purified(), Game.total_points())
 
 
 ## Ancien nom de threat(), gardé le temps du jalon 4 : menace là où se tient le joueur.
@@ -1185,7 +1249,8 @@ func enemy_sound(e, key: String, fallback: String) -> String:
 
 
 func on_enemy_killed(e) -> void:
-	Game.kills += 1
+	if not Game.replay:
+		Game.kills += 1
 	# Une élite laisse une gerbe d'essences, et parfois une greffe (tâche B).
 	var is_elite: bool = e.get("elite") == true
 	# Monde vivant (world_life.gd) : l'herbe se redresse, la faune proche s'enfuit.
@@ -1193,6 +1258,8 @@ func on_enemy_killed(e) -> void:
 	# Une élite meurt avec un son à elle (s'il existe, sinon celui de sa sorte).
 	Sfx.play("mort_elite" if is_elite and Sfx.has_sound("mort_elite") else enemy_sound(e, "sound_death", "mort"), e.position)
 	var n_orbs := 6 if is_elite else 1
+	if Game.replay:
+		n_orbs = 0   # combat rejoué : pas de sève
 	for i in n_orbs:
 		var o = Orb.new()
 		o.main = self
@@ -1292,6 +1359,10 @@ func _on_elite_killed(e) -> void:
 
 
 func player_died() -> void:
+	# Combat rejoué : tomber ne coûte rien (ni sève lâchée, ni mort comptée, ni Souffle).
+	if Game.replay:
+		_replay_died()
+		return
 	deaths += 1
 	if Objectives.main == self:
 		Objectives.note_death()
@@ -1306,12 +1377,17 @@ func player_died() -> void:
 	# (elle disparaît avec les autres ennemis, voir boss_arena._fight_lost).
 	var reset := ""
 	var fight = active_arena()
+	# Souffle (assist.gd) : la défaite est comptée face à ce boss ou à ce Cœur, et la mort dans
+	# la région ; le monde se montre un peu plus clément au prochain essai.
+	Assist.note_death(region_at(player.position), elapsed)
 	if fight != null:
 		reset = "boss"
+		Assist.note_boss_defeat(fight)
 	else:
 		for h in all_hearts:
 			if h.reset_siege():
 				reset = "coeur"
+				Assist.note_heart_fail(h.flag)
 	for e in enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -1326,7 +1402,14 @@ func player_died() -> void:
 	# Tombé face à la Mère-Ronce : la sève attend devant l'arène, pour la reprendre sans relancer
 	# le combat. Ailleurs, là où le joueur est tombé.
 	var sap_at: Vector2 = fight.entrance() if reset == "boss" else player.position
-	if dropped > 0.0:
+	# Souffle : une seconde mort avant d'avoir repris sa sève garde la plus grosse des deux flaques.
+	var keep_old: bool = Assist.keeps_sap() and lost > 0.0 and lost >= dropped
+	if keep_old:
+		# La flaque d'avant reste au sol (c'est elle que l'écran montre), la sève de cette vie est perdue.
+		var kept := lost
+		lost = dropped
+		dropped = kept
+	elif dropped > 0.0:
 		Game.flags["seve_perdue"] = dropped
 		Game.flags["seve_perdue_x"] = sap_at.x
 		Game.flags["seve_perdue_y"] = sap_at.y
@@ -1351,6 +1434,28 @@ func player_died() -> void:
 	request_autosave()
 
 
+## Le héros tombe pendant un rejeu : tout s'arrête, il revient à la pierre avec toute sa vie.
+func _replay_died() -> void:
+	var fight = active_arena()
+	for e in enemies:
+		if is_instance_valid(e):
+			e.queue_free()
+	enemies.clear()
+	for p in projectiles_layer.get_children():
+		p.queue_free()
+	var back: Vector2 = fight.replay_from if fight != null else respawn_point()
+	if fight != null:
+		fight.replay_end(false)
+	else:
+		Game.replay = false
+	player.respawn(back)
+	player.reset_physics_interpolation()
+	camera.reset_smoothing()
+	Sfx.play("chute")
+	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
+	hud.drop_combat_banners()
+
+
 # --- Sanctuaires et sève perdue ---
 
 ## Pose les sanctuaires (la Graine et ceux des régions), écartés des buissons d'épines (la graine
@@ -1369,6 +1474,48 @@ func _place_sanctuaries() -> void:
 		add_child(s)
 		move_child(s, actors_layer.get_index())
 		sanctuaries.append(s)
+
+
+## Gardiens de lisière (section « gardien » des régions, guardian_arena.gd). Le robot des boss joue
+## celui de sa région avec « -- --autotest=boss --region=<id> --gardien ».
+func _place_guardians() -> void:
+	for id in Regions.ids():
+		if Regions.guardian(id).is_empty():
+			continue
+		var g = GuardianArena.new()
+		g.main = self
+		g.region = id
+		guardians[id] = g
+		add_child(g)
+		move_child(g, actors_layer.get_index())
+		if autotest_boss and "--gardien" in OS.get_cmdline_user_args() and id == focus_region():
+			arena = g
+
+
+## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de
+## la région le plus proche de l'arène, sur le côté (hors de l'axe qui mène à l'arène).
+func _place_replay_stones() -> void:
+	for a in arenas.values():
+		if a.replay_data().is_empty():
+			continue
+		var near = null
+		for s in sanctuaries:
+			if s.region == a.region and (near == null or s.position.distance_to(a.center) < near.position.distance_to(a.center)):
+				near = s
+		if near == null:
+			continue
+		var side: Vector2 = (a.center - near.position).normalized().rotated(PI / 2.0)
+		var pos: Vector2 = near.position + side * (Sanctuary.RADIUS + ReplayStone.RADIUS + 60.0)
+		for i in 6:
+			pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+		var st = ReplayStone.new()
+		st.main = self
+		st.arena = a
+		st.position = pos
+		st.frozen = build_bot != null or benchmark
+		add_child(st)
+		move_child(st, actors_layer.get_index())
+		replay_stones.append(st)
 
 
 ## Sanctuaire d'identifiant donné, ou null.
@@ -1429,6 +1576,10 @@ func recover_sap() -> void:
 	fx.ring(at, 10.0, 120.0, 0.6, Color("e8d36b"), 5.0)
 	fx.ring(at, 4.0, 60.0, 0.35, Art.c("danger_eclair"), 3.0)
 	fx.pickup(at, "seve", 16, player.position)
+	# Une gerbe de gouttes rejoint l'anneau du niveau, qui retrouve sa part en pointillés.
+	if hud != null:
+		for i in 8:
+			hud.sap_drop(at + Vector2.from_angle(TAU * i / 8.0) * 22.0)
 	screen_fx.glow(Art.c("or"), 0.25, 0.8)
 	request_autosave()
 

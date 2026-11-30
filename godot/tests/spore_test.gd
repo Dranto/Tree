@@ -123,8 +123,11 @@ func _test_content() -> void:
 		check(tree.id_for_uid(uid) >= 0, "nœud %s présent" % uid)
 	var h2: int = tree.id_for_uid("c:spore:coeur:h2")
 	var h3: int = tree.id_for_uid("c:spore:coeur:h3")
-	check(tree.nodes[h2]["requires_flag"] == "spore_coeur_purifie" and tree.nodes[h3]["requires_flag"] == "spore_boss_vaincu",
-		"nœuds flétris liés au Cœur et au boss de Spore")
+	# Le boss ouvre désormais sa grappe d'héritage (scripts/heritage.gd) ; l'ancien nœud du fond est libre.
+	var m1: int = tree.id_for_uid("c:spore:heritage:m1")
+	check(tree.nodes[h2]["requires_flag"] == "spore_coeur_purifie" and tree.nodes[h3]["requires_flag"] == ""
+		and m1 >= 0 and tree.nodes[m1]["requires_flag"] == "spore_heritage",
+		"nœud flétri lié au Cœur, grappe d'héritage liée au boss de Spore")
 	var grafts: Dictionary = Content.grafts()
 	var n := 0
 	for g in ["greffe_vesse", "greffe_mycelium", "greffe_amadou", "greffe_lichen", "greffe_truffe", "greffe_sporange",

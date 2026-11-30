@@ -5,7 +5,11 @@
 ##
 ## - En combat (ennemi proche, siège d'un Cœur, boss), sous terre et pendant la fin, elle s'efface ;
 ##   elle se rallume doucement quand le calme revient.
-## - Près de la cible, elle se raccourcit puis disparaît : on voit le lieu.
+## - Près de la cible, elle se raccourcit puis disparaît : on voit le lieu. Sauf vers la brèche de la
+##   finale (ou le sceau de la démo), une fente étroite au pied de la graine, à côté du sanctuaire :
+##   la veine coule jusque dedans (NEAR_BREACH) et ses dernières gouttes y tombent (jalon 14.5, un
+##   testeur a cherché la fin cinq minutes autour de la graine).
+## - Une fois la fin vue, elle mène au fruit de la graine, l'entrée du cycle suivant (New Game+).
 ## Couleur : Art.ec("seve", "clair"), la sève vivante.
 extends Node2D
 
@@ -16,6 +20,10 @@ const STEP := 26.0
 const START := 46.0
 ## En deçà de cette distance de la cible, la veine s'efface : le lieu est à l'écran.
 const NEAR := 260.0
+## Vers la brèche : la veine s'efface seulement quand le joueur est presque dedans.
+const NEAR_BREACH := 70.0
+## Vers le fruit de la graine (New Game+) : la veine coule jusqu'à lui, comme vers la brèche.
+const NEAR_FRUIT := 60.0
 ## Vitesse du courant (pixels par seconde) et ampleur de l'ondulation.
 const FLOW := 70.0
 const WAVE := 9.0
@@ -29,6 +37,8 @@ var alpha := 0.0
 var _target = null
 var _check := 0.0
 var _calm := true
+## Distance d'effacement pour la cible actuelle (NEAR ou NEAR_BREACH).
+var near := NEAR
 
 
 func _ready() -> void:
@@ -41,7 +51,7 @@ func wanted() -> bool:
 		return false
 	if _target == null or not _calm:
 		return false
-	return (_target as Vector2).distance_to(main.player.position) > NEAR
+	return (_target as Vector2).distance_to(main.player.position) > near
 
 
 func _process(delta: float) -> void:
@@ -52,7 +62,15 @@ func _process(delta: float) -> void:
 	# La cible et le calme sont relus quatre fois par seconde (assez pour un filet qui suit).
 	if _check <= 0.0:
 		_check = 0.25
-		_target = Objectives.target_pos(Objectives.followed())
+		var fruit = fruit_target()
+		if fruit != null:
+			# New Game+ : la fin vue, la veine mène au fruit de la graine (cycle_fruit.gd).
+			_target = fruit
+			near = NEAR_FRUIT
+		else:
+			var o := Objectives.followed()
+			_target = Objectives.target_pos(o)
+			near = NEAR_BREACH if breach_target(o) else NEAR
 		_calm = _is_calm()
 	# Un combat de boss ou un siège qui commence éteint la veine tout de suite.
 	if main.in_boss_fight() or main.siege_heart() != null:
@@ -64,12 +82,34 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Le fruit de la graine est mûr (fin de l'aventure vue, générique passé) : sa place, sinon null.
+func fruit_target():
+	var f = main.get("cycle_fruit")
+	if f == null or not is_instance_valid(f) or not bool(Game.flags.get(Objectives.ENDING_SEEN, false)):
+		return null
+	if not f.ripe() or float(f.grown) < 1.0:
+		return null
+	return (f as Node2D).position
+
+
+## L'objectif vise la brèche au pied de la graine (finale, ou sceau de la démo), pas l'arène dessous.
+func breach_target(o: Dictionary) -> bool:
+	var kind := str(o.get("target", {}).get("type", ""))
+	if kind == "demo_seal":
+		return true
+	if kind != "finale":
+		return false
+	var f = main.get("finale")
+	return f == null or not f.holds(main.player.position)
+
+
 func _is_calm() -> bool:
 	if main.in_boss_fight() or main.siege_heart() != null:
 		return false
 	if main.has_method("underground") and main.underground():
 		return false
-	if bool(Game.flags.get(Objectives.ENDING_SEEN, false)):
+	# Après la fin, la veine ne mène plus qu'au fruit de la graine (New Game+).
+	if bool(Game.flags.get(Objectives.ENDING_SEEN, false)) and fruit_target() == null:
 		return false
 	for e in main.enemies_near(main.player.position, FIGHT_NEAR):
 		return false
@@ -87,7 +127,7 @@ func _draw() -> void:
 		return
 	var dir := d / dist
 	var side := dir.orthogonal()
-	var reach := minf(LENGTH, dist - NEAR * 0.6)
+	var reach := minf(LENGTH, dist - near * 0.6)
 	if reach <= START:
 		return
 	var col := Art.ec("seve", "clair")

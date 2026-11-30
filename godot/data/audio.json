@@ -137,7 +137,8 @@
         "dead": {"shape": "drop", "color": "seve/sombre", "alpha": 0.5, "vel": [1.0, 34.0], "sway": [4.0, 4.0], "size": [1.6, 2.8]},
         "alive": {"shape": "drop", "color": "seve/clair", "alpha": 0.5, "vel": [2.0, 28.0], "sway": [5.0, 4.0], "size": [1.6, 3.0]}
       },
-      "boss": {"eveil": "seve_boss_eveil", "phase": "seve_boss_phase", "mort": "seve_boss_mort", "exalte": "seve_boss_phase"}
+      "boss": {"eveil": "seve_boss_eveil", "phase": "seve_boss_phase", "mort": "seve_boss_mort", "exalte": "seve_boss_phase"},
+      "hand_track": {"tonique": "sol", "mode": "eolien", "_doc": "Morceau du Saule exsangue fait par Antoine (seve.wav, 165 BPM) : sol mineur, mesuré sur le fichier le 29/11 (sol, la, sib, do, ré, mib, fa tenus ; le 808 tient le sol). Les mêmes notes que le mib lydien de la zone : rien ne frotte, le monde se tait doucement à l'approche (harmony.gd, music.gd › hand_in_key)."}
     },
     "aube": {
       "_doc": "Rivage de l'Aube : quartes et quintes claires, cloches ; en terre vivante, un arpège lumineux. Combat aux percussions de métal ; boss (Phalène de verre) cristallin. Ambiance : vagues, carillons. Des éclats de lumière flottent et montent.",
@@ -178,7 +179,8 @@
         "dead": {"shape": "chip", "color": "#9a9cab", "alpha": 0.4, "vel": [3.0, 10.0], "sway": [6.0, 2.0], "size": [1.2, 2.4]},
         "alive": {"shape": "glow", "color": "#fff0b8", "alpha": 0.9, "vel": [4.0, -16.0], "sway": [10.0, 3.0], "size": [1.2, 3.0]}
       },
-      "boss": {"eveil": "aube_boss_eveil", "phase": "aube_boss_phase", "mort": "aube_boss_mort", "exalte": "aube_boss_phase"}
+      "boss": {"eveil": "aube_boss_eveil", "phase": "aube_boss_phase", "mort": "aube_boss_mort", "exalte": "aube_boss_phase"},
+      "hand_track": {"tonique": "fa#", "mode": "eolien", "_doc": "Morceau de la Phalène de verre fait par Antoine (aube.wav, 165 BPM) : fa# mineur, mesuré sur le fichier le 29/11 (fa#, sol#, la, si, do#, ré, mi tenus ; la nappe tient fa# la do# mi, ni la# ni ré#). Pas le la lydien de la zone (ré et non ré#) : les bruitages s'accordent sur le morceau pendant qu'il joue (harmony.gd)."}
     },
     "racine": {
       "_doc": "Forêt pétrifiée (Racine) : accords bas et ouverts ; en terre vivante, un arpège de bois sourd. Combat aux blocs de bois ; boss aux taïkos et toms, mode phrygien. Ambiance : bois qui grince, coups de pic, oiseaux. Des cendres de bois et des poussières de mousse flottent.",

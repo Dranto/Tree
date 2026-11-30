@@ -27,6 +27,7 @@ class_name BossBase
 extends Node2D
 
 const Difficulty = preload("res://scripts/difficulty.gd")
+const Assist = preload("res://scripts/assist.gd")
 const FletriArt = preload("res://scripts/fletri_art.gd")
 const RegionAudio = preload("res://scripts/region_audio.gd")
 
@@ -46,6 +47,8 @@ var phase_limits: Array = [0.66, 0.33]
 var rooted_cadence := 0.55
 var root_immunity := 6.0
 var max_bleed_stacks := 5
+## Corps à l'écran, en rayons : demi-largeur et hauteur au-dessus des pieds (cover_rect).
+var cover := Vector2(1.7, 2.5)
 
 var main
 var arena
@@ -107,6 +110,47 @@ var marks: Node2D
 var overlay: Node2D
 
 
+## Fissures d'encre du Souffle (assist.gd) : l'écorce fendue laisse voir le bois pâle. Dessinées par-dessus
+## le corps, autour de son centre, toujours au même endroit pour un même boss ; elles disparaissent à sa mort.
+class Wounds extends Node2D:
+	var boss
+	var count := 1
+
+	func _process(_delta: float) -> void:
+		# Toujours par-dessus le corps, même quand le boss ajoute ses calques de pose après coup.
+		var parent := get_parent()
+		if parent != null and get_index() != parent.get_child_count() - 1:
+			parent.move_child(self, -1)
+		queue_redraw()
+
+	func _draw() -> void:
+		if boss == null or boss.dead:
+			return
+		var r: float = boss.radius
+		# Le corps des boss volants (Phalène, Harfang) est au-dessus de leur ombre : _body_at.
+		var body = boss.get("_body_at")
+		var at: Vector2 = body if body is Vector2 and body != Vector2.ZERO else Vector2.ZERO
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7307 + hash(str(boss.region))
+		var ink := Art.bc("encre")
+		var wood := Art.bc("os")
+		for i in count:
+			var c := at + Vector2(rng.randf_range(-0.4, 0.4) * r, rng.randf_range(-0.55, 0.0) * r)
+			var dir := Vector2.from_angle(rng.randf_range(-1.2, 1.2) + PI * 0.5 * float(i % 2))
+			var pts := PackedVector2Array()
+			var steps := 5
+			var length := r * rng.randf_range(0.55, 0.8)
+			for k in steps + 1:
+				var u := float(k) / steps - 0.5
+				var side := dir.orthogonal() * rng.randf_range(-0.07, 0.07) * r * (1.0 if k % 2 == 0 else -1.0)
+				pts.append(c + dir * u * length + side)
+			# Bois pâle sous l'écorce, puis le trait d'encre, plus fin vers les bouts.
+			draw_polyline(pts, Color(wood, 0.9), 7.0, true)
+			for k in steps:
+				var w := 4.0 * (1.0 - absf(float(k) / (steps - 1) - 0.5))
+				draw_line(pts[k], pts[k + 1], ink, maxf(1.5, w), true)
+
+
 ## Annonces au sol (sous les personnages) et projectiles (au-dessus) : dessinés en coordonnées monde.
 class Layer extends Node2D:
 	var boss
@@ -131,9 +175,10 @@ func _ready() -> void:
 	_charge_rng.seed = CHARGE_SEED
 	anchor = position
 	# Le choix de difficulté des options (Facile / Normal / Difficile) vaut aussi pour les boss.
-	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult()
+	# Souffle (assist.gd) : un boss qui a déjà battu le joueur revient un peu fatigué.
+	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult() * Assist.boss_hp_mult(arena)
 	hp = max_hp
-	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult()
+	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena)
 	xp_value = 40.0 + 12.0 * Game.level
 	marks = Layer.new()
 	marks.boss = self
@@ -145,6 +190,14 @@ func _ready() -> void:
 	_last_phase = phase
 	_exalt_setup()
 	_region_sound("eveil")
+	# Souffle : un boss qui a déjà battu le joueur plusieurs fois porte des fissures, comme s'il avait
+	# souffert lui aussi (le seul signe, sans un mot, que le combat sera un peu plus clément).
+	var n_cracks: int = Assist.boss_cracks(arena)
+	if n_cracks > 0:
+		var w := Wounds.new()
+		w.boss = self
+		w.count = n_cracks
+		add_child(w)
 
 
 func _exit_tree() -> void:
@@ -406,6 +459,47 @@ func beat_step(interval: float) -> float:
 		if absf(bl * sub - interval) < absf(best - interval):
 			best = bl * sub
 	return best
+
+
+## Rythme à l'image (beat_pulse.gd) : temps (comptés depuis le début du morceau) du dernier coup de
+## grosse caisse de la partition au plus tard « now » ; -INF sans partition calée (BeatPulse prend
+## alors les temps 1 et 3). Sources : kick_source() ; seulement l'image, rien du combat ne la lit.
+const KICK_KINDS := ["onde", "pouls", "reflux_court"]
+var _kick_src_ref = null
+var _kick_beats := PackedFloat32Array()
+
+
+func last_kick(now: float) -> float:
+	var src: Array = kick_source()
+	if src.is_empty():
+		return -INF
+	var origin: float = src[0]
+	var length: float = src[1]
+	var drums: Array = src[2]
+	if origin < 0.0 or length <= 0.0 or drums.is_empty():
+		return -INF
+	if not is_same(drums, _kick_src_ref):
+		_kick_src_ref = drums
+		_kick_beats = PackedFloat32Array()
+		for d in drums:
+			if d["kind"] in KICK_KINDS:
+				_kick_beats.append(float(d["beat"]))
+	if _kick_beats.is_empty():
+		return -INF
+	var loop_i := floorf((now - origin) / length)
+	var rel := now - origin - loop_i * length
+	var i := _kick_beats.bsearch(rel + 0.0001, true) - 1
+	if i >= 0:
+		return origin + loop_i * length + _kick_beats[i]
+	return origin + (loop_i - 1.0) * length + _kick_beats[_kick_beats.size() - 1]
+
+
+## [origine, longueur, coups de batterie] de la partition calée (boss_score.gd), [] sans elle.
+func kick_source() -> Array:
+	var sc = get("score")
+	if sc != null and sc is RefCounted and sc.get("drums") != null:
+		return [float(sc.origin), float(sc.length), sc.drums]
+	return []
 
 
 ## Vrai tant que le boss attend la musique (arrivée, transformation) : invulnérable.
@@ -745,6 +839,15 @@ func _color(base: Color) -> Color:
 	if dead:
 		c = c.lerp(FletriArt.ash_color(), Anim.ease_out(clampf(dying / death_time * 1.4, 0.0, 1.0)))
 	return c
+
+
+# --- Héros caché derrière le boss (player.gd › hidden_by_boss) ---
+
+## Boîte de son corps à l'écran (repère du boss, pieds en 0) : quand le héros, plus haut à l'écran,
+## y est en partie, il est dessiné par-dessus en silhouette d'encre. Large plutôt que juste : sur
+## un héros visible, la silhouette se confond avec son propre trait.
+func cover_rect() -> Rect2:
+	return Rect2(-cover.x * radius, -cover.y * radius, 2.0 * cover.x * radius, cover.y * radius)
 
 
 # --- Boss cuits en sprites (« Bestiaire d'herbier », boss_bake.gd) ---

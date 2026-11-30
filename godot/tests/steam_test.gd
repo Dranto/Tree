@@ -74,6 +74,21 @@ func _run() -> void:
 	check(bridge.app_id() == int(steam_json["demo_app_id"]) and bridge.achievements() == ["BOSS_RONCE"], "démo : App ID de la démo, un seul succès (BOSS_RONCE)")
 	check(bridge.earned({"ronce_boss_vaincu": true, "spore_boss_vaincu": true}) == ["BOSS_RONCE"], "démo : seul le succès de la Mère-Ronce peut se débloquer")
 	Demo.forced = -1
+	print("Liste de souhaits")
+	var Wishlist = load("res://scripts/wishlist.gd")
+	Demo.forced = 1
+	check(Wishlist.app_id() == int(steam_json["app_id"]), "la liste de souhaits vise le jeu complet (app_id), pas la démo")
+	check(Wishlist.url() == "https://store.steampowered.com/app/%d" % Wishlist.app_id(), "adresse de repli : la page boutique du jeu (%s)" % Wishlist.url())
+	var shop = _fake()
+	check(not bridge.open_store(480), "sans Steam, open_store() laisse le navigateur faire")
+	bridge.attach(shop)
+	check(Wishlist.open(bridge) == "overlay" and shop.store_opened == [[480, 0]], "avec Steam : la page s'ouvre dans l'overlay")
+	shop.overlay = false
+	check(not bridge.open_store(480) and shop.store_opened.size() == 1, "overlay coupé : rien dans l'overlay (repli navigateur)")
+	bridge.attach(null)
+	Demo.forced = 0
+	check(Wishlist.open(bridge) == "" and not Wishlist.available(), "jeu complet : pas de liste de souhaits")
+	Demo.forced = -1
 	check(bridge.missing_api(_fake()).is_empty(), "le faux Steam a toutes les fonctions GodotSteam utilisées (API)")
 	check(bridge.missing_api(null) == bridge.API.keys(), "sans Steam, toutes les fonctions manquent")
 	check(bridge.BOSS_ACHIEVEMENTS == ["BOSS_RONCE", "BOSS_SPORE", "BOSS_VENT", "BOSS_SEVE", "BOSS_AUBE", "BOSS_RACINE", "BOSS_FINALE"], "un succès par boss, noms convenus")
@@ -184,12 +199,14 @@ func _run() -> void:
 	settings.text_scale = 1.0
 	settings.load_settings()
 	check(is_equal_approx(settings.text_scale, settings.DECK_TEXT_SCALE) and settings.DECK_TEXT_SCALE in settings.TEXT_SCALES, "sur le Deck, texte plus grand par défaut (%.2f)" % settings.text_scale)
+	check(settings.fullscreen, "sur le Deck, plein écran par défaut")
 	settings.text_scale = 1.0
 	settings.save_settings()
 	settings.text_scale = 1.3
 	settings.load_settings()
 	check(is_equal_approx(settings.text_scale, 1.0), "un choix enregistré l'emporte sur le défaut du Deck")
 	OS.set_environment("SteamDeck", "")
+	settings.fullscreen = false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 	settings.text_scale = 1.0
 	settings.load_settings()

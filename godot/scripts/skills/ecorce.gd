@@ -83,3 +83,4 @@ func _burst(p) -> void:
 	TornadeScript.fx(p, "ecorce_eclat", {"pos": p.position, "r": r, "seed": int(p.t * 1000.0) % 997})
 	p.main.fx.shake(0.12)
 	p.main.damage_area(p.position, r, p.skill_damage("ecorce"), float(k["knockback"]), "racine")
+	Game.fire("shield_break", {"main": p.main, "base": shield_max})

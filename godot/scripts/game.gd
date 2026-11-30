@@ -52,6 +52,9 @@ var active_build := 0
 ## Le joueur se tient dans le cercle d'un sanctuaire ravivé (posé par sanctuary.gd) : oublier et
 ## changer de build y sont gratuits (data/respec.json, « free_at_sanctuary »).
 var at_sanctuary := false
+## Vrai pendant un combat de boss rejoué (pierre de rejeu, replay_stone.gd) : ni sève, ni points, ni
+## drapeaux, ni mort comptée. Jamais sauvegardé.
+var replay := false
 ## Cycle du New Game+ (jalon 14) : 1 = première aventure. Sauvegardé ; reset() le remet à 1
 ## (nouvelle partie). Lire plutôt Cycles.current(), qui suit aussi « -- --cycle=N ».
 var cycle := 1
@@ -59,6 +62,11 @@ var cycle := 1
 ## cycle à l'autre alors que les drapeaux qui l'ont ouverte (Cœurs, boss, finale) sont remis à zéro.
 ## Sauvegardé depuis la version 9.
 var crown_kept := 0
+## Points d'arbre gagnés depuis le début de la partie (en réserve + nœuds appris, hors la graine).
+func total_points() -> int:
+	return points + allocated.size() - 1
+
+
 ## Libellés des sources de points hors niveau (annonce du HUD).
 const POINT_SOURCES := {
 	"boss": "Boss vaincu", "coeur": "Cœur purifié", "autel": "Autel ravivé", # i18n
@@ -128,6 +136,7 @@ func reset() -> void:
 	builds = []
 	active_build = 0
 	at_sanctuary = false
+	replay = false
 	cycle = 1
 	crown_kept = 0
 	recompute()
@@ -546,6 +555,8 @@ func xp_to_next() -> float:
 
 
 func add_xp(v: float) -> void:
+	if replay:
+		return
 	xp += v
 	while xp >= xp_to_next():
 		xp -= xp_to_next()
@@ -649,9 +660,17 @@ func lock_reason(id: int, owned = null) -> String:
 	if flag != "" and not flags.get(flag, false):
 		var why: String = n["requires_text"]
 		return Loc.t("Couvert de cendre : %s") % (Loc.data(why) if why != "" else Loc.t("un évènement du monde doit le libérer."))
+	var set: Dictionary = allocated if owned == null else owned
+	# Nœud clé d'héritage (scripts/heritage.gd) : un seul porté à la fois, deux après la Flétrissure.
+	if n.get("heritage", false) and not set.has(id):
+		var worn: Array = []
+		for other in set:
+			if other != id and other < tree.nodes.size() and tree.nodes[other].get("heritage", false):
+				worn.append(other)
+		if worn.size() >= Heritage.keystone_limit(flags):
+			return Loc.t("Tu portes déjà l'héritage d'un gardien : « %s ».") % SkillTree.node_name(tree.nodes[worn[0]])
 	if n["mutates"] == "" and not tree.exclusions.has(id):
 		return ""
-	var set: Dictionary = allocated if owned == null else owned
 	if n["mutates"] != "":
 		var has := false
 		for sid in tree.skill_sources.get(n["mutates"], []):

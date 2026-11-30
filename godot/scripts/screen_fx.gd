@@ -7,6 +7,8 @@
 ## et ne se redessine que tant qu'un effet est actif.
 extends CanvasLayer
 
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
+
 ## Vitesse à laquelle la vignette de dégâts s'éteint (par seconde) : ~0,45 s pour un coup plein.
 const HURT_DECAY := 2.2
 ## Épaisseur de la vignette, part de la plus petite dimension de l'écran.
@@ -24,6 +26,9 @@ var _veil := {"color": Color.BLACK, "from": 0.0, "to": 0.0, "dur": 0.0, "t": 0.0
 ## Éclat de couleur (bord de l'écran) : couleur et avancement.
 var _glow := {"color": Color.WHITE, "t": 1.0, "dur": 1.0, "a": 0.0}
 var _canvas: Control
+## Battement du cadre pendant les boss (beat_pulse.gd) : bord d'encre qui fonce sur la grosse caisse
+## (opacité affichée, lue par les tests ; 0 hors combat).
+var beat_alpha := 0.0
 
 
 func _ready() -> void:
@@ -67,7 +72,7 @@ func glow(color: Color, alpha: float, dur: float) -> void:
 
 
 func active() -> bool:
-	return _hurt > 0.0 or _veil["t"] < _veil["dur"] or _glow["t"] < _glow["dur"]
+	return beat_alpha > 0.0 or BeatPulse.active() or _hurt > 0.0 or _veil["t"] < _veil["dur"] or _glow["t"] < _glow["dur"]
 
 
 func _process(delta: float) -> void:
@@ -78,6 +83,10 @@ func _process(delta: float) -> void:
 	_hurt = maxf(0.0, _hurt - HURT_DECAY * real)
 	_veil["t"] = minf(_veil["t"] + real, _veil["dur"])
 	_glow["t"] = minf(_glow["t"] + real, _glow["dur"])
+	# Le cadre bat sur la grosse caisse du morceau du boss : un bord d'encre qui fonce et s'éteint.
+	beat_alpha = BeatPulse.feel("cadre", 0.85) * BeatPulse.kick_env() * BeatPulse.strength()
+	if beat_alpha * BeatPulse.feel("cadre_px", 9.0) < 1.0:
+		beat_alpha = 0.0
 	_canvas.queue_redraw()
 
 
@@ -95,6 +104,8 @@ func _draw_fx() -> void:
 		var col: Color = _veil["color"]
 		col.a *= va
 		_canvas.draw_rect(Rect2(Vector2.ZERO, size), col)
+	if beat_alpha > 0.0:
+		_frame_edge(size, Color(Art.c("contour"), beat_alpha), BeatPulse.feel("cadre_px", 9.0) * beat_alpha * minf(size.x, size.y) / 900.0)
 	if _hurt > 0.0:
 		var a: float = VIGNETTE_ALPHA * Anim.ease_out(_hurt)
 		# La vignette porte une information (coup reçu) : jamais sous 40 %.
@@ -106,6 +117,15 @@ func _draw_fx() -> void:
 
 
 ## Bande dégradée sur les quatre bords : opaque au bord, transparente vers le centre.
+## Cadre d'encre : un trait plein le long des quatre bords, épais de « w » px (peu de pixels à
+## remplir : une vignette en dégradé à chaque temps coûtait ~2 ms de rendu logiciel).
+func _frame_edge(size: Vector2, col: Color, w: float) -> void:
+	_canvas.draw_rect(Rect2(0, 0, size.x, w), col)
+	_canvas.draw_rect(Rect2(0, size.y - w, size.x, w), col)
+	_canvas.draw_rect(Rect2(0, w, w, size.y - 2.0 * w), col)
+	_canvas.draw_rect(Rect2(size.x - w, w, w, size.y - 2.0 * w), col)
+
+
 func _edge(size: Vector2, col: Color, alpha: float) -> void:
 	if alpha <= 0.004:
 		return

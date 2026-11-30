@@ -31,6 +31,8 @@ var banner_kind := "info"
 var banner_queue: Array = []
 ## Tutoriel discret : glyphes de touches qui apparaissent au bon moment (tutorial_glyphs.gd).
 var glyphs
+## Fiche des statistiques, visible tant qu'on tient la touche (stats_card.gd).
+var stats_card
 
 var _labels := {}
 var _corner
@@ -39,6 +41,9 @@ var _vital
 var _attack_strip
 var _banner: Label
 var _slots: Array = []
+var _slot_row: HBoxContainer
+## Compétences acquises hors de la barre, à droite de celle-ci (Widgets.Reserve).
+var _reserve
 ## Écran de mort et flèche vers la sève perdue (death_screen.gd).
 var death_screen
 
@@ -46,6 +51,7 @@ var death_screen
 const Widgets = preload("res://scripts/hud_widgets.gd")
 const Controls = preload("res://scripts/controls_text.gd")
 const Glyphs = preload("res://scripts/tutorial_glyphs.gd")
+const StatsCard = preload("res://scripts/stats_card.gd")
 
 
 func _ready() -> void:
@@ -59,6 +65,8 @@ func _ready() -> void:
 	glyphs = Glyphs.new()
 	glyphs.main = main
 	add_child(glyphs)
+	stats_card = StatsCard.new()
+	add_child(stats_card)
 	death_screen = DeathScreen.new()
 	death_screen.main = main
 	add_child(death_screen)
@@ -143,6 +151,8 @@ func hint_visible() -> bool:
 
 ## Écran de mort (voir death_screen.gd et main.player_died).
 func show_death(info: Dictionary) -> void:
+	if glyphs != null:
+		glyphs.hide_now()
 	# Rien par-dessus l'écran de mort : une annonce ordinaire pas encore lue reprendra ensuite.
 	if banner_time > 1.0 and banner_kind != "combat":
 		banner_queue.push_front([banner_text, banner_kind])
@@ -197,6 +207,7 @@ func _build_bottom_center() -> void:
 	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(v)
 	var row := HBoxContainer.new()
+	_slot_row = row
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 6)
 	v.add_child(row)
@@ -213,15 +224,37 @@ func _build_bottom_center() -> void:
 		s.size_flags_vertical = Control.SIZE_SHRINK_END
 		s.gui_input.connect(_on_slot_input.bind(i))
 		s.swap_requested.connect(_on_slot_swap)
+		s.place_requested.connect(_on_reserve_place)
 		row.add_child(s)
 		_slots.append(s)
+	# La réserve ne fait pas partie de la rangée : la barre reste centrée quel que soit son contenu.
+	_reserve = Widgets.Reserve.new()
+	_reserve.visible = false
+	_reserve.picked.connect(_on_reserve_pick)
+	add_child(_reserve)
 
 
-## Clic sur un emplacement débloqué : y mettre une compétence acquise restée sans place.
+## Clic sur un emplacement débloqué : y poser la compétence prise dans la réserve, sinon y mettre
+## une compétence acquise restée sans place.
 func _on_slot_input(event: InputEvent, i: int) -> void:
 	var mb := event as InputEventMouseButton
 	if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and main and main.player:
-		main.player.cycle_slot(i)
+		if main.player.pick_id != "":
+			main.player.place_skill(i, main.player.pick_id)
+		else:
+			main.player.cycle_slot(i)
+
+
+## Clic sur une compétence de la réserve : elle est prise (ou reposée si elle l'était déjà).
+func _on_reserve_pick(id: String) -> void:
+	if main and main.player:
+		main.player.pick(id)
+
+
+## Compétence de la réserve glissée sur un emplacement.
+func _on_reserve_place(id: String, i: int) -> void:
+	if main and main.player:
+		main.player.place_skill(i, id)
 
 
 ## Touche d'un emplacement (« A · 1 ») ; vide pour un clic de souris, que l'emplacement dessine lui-même.
@@ -283,6 +316,15 @@ func _process(delta: float) -> void:
 	_refresh()
 
 
+## Une goutte de sève ramassée en « world_pos » (orb.gd, sève reprise) : elle file jusqu'à l'anneau
+## du niveau, dans le coin (Widgets.Corner.add_drop). Rien pendant un combat de boss (coin masqué).
+func sap_drop(world_pos: Vector2) -> void:
+	if main == null or _corner == null or not _corner.visible:
+		return
+	var screen: Vector2 = main.get_viewport().get_canvas_transform() * world_pos
+	_corner.add_drop(screen - _corner.global_position)
+
+
 func _refresh() -> void:
 	if main == null or main.player == null:
 		return
@@ -291,7 +333,10 @@ func _refresh() -> void:
 	var hp_ratio: float = clampf(p.hp / s["max_hp"], 0.0, 1.0)
 	_vital.set_value(hp_ratio, "%d / %d" % [roundi(p.hp), roundi(s["max_hp"])], p.heal_block > 0.0)
 	var revived := minf(1.0, main.ground.ratio() / REVIVABLE)
-	_corner.set_values(Game.level, clampf(Game.xp / Game.xp_to_next(), 0.0, 1.0), Game.points, key_label("toggle_tree"), revived, Game.kills)
+	var on_ground := 0.0
+	if main.lost_sap != null and is_instance_valid(main.lost_sap):
+		on_ground = clampf(main.lost_sap.amount / Game.xp_to_next(), 0.0, 1.0)
+	_corner.set_values(Game.level, clampf(Game.xp / Game.xp_to_next(), 0.0, 1.0), Game.points, key_label("toggle_tree"), revived, Game.kills, on_ground)
 
 	var open: int = p.unlocked_slots()
 	for s2 in _slots:
@@ -311,6 +356,7 @@ func _refresh() -> void:
 			slot.name_label.text = _cached("short:" + id, func(): return Loc.data(str(Content.skills()[id].get("short", id))))
 			slot.apply(Widgets.Slot.SKILL, id, cd / maxcd if cd > 0.0 else 0.0, cd, _cached("slot_keys:%d" % i, slot_keys_text.bind(i)), _cached("slot_tip:%d:%s" % [i, id], _skill_tip.bind(i, id)))
 
+	_refresh_reserve(p, open)
 	_refresh_attack()
 
 	if _banner.text != banner_text:
@@ -323,6 +369,37 @@ func _refresh() -> void:
 
 	# Pendant le combat de boss, seules les informations du combat restent (vie, compétences, barre du boss).
 	_corner.visible = not in_boss_fight()
+
+
+## Réserve à droite de la barre, et anneaux d'attente des emplacements quand une compétence est prise.
+func _refresh_reserve(p, open: int) -> void:
+	var ids: Array = p.unbarred_skills()
+	var pad: int = Settings.pad_actions.get("bar_pick", JOY_BUTTON_INVALID) if Settings.pad_active() else JOY_BUTTON_INVALID
+	var tips := {}
+	for id in ids:
+		tips[id] = _cached("reserve_tip:" + id, _reserve_tip.bind(id))
+	_reserve.set_content(ids, p.pick_id, pad, tips)
+	for s2 in _slots:
+		s2.set_receiving(p.pick_id != "" and s2.index < open)
+	if _reserve.visible:
+		# Bas de la réserve au bas des médaillons de la barre, à sa droite.
+		var r: Rect2 = _slot_row.get_global_rect()
+		var right := 0.0
+		for s2 in _slots:
+			if s2.visible:
+				right = maxf(right, s2.get_global_rect().end.x)
+		var pos := Vector2(right + 22.0, r.position.y + Widgets.Slot.SIZE_MOUSE + 4.0 - _reserve.size.y)
+		# Jamais hors de l'écran (fenêtre étroite) : la réserve remonte au-dessus de la barre s'il le faut.
+		var limit := size.x - MARGIN
+		if pos.x + _reserve.size.x > limit:
+			pos = Vector2(limit - _reserve.size.x, r.position.y - _reserve.size.y - 8.0)
+		if _reserve.position != pos:
+			_reserve.position = pos
+
+
+func _reserve_tip(id: String) -> String:
+	var k: Dictionary = Content.skills()[id]
+	return Loc.t("%s  (réserve)\n%s\nGlisse-la sur un emplacement, ou clique-la puis presse la commande de l'emplacement.") % [Loc.data(str(k.get("name", id))), Loc.data(str(k.get("desc", "")))]
 
 
 ## Formes de l'attaque et synergies : le bandeau au-dessus de la vie (sans annonce écrite).

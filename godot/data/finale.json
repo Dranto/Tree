@@ -1,5 +1,5 @@
 {
-  "_doc": "Finale de l'aventure (format dans data/README.md, « Finale »). Quand le boss de chaque région est vaincu, la Flétrissure se retire sous la graine : la cendre reflue vers la graine (region_fanfare.gd), le drapeau finale_ouverte est posé et une brèche s'ouvre au pied de la graine. On y descend dans l'arène (scripts/finale_arena.gd), où attend le boss final (scripts/boss_finale.gd). Sa victoire pose finale_vaincue, puis la fin se joue dans le monde (scripts/world_ending.gd) : le monde reverdit et le générique (« credits ») s'écrit dans l'herbe autour de la graine ; elle pose fin_aventure_vue. Musique : voir data/audio.json › regions › finale et generique.",
+  "_doc": "Finale de l'aventure (format dans data/README.md, « Finale »). Quand le boss de chaque région est vaincu, la Flétrissure se retire sous la graine : la cendre reflue vers la graine (region_fanfare.gd), le drapeau finale_ouverte est posé et une brèche s'ouvre au pied de la graine. On y descend dans l'arène (scripts/finale_arena.gd), où attend le boss final (scripts/boss_finale.gd). Sa victoire pose finale_vaincue, puis la fin se joue dans le monde (scripts/world_ending.gd) : le monde reverdit et le nom du jeu pousse en grand dans l'herbe au pied de la graine (pas d'autre générique) ; elle pose fin_aventure_vue. Musique : voir data/audio.json › regions › finale et generique.",
   "boss": {
     "script": "res://scripts/boss_finale.gd",
     "name": "La Flétrissure",
@@ -12,15 +12,5 @@
     "phases_exaltees": ["Phase 1 sur 4 : épines et spores", "Phase 2 sur 4 : sève et vent", "Phase 3 sur 4 : les six gardiens à la fois", "Exaltation : elle ramène le monde à elle"],
     "arena": {"radius": 520.0, "radius_min": 370.0, "radius_collapse": 380.0, "life_color": "seve/clair"},
     "reward": {"points": 3}
-  },
-  "credits": [
-    {"title": "Sève"},
-    {"head": "Une aventure de", "lines": ["Dranto"]},
-    {"head": "Conception, choix et direction", "lines": ["Dranto"]},
-    {"head": "Code, dessins et sons", "lines": ["écrits avec Claude (Anthropic)", "tout est dessiné et composé par le code"]},
-    {"head": "Régions", "auto": "regions"},
-    {"head": "Gardiens", "auto": "bosses"},
-    {"head": "Moteur", "lines": ["Godot Engine"]},
-    {"title": "Merci d'avoir joué"}
-  ]
+  }
 }

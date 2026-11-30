@@ -158,6 +158,10 @@ func _goal_pos(main, p):
 			goal = "siège du Cœur"
 			var c: Vector2 = heart_of(main).center
 			return c - c.normalized() * 130.0
+		"guardian":
+			# Le gardien de lisière : il y entre tel quel (le combat suit le niveau du héros).
+			goal = "gardien"
+			return Objectives.target_pos(o)
 		"arena":
 			if Game.level < BOSS_LEVEL and not main.in_boss_fight():
 				goal = "monter de niveau avant le boss"
@@ -224,7 +228,7 @@ func input(main, p) -> Dictionary:
 	# En siège, il tient la zone tant qu'il le peut : il ne décroche qu'au tout dernier moment.
 	var sieging: bool = goal == "siège du Cœur" and heart_of(main).state == "siege"
 	if recovering and not (sieging and hp_ratio > 0.2):
-		# Repli vers son point de renaissance (un sanctuaire ravivé rend toute la vie en y entrant).
+		# Repli vers son point de renaissance (un sanctuaire ravivé rend la vie peu à peu, pas pendant un siège).
 		var safe: Vector2 = main.respawn_point()
 		mv = (safe - p.position).normalized() + away * 1.5
 		goal = "repli"

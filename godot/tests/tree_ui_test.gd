@@ -68,11 +68,140 @@ func _run() -> void:
 	ui.mouse = ui.size - Vector2(5, 5)
 	await _frames(4)
 	await _shot("infobulle_coin", res)
+	await _legend_checks(ui, game)
+	await _detail_checks(ui, game)
+	await _wheel_checks(ui)
 	ui.toggle()
 	await _frames(2)
 	check(main.hud.is_visible_in_tree(), "le HUD réapparaît à la fermeture")
 	print("RÉSULTAT ", "ok" if failures == 0 else "%d échec(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## Légende des formes (jalon 14.5 L) : ouverte à la première ouverture de l'arbre, dans l'écran sans
+## toucher la couronne de greffes, repliée ensuite ; un clic la rouvre ; Maj maintenue la déplie.
+func _legend_checks(ui, game) -> void:
+	var lg = ui.legend
+	var flag: String = lg.FLAG
+	var screen := Rect2(Vector2.ZERO, ui.size)
+	check(lg.visible and lg.expanded(), "la légende des formes est ouverte à la première ouverture de l'arbre")
+	check(screen.encloses(lg.get_rect()), "la légende tient dans l'écran (%s)" % lg.get_rect())
+	if ui.grafts_panel.visible:
+		check(not lg.get_global_rect().intersects(ui.grafts_panel.get_global_rect()), "la légende ne recouvre pas la couronne de greffes")
+	check(lg.get_rect().position.y > ui.HEADER_H + ui.TOOLBAR_H, "la légende reste sous le bandeau des outils")
+	ui.toggle()
+	await _frames(2)
+	check(bool(game.flags.get(flag, false)), "fermer l'arbre replie la légende pour les fois suivantes")
+	ui.toggle()
+	await _frames(2)
+	check(not lg.expanded(), "à la réouverture, la légende est repliée (titre seul)")
+	check(screen.encloses(lg.get_rect()), "la légende repliée tient dans l'écran")
+	ui.set_detail_key(true)
+	check(lg.expanded(), "Maj maintenue déplie la légende")
+	ui.set_detail_key(false)
+	check(not lg.expanded(), "Maj relâchée la replie")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	lg._gui_input(click)
+	check(lg.expanded() and not bool(game.flags.get(flag, true)), "un clic sur la légende la rouvre (choix gardé)")
+	lg._gui_input(click)
+	check(not lg.expanded(), "un second clic la replie")
+
+
+## Détail de l'infobulle (jalon 14.5 L) : courte par défaut, avec le rappel « Maj : détails » ; Maj
+## maintenue (ou L3 à la manette) déplie synergies, grappe, résonance et statistiques avant → après.
+## Les mots-clés y sont colorés (segments RichText).
+func _detail_checks(ui, game) -> void:
+	var nodes: Array = game.tree.nodes
+	var target := -1
+	for n in nodes:
+		if n["branch"] >= 0 and n["cluster"] != "" and not game.allocated.has(n["id"]) and not ui._locks.has(n["id"]):
+			target = n["id"]
+			break
+	check(target >= 0, "un nœud de grappe à apprendre pour l'infobulle")
+	if target < 0:
+		return
+	var n: Dictionary = nodes[target]
+	var st: String = ui._state(target)
+	var short: Array = ui.tooltip_lines(n, st, false)
+	var full: Array = ui.tooltip_lines(n, st, true)
+	check(full.size() > short.size(), "l'infobulle détaillée est plus longue (%d > %d lignes)" % [full.size(), short.size()])
+	var last: Array = short[-1]
+	check(last.size() > 4 and last[4] == "touche" and ui._key_part(last[0]) != "", "l'infobulle courte finit par le rappel de la touche (« %s »)" % last[0])
+	check(not full.any(func(l): return l.size() > 4), "pas de rappel dans l'infobulle détaillée (clavier)")
+	var texts := full.map(func(l): return l[0])
+	check(texts.any(func(t): return t.begins_with(Loc.t("Grappe"))), "le détail montre la grappe")
+	check(not short.any(func(l): return l[0].begins_with(Loc.t("Grappe"))), "l'infobulle courte ne la montre pas")
+	var colored := false
+	for id in range(mini(200, nodes.size())):
+		for l in ui.tooltip_lines(nodes[id], ui._state(id), true):
+			if l.size() > 3 and l[3].size() > 1:
+				colored = true
+	check(colored, "des mots-clés sont colorés dans les infobulles de l'arbre")
+	var too_wide: Array = full.filter(func(l): return ui._line_width(l) > ui.TOOLTIP_MAX_W + 1.0)
+	check(too_wide.is_empty(), "lignes du détail dans la largeur de l'infobulle (%s)" % str(too_wide.map(func(l): return l[0])))
+	var key := InputEventKey.new()
+	key.keycode = KEY_SHIFT
+	key.physical_keycode = KEY_SHIFT
+	key.pressed = true
+	ui._input(key)
+	check(ui.detail, "Maj enfoncée déplie l'infobulle")
+	key.pressed = false
+	ui._input(key)
+	check(not ui.detail, "Maj relâchée la replie")
+	ui.toggle_detail_pad()
+	check(ui.detail, "L3 (manette) déplie l'infobulle")
+	ui.toggle_detail_pad()
+	check(not ui.detail, "L3 à nouveau la replie")
+	ui.toggle_detail_pad()
+	ui.toggle()
+	ui.toggle()
+	await _frames(2)
+	check(not ui.detail, "fermer l'arbre replie le détail")
+
+
+## Molette (retour du premier testeur) : elle zoome sur l'arbre, mais pas sur un panneau posé par-dessus.
+func _wheel_checks(ui) -> void:
+	ui.hover = -1
+	check(await _wheel_zooms(ui, Vector2(ui.size.x * 0.5, ui.size.y * 0.6)), "la molette zoome sur l'arbre")
+	for which in ["summary", "builds"]:
+		if which == "summary":
+			ui.panels.set_summary_visible(true)
+		else:
+			ui.panels.set_builds_visible(true)
+		await _frames(3)
+		var panel: Control = ui.panels.summary_panel if which == "summary" else ui.panels.builds_panel
+		var r := panel.get_global_rect()
+		var any := false
+		for k in [0.15, 0.5, 0.85]:
+			if await _wheel_zooms(ui, r.position + r.size * Vector2(0.5, k)):
+				any = true
+		check(not any, "la molette sur le panneau %s ne zoome pas l'arbre" % which)
+	ui.panels.set_builds_visible(false)
+	ui.panels.set_summary_visible(false)
+	await _frames(2)
+
+
+func _wheel_zooms(ui, canvas_pos: Vector2) -> bool:
+	var z: float = ui.zoom
+	ui._zoom_goal = 0.0
+	var pos: Vector2 = root.get_final_transform() * canvas_pos
+	var mm := InputEventMouseMotion.new()
+	mm.position = pos
+	mm.global_position = pos
+	root.push_input(mm)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	ev.pressed = true
+	ev.position = pos
+	ev.global_position = pos
+	root.push_input(ev)
+	await _frames(2)
+	var moved: bool = ui._zoom_goal != 0.0 or absf(ui.zoom - z) > 0.0001
+	ui._zoom_goal = 0.0
+	ui.zoom = z
+	return moved
 
 
 func _keystone(game) -> int:

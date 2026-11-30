@@ -138,14 +138,33 @@ static func region(id: String) -> Dictionary:
 	return h
 
 
-## Gamme d'un morceau de boss fait à la main (regions › <id> › hand_track), {} s'il n'en déclare pas.
+## Notes « sûres » d'un morceau de boss fait à la main, en demi-tons depuis sa tonique : la tonique et la
+## quinte (la dominante), qui sonnent dans presque chaque mesure des morceaux d'Antoine (mesuré le 29/11 :
+## la et mi pour la Mère-Ronce et l'Amanite-Mère, mi et si pour le Harfang, sol et ré pour le Saule). Un morceau
+## peut en déclarer d'autres (hand_track › « accord »). Pendant le combat, les bruitages à notes tombent dessus,
+## et une rafale passe de l'une à l'autre (shifts_in_key) : des notes du morceau, jamais une dissonance.
+const HAND_CHORD := [0, 7]
+## Sur un morceau de boss, best_shift tire plus fort vers ces notes (le prix des notes compte HAND_PULL fois) :
+## un son va jusqu'à cinq demi-tons plus loin pour tomber sur la tonique ou la quinte plutôt que sur une autre
+## note de la gamme.
+const HAND_PULL := 3.0
+
+## Gamme d'un morceau de boss fait à la main (regions › <id> › hand_track), {} s'il n'en déclare pas. Son
+## « accord » unique (HAND_CHORD, ou hand_track › accord) tient lieu de suite d'accords.
 static func hand_track(id: String) -> Dictionary:
 	var ht = RegionAudio.of(id).get("hand_track", {})
 	if not ht is Dictionary or not str(ht.get("tonique", "")) in NAMES:
 		return {}
 	var tonic: int = NAMES.find(str(ht["tonique"]))
 	var mode := str(ht.get("mode", "eolien"))
-	return {"tonic": tonic, "mode": mode, "scale": scale_of(tonic, mode), "chords": []}
+	var scale := scale_of(tonic, mode)
+	var chord: Array = []
+	for d in ht.get("accord", HAND_CHORD):
+		var pc := posmod(tonic + int(d), 12)
+		# Une note d'accord hors de la gamme (quinte diminuée du locrien…) n'est pas gardée.
+		if pc in scale and not pc in chord:
+			chord.append(pc)
+	return {"tonic": tonic, "mode": mode, "scale": scale, "chords": [chord], "pull": HAND_PULL}
 
 
 ## Ce qui sonne à un instant : la gamme et l'accord (vide : la gamme seule).
@@ -154,7 +173,7 @@ static func context(h: Dictionary, clock := 0.0) -> Dictionary:
 	var chord: Array = []
 	if not chords.is_empty():
 		chord = chords[int(floorf(clock / MusicSynth.CHORD_TIME)) % chords.size()]
-	return {"scale": h.get("scale", MODES["eolien"]), "chord": chord}
+	return {"scale": h.get("scale", MODES["eolien"]), "chord": chord, "pull": float(h.get("pull", 1.0))}
 
 
 static func clear_cache() -> void:
@@ -213,25 +232,60 @@ static func best_shift(notes: Array, ctx: Dictionary, wanted := 0.0) -> int:
 	var base := int(roundf(wanted))
 	var best := base
 	var best_cost := INF
+	var pull := float(ctx.get("pull", 1.0))
 	for s in range(base + SHIFT_RANGE[0], base + SHIFT_RANGE[1] + 1):
 		# D'abord le moins de notes fausses (hors de la gamme et de l'accord), puis le prix.
-		var c := 100.0 * _wrong(notes, s, ctx) + cost(notes, s, ctx) + SHIFT_COST * absf(float(s) - wanted)
+		var c := 100.0 * _wrong(notes, s, ctx) + pull * cost(notes, s, ctx) + SHIFT_COST * absf(float(s) - wanted)
 		if c < best_cost - 0.0001:
 			best_cost = c
 			best = s
 	return best
 
 
+## Transpositions qui gardent un son juste, pour varier un son répété (sfx.gd) : la meilleure (best_shift)
+## d'abord, puis, à au plus VARY_RANGE demi-tons d'elle, celles dont toutes les notes tombent sur l'accord qui
+## sonne (comme best_shift, une note de l'accord compte juste), puis celles dont toutes les notes sont dans la
+## gamme sans frotter à un demi-ton de l'accord ; les plus
+## proches d'abord dans chaque groupe, au plus VARY_COUNT en tout. Un son répété en rafale « marche » ainsi sur
+## les notes justes au lieu de rejouer la même note.
+const VARY_RANGE := 5
+const VARY_COUNT := 3
+
+static func shifts_in_key(notes: Array, ctx: Dictionary, wanted := 0.0) -> Array:
+	var best := best_shift(notes, ctx, wanted)
+	var on_chord: Array = []
+	var in_scale: Array = []
+	for d in range(-VARY_RANGE, VARY_RANGE + 1):
+		var s := best + d
+		if d == 0 or _wrong(notes, s, ctx) > 0:
+			continue
+		var worst := 0.0
+		for n in notes:
+			worst = maxf(worst, note_cost(posmod(int(roundf(float(n[0]))) + s, 12), ctx))
+		if worst <= 0.0001 and not ctx.get("chord", []).is_empty():
+			on_chord.append(s)
+		elif worst <= COST_SCALE + 0.0001:
+			in_scale.append(s)
+	var closer := func(a, b): return absi(a - best) < absi(b - best) or (absi(a - best) == absi(b - best) and a > b)
+	on_chord.sort_custom(closer)
+	in_scale.sort_custom(closer)
+	return ([best] + on_chord + in_scale).slice(0, VARY_COUNT)
+
+
 ## Facteur de vitesse (pitch_scale) qui joue la variante « variant » du son « name » dans la gamme de ce qui
 ## sonne : transposition, plus le retour sur la note tempérée et l'annulation du décalage de la variante.
 ## pitch : hauteur demandée par le jeu (1 = normale). Un son sans note garde « pitch ».
-static func pitch_for(name: String, ctx: Dictionary, variant := 0, pitch := 1.0) -> float:
+## step : rang dans une rafale du même son (0 : la meilleure note ; 1, 2… : les autres notes de shifts_in_key).
+static func pitch_for(name: String, ctx: Dictionary, variant := 0, pitch := 1.0, step := 0) -> float:
 	var notes := notes_of(name)
 	if notes.is_empty():
 		return pitch
 	var wanted := 12.0 * log(maxf(pitch, 0.01)) / log(2.0)
 	var vp := 1.0 + float(VARIANT_PITCH[variant % VARIANT_PITCH.size()])
 	var shift := best_shift(notes, ctx, wanted)
+	if step > 0:
+		var all := shifts_in_key(notes, ctx, wanted)
+		shift = all[step % all.size()]
 	return pow(2.0, (float(shift) - detune_of(notes)) / 12.0) / vp
 
 

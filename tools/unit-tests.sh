@@ -20,19 +20,27 @@ LIMIT="${LIMIT:-600}"   # secondes au plus par test
 # nom|options de Godot (avant -s)|arguments du test (après --)
 TESTS=(
   "access|--headless|"
+  "stats|--headless --fixed-fps 60|"
+  "souffle|--headless --fixed-fps 60|"
+  "rich_text|--headless --fixed-fps 60|"
   "air|--headless|"
   "art|--headless|"
   "attack|--headless --fixed-fps 60|"
   "aube|--headless --fixed-fps 60|"
   "borders|--headless|"
   "builds|--headless|"
+  "partage|--headless|"
   "cycle|--headless|"
   "cycle_grafts|--headless --fixed-fps 60|"
+  "heritage|--headless|"
+  "defense_offense|--headless --fixed-fps 60|"
   "boss|--headless --fixed-fps 60|"
   "boss@seve_cycle2|--headless --fixed-fps 60|--region=seve --cycle=2"
   "boss@aube_cycle2|--headless --fixed-fps 60|--region=aube --cycle=2"
   "boss@racine_cycle2|--headless --fixed-fps 60|--region=racine --cycle=2"
   "boss_eclat|--headless --fixed-fps 60|"
+  "gardien|--headless --fixed-fps 60|"
+  "gardien@cycle2|--headless --fixed-fps 60|--cycle=2"
   "boss_track|--headless|"
   "exalte_b1|--headless --fixed-fps 60|--cycle=2"
   "ronce_musique|--headless --fixed-fps 60|"
@@ -41,12 +49,20 @@ TESTS=(
   "spore_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "vent_musique|--headless --fixed-fps 60|"
   "vent_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "seve_musique|--headless --fixed-fps 60|"
+  "seve_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "aube_musique|--headless --fixed-fps 60|"
+  "aube_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "rythme|--headless --fixed-fps 60|"
   "death|--headless --fixed-fps 60|"
+  "seve_hud|--headless --fixed-fps 60|"
   "deaths|--headless --fixed-fps 60|"
   "cycle_tint|--headless --fixed-fps 60|"
+  "cycle_signs|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"
+  "replay|--headless --fixed-fps 60|"
   "direct_screen|--xvfb --audio-driver Dummy --fixed-fps 60 --resolution 1600x900 --position 0,0|"
   "draw_batch|--xvfb --audio-driver Dummy|"
   "bestiaire|--xvfb --audio-driver Dummy|"
@@ -82,6 +98,7 @@ TESTS=(
   "node_types|--headless|"
   "pad|--xvfb --fixed-fps 60 --audio-driver Dummy|"
   "objectives|--headless --fixed-fps 60|"
+  "orientation|--headless --fixed-fps 60|"
   "planner|--headless|"
   "plateaux|--headless --fixed-fps 60|"
   "racine|--headless --fixed-fps 60|"
@@ -117,7 +134,7 @@ declare -A WEIGHT=(
   [decor]=23 [seve]=21 [plateaux]=18 [enemies]=17 [cycle_monsters]=20 [vent]=17 [foret]=16 [demo]=15 [falaises]=15
   [flow]=15 [region]=15 [vallee]=15 [sprite_bake]=14 [racine]=14 [tree_ui]=14 [skills]=13
   [world_fx]=12 [boss]=11 [bestiaire]=11 [i18n]=11 [moments]=11 [aube]=10 [death]=10 [grafts]=10
-  [marais]=10 [access]=9 [deaths]=9 [migration]=9 [spore]=9 [tree_anim]=9 [difficulty]=7 [feel]=8
+  [marais]=10 [access]=9 [stats]=8 [deaths]=9 [migration]=9 [spore]=9 [tree_anim]=9 [difficulty]=7 [feel]=8
   [objectives]=8 [region_engine]=8 [region_ui]=8 [save]=8 [steam]=8 [world]=6 [planner]=5
   [seve_bestiaire]=5 [boss_dessin]=4 [paysages_proto]=4 [art]=3 [air]=3 [borders]=3 [builds]=3 [cycle]=6 [cycle_grafts]=6 [draw_batch]=3
   [node_types]=3 [tree_originals]=3 [user_dir]=3 [legibility]=2 [rumble]=2 [world_edge]=2

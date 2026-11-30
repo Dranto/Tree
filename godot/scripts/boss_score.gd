@@ -1,6 +1,6 @@
 ## Partition d'un boss sur son morceau fait à la main (boss_sync.gd) : ce qui frappe sur quel temps.
-## Commun à la Mère-Ronce (boss_ronce.gd), à l'Amanite-Mère (boss_spore.gd) et au Harfang
-## (boss_vent.gd) : chaque boss n'écrit
+## Commun à la Mère-Ronce (boss_ronce.gd), à l'Amanite-Mère (boss_spore.gd), au Harfang
+## (boss_vent.gd) et au Saule exsangue (boss_seve.gd) : chaque boss n'écrit
 ## que sa partition (SCORE, DRUMS_POWER) et la façon dont il joue chaque coup.
 ##
 ## Le boss donne :
@@ -15,7 +15,7 @@
 ##     morceau n'en donne pas (une phrase, doubles croches par mesure).
 ## Coups de batterie produits : onde, pouls, roulement (caisse claire), aiguille (charleston), piqure
 ## (caisse douce) ; le boss les joue à sa façon (fire). Tests : ronce_musique_test, spore_musique_test,
-## vent_musique_test.
+## vent_musique_test, seve_musique_test.
 extends RefCounted
 
 const SOURCES := ["kick", "kick_doux", "caisse", "charleston", "caisse_douce"]
@@ -27,6 +27,10 @@ var announce: Dictionary
 var drum_lead: Dictionary
 var fallback: Dictionary
 var min_announce := 2.0
+## Mesure du morceau (depuis son début) où la boucle de la partition commence ; -1 : à la reprise du
+## combat (resume_bar). Le gardien de la lisière se bat déjà pendant la montée du morceau : sa boucle,
+## elle, commence avec la batterie.
+var loop_bar := -1
 
 ## Temps du morceau où commence la boucle de la phase (-1 : pas encore calée), ses coups
 ## ({"beat", "kind", "phrase"}), sa batterie ({"beat", "kind", "deluge"}) et sa longueur (temps).
@@ -75,6 +79,8 @@ func build() -> void:
 	phase = boss.phase
 	var bb: int = sync.beats
 	var start_bar: int = sync.resume_bar if sync.resume_bar >= 0 else int(floor(sync.bars_now()))
+	if loop_bar >= 0:
+		start_bar = loop_bar
 	origin = float(start_bar * bb)
 	var cfg: Dictionary = score[phase]
 	var sec: Dictionary = sync.data.get("sections", {}).get(cfg["loop"], {})

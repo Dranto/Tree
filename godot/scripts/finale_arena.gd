@@ -163,6 +163,7 @@ func _process(delta: float) -> void:
 	t += delta
 	if frozen:
 		return
+	beat_step()
 	_react_step()
 	var p: Vector2 = main.player.position
 	if holds(p) or (state != "fermee" and p.distance_squared_to(DESCENT) < 1600.0 * 1600.0):
@@ -508,6 +509,10 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	Heritage.on_finale_defeated(Game.flags)
+	# Souffle (assist.gd) : la victoire efface l'aide de ce combat et la passe difficile.
+	Assist.note_boss_victory(self)
+	Assist.clear_struggle()
 	SteamBridge.unlock_finale(Cycles.current())
 	Game.flags["stat_finale_fin"] = main.elapsed
 	Game.grant_points(reward_points, "boss", "finale_boss")
@@ -594,8 +599,20 @@ func _draw_breach() -> void:
 		var f := fposmod(t * 0.45 + i * 0.17, 1.0)
 		var x := (i - 2.5) * DESCENT_RADIUS * 0.22 + 5.0 * sin(t * 1.3 + i)
 		draw_circle(c + Vector2(x, -f * 60.0), 2.5 * (1.0 - f) + 1.0, Color(Art.ec("seve" if won else "cendre", "clair"), 0.8 * (1.0 - f)))
-	# Descente : une colonne de lueur monte de la fente, de plus en plus haute et vive.
 	var dk := descent_k()
+	# Brèche ouverte (jalon 14.5) : un filet de cendre claire monte haut de la fente, qu'on voit de
+	# loin au pied de la graine ; c'est là qu'on descend, pas au sanctuaire.
+	if state == "ouverte" and dk < 0.0:
+		var ash := Art.ec("cendre", "clair")
+		for j in 3:
+			var w := DESCENT_RADIUS * (0.7 - 0.18 * j)
+			var hgt := 260.0 * (1.0 - 0.2 * j)
+			draw_rect(Rect2(c.x - w * 0.5, c.y - hgt, w, hgt), Color(ash, 0.06 + 0.05 * pulse), true)
+		for i in 10:
+			var f := fposmod(t * 0.32 + i * 0.1, 1.0)
+			var x := 7.0 * sin(t * 1.1 + i * 2.1) * (0.4 + f)
+			draw_circle(c + Vector2(x, 4.0 - f * 300.0), 3.0 * (1.0 - f) + 1.2, Color(ash, 0.85 * sin(PI * f)))
+	# Descente : une colonne de lueur monte de la fente, de plus en plus haute et vive.
 	if dk >= 0.0 and dk < 0.5:
 		var k := dk / 0.5
 		for j in 5:
@@ -620,7 +637,7 @@ func _draw_breach() -> void:
 	# L'anneau d'interaction : il se remplit pendant que le joueur s'y tient.
 	if state == "ouverte" and dk < 0.0:
 		var col := Art.c("interactif")
-		draw_arc(c, DESCENT_RADIUS + 10.0, 0.0, TAU, 40, Color(col, 0.25 + 0.2 * pulse), Art.TRAIT_FIN, true)
+		draw_arc(c, DESCENT_RADIUS + 10.0, 0.0, TAU, 40, Color(col, 0.4 + 0.25 * pulse), Art.TRAIT_FIN, true)
 		if hold > 0.0 and not holds(main.player.position):
 			draw_arc(c, DESCENT_RADIUS + 10.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(hold / DESCENT_HOLD, 0.0, 1.0), 40, col, Art.TRAIT, true)
 
@@ -726,6 +743,7 @@ func _draw_cave() -> void:
 		for i in 24:
 			var dir := Vector2.from_angle(TAU * i / 24.0)
 			draw_line(c + dir * (radius - 24.0), c + dir * lerpf(radius - 24.0, min_radius + 8.0, 0.3 + 0.2 * blink), Color(Art.c("danger"), 0.35), 3.0)
+	draw_beat_ring(radius)
 	# Ce qui bouge sur la paroi : radicelles qui frémissent, poussière qui tombe après une secousse.
 	var sk := _shake_now()
 	FinaleCreux.draw_hanging(self, c, r, t, sk, bloom)

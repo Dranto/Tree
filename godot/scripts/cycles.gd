@@ -97,6 +97,20 @@ func last_described() -> int:
 const WAVE_FLAG := "cycle_wave"
 
 
+## Chiffre romain d'un cycle (1 → « I », 2 → « II »…), gravé sur la graine du fruit, écrit dans
+## l'herbe au pied de la graine et sur la planche du titre.
+static func roman(n: int) -> String:
+	var out := ""
+	var vals := [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
+	var syms := ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]
+	var v := maxi(1, n)
+	for i in vals.size():
+		while v >= vals[i]:
+			out += syms[i]
+			v -= vals[i]
+	return out
+
+
 ## Cycle dont la vague de flétrissure est en attente (0 si aucune) : lisible dès le _ready des
 ## nœuds de la scène de jeu, avant Game.cycle_started.
 func wave_pending() -> int:
@@ -132,6 +146,8 @@ static func kept_flags(flags: Dictionary) -> Dictionary:
 		var keep := KEEP_FLAGS.has(key)
 		for p in KEEP_PREFIXES:
 			keep = keep or key.begins_with(p)
+		# Les héritages des gardiens restent ouverts (scripts/heritage.gd).
+		keep = keep or Heritage.is_heritage_flag(key)
 		if keep:
 			out[k] = flags[k]
 	return out

@@ -45,7 +45,10 @@ func _run() -> void:
 	var all_ok := true
 	for n in tree.nodes:
 		var p: Array = planner.path_to(n["id"])
-		if n["id"] != 0 and (p.size() != _bfs_distance(n["id"]) or not _is_chain(p)):
+		# Au cœur d'une grappe d'héritage encore sous la cendre (scripts/heritage.gd), aucun chemin :
+		# le planificateur ne rend rien, comme la recherche en largeur.
+		var want: int = maxi(_bfs_distance(n["id"]), 0)
+		if n["id"] != 0 and (p.size() != want or (want > 0 and not _is_chain(p))):
 			all_ok = false
 		worst = maxi(worst, p.size())
 	check(all_ok, "tous les nœuds de l'arbre ont un chemin de longueur minimale (le plus long : %d)" % worst)
@@ -162,8 +165,9 @@ func _run() -> void:
 
 func _node_at_ring(ring: int, branch := 0) -> int:
 	for n in game.tree.nodes:
-		# Hors des frontières hybrides : le test suit une branche seule.
-		if n["ring"] == ring and n["branch"] == branch and n["border"] < 0:
+		# Hors des frontières hybrides : le test suit une branche seule ; hors des grappes d'héritage,
+		# fermées tant que leur boss n'est pas vaincu.
+		if n["ring"] == ring and n["branch"] == branch and n["border"] < 0 and n["requires_flag"] == "":
 			return n["id"]
 	return -1
 

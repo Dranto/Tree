@@ -1475,6 +1475,295 @@
       }
     },
     {
+      "id": "heritage",
+      "name": "Héritage de la Phalène",
+      "theme": "Ce que la Flétrissure avait donné à la Phalène de verre, repris à sa mort : ses rayons brisés, ses ailes de verre (scripts/heritage.gd)",
+      "ring": 3.4,
+      "angle": 0.55,
+      "entry": [
+        "m1"
+      ],
+      "requires_flag": "aube_heritage",
+      "requires_text": "vaincs la Phalène de verre.",
+      "nodes": [
+        {
+          "id": "m1",
+          "type": "notable",
+          "name": "Poudre de verre",
+          "at": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "stat": "crit",
+              "op": "add",
+              "value": 0.04
+            },
+            {
+              "on": "crit",
+              "do": "apply_status",
+              "status": "ebloui",
+              "value": 0.2,
+              "duration": 2,
+              "cooldown": 0.5,
+              "text": "Un coup critique éblouit la cible 2 s (au plus deux fois par seconde)."
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "type": "attack",
+          "name": "Rayons brisés",
+          "at": [
+            0.45,
+            -0.7
+          ],
+          "links": [
+            "m1"
+          ],
+          "effects": [
+            {
+              "attack_mod": "rayons_brises",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "type": "mastery",
+          "name": "Maîtrise de la Phalène",
+          "at": [
+            0.45,
+            0.7
+          ],
+          "links": [
+            "m1"
+          ],
+          "choices": [
+            {
+              "id": "phalene_ronce",
+              "name": "Verre coupant",
+              "effects": [
+                {
+                  "attack_mod": "saignement",
+                  "value": 0.15
+                }
+              ]
+            },
+            {
+              "id": "phalene_spore",
+              "name": "Poudre d'ailes",
+              "effects": [
+                {
+                  "attack_mod": "poison",
+                  "value": 0.15
+                }
+              ]
+            },
+            {
+              "id": "phalene_vent",
+              "name": "Battement vif",
+              "effects": [
+                {
+                  "stat": "fire_rate",
+                  "op": "inc",
+                  "value": 0.08
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "type": "mutation",
+          "mutates": "prisme",
+          "at": [
+            1.05,
+            -1.05
+          ],
+          "links": [
+            "m2"
+          ],
+          "choices": [
+            {
+              "id": "prisme_phalene",
+              "name": "Prisme de la Phalène",
+              "effects": [
+                {
+                  "skill_mod": "prisme",
+                  "param": "beams",
+                  "op": "add",
+                  "value": 1,
+                  "text": "Prisme : un rayon de plus."
+                },
+                {
+                  "skill_mod": "prisme",
+                  "param": "damage",
+                  "op": "more",
+                  "value": 0.85,
+                  "text": "Prisme : dégâts ×0,85."
+                }
+              ]
+            },
+            {
+              "id": "prisme_durable",
+              "name": "Prisme durable",
+              "effects": [
+                {
+                  "skill_mod": "prisme",
+                  "param": "life",
+                  "op": "more",
+                  "value": 1.4,
+                  "text": "Prisme : durée ×1,4."
+                },
+                {
+                  "skill_mod": "prisme",
+                  "param": "max",
+                  "op": "add",
+                  "value": 1,
+                  "text": "Prisme : un prisme de plus à la fois."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "type": "notable",
+          "name": "Ailes qui battent",
+          "at": [
+            1.05,
+            1.05
+          ],
+          "links": [
+            "m3"
+          ],
+          "effects": [
+            {
+              "stat": "crit",
+              "op": "add",
+              "value": 0.06,
+              "if": {
+                "state": "en_mouvement",
+                "min": 1
+              }
+            },
+            {
+              "stat": "move_speed",
+              "op": "inc",
+              "value": 0.08,
+              "if": {
+                "state": "en_mouvement",
+                "min": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "m6",
+          "type": "notable",
+          "name": "Verre qui chante",
+          "at": [
+            1.3,
+            0
+          ],
+          "links": [
+            "m4",
+            "m5"
+          ],
+          "effects": [
+            {
+              "on": "kill",
+              "if": {
+                "state": "cible_eblouie"
+              },
+              "do": "ray",
+              "factor": 0.6,
+              "cooldown": 0.3,
+              "text": "Un ennemi ébloui qui meurt lance un rayon vers le plus proche (60 % de tes dégâts ; au plus trois fois par seconde)."
+            }
+          ]
+        },
+        {
+          "id": "m7",
+          "type": "keystone",
+          "key": "ailes_verre",
+          "heritage": true,
+          "name": "Ailes de verre",
+          "at": [
+            2.0,
+            0
+          ],
+          "links": [
+            "m6"
+          ],
+          "desc": "Tu brilles comme la Phalène : tes coups éblouissent souvent, et tes coups critiques frappent bien plus fort, mais tous tes autres coups faiblissent. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {
+              "stat": "damage",
+              "op": "more",
+              "value": 0.85
+            },
+            {
+              "stat": "crit_mult",
+              "op": "more",
+              "value": 1.6
+            },
+            {
+              "attack_mod": "eblouit",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "id": "m8",
+          "type": "notable",
+          "name": "Verre exalté",
+          "requires_flag": "aube_heritage_exalte",
+          "requires_text": "vaincs la Phalène de verre exaltée (New Game+).",
+          "at": [
+            2.6,
+            0
+          ],
+          "links": [
+            "m7"
+          ],
+          "effects": [
+            {
+              "stat": "crit_mult",
+              "op": "more",
+              "value": 1.15
+            },
+            {
+              "on": "crit",
+              "do": "status_area",
+              "at": "enemy",
+              "status": "ebloui",
+              "value": 0.2,
+              "duration": 2,
+              "radius": 100,
+              "cooldown": 1.5,
+              "text": "Un coup critique éblouit aussi les ennemis autour de la cible, 2 s (au plus toutes les 1,5 s)."
+            }
+          ]
+        }
+      ],
+      "complete": {
+        "name": "Héritage complet",
+        "effects": [
+          {
+            "on": "kill",
+            "do": "reduce_cooldown",
+            "target": "lance_aube",
+            "value": 0.3,
+            "cooldown": 0.5,
+            "text": "Chaque ennemi vaincu réduit la recharge de la lance d'aube de 0,3 s (au plus deux fois par seconde)."
+          }
+        ]
+      }
+    },
+    {
       "id": "coeur",
       "name": "Cœur de l'aurore",
       "theme": "Après la Phalène de verre",
@@ -1538,8 +1827,8 @@
         },
         {
           "id": "h3",
-          "type": "withered",
-          "name": "Héritage de la Phalène",
+          "type": "notable",
+          "name": "Lumière séculaire",
           "at": [
             0.5,
             0.45
@@ -1547,8 +1836,6 @@
           "links": [
             "h1"
           ],
-          "requires_flag": "aube_boss_vaincu",
-          "requires_text": "Couvert de cendre tant que la Phalène de verre n'est pas vaincue.",
           "effects": [
             {
               "stat": "projectile_damage",

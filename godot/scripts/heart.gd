@@ -20,6 +20,7 @@ signal siege_ticked(k: float)
 signal bloomed(with_wave: bool)
 
 const BossBar = preload("res://scripts/boss_bar.gd")
+const Assist = preload("res://scripts/assist.gd")
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
@@ -249,8 +250,13 @@ func _physics_process(delta: float) -> void:
 		if wave_timer <= 0.0:
 			wave_timer = wave_every
 			_spawn_wave()
-		update_bar(d < zone)
-		if progress >= hold_time:
+		# Un seul siège affiché à la fois : celui du Cœur assiégé le plus proche. Un siège laissé en plan
+		# (sa flétrissure regagne du terrain) ne superpose plus sa barre à celle du nouveau (retour du 28/11).
+		if shows_bar():
+			update_bar(d < zone)
+		else:
+			bar.hide_bar()
+		if progress >= hold():
 			purify()
 	else:
 		bar.hide_bar()
@@ -260,6 +266,25 @@ func _physics_process(delta: float) -> void:
 				spawn_timer = spawn_every
 				if spawned.size() < idle_max:
 					_spawn(center + Vector2.from_angle(rng.randf() * TAU) * (body_radius + 30.0), idle_kind)
+
+
+## Vrai si ce Cœur porte la barre de siège : il est assiégé et c'est le plus proche du joueur parmi
+## les Cœurs assiégés.
+func shows_bar() -> bool:
+	if state != "siege":
+		return false
+	var p = main.player
+	var mine: float = p.position.distance_squared_to(center)
+	if "all_hearts" in main:
+		for h in main.all_hearts:
+			if h != self and is_instance_valid(h) and h.state == "siege" and p.position.distance_squared_to(h.center) < mine:
+				return false
+	return true
+
+
+## Temps à tenir réellement : hold_time, raccourci par le Souffle (assist.gd) après des sièges perdus.
+func hold() -> float:
+	return hold_time * Assist.heart_hold_mult(flag)
 
 
 ## Le joueur est mort pendant le siège : le Cœur se rendort, tout est à recommencer.
@@ -280,13 +305,14 @@ func reset_siege() -> bool:
 
 ## Barre du siège : ce qu'il reste de flétrissure, et le temps à tenir encore.
 func update_bar(inside: bool) -> void:
-	bar.show_bar(Loc.data(title), 1.0 - progress / hold_time,
-		Loc.t("Tiens la zone : %d s") % ceili(hold_time - progress) if inside else Loc.t("Reviens dans la zone : la flétrissure regagne du terrain"), Art.ec("cendre", "sombre").lerp(Art.c("danger"), 0.5))
+	bar.show_bar(Loc.data(title), 1.0 - progress / hold(),
+		Loc.t("Tiens la zone : %d s") % ceili(hold() - progress) if inside else Loc.t("Reviens dans la zone : la flétrissure regagne du terrain"), Art.ec("cendre", "sombre").lerp(Art.c("danger"), 0.5))
 
 
 ## Une vague arrive d'un même côté, en arc, juste hors de la zone.
 func _spawn_wave() -> void:
-	var count := wave_base + wave_growth * wave_index
+	# Souffle (assist.gd) : un Cœur où le joueur a déjà échoué envoie des vagues un peu plus légères.
+	var count := maxi(1, wave_base + wave_growth * wave_index - Assist.heart_wave_cut(flag))
 	var base := rng.randf() * TAU
 	for i in count:
 		var kind: String = wave_kinds[1] if rng.randf() < second_share else wave_kinds[0]
@@ -309,12 +335,16 @@ func purify() -> void:
 	if state == "purifie":
 		return
 	Game.flags[flag] = true
+	# Souffle (assist.gd) : la purification efface l'aide de ce Cœur et la passe difficile.
+	Assist.note_heart_victory(flag)
+	Assist.clear_struggle()
 	_set_purified(true)
 	Sfx.play("coeur", center)
 	if main.get("moments") != null:
 		main.moments.on_heart(self)
 	var done := Regions.hearts_done(region, Game.flags) if Regions.exists(region) else count
-	if done >= count:
+	var needed := Demo.hearts_needed(region) if Regions.exists(region) else count
+	if done >= needed:
 		Game.flags[region_flag] = true
 		# Récompense de la région (« heart › reward ») : une fois, avec le dernier Cœur.
 		var reward: Dictionary = Content.rewards().get("coeur", {}).get(region, {})
@@ -382,7 +412,7 @@ func _draw() -> void:
 	# passait par-dessus la ronce, dans la région de la démo).
 	if not Demo.region_open(region):
 		return
-	var k := clampf(progress / hold_time, 0.0, 1.0)
+	var k := clampf(progress / hold(), 0.0, 1.0)
 	var braise := Art.ec("cendre")
 	var siege := state == "siege"
 	draw_circle(center, zone, Color(Art.ec("cendre", "sombre"), 0.16 if siege else 0.1))
@@ -504,4 +534,4 @@ func pulse() -> float:
 
 ## Avancée de la purification (0 à 1).
 func ratio() -> float:
-	return clampf(progress / hold_time, 0.0, 1.0)
+	return clampf(progress / hold(), 0.0, 1.0)

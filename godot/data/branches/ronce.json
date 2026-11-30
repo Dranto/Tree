@@ -31,11 +31,12 @@
       "key": "ecorce_vive",
       "name": "Écorce vive",
       "excludes": ["sanguinaire"],
-      "desc": "Ton écorce rend les coups, mais tes propres attaques faiblissent. Exclut Ronce sanguinaire.",
+      "desc": "Ton écorce rend les coups et ses épines blessent tout ce qui t'entoure, mais tes plaies se referment moins vite. Exclut Ronce sanguinaire.",
       "effects": [
         {"stat": "thorns", "op": "more", "value": 3},
         {"stat": "thorns", "op": "flat", "value": 15},
-        {"stat": "damage", "op": "more", "value": 0.9}
+        {"on": "thorns", "do": "burst", "scale": "base", "factor": 0.6, "radius": 120, "cooldown": 0.5, "color": "#e0675e", "text": "Quand tes épines piquent un agresseur, elles jaillissent aussi autour de toi (60 % des épines à chaque ennemi proche, au plus deux fois par seconde)."},
+        {"stat": "regen", "op": "more", "value": 0.7}
       ]
     },
     {
@@ -851,6 +852,122 @@
       }
     },
     {
+      "id": "heritage",
+      "name": "Héritage de la Mère-Ronce",
+      "theme": "Ce que la Flétrissure avait donné à la Mère-Ronce, repris à sa mort : ses fouets, sa volée, sa rose (scripts/heritage.gd)",
+      "ring": 3.8,
+      "angle": 0.2,
+      "entry": ["m1"],
+      "requires_flag": "ronce_heritage",
+      "requires_text": "vaincs la Mère-Ronce.",
+      "nodes": [
+        {
+          "id": "m1",
+          "type": "notable",
+          "name": "Épines de la Mère",
+          "at": [0, 0],
+          "effects": [
+            {"stat": "thorns", "op": "add", "value": 8},
+            {"on": "thorns", "do": "apply_status", "status": "saignement", "value": 0.6, "scale": "base", "duration": 3, "text": "Quand tes épines piquent un agresseur, il saigne (60 % des épines par seconde, 3 s)."}
+          ]
+        },
+        {
+          "id": "m2",
+          "type": "attack",
+          "name": "Fouet de la Mère",
+          "at": [0.45, -0.7],
+          "links": ["m1"],
+          "effects": [{"attack_mod": "fouet_mere", "value": 4}]
+        },
+        {
+          "id": "m3",
+          "type": "mastery",
+          "name": "Maîtrise de la Mère",
+          "at": [0.45, 0.7],
+          "links": ["m1"],
+          "choices": [
+            {"id": "mere_venin", "name": "Ronce vénéneuse", "effects": [{"attack_mod": "poison", "value": 0.15}]},
+            {"id": "mere_sang", "name": "Sang nourricier", "effects": [{"on": "bleed_tick", "do": "heal", "value": 0.003, "cooldown": 0.25, "text": "Chaque à-coup de saignement te rend 0,3 % de ta vie maximale (au plus quatre fois par seconde)."}]},
+            {"id": "mere_racine", "name": "Fouet qui enracine", "effects": [{"attack_mod": "enracine", "value": 0.1}]}
+          ]
+        },
+        {
+          "id": "m4",
+          "type": "mutation",
+          "mutates": "volee",
+          "at": [1.05, -1.05],
+          "links": ["m2"],
+          "choices": [
+            {"id": "volee_mere", "name": "Volée de la Mère", "effects": [
+              {"skill_mod": "volee", "param": "count", "op": "more", "value": 1.4, "text": "Volée d'épines : +40 % d'épines."},
+              {"skill_mod": "volee", "param": "bleed", "op": "more", "value": 1.5, "text": "Volée d'épines : saignement ×1,5."}
+            ]},
+            {"id": "volee_cinglante", "name": "Volée cinglante", "effects": [
+              {"skill_mod": "volee", "param": "speed", "op": "more", "value": 1.4, "text": "Volée d'épines : épines 40 % plus rapides."},
+              {"skill_mod": "volee", "param": "pierce", "op": "add", "value": 2, "text": "Volée d'épines : chaque épine traverse deux ennemis de plus."},
+              {"skill_mod": "volee", "param": "cooldown", "op": "more", "value": 1.2, "text": "Volée d'épines : recharge ×1,2."}
+            ]}
+          ]
+        },
+        {
+          "id": "m5",
+          "type": "notable",
+          "name": "L'enceinte se resserre",
+          "at": [1.05, 1.05],
+          "links": ["m3"],
+          "effects": [
+            {"stat": "area", "op": "inc", "value": 0.3, "if": {"state": "vie_basse"}},
+            {"stat": "melee_damage", "op": "inc", "value": 0.25, "if": {"state": "vie_basse"}}
+          ]
+        },
+        {
+          "id": "m6",
+          "type": "notable",
+          "name": "Sang qui se répand",
+          "at": [1.3, 0],
+          "links": ["m4", "m5"],
+          "effects": [
+            {"on": "kill", "if": {"state": "cible_saignante", "min": 1}, "do": "status_area", "at": "enemy", "status": "saignement", "value": 0.3, "scale": "damage", "duration": 3, "radius": 90, "cooldown": 0.3, "color": "#e0675e", "text": "Un ennemi qui meurt en saignant fait saigner ses voisins (30 % de tes dégâts par seconde, 3 s ; au plus trois fois par seconde)."}
+          ]
+        },
+        {
+          "id": "m7",
+          "type": "keystone",
+          "key": "rose_cendre",
+          "heritage": true,
+          "name": "Rose de cendre",
+          "at": [2.0, 0],
+          "links": ["m6"],
+          "desc": "Tu prends racine comme la Mère-Ronce : à l'arrêt, tes coups pèsent bien plus lourd ; en marche, ils faiblissent. Son fouet part une attaque sur deux. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "damage", "op": "more", "value": 1.35, "if": {"state": "immobile"}},
+            {"stat": "damage", "op": "more", "value": 0.85, "if": {"state": "en_mouvement"}},
+            {"stat": "thorns", "op": "more", "value": 1.3},
+            {"attack_mod": "fouet_mere", "value": 2}
+          ]
+        },
+        {
+          "id": "m8",
+          "type": "notable",
+          "name": "Rose exaltée",
+          "requires_flag": "ronce_heritage_exalte",
+          "requires_text": "vaincs la Mère-Ronce exaltée (New Game+).",
+          "at": [2.6, 0],
+          "links": ["m7"],
+          "effects": [
+            {"stat": "thorns", "op": "more", "value": 1.25},
+            {"on": "hurt", "do": "attack_salvo", "count": 8, "cooldown": 2, "text": "Quand un coup te touche, ton attaque part tout autour de toi (8 directions, au plus toutes les 2 s)."}
+          ]
+        }
+      ],
+      "complete": {
+        "name": "Héritage complet",
+        "effects": [
+          {"on": "kill", "do": "reduce_cooldown", "target": "volee", "value": 0.3, "cooldown": 0.5, "text": "Chaque ennemi vaincu réduit la recharge de la volée d'épines de 0,3 s (au plus deux fois par seconde)."}
+        ]
+      }
+    },
+    {
       "id": "coeur",
       "name": "Cœur de ronce",
       "theme": "Après la Mère-Ronce",
@@ -884,18 +1001,15 @@
         },
         {
           "id": "h3",
-          "type": "withered",
-          "requires_flag": "ronce_boss_vaincu",
-          "name": "Héritage de la Mère-Ronce",
+          "type": "notable",
+          "name": "Ronce séculaire",
           "at": [0.5, 0.45],
           "links": ["h1"],
           "effects": [
-            {"stat": "melee_damage", "op": "inc", "value": 0.25},
-            {"stat": "bleed", "op": "inc", "value": 0.25},
-            {"stat": "thorns", "op": "inc", "value": 0.25},
+            {"stat": "melee_damage", "op": "inc", "value": 0.15},
+            {"stat": "bleed", "op": "inc", "value": 0.15},
             {"on": "kill", "do": "reduce_cooldown", "target": "fouet", "value": 0.2, "text": "Chaque ennemi vaincu réduit la recharge du fouet de 0,2 s."}
-          ],
-          "requires_text": "Couvert de cendre tant que la Mère-Ronce n'est pas vaincue."
+          ]
         },
         {
           "id": "h4n",
@@ -1046,6 +1160,7 @@
           "links": ["o1"],
           "effects": [
             {"stat": "thorns", "op": "more", "value": 1.3, "if": {"state": "immobile", "min": 1}},
+            {"on": "thorns", "do": "apply_status", "status": "enracine", "value": 1, "duration": 0.8, "cooldown": 2, "text": "Tes épines enracinent l'agresseur 0,8 s (au plus toutes les 2 s)."},
             {"stat": "regen", "op": "inc", "value": 0.3}
           ]
         },
@@ -1110,6 +1225,10 @@
     {"names": ["Ronce qui s'accroche", "Épine tenace"], "effects": [{"on": "root", "do": "apply_status", "status": "saignement", "value": 0.3, "scale": "base", "duration": 4, "text": "Un ennemi enraciné se met à saigner : 30 % du coup qui l'enracine par seconde pendant 4 s."}]},
     {"names": ["Ronce greffée", "Épine couronnée"], "effects": [{"stat": "damage", "op": "inc", "value": 0.12, "if": {"state": "greffes", "min": 3}}]},
     {"names": ["Mémoire du Cœur", "Ronce ancienne"], "effects": [{"stat": "thorns", "op": "add", "value": 8, "if": {"state": "coeurs_purifies", "min": 2}}]},
+    {"names": ["Épine qui grandit", "Ronce nourrie", "Épine gorgée"], "effects": [{"stat": "thorns", "op": "add", "value": 0.06, "per": {"stat": "max_hp", "step": 1}, "text": "Tes épines gagnent 6 % de ta vie maximale."}]},
+    {"names": ["Rancune", "Ronce blessée", "Épine vengeresse"], "effects": [{"stat": "melee_damage", "op": "inc", "value": 0.25, "if": {"state": "riposte"}}]},
+    {"names": ["Épine saignante", "Dard qui reste", "Ronce cruelle"], "effects": [{"on": "thorns", "do": "apply_status", "status": "saignement", "value": 0.5, "scale": "base", "duration": 3, "cooldown": 0.3, "text": "Tes épines font saigner l'agresseur : 50 % des épines par seconde pendant 3 s."}]},
+    {"names": ["Dard rendu", "Ronce armée", "Épine au poing"], "effects": [{"stat": "damage", "op": "inc", "value": 0.004, "per": {"stat": "thorns", "step": 1, "cap": 60}, "text": "+0,4 % de dégâts par point d'épines (au plus +24 %)."}]},
     {"type": "attack", "names": ["Sillage d'épines", "Ronce traînante"], "effects": [{"attack_mod": "trainee", "value": 0.15}]},
     {"type": "attack", "names": ["Pointe barbelée", "Épine qui saigne"], "effects": [{"attack_mod": "saignement", "value": 0.08}]}
   ],

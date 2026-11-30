@@ -264,7 +264,8 @@ func progress(o: Dictionary) -> Array:
 			return [mini(_count_flags(c, o), int(c["count"])), int(c["count"])]
 		"hearts":
 			var reg := str(o.get("region", ""))
-			return [Regions.hearts_done(reg, Game.flags), Regions.heart_count(reg)]
+			var need := Demo.hearts_needed(reg)
+			return [mini(Regions.hearts_done(reg, Game.flags), need), need]
 		"counter":
 			return [mini(int(Game.flags.get(c["flag"], 0)), int(c["count"])), int(c["count"])]
 	return []
@@ -310,7 +311,7 @@ func condition_met(o: Dictionary) -> bool:
 		"hearts":
 			# Tous les Cœurs de la région de l'objectif (le drapeau de la région les vaut tous).
 			var reg := str(o.get("region", ""))
-			return Regions.hearts_done(reg, Game.flags) >= Regions.heart_count(reg)
+			return Regions.hearts_done(reg, Game.flags) >= Demo.hearts_needed(reg)
 		"flag_count":
 			return _count_flags(c, o) >= int(c["count"])
 		"counter":
@@ -390,6 +391,10 @@ func target_pos(o: Dictionary):
 		"arena":
 			var a = main.arenas.get(str(o.get("region", "")), main.arena) if "arenas" in main else main.arena
 			return a.center if a != null else null
+		"guardian":
+			# Le gardien de lisière de la région (guardian_arena.gd).
+			var g = main.guardians.get(str(o.get("region", ""))) if "guardians" in main else null
+			return g.center if g != null else null
 		"group":
 			# Le plus proche des sanctuaires (ou autels) pas encore trouvés, dans la région de
 			# l'objectif s'il en a une.

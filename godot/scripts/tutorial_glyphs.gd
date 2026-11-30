@@ -7,6 +7,10 @@
 ## - « esquive » : au premier Flétri tout proche ou au premier coup reçu ; s'efface à la première esquive.
 ## - « competence » : au premier groupe de Flétris, avec une compétence en main ; s'efface au premier lancer.
 ## - « arbre » : un point à placer et l'Arbre jamais ouvert ; la touche pulse sous le coin, jusqu'à l'ouverture.
+## - « stats » : au niveau 3, la touche des statistiques (à maintenir) sous le coin ; s'efface dès qu'on la tient.
+## Les deux étapes du coin attendent la fin d'un combat de boss, où le coin est masqué.
+## La sève (l'expérience) s'apprend sans glyphe, par l'anneau du niveau (hud_widgets.Corner, jalon 14.5) :
+## gouttes qui y filent, perte qui le vide, drapeaux « tuto_seve » et « tuto_seve_perte ».
 ## Chaque étape réussie pose « tuto_<étape> » dans Game.flags (sauvegarde) : elle ne revient jamais.
 ## Une étape montrée trop longtemps sans être réussie s'efface aussi (MAX_SHOW) : on ne harcèle pas.
 ## Réglage « Afficher les aides » (Settings.show_hints) : coupe tout.
@@ -17,7 +21,7 @@ const UiTheme = preload("res://scripts/ui_theme.gd")
 const Controls = preload("res://scripts/controls_text.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
 
-const STEPS := ["bouger", "esquive", "competence", "arbre"]
+const STEPS := ["bouger", "esquive", "competence", "arbre", "stats"]
 ## Durée maximale d'affichage d'une étape (s) ; « arbre » attend l'ouverture de l'Arbre.
 const MAX_SHOW := 14.0
 ## Distance de marche qui valide « bouger » (pixels du monde).
@@ -27,6 +31,8 @@ const DODGE_NEAR := 210.0
 ## Au moins GROUP Flétris à moins de GROUP_NEAR : il est temps d'apprendre la compétence.
 const GROUP := 2
 const GROUP_NEAR := 420.0
+## Niveau à partir duquel la touche des statistiques est montrée.
+const STATS_LEVEL := 3
 ## Hauteur du glyphe au-dessus du héros (pixels de l'écran).
 const ABOVE := 86.0
 
@@ -62,6 +68,12 @@ func finish(id: String) -> void:
 
 
 ## Étape visible à l'écran ("" : aucune) — pour les tests.
+## Efface le glyphe tout de suite (écran de mort : hud.show_death), même si le jeu est en pause.
+func hide_now() -> void:
+	alpha = 0.0
+	queue_redraw()
+
+
 func visible_step() -> String:
 	return step if alpha > 0.05 else ""
 
@@ -81,13 +93,17 @@ func _process(delta: float) -> void:
 		if step == "" or done(step):
 			step = _pick(p)
 			shown = 0.0
-	var show := step != "" and Settings.show_hints and _can_show()
+	var can := _can_show()
+	var show := step != "" and Settings.show_hints and can and not _corner_hidden(step)
 	if show:
 		shown += delta
 		if step != "arbre" and shown > MAX_SHOW:
 			finish(step)
 			show = false
 	alpha = move_toward(alpha, 1.0 if show else 0.0, delta * (3.0 if show else 4.0))
+	# Écran de mort, arbre ouvert ou pause : le glyphe disparaît d'un coup (pas de fondu par-dessus).
+	if not can:
+		alpha = 0.0
 	queue_redraw()
 
 
@@ -105,6 +121,8 @@ func _validate(p) -> void:
 				break
 	if not done("arbre") and main.tree_ui.visible:
 		finish("arbre")
+	if not done("stats") and Input.is_action_pressed("show_stats"):
+		finish("stats")
 
 
 func _pick(p) -> String:
@@ -118,6 +136,8 @@ func _pick(p) -> String:
 		return "competence"
 	if not done("arbre") and Game.points > 0:
 		return "arbre"
+	if not done("stats") and Game.level >= STATS_LEVEL:
+		return "stats"
 	return ""
 
 
@@ -128,6 +148,16 @@ func _can_show() -> bool:
 	if hud != null and hud.death_screen != null and hud.death_screen.is_showing():
 		return false
 	return true
+
+
+## « arbre » et « stats » se dessinent sous le coin (niveau, points, touche de l'Arbre). Pendant un
+## combat de boss le coin est masqué (hud.gd) : la touche flotterait seule, on attend la fin du combat.
+## L'étape reste choisie et son temps d'affichage ne court pas.
+func _corner_hidden(id: String) -> bool:
+	if id != "arbre" and id != "stats":
+		return false
+	var hud = main.get("hud")
+	return hud != null and hud.in_boss_fight()
 
 
 ## Ce qu'il faut dessiner pour une étape : [« keys », [touches…]] ou [« mouse », bouton] où bouton vaut
@@ -144,6 +174,8 @@ static func glyph_for(id: String) -> Array:
 				return ["pad", [Settings.pad_code("skill_main_1")]]
 			"arbre":
 				return ["pad", [Settings.pad_code("toggle_tree")]]
+			"stats":
+				return ["pad", [Settings.pad_code("show_stats")]]
 		return []
 	match id:
 		"bouger":
@@ -161,6 +193,8 @@ static func glyph_for(id: String) -> Array:
 			return ["keys", [Settings.binding_name(0)]]
 		"arbre":
 			return ["keys", [Controls.action_label("toggle_tree", true)]]
+		"stats":
+			return ["keys", [Controls.action_label("show_stats", true)]]
 	return []
 
 
@@ -171,7 +205,7 @@ func _draw() -> void:
 	if g.is_empty():
 		return
 	var at: Vector2
-	if step == "arbre":
+	if step == "arbre" or step == "stats":
 		# Sous le coin (niveau, points, touche de l'Arbre).
 		at = Vector2(20.0 + 105.0, 20.0 + 66.0 + 34.0)
 	else:
@@ -204,24 +238,34 @@ func _draw() -> void:
 
 
 func _key_width(label: String) -> float:
+	return key_width(label)
+
+
+func _key(c: Vector2, label: String, a: float) -> void:
+	draw_key(self, c, label, a)
+
+
+## Largeur d'une touche dessinée (draw_key).
+static func key_width(label: String) -> float:
 	var font := UiTheme.font(true)
 	return maxf(30.0, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 16.0)
 
 
-## Une touche : un cabochon de papier sombre, bord doré, la lettre au milieu.
-func _key(c: Vector2, label: String, a: float) -> void:
+## Une touche : un cabochon de papier sombre, bord doré, la lettre au milieu. Partagée avec la
+## feuille de sève (objective_tracker.gd, glyphe de la carte).
+static func draw_key(ci: CanvasItem, c: Vector2, label: String, a: float) -> void:
 	var font := UiTheme.font(true)
-	var w := _key_width(label)
+	var w := key_width(label)
 	var r := Rect2(c - Vector2(w / 2.0, 15.0), Vector2(w, 30.0))
-	draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.35 * a))
+	ci.draw_rect(Rect2(r.position + Vector2(0, 3), r.size), Color(0, 0, 0, 0.35 * a))
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(UiTheme.PAPER_DARK, 0.92 * a)
 	sb.border_color = Color(UiTheme.GOLD, 0.95 * a)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
-	draw_style_box(sb, r)
+	ci.draw_style_box(sb, r)
 	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	draw_string(font, Vector2(c.x - tw / 2.0, c.y + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(UiTheme.INK, a))
+	ci.draw_string(font, Vector2(c.x - tw / 2.0, c.y + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(UiTheme.INK, a))
 
 
 ## Une souris : le corps arrondi, le bouton à presser allumé (ou deux flèches si elle guide seule).

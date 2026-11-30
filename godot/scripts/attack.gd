@@ -49,10 +49,12 @@ static func _stats() -> Dictionary:
 	return g.stats if g != null else {}
 
 
+## Son d'une forme d'attaque : dans le groupe « attaque » de Sfx, qui baisse les attaques cumulées qui partent
+## sans cesse (sfx.gd › GROUP_*).
 static func _sfx(id: String) -> void:
 	var s = _node("Sfx")
 	if s != null:
-		s.play(id)
+		s.play(id, Vector2.INF, 1.0, "attaque")
 
 
 static func data() -> Dictionary:
@@ -266,11 +268,23 @@ static func fire(player, target = null, st := {}) -> Dictionary:
 		"target": target,
 		"empowered": _every(st, "renforcee", n),
 		"ring": _every(st, "volee", n),
+		"lash": _every(st, "fouet_mere", n),
 	}
+	# Gestes des autres gardiens (héritages) : une attaque sur N chacun, quelle que soit la forme.
+	var gestures: Array = []
+	if not echo:
+		for g in GESTURES:
+			if _every(st, g, n):
+				gestures.append(g)
 	if echo:
 		shot["echo"] = str(st["form"])
 	var f := form_def(st)
 	_emit(player, st, shot)
+	# Fouet de la Mère (héritage de la Mère-Ronce) : une attaque sur N, quelle que soit la forme.
+	if shot["lash"] and not echo:
+		mother_lash(player, st, shot["dir"])
+	for g in gestures:
+		guardian_gesture(player, st, g, shot["dir"], target)
 	# Rafale (échardes) : les tirs suivants partent avec un court décalage.
 	var burst := int(f.get("burst", 1))
 	for i in range(1, burst):
@@ -592,6 +606,131 @@ static func _strike(player, st: Dictionary, shot: Dictionary) -> void:
 			first = tg
 		var axis: Vector2 = first.position - player.position
 		first_hit(main, on_hit, first, dmg, first.position, axis.normalized() if axis.length() > 1.0 else dir, "melee", str(f.get("branch", "")), touched)
+
+
+## Fouet de la Mère (« fouet_mere », héritage de la Mère-Ronce) : un long fouet de ronce balaie un
+## secteur devant le joueur, bien au-delà de la portée de sa forme, et fait saigner ce qu'il touche.
+static func mother_lash(player, st: Dictionary, dir: Vector2) -> int:
+	var main = player.main
+	var d: Dictionary = mods().get("fouet_mere", {})
+	var s := _stats()
+	var r := maxf(reach(st) * float(d.get("reach", 2.0)), float(d.get("min_reach", 240.0))) * float(s.get("area", 1.0))
+	var arc := float(d.get("arc", 1.7))
+	var dmg := hit_damage(player, st) * float(d.get("factor", 0.9))
+	_sfx("fouet")
+	_afx(main, "fouet", {"pos": player.position, "dir": dir, "r": r, "arc": arc, "follow": player, "empowered": true, "flip": false})
+	var bleed := float(d.get("bleed", 0.3))
+	var dur := float(d.get("duration", 4.0)) * float(s.get("bleed_duration", 1.0))
+	var struck := 0
+	for e in main.enemies_near(player.position, r):
+		var v: Vector2 = e.position - player.position
+		if v.length() > 1.0 and absf(dir.angle_to(v)) > arc / 2.0 + e.radius / maxf(v.length(), 1.0):
+			continue
+		struck += 1
+		hit(main, e, dmg, "ronce", {"form": "fouet"})
+		if not e.dead:
+			e.apply_status("saignement", dmg * bleed, dur)
+	return struck
+
+
+## Gestes des gardiens repris par les héritages (scripts/heritage.gd), en plus du Fouet de la Mère.
+const GESTURES := ["rond_sorciere", "plumes", "rideau", "rayons_brises", "racine_pierre"]
+
+
+## Point visé par un geste : la cible de l'attaque, sinon devant le joueur à portée de l'attaque.
+static func _gesture_point(player, st: Dictionary, dir: Vector2, target) -> Vector2:
+	if target != null and is_instance_valid(target) and target is Node2D:
+		return target.position
+	return player.position + dir * maxf(reach(st), 160.0)
+
+
+## Geste d'un gardien (héritage) : « name » parmi GESTURES, réglages dans attack.json › mods.
+##   rond_sorciere (Amanite-Mère) : un rond sous la cible crève en nuage après « delay » s ;
+##   plumes (Harfang)             : « count » plumes tombent autour de la cible après « delay » s ;
+##   rideau (Saule)               : un cône de branches part de la cible, vers l'arrière, et soigne ;
+##   rayons_brises (Phalène)      : « count » rayons en étoile partent de la cible ;
+##   racine_pierre (Ancien)       : une racine file sous le sol et jaillit « beyond » px derrière la cible.
+## Les parts différées passent par les zones du sol (attack_fx.gd, « differe »). Renvoie le nombre
+## d'ennemis touchés tout de suite (rideau, rayons).
+static func guardian_gesture(player, st: Dictionary, name: String, dir: Vector2, target) -> int:
+	var main = player.main
+	var d: Dictionary = mods().get(name, {})
+	var s := _stats()
+	var at := _gesture_point(player, st, dir, target)
+	var dmg := hit_damage(player, st) * float(d.get("factor", 1.0))
+	var area := float(s.get("area", 1.0))
+	match name:
+		"rond_sorciere":
+			_defer(main, at, float(d.get("radius", 70.0)) * area, float(d.get("delay", 1.0)), {
+				"do": "cloud", "dur": float(d.get("duration", 3.0)), "dmg": dmg * 0.5, "max": int(d.get("max", 6))}, "spore")
+			return 0
+		"plumes":
+			var n := int(d.get("count", 5))
+			var spread := float(d.get("spread", 70.0)) * area
+			for i in n:
+				var q := at if i == 0 else at + Vector2.from_angle(TAU * i / maxf(n - 1, 1) + float(main.rng.randf()) * 0.5) * spread * (0.5 + 0.5 * float(main.rng.randf()))
+				_defer(main, q, float(d.get("radius", 34.0)) * area, float(d.get("delay", 0.35)) + 0.05 * i, {"do": "hit", "dmg": dmg}, "vent")
+			return 0
+		"rideau":
+			var back: Vector2 = at - player.position
+			back = back.normalized() if back.length() > 1.0 else dir
+			var r := float(d.get("reach", 150.0)) * area
+			var arc := float(d.get("arc", 1.3))
+			_afx(main, "rideau", {"pos": at, "dir": back, "r": r, "arc": arc})
+			var struck := 0
+			for e in main.enemies_near(at, r):
+				var v: Vector2 = e.position - at
+				if v.length() > 1.0 and absf(back.angle_to(v)) > arc / 2.0 + e.radius / maxf(v.length(), 1.0):
+					continue
+				struck += 1
+				hit(main, e, dmg, "seve", {"form": "rideau"})
+			_heal(main, dmg * struck * float(d.get("leech", 0.03)))
+			return struck
+		"rayons_brises":
+			var n := int(d.get("count", 3))
+			var turn := dir.angle()
+			var struck := 0
+			for i in n:
+				var ray := Vector2.from_angle(turn + TAU * i / maxf(n, 1))
+				struck += beam_line(main, at, ray, float(d.get("length", 170.0)) * area, float(d.get("width", 10.0)), dmg, {"form": "rayons_brises"}, "aube", false, target).size()
+			return struck
+		"racine_pierre":
+			var ahead: Vector2 = at - player.position
+			ahead = ahead.normalized() if ahead.length() > 1.0 else dir
+			var to := at + ahead * float(d.get("beyond", 120.0))
+			_afx(main, "racine_pierre", {"pos": player.position, "to": to, "dur": float(d.get("delay", 0.3)) + 0.1})
+			_defer(main, to, float(d.get("radius", 70.0)) * area, float(d.get("delay", 0.3)), {
+				"do": "hit", "dmg": dmg, "root": float(d.get("root", 0.8)) * float(s.get("root_duration", 1.0)), "quake": true}, "racine")
+			return 0
+	return 0
+
+
+## Zone différée (attack_fx.gd, kind « differe ») : rien pendant « delay » s, puis « then » :
+## {"do": "hit", "dmg", "root"?} blesse (et immobilise) dans le rayon ; {"do": "cloud", "dur", "dmg", "max"}
+## y fait crever un nuage de spores.
+static func _defer(main, pos: Vector2, r: float, delay: float, then: Dictionary, branch: String) -> void:
+	if main == null or not "attack_fx" in main or main.attack_fx == null:
+		return
+	main.attack_fx.add_zone({"kind": "differe", "group": "differe_" + branch, "pos": pos, "r": r, "dur": delay,
+		"tick": INF, "dmg": 0.0, "bleed": 0.0, "root": 0.0, "branch": branch, "then": then, "max": 24})
+
+
+## Une zone différée arrive à terme (attack_fx.gd › _physics_process).
+static func deferred_end(main, z: Dictionary) -> void:
+	var then: Dictionary = z.get("then", {})
+	var branch := str(z.get("branch", "ronce"))
+	match str(then.get("do", "")):
+		"cloud":
+			cloud(main, z["pos"], z["r"], float(then.get("dur", 3.0)), 0.5, float(then.get("dmg", 0.0)), int(then.get("max", 6)), "rond")
+		"hit":
+			if then.get("quake", false):
+				_afx(main, "secousse", {"pos": z["pos"], "r": z["r"]})
+			for e in main.enemies_near(z["pos"], z["r"]):
+				if e.dead:
+					continue
+				main.player_hit_enemy(e, float(then.get("dmg", 0.0)), false, branch)
+				if not e.dead and float(then.get("root", 0.0)) > 0.0:
+					e.apply_status("enracine", 1.0, float(then["root"]))
 
 
 ## Le souffle emporte les plumes de cendre prises dans son cône (le vent contre le vent).

@@ -56,6 +56,9 @@ func _run() -> void:
 	root.add_child(main)
 	main.autosave_enabled = false
 	main.spawn_paused = true
+	# Le Souffle (assist.gd, Normal) garderait la plus grosse flaque à la seconde mort : ce test vérifie
+	# la règle de base (celle de Difficile) ; le Souffle a le sien (souffle_test.gd).
+	main.Assist.disabled = true
 	await _steps(3)
 
 	print("Sanctuaires")
@@ -86,7 +89,12 @@ func _run() -> void:
 	await _steps(200)
 	check(lisiere.is_lit() and game.flags.get("sanctuaire_lisiere", false) == true, "trois secondes dans le cercle : Lisière ravivée, drapeau posé")
 	check(game.flags.get("renaissance", "") == "lisiere" and main.respawn_point() == lisiere.position, "la Lisière devient le point de renaissance")
-	check(main.player.hp == game.stats["max_hp"], "toute la vie est rendue")
+	check(main.player.hp < game.stats["max_hp"] * 0.5, "la vie n'est pas rendue d'un coup")
+	var hp0: float = main.player.hp
+	await _steps(60)
+	check(main.player.hp > hp0 and lisiere.healing, "dans le cercle, la vie remonte peu à peu")
+	await _steps(600)
+	check(main.player.hp == game.stats["max_hp"], "en restant dans le cercle, toute la vie revient")
 	check(main.ground.life_at(lisiere.position) > 0.45, "la vie revient autour du sanctuaire")
 
 	print("Mort")
@@ -159,6 +167,24 @@ func _run() -> void:
 	check(heart.state == "fletri" and heart.progress == 0.0 and not heart.bar.visible, "mourir pendant le siège remet le Cœur à zéro")
 	check("reprise" in _death_icons(), "l'écran de mort le montre (flèche de reprise)")
 	check(main.player.position == lisiere.position, "renaissance à la Lisière")
+
+	print("Deux sièges commencés")
+	var list: Array = main.region_hearts[heart.region]
+	var h1 = list[0]
+	var h2 = list[1]
+	_place(h1.center + Vector2(h1.zone * 0.5, 0))
+	await _steps(90)
+	_place(h2.center + Vector2(h2.zone * 0.5, 0))
+	await _steps(90)
+	check(h1.state == "siege" and h2.state == "siege", "le premier siège, laissé en plan, n'est pas encore retombé")
+	check(h2.bar.visible and not h1.bar.visible, "une seule barre de siège : celle du Cœur où l'on est")
+	# Quitter un siège pour se soigner : le sanctuaire dort tant qu'un Cœur est assiégé.
+	_place(lisiere.position)
+	main.player.hp = 5.0
+	await _steps(60)
+	check(main.siege_heart() != null and lisiere.dormant and not lisiere.healing and main.player.hp < 5.0 + game.stats["max_hp"] * 0.05, "pendant un siège, le sanctuaire ne soigne pas")
+	h1.reset_siege()
+	h2.reset_siege()
 
 	print("Autre sanctuaire visité")
 	_place(main.sanctuary("graine").position + Vector2(0, 10))

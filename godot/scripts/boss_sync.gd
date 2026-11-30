@@ -79,7 +79,8 @@ func start(clip := "intro") -> void:
 	# Après l'approche (boss_track.gd › enter), la grille reste celle du morceau déjà parti : l'intro
 	# commence à la mesure qui suit l'entrée, le combat une intro plus tard. L'horloge du jeu se cale
 	# sur la même grille.
-	var h = _approach_hand()
+	# Un morceau qui commence par son approche (le gardien de la lisière) ne reprend pas celle qui joue.
+	var h = _approach_hand() if clip != "approche" else null
 	if h != null:
 		var at: int = h.enter()
 		if at >= 0:
@@ -88,6 +89,13 @@ func start(clip := "intro") -> void:
 			var now: float = (h.audio_time() - h.grid_t0) / bar
 			game_t0 = game_clock - now * bar
 			resume_bar = at + intro_bars
+			stage = "intro"
+			# Le mélangeur peut encore attraper la barre toute proche que LOOKAHEAD croyait manquée :
+			# la reprise se recale sur la mesure où l'intro part vraiment (tick), comme pour un drop.
+			pending_clip = "intro"
+			_confirmed = false
+			running = true
+			return
 	stage = "intro"
 	pending_clip = ""
 	_confirmed = true
@@ -100,8 +108,11 @@ func tick(delta: float) -> void:
 	if not running:
 		return
 	var h = _hand()
-	if h != null and pending_clip != "" and not _confirmed and h.current_clip() == pending_clip:
-		# Le drop vient de partir : la reprise suit sa vraie mesure.
+	# Le lecteur de ce morceau, même quand sa grille audio n'est pas sûre (h nul : horloge du jeu) : on
+	# y lit seulement quelle section joue.
+	var player = h if h != null else _player()
+	if player != null and pending_clip != "" and not _confirmed and player.current_clip() == pending_clip:
+		# Le drop (ou l'intro, après l'approche) vient de partir : la reprise suit sa vraie mesure.
 		_confirmed = true
 		resume_bar = int(round(_now_bars(h))) + _drop_bars(pending_clip)
 	if stage != "" and left() <= 0.0:
@@ -208,6 +219,17 @@ func _hand():
 	if h.active() and h.boss_id == region and h.grid_t0 >= 0.0 and h.clip_start == intro_clip:
 		return h
 	return null
+
+
+## Lecteur qui joue ce morceau en combat (null : aucun, ou robot), sans condition sur sa grille.
+func _player():
+	if robot():
+		return null
+	var music = Engine.get_main_loop().root.get_node_or_null("Music") if Engine.get_main_loop() is SceneTree else null
+	if music == null or music.get("hand") == null:
+		return null
+	var h = music.hand
+	return h if h.state == "combat" and h.boss_id == region else null
 
 
 func _now_bars(h) -> float:

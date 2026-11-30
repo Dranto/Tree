@@ -646,7 +646,8 @@ static func embers(c: CanvasItem, p: Vector2, r: float, t: float, key: int) -> v
 
 
 ## Rayons de la graine d'origine : une couronne qui tourne lentement et respire.
-static func seed_rays(c: CanvasItem, p: Vector2, r: float, col: Color, t: float) -> void:
+## « arms » : six couleurs (une par branche) pour les grands rayons, après la Flétrissure (« Six bras »).
+static func seed_rays(c: CanvasItem, p: Vector2, r: float, col: Color, t: float, arms: Array = []) -> void:
 	var b := Anim.breathe(t, 0.08)
 	var light := col.lerp(Art.c("or"), 0.5)
 	for i in 12:
@@ -656,6 +657,11 @@ static func seed_rays(c: CanvasItem, p: Vector2, r: float, col: Color, t: float)
 		var long := 1.0 if i % 2 == 0 else 0.7
 		var base := p + d * r * 1.12
 		var tip := p + d * r * (1.12 + 0.75 * long * b)
+		if i % 2 == 0 and arms.size() == 6:
+			var arm: Color = arms[i / 2]
+			tip = p + d * r * (1.12 + 1.0 * b)
+			tri(c, base + o * r * 0.11, tip, base - o * r * 0.11, Color(arm.lerp(Art.c("or"), 0.2), 0.6))
+			continue
 		tri(c, base + o * r * 0.09, tip, base - o * r * 0.09, Color(light, 0.32 * long))
 
 
@@ -830,3 +836,29 @@ static func roots(c: CanvasItem, p: Vector2, size: float, col: Color, k: float, 
 				var side := Vector2.from_angle(base + (1.0 if j % 2 == 0 else -1.0) * 0.9)
 				c.draw_line(m, m + side * size * 0.28 * grow, Color(col.darkened(0.2), 0.8 * fade), 1.4, true)
 	c.draw_arc(p, 15.0 + 8.0 * Anim.ease_out(k), 0.0, TAU, 32, Color(col.lerp(Color.WHITE, 0.4), 0.7 * (1.0 - k)), 2.0)
+
+
+## Héritage d'un gardien qui s'ouvre (tree_ui.gd › _ash_falls) : le médaillon de cendre pâlit et
+## s'efface, ses flocons tombent en tournoyant ; k de 0 à 1.
+static func ash_fall(c: CanvasItem, p: Vector2, r: float, k: float, key: int, w: float, reduced := false) -> void:
+	var ash := Art.c("brume").lightened(0.25)
+	var cover := 1.0 - Anim.ease_out(minf(k * 1.6, 1.0))
+	if cover > 0.0:
+		c.draw_circle(p, r * 1.05, Color(ash, 0.85 * cover))
+		c.draw_arc(p, r * 1.05, 0.0, TAU, 24, Color(Art.ec("cendre"), 0.7 * cover), maxf(1.5, 1.2 * w))
+	if reduced:
+		return
+	var light := Art.ec("cendre", "clair")
+	var col := Art.ec("cendre")
+	for i in 9:
+		var h := absi(hash(key * 31 + i))
+		var a := (h % 628) / 100.0
+		var start := p + Vector2.from_angle(a) * r * (0.3 + 0.6 * ((h >> 4) % 100) / 100.0)
+		var u := clampf(k * 1.2 - (i % 3) * 0.08, 0.0, 1.0)
+		var drift := sin(u * 6.0 + i) * r * 0.35
+		var q := start + Vector2(drift, u * r * 3.2)
+		var fade := (1.0 - u) * minf(u * 6.0, 1.0)
+		c.draw_circle(q, r * (0.06 + 0.04 * (h % 3)), Color(col if i % 2 == 0 else light, 0.8 * fade))
+	# Une lueur de sève monte du nœud libéré.
+	var glow := sin(minf(k, 1.0) * PI)
+	c.draw_arc(p, r * (1.1 + 0.5 * k), 0.0, TAU, 32, Color(Art.ec("seve", "clair"), 0.45 * glow), maxf(2.0, 2.5 * w))
