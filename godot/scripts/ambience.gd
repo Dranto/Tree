@@ -179,7 +179,12 @@ func _step_air(delta: float) -> void:
 
 
 func _view_rect() -> Rect2:
-	var half := get_viewport_rect().size / 2.0 + Vector2(MARGIN, MARGIN)
+	var half := get_viewport_rect().size / 2.0
+	# Caméra reculée (option « Zoom de la caméra ») : l'écran montre plus de monde.
+	var cam = main.get("camera") if main != null else null
+	if cam != null and cam.zoom.x > 0.0:
+		half /= minf(cam.zoom.x, 1.0)
+	half += Vector2(MARGIN, MARGIN)
 	var center: Vector2 = main.player.position if main != null and main.player != null else Vector2.ZERO
 	return Rect2(center - half, half * 2.0)
 

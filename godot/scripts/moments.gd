@@ -79,7 +79,10 @@ var _focus := {}
 ## sa ramure à l'écran). Ce n'est pas une secousse : il reste même à secousses coupées.
 var frame_bias := Vector2.ZERO
 ## Zoom de base de la caméra (1 en jeu ; la bande-annonce, tools/steam/vitrine.gd, recule pour la finale).
+## L'option « Zoom de la caméra » (Settings.camera_zoom) le multiplie.
 var zoom_base := 1.0
+## Dernier zoom de base appliqué à la caméra (un changement d'option ou de zoom_base la remet à jour).
+var _zoom_seen := 1.0
 ## Distorsion du dernier coup en cours (final_blow.gd), ou null.
 var _warp = null
 var _cam_dirty := false
@@ -608,7 +611,7 @@ static func _envelope(e: Dictionary, rise := 0.2) -> float:
 
 
 func zoom_now() -> float:
-	var base := zoom_base * frame_zoom
+	var base := zoom_base * frame_zoom * Settings.camera_zoom_scale()
 	if _zoom.is_empty():
 		return base
 	return base + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, 0.18)
@@ -714,6 +717,11 @@ func _step_camera(real: float) -> void:
 		_zoom = {}
 		_focus = {}
 		active = false
+	# Zoom de base changé (option « Zoom de la caméra », cadrage d'une scène) : appliqué aussitôt.
+	var base := zoom_base * Settings.camera_zoom_scale()
+	if base != _zoom_seen:
+		_zoom_seen = base
+		_cam_dirty = true
 	if active or _cam_dirty or shake != Vector2.ZERO or cam.offset != frame_bias:
 		cam.offset = frame_bias + shake + _kick + focus_offset()
 		var z := zoom_now()

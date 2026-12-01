@@ -246,7 +246,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		Arme.ornaments(ci, armed)
 	if corps:
 		# Feuilles-glyphes en orbite, à maturité (orbites inégales).
-		if p > 0.7 and not Ink.mono:
+		if p > 0.7 and not Ink.mono and K.glyphes:
 			var k := (p - 0.7) / 0.3
 			for i in 3:
 				var ga := t * (1.0 + 0.15 * i) + i * TAU / 3.0
