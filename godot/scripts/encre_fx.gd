@@ -206,3 +206,63 @@ static func forme(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	var edge := pts.duplicate()
 	edge.append(pts[0])
 	ci.draw_polyline(edge, Color(col, minf(1.0, col.a * _bord)), clampf(sz * 0.011, 1.2, 3.0), true)
+
+
+## Lavis à contour libre (nuage, flaque) : rayon(angle) donné par une fonction, même dépôt au bord.
+## lobes : nombre de bosses ; phase et vie font onduler le contour (un nuage qui respire).
+static func nuee(ci: CanvasItem, p: Vector2, r: float, col: Color, lobes := 7, phase := 0.0, vie := 0.0, bord := true) -> void:
+	if col.a <= 0.002:
+		return
+	var n := _n(r)
+	var pts := PackedVector2Array()
+	pts.resize(2 * n + 1)
+	var cols := PackedColorArray()
+	cols.resize(2 * n + 1)
+	var a := col.a
+	pts[0] = p + Vector2(r, r) * 0.05
+	cols[0] = Color(col, a * 0.45)
+	var edge := PackedVector2Array()
+	edge.resize(n + 1)
+	for i in n:
+		var ang := TAU * i / n
+		# Bosses arrondies (valeur absolue d'un sinus : des volutes, pas des pointes).
+		var m := 0.84 + 0.14 * absf(sin(ang * lobes * 0.5 + phase)) + 0.05 * sin(ang * 3.0 + vie * 1.3 + phase)
+		var d := Vector2(cos(ang), sin(ang))
+		pts[1 + i] = p + d * r * m * 0.7
+		cols[1 + i] = Color(col, a * 0.7)
+		pts[1 + n + i] = p + d * r * m
+		cols[1 + n + i] = Color(col, minf(1.0, a * 1.6))
+		edge[i] = pts[1 + n + i]
+	edge[n] = edge[0]
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _indices(n), pts, cols)
+	if bord:
+		ci.draw_polyline(edge, Color(col, minf(1.0, a * _bord)), clampf(r * 0.02, 1.2, 3.0), true)
+
+
+## Ruban de largeur variable (public) : widths[i] est la largeur au point i.
+static func ruban(ci: CanvasItem, pts: PackedVector2Array, widths: PackedFloat32Array, col: Color) -> void:
+	if col.a <= 0.002:
+		return
+	_ribbon(ci, pts, widths, col)
+
+
+## Rayon tracé d'un coup de pinceau : plein au départ, la pression ondule le long du trait, la pointe
+## s'effile. seed décale l'ondulation (chaque couche d'un rayon a la sienne).
+static func rayon(ci: CanvasItem, from: Vector2, to: Vector2, w: float, col: Color, seed := 0.0, steps := 24) -> void:
+	if col.a <= 0.002 or w <= 0.0:
+		return
+	if not on():
+		ci.draw_line(from, to, col, w, true)
+		return
+	var pts := PackedVector2Array()
+	var widths := PackedFloat32Array()
+	var d := to - from
+	var nrm := d.normalized().orthogonal()
+	for i in steps + 1:
+		var u := float(i) / steps
+		var press := 1.0 + 0.16 * sin(u * 11.0 + seed) + 0.08 * sin(u * 29.0 + seed * 2.3)
+		var tip := clampf((1.0 - u) / 0.1, 0.6, 1.0)
+		var start := clampf(u / 0.03, 0.6, 1.0)
+		pts.append(from + d * u + nrm * w * 0.06 * sin(u * 7.0 + seed))
+		widths.append(w * press * tip * start)
+	_ribbon(ci, pts, widths, col)
