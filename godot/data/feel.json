@@ -517,6 +517,12 @@
 		"grain": 0.05,
 		"pigment": 0.0
 	},
+	"gravure": {
+		"_doc": "Sol flétri gravé (shaders/ground.gdshader › gravure, vague C de l'étude graphique, piste 8) : force des craquelures à l'encre, des hachures dans les creux (plaques sombres) et des grains de sédiment, cuits dans les carrés du sol. 0 : sol d'avant.",
+		"craquelures": 0.6,
+		"hachures": 0.45,
+		"sediment": 0.6
+	},
 	"encre": {
 		"_doc": "Encre et pigment des signatures d'attaques et de compétences (scripts/encre_fx.gd, vague B de l'étude graphique). force 0 : cercles et aplats d'avant. bord : opacité du bord d'un lavis (× celle de la tache). bosse : écart du contour au cercle parfait.",
 		"force": 1.0,
