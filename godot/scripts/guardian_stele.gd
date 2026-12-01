@@ -19,6 +19,10 @@ const BossTrack = preload("res://scripts/boss_track.gd")
 const Cuisson = preload("res://scripts/boss_art/cuisson.gd")
 const Prompt = preload("res://scripts/prompt.gd")
 const INK_SHADER = preload("res://shaders/stele_encre.gdshader")
+const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
+## Pierre cuite (lieux_bake.gd) : la même pour les six stèles.
+const BAKE_SET := "steles"
+const BAKE_BOX := Rect2(-44, -110, 132, 142)
 
 ## Distance des stèles au centre de la Graine (px du monde), au bord de l'îlot ; écart à l'axe de leur
 ## région (rad), pour laisser libres la veine et le fil du gardien qui le suivent.
@@ -65,6 +69,7 @@ var live: Node2D
 var _still := false
 ## Prochaine lecture de l'état du gardien (s) : quatre fois par seconde suffit.
 var _state_t := 0.0
+var _baked_epoch := -1
 var _vp: SubViewport
 var _mat: ShaderMaterial
 var _epoch := -1
@@ -131,11 +136,13 @@ func _ready() -> void:
 	body = Body.new()
 	body.stele = self
 	body.name = "Stele_" + region  # i18n: non (nom de nœud)
+	LieuxBake.prepare(body)
 	portrait = Portrait.new()
 	portrait.stele = self
 	_mat = ShaderMaterial.new()
 	_mat.shader = INK_SHADER
 	portrait.material = _mat
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	live = Live.new()
 	live.stele = self
 	body.add_child(live)
@@ -195,6 +202,10 @@ func _process(delta: float) -> void:
 		_render_portrait()
 		body.queue_redraw()
 		_still = false
+	# Une image cuite est apparue ou a été rendue : la pierre se redessine (tache blanche sinon).
+	if _baked_epoch != LieuxBake.epoch:
+		_baked_epoch = LieuxBake.epoch
+		body.queue_redraw()
 	near = smoothstep(FAR, CLOSE, d)
 	_since_draw += delta
 	if _since_draw < 1.0 / 30.0 - 0.001:
@@ -227,8 +238,16 @@ func _draw() -> void:
 		Gardiens.draw_flowers(self, region, Vector2(0, 4), 3 + region.length())
 
 
-## La pierre de la stèle (dessinée une fois : rien n'y bouge).
+## La pierre de la stèle : cuite (un quadrilatère texturé), sinon dessinée en direct en attendant.
 func draw_body(ci: CanvasItem) -> void:
+	if LieuxBake.draw(ci, BAKE_SET, "pierre"):
+		return
+	if is_inside_tree():
+		LieuxBake.request(self, BAKE_SET, [{"key": "pierre", "box": BAKE_BOX, "paint": func(c): paint_stone(c)}])
+	paint_stone(ci)
+
+
+static func paint_stone(ci: CanvasItem) -> void:
 	var st: Dictionary = Lieux.pierre("", true)
 	O.cast_shadow(ci, Vector2.ZERO, HALF_W * 2.6, HEIGHT, 0.34)
 	# Socle, puis la stèle : un bloc droit à tête arrondie.
