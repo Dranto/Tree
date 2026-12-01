@@ -9287,7 +9287,7 @@ msgstr "Damage numbers"
 
 #. scripts/options_panel.gd:143
 msgid "Zoom de la caméra"
-msgstr ""
+msgstr "Camera zoom"
 
 #. scripts/options_panel.gd:149
 msgid "Réduire les effets (secousse, micro-pause, particules)"
@@ -9620,11 +9620,11 @@ msgstr "All"
 
 #. scripts/settings.gd:35
 msgid "Large"
-msgstr ""
+msgstr "Wide"
 
 #. scripts/settings.gd:35
 msgid "Rapproché"
-msgstr ""
+msgstr "Close"
 
 #. scripts/settings.gd:419
 #. scripts/settings.gd:921
