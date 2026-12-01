@@ -14,6 +14,7 @@ const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
 const WorldFx = preload("res://scripts/world_fx.gd")
 const ScreenFx = preload("res://scripts/screen_fx.gd")
+const PremierPlan = preload("res://scripts/premier_plan.gd")
 const Moments = preload("res://scripts/moments.gd")
 const Ambience = preload("res://scripts/ambience.gd")
 const Player = preload("res://scripts/player.gd")
@@ -343,6 +344,10 @@ func _ready() -> void:
 	var hud_layer := CanvasLayer.new()
 	hud_layer.layer = 5
 	add_child(hud_layer)
+	# Premier plan (branches floues aux coins) : sous le HUD, caché avec lui quand l'arbre s'ouvre.
+	var premier_plan := PremierPlan.new()
+	premier_plan.main = self
+	hud_layer.add_child(premier_plan)
 	hud = Hud.new()
 	hud.main = self
 	hud_layer.add_child(hud)
