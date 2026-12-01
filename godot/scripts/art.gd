@@ -11,6 +11,7 @@ class_name Art
 extends RefCounted
 
 const BeatPulse = preload("res://scripts/beat_pulse.gd")
+const EncreFx = preload("res://scripts/encre_fx.gd")
 
 # --- Palette sémantique ---
 #
@@ -1211,7 +1212,19 @@ static func icon_badge(ci: CanvasItem, id: String, rect: Rect2, col := Color(0, 
 	ci.draw_circle(p, r, c("contour"))
 	ci.draw_circle(p, r * 0.9, col.darkened(0.82))
 	ci.draw_circle(p + Vector2(0, -r * 0.12), r * 0.74, Color(col.darkened(0.65), 0.6))
-	ci.draw_arc(p, r * 0.93, 0.0, TAU, 40, col.darkened(0.25), maxf(r * 0.08, 1.2), true)
+	# Médaillon gravé (vague C de l'étude graphique, HUD Herbier) : quelques hachures fines dans
+	# l'ombre, en bas à droite, et le cerclage tracé au pinceau.
+	if r >= 12.0:
+		var hc := Color(0, 0, 0, 0.3)
+		var nd := Vector2(0.7071, 0.7071)
+		var dd := Vector2(0.7071, -0.7071)
+		for i in 5:
+			var o := r * (0.3 + 0.13 * i)
+			var half := sqrt(maxf(r * r * 0.7 - o * o, 0.0))
+			ci.draw_line(p + nd * o - dd * half, p + nd * o + dd * half, hc, maxf(r * 0.035, 0.8), true)
+		EncreFx.cercle(ci, p, r * 0.93, col.darkened(0.25), maxf(r * 0.08, 1.2))
+	else:
+		ci.draw_arc(p, r * 0.93, 0.0, TAU, 40, col.darkened(0.25), maxf(r * 0.08, 1.2), true)
 	ci.draw_arc(p, r * 0.8, PI * 1.12, PI * 1.88, 20, Color(1, 1, 1, 0.16), maxf(r * 0.07, 1.0), true)
 	icon(ci, id, Rect2(p - Vector2(r, r) * 0.72, Vector2(r, r) * 1.44), col)
 
