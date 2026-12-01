@@ -8,6 +8,8 @@
 class_name VentFx
 extends RefCounted
 
+const Encre = preload("res://scripts/encre_fx.gd")
+
 ## Durée par défaut de chaque signature (secondes) ; la tornade et la ruée donnent la leur.
 const DUREE := {"tornade": 3.5, "ruee": 0.4, "appel_air": 0.95, "bourrasque": 0.26}
 ## Icônes de Vent : compétences, puis formes de l'attaque.
@@ -44,7 +46,7 @@ static func draw_lame(ci: CanvasItem, dir: Vector2, r: float) -> void:
 	var clair := Art.ec("vent", "clair")
 	var sombre := Art.ec("vent", "sombre")
 	var a0 := dir.angle()
-	ci.draw_circle(Vector2.ZERO, r * 2.0, Color(col, 0.14))
+	Encre.disque(ci, Vector2.ZERO, r * 2.0, Color(col, 0.14))
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()
 	for i in 11:
@@ -56,7 +58,7 @@ static func draw_lame(ci: CanvasItem, dir: Vector2, r: float) -> void:
 	var body := outer.duplicate()
 	body.append_array(inner)
 	var edge := outer.duplicate()
-	ci.draw_colored_polygon(body, col)
+	Encre.forme(ci, body, col)
 	ci.draw_polyline(edge, sombre, maxf(1.5, r * 0.2), true)
 	ci.draw_polyline(edge, clair, maxf(1.0, r * 0.12), true)
 	# Filets d'air : deux arcs de part et d'autre, comme une rafale enroulée (motif de l'élément).
@@ -98,9 +100,9 @@ static func _tornade(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 			var rad := r * 1.4 * (1.0 - Anim.ease_in(u)) * (0.5 + 0.5 * fposmod(i * 0.618, 1.0)) + 6.0
 			var q := p + Vector2(cos(ang) * rad, sin(ang) * rad * 0.5 - 8.0 * u)
 			if i % 3 == 0:
-				ci.draw_colored_polygon(HeroArt.leaf_pts(q, 4.0, ang * 2.0), Color(Art.c("joueur_accent").darkened(0.3), 0.9))
+				Encre.forme(ci, HeroArt.leaf_pts(q, 4.0, ang * 2.0), Color(Art.c("joueur_accent").darkened(0.3), 0.9))
 			else:
-				ci.draw_circle(q, 2.2, Color(sombre.lightened(0.2), 0.85))
+				Encre.disque(ci, q, 2.2, Color(sombre.lightened(0.2), 0.85))
 		var thread := PackedVector2Array()
 		for j in 8:
 			var q := j / 7.0
@@ -111,7 +113,7 @@ static func _tornade(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 	var fade := clampf((t - (dur - 0.4)) / 0.4, 0.0, 1.0)
 	var a := 1.0 - fade
 	if on_ground:
-		ci.draw_colored_polygon(Art.ellipse(p, r * appear + 1.0, r * 0.5 * appear + 1.0, 24), Color(sombre, 0.22 * a))
+		Encre.forme(ci, Art.ellipse(p, r * appear + 1.0, r * 0.5 * appear + 1.0, 24), Color(sombre, 0.22 * a))
 		for i in 5:
 			var a0 := spin * 0.6 + i * TAU / 5.0
 			var pts := PackedVector2Array()
@@ -132,7 +134,7 @@ static func _tornade(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 		var al := (0.55 + 0.3 * q) * a * clampf(appear * rings * 1.2 - i, 0.0, 1.0)
 		if al <= 0.0 or h < 0.5:
 			continue   # ellipse écrasée (début de l'apparition) : Godot refuse de la trianguler
-		ci.draw_colored_polygon(Art.ellipse(c, w, h, 18), Color(col, 0.16 * al))
+		Encre.forme(ci, Art.ellipse(c, w, h, 18), Color(col, 0.16 * al))
 		var s0 := spin + q * 1.3
 		ci.draw_arc(c, w, s0, s0 + 2.4, 12, Color(clair, al), Art.TRAIT_FIN + 1.0 - q, true)
 		ci.draw_arc(c, w * 0.92, s0 + PI, s0 + PI + 1.6, 10, Color(sombre, 0.6 * al), Art.TRAIT_FIN, true)
@@ -141,7 +143,7 @@ static func _tornade(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 		var q := fposmod(i * 0.37 + t * 0.6, 1.0)
 		var ang := spin * 1.3 + i * 1.7
 		var c := p + Vector2(cos(ang) * r * (0.3 + 0.7 * q), -q * r * 1.0 + sin(ang) * r * 0.2 * q) * appear
-		ci.draw_circle(c, 2.0 + 1.5 * (1.0 - q), Color(sombre.lightened(0.2), 0.8 * a))
+		Encre.disque(ci, c, 2.0 + 1.5 * (1.0 - q), Color(sombre.lightened(0.2), 0.8 * a))
 
 
 ## Ruée : l'air se tasse sur le héros (anticipation, windup › ruee), il part en laissant au départ
@@ -218,8 +220,8 @@ static func _appel_air(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool)
 	if t < pull:
 		var q := t / pull
 		if on_ground:
-			ci.draw_circle(p, r, Color(sombre, 0.12 * (1.0 - q * 0.5)))
-			ci.draw_arc(p, r, 0.0, TAU, 48, Color(col, 0.5), Art.TRAIT_FIN, true)
+			Encre.disque(ci, p, r, Color(sombre, 0.12 * (1.0 - q * 0.5)))
+			Encre.cercle(ci, p, r, Color(col, 0.5), Art.TRAIT_FIN)
 			return
 		for i in 6:
 			var pts := PackedVector2Array()
@@ -235,22 +237,22 @@ static func _appel_air(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool)
 			var ang := i * 2.39996 + life * 4.0
 			var at := p + Vector2.from_angle(ang) * r * (1.0 - Anim.ease_in(life)) * (0.7 + 0.3 * h)
 			if i % 3 == 0:
-				ci.draw_colored_polygon(HeroArt.leaf_pts(at, 4.0, ang * 3.0), Color(Art.c("joueur_accent").darkened(0.3), 0.85))
+				Encre.forme(ci, HeroArt.leaf_pts(at, 4.0, ang * 3.0), Color(Art.c("joueur_accent").darkened(0.3), 0.85))
 			else:
-				ci.draw_circle(at, 2.0, Color(sombre.lightened(0.25), 0.85))
+				Encre.disque(ci, at, 2.0, Color(sombre.lightened(0.25), 0.85))
 		# Les derniers instants : l'air se comprime en un point qui blanchit.
 		var cq := clampf((q - 0.8) / 0.2, 0.0, 1.0)
-		ci.draw_circle(p, 6.0 + 10.0 * q - 8.0 * cq, Color(clair.lerp(Color.WHITE, cq), 0.3 + 0.4 * q + 0.3 * cq))
+		Encre.disque(ci, p, 6.0 + 10.0 * q - 8.0 * cq, Color(clair.lerp(Color.WHITE, cq), 0.3 + 0.4 * q + 0.3 * cq))
 		if cq > 0.0:
-			ci.draw_arc(p, lerpf(60.0, 10.0, Anim.ease_in(cq)), 0.0, TAU, 24, Color(sombre, 0.7 * cq), 3.0, true)
+			Encre.cercle(ci, p, lerpf(60.0, 10.0, Anim.ease_in(cq)), Color(sombre, 0.7 * cq), 3.0)
 		return
 	var q := clampf((t - pull) / maxf(e["dur"] - pull, 0.01), 0.0, 1.0)
 	var a := 1.0 - q
 	if on_ground:
-		ci.draw_circle(p, r * 0.45 * (0.6 + 0.6 * q), Color(col, 0.18 * a))
+		Encre.disque(ci, p, r * 0.45 * (0.6 + 0.6 * q), Color(col, 0.18 * a))
 		return
 	var g := Anim.ease_out(q)
-	ci.draw_arc(p, r * 0.45 * (0.3 + 0.9 * g), 0.0, TAU, 40, Color(Art.c("danger_eclair"), 0.8 * a), 2.0 + 6.0 * a, true)
+	Encre.cercle(ci, p, r * 0.45 * (0.3 + 0.9 * g), Color(Art.c("danger_eclair"), 0.8 * a), 2.0 + 6.0 * a)
 	for i in 8:
 		var d := Vector2.from_angle(i * TAU / 8.0 + 0.2)
 		Art._gust(ci, p + d * r * 0.45 * (0.5 + 0.7 * g), 18.0 * a + 4.0, Color(clair, a), 2.0)
@@ -275,7 +277,7 @@ static func _bourrasque(ci: CanvasItem, e: Dictionary, k: float) -> void:
 		wedge.append(p + Vector2.from_angle(a0 + arc * i / steps) * r * g)
 	if e.get("empowered", false):
 		ci.draw_arc(p, r * g, a0, a0 + arc, steps, Color(Art.c("or"), 0.8 * a), 4.0, true)
-	ci.draw_colored_polygon(wedge, Color(col, 0.2 * a))
+	Encre.forme(ci, wedge, Color(col, 0.2 * a))
 	ci.draw_arc(p, r * g, a0, a0 + arc, steps, Color(clair, 0.85 * a), 2.5, true)
 	var lines := 3 if arc < TAU else 8
 	for i in lines:

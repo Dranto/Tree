@@ -10,6 +10,8 @@
 class_name RacineFx
 extends RefCounted
 
+const Encre = preload("res://scripts/encre_fx.gd")
+
 ## Durée par défaut de chaque signature (secondes) ; l'écorce, l'ancrage et les pieux donnent la leur.
 const DUREE := {
 	"ecorce": 5.0, "ecorce_eclat": 0.5, "ecorce_riposte": 0.25,
@@ -78,7 +80,7 @@ static func plaque(ci: CanvasItem, c: Vector2, r0: float, r1: float, a0: float, 
 		pts.append(c + Vector2.from_angle(lerpf(a0, a1, float(i) / steps)) * r1)
 	for i in steps + 1:
 		pts.append(c + Vector2.from_angle(lerpf(a1, a0, float(i) / steps)) * r0)
-	ci.draw_colored_polygon(pts, col)
+	Encre.forme(ci, pts, col)
 	pts.append(pts[0])
 	ci.draw_polyline(pts, Color(Art.c("contour"), col.a * 0.9), Art.TRAIT_FIN, true)
 	for j in 2:
@@ -107,9 +109,9 @@ static func racine(ci: CanvasItem, from: Vector2, to: Vector2, w: float, grow: f
 		ci.draw_line(prev, at, Color(sombre, a), ww + 2.0, true)
 		ci.draw_line(prev, at, Color(col, a), ww, true)
 		if i % 3 == 0:
-			ci.draw_circle(at, ww * 0.75 + 1.0, Color(sombre, a))
+			Encre.disque(ci, at, ww * 0.75 + 1.0, Color(sombre, a))
 		prev = at
-	ci.draw_circle(prev, maxf(1.0, w * 0.2), Color(Art.ec("racine", "clair"), 0.7 * a))
+	Encre.disque(ci, prev, maxf(1.0, w * 0.2), Color(Art.ec("racine", "clair"), 0.7 * a))
 
 
 ## Pieu de bois : une pointe taillée (triangle) sur un fût (quadrilatère), ombré d'un côté.
@@ -122,14 +124,14 @@ static func pieu(ci: CanvasItem, base: Vector2, h: float, w: float, lean: float,
 	var tip := base + up * h
 	var body := PackedVector2Array([base - side * w, base + side * w, top + side * w * 0.9, top - side * w * 0.9])
 	var head := PackedVector2Array([top - side * w * 0.9, top + side * w * 0.9, tip])
-	ci.draw_colored_polygon(body, Color(BOIS, a))
-	ci.draw_colored_polygon(PackedVector2Array([base, base + side * w, top + side * w * 0.9, top]), Color(Art.ec("racine", "sombre"), a))
-	ci.draw_colored_polygon(head, Color(Art.ec("epine", "clair").darkened(0.15), a))
+	Encre.forme(ci, body, Color(BOIS, a))
+	Encre.forme(ci, PackedVector2Array([base, base + side * w, top + side * w * 0.9, top]), Color(Art.ec("racine", "sombre"), a))
+	Encre.forme(ci, head, Color(Art.ec("epine", "clair").darkened(0.15), a))
 	ci.draw_polyline(PackedVector2Array([base - side * w, top - side * w * 0.9, tip, top + side * w * 0.9, base + side * w]),
 		Color(Art.c("contour"), 0.9 * a), Art.TRAIT_FIN, true)
 	# Un nœud du bois et une touche de mousse.
-	ci.draw_circle(base + up * h * 0.38 - side * w * 0.3, w * 0.22, Color(Art.ec("racine", "sombre"), a))
-	ci.draw_circle(base + up * h * 0.12 + side * w * 0.4, w * 0.25, Color(Art.ec("racine", "clair"), 0.8 * a))
+	Encre.disque(ci, base + up * h * 0.38 - side * w * 0.3, w * 0.22, Color(Art.ec("racine", "sombre"), a))
+	Encre.disque(ci, base + up * h * 0.12 + side * w * 0.4, w * 0.25, Color(Art.ec("racine", "clair"), 0.8 * a))
 
 
 # --- Compétences ---
@@ -150,11 +152,11 @@ static func _ecorce(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	var appear := clampf(g, 0.0, 1.2)
 	var c := p + Vector2(0, -r * 0.2)
 	if on_ground:
-		ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, r * 0.35), r * 1.1 * appear + 1.0, r * 0.45 * appear + 1.0, 20), Color(BOIS, 0.25))
+		Encre.forme(ci, Art.ellipse(p + Vector2(0, r * 0.35), r * 1.1 * appear + 1.0, r * 0.45 * appear + 1.0, 20), Color(BOIS, 0.25))
 		if u < 1.0:
 			# Couronne de terre fendue d'où sortent les plaques.
 			var a := 1.0 - u * u
-			ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, r * 0.35), r * 2.2, r * 0.95, 24), Color(Art.ec("racine", "sombre"), 0.3 * a))
+			Encre.forme(ci, Art.ellipse(p + Vector2(0, r * 0.35), r * 2.2, r * 0.95, 24), Color(Art.ec("racine", "sombre"), 0.3 * a))
 			for i in 7:
 				var ang := i * TAU / 7.0 + 0.2
 				var q := p + Vector2(0, r * 0.35) + Vector2(cos(ang) * r * 2.2, sin(ang) * r * 0.95)
@@ -179,11 +181,11 @@ static func _ecorce(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	var lk := (t - w) / 0.2
 	if lk < 1.0:
 		var la := 1.0 - lk
-		ci.draw_arc(c, r * (1.3 + 0.5 * Anim.ease_out(lk)), 0.0, TAU, 28, Color(Art.ec("racine", "clair"), 0.9 * la), 1.0 + 3.0 * la, true)
+		Encre.cercle(ci, c, r * (1.3 + 0.5 * Anim.ease_out(lk)), Color(Art.ec("racine", "clair"), 0.9 * la), 1.0 + 3.0 * la)
 		for i in SkillFx._take(SkillFx.amount(6)):
 			var d := Vector2.from_angle(i * TAU / 6.0 + 0.5)
 			var q := c + d * r * (1.35 + 0.9 * Anim.ease_out(lk)) + Vector2(0, 10.0 * lk * lk)
-			ci.draw_colored_polygon(PackedVector2Array([q + d * 5.0, q + d.orthogonal() * 1.8, q - d.orthogonal() * 1.8]), Color(BOIS.lightened(0.3), la))
+			Encre.forme(ci, PackedVector2Array([q + d * 5.0, q + d.orthogonal() * 1.8, q - d.orthogonal() * 1.8]), Color(BOIS.lightened(0.3), la))
 	# Reflet de mousse qui glisse sur la carapace.
 	var ga := t * 1.3
 	ci.draw_arc(c, r * 1.35 * appear, ga, ga + 0.5, 6, Color(Art.ec("racine", "clair"), 0.5 * part), 2.0, true)
@@ -196,9 +198,9 @@ static func _ecorce_eclat(ci: CanvasItem, e: Dictionary, k: float, on_ground: bo
 	var a := 1.0 - k
 	var g := Anim.ease_out(k)
 	if on_ground:
-		ci.draw_circle(p, r * g + 1.0, Color(BOIS, 0.18 * a))
+		Encre.disque(ci, p, r * g + 1.0, Color(BOIS, 0.18 * a))
 		return
-	ci.draw_arc(p, r * g, 0.0, TAU, 40, Color(Art.ec("racine", "clair"), 0.8 * a), 2.0 + 4.0 * a, true)
+	Encre.cercle(ci, p, r * g, Color(Art.ec("racine", "clair"), 0.8 * a), 2.0 + 4.0 * a)
 	for i in 7:
 		var ang := i * TAU / 7.0 + float(e.get("seed", 0)) * 0.01
 		var at := p + Vector2.from_angle(ang) * r * 0.75 * g
@@ -219,7 +221,7 @@ static func _riposte(ci: CanvasItem, e: Dictionary, k: float) -> void:
 			continue
 		var at := from.lerp(to, q) + dir.orthogonal() * (i - 1) * 6.0
 		var n := dir.orthogonal()
-		ci.draw_colored_polygon(PackedVector2Array([at + dir * 9.0, at - dir * 6.0 + n * 2.5, at - dir * 6.0 - n * 2.5]), Art.ec("epine", "clair"))
+		Encre.forme(ci, PackedVector2Array([at + dir * 9.0, at - dir * 6.0 + n * 2.5, at - dir * 6.0 - n * 2.5]), Art.ec("epine", "clair"))
 
 
 ## Ancrage : au sol, des racines courent du héros jusqu'au bord de la zone et un cercle de terre
@@ -245,34 +247,34 @@ static func _ancrage(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		# La terre gonfle sous les pieds, puis retombe quand les racines partent.
 		var swell := sin(PI * clampf(t / (w + run * 0.5), 0.0, 1.0))
 		if swell > 0.01:
-			ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, 8), 30.0 * swell + 4.0, 12.0 * swell + 2.0, 16), Color(sombre, 0.55 * swell))
+			Encre.forme(ci, Art.ellipse(p + Vector2(0, 8), 30.0 * swell + 4.0, 12.0 * swell + 2.0, 16), Color(sombre, 0.55 * swell))
 			for i in 5:
 				var ang := i * TAU / 5.0 + seed
 				ci.draw_line(p + Vector2(0, 8), p + Vector2(0, 8) + Vector2(cos(ang) * 38.0, sin(ang) * 15.0) * swell, Color(sombre, 0.8 * swell), 2.0, true)
 		if rk <= 0.0:
 			return
-		ci.draw_circle(p, r * grow + 1.0, Color(sombre, 0.16 * fade))
+		Encre.disque(ci, p, r * grow + 1.0, Color(sombre, 0.16 * fade))
 		var pulse := fmod(t, 0.5) / 0.5
-		ci.draw_arc(p, r * (0.6 + 0.4 * pulse) * grow, 0.0, TAU, 40, Color(Art.ec("racine"), 0.35 * (1.0 - pulse) * fade), 3.0, true)
-		ci.draw_arc(p, r * grow, 0.0, TAU, 48, Color(clair, 0.45 * fade), 2.0, true)
+		Encre.cercle(ci, p, r * (0.6 + 0.4 * pulse) * grow, Color(Art.ec("racine"), 0.35 * (1.0 - pulse) * fade), 3.0)
+		Encre.cercle(ci, p, r * grow, Color(clair, 0.45 * fade), 2.0)
 		for i in 9:
 			var ang := i * TAU / 9.0 + seed * 0.37
 			var len := r * (0.75 + 0.25 * sin(seed + i * 2.1))
 			racine(ci, p, p + Vector2.from_angle(ang) * len, 11.0, grow * fade, seed + i, fade)
 			if rk < 1.0:
 				# Pointe claire qui file en tête de chaque racine.
-				ci.draw_circle(p + Vector2.from_angle(ang) * len * grow, 4.0, Color(clair, 0.9))
+				Encre.disque(ci, p + Vector2.from_angle(ang) * len * grow, 4.0, Color(clair, 0.9))
 		# La terre se soulève au bord quand les racines y arrivent.
 		var hk := clampf((t - w - run * 0.8) / 0.3, 0.0, 1.0)
 		if hk > 0.0 and hk < 1.0:
-			ci.draw_arc(p, r * (1.0 + 0.08 * hk), 0.0, TAU, 48, Color(clair, 0.8 * (1.0 - hk)), 2.0 + 5.0 * (1.0 - hk), true)
+			Encre.cercle(ci, p, r * (1.0 + 0.08 * hk), Color(clair, 0.8 * (1.0 - hk)), 2.0 + 5.0 * (1.0 - hk))
 		return
 	if sw < 1.0:
 		# Cailloux qui sautent sur la terre qui gonfle.
 		for i in SkillFx._take(SkillFx.amount(6)):
 			var ang := i * TAU / 6.0 + seed * 0.5
 			var hop := absf(sin(sw * PI * 2.0 + i)) * 10.0 * sw
-			ci.draw_circle(p + Vector2(cos(ang) * 22.0, 8.0 + sin(ang) * 9.0 - hop), 2.5, Color(PIERRE, 0.9))
+			Encre.disque(ci, p + Vector2(cos(ang) * 22.0, 8.0 + sin(ang) * 9.0 - hop), 2.5, Color(PIERRE, 0.9))
 	if rk <= 0.0:
 		return
 	# Racines autour des pieds : trois arcs qui montent sur le héros.
@@ -286,7 +288,7 @@ static func _ancrage(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		for i in SkillFx._take(SkillFx.amount(9)):
 			var ang := i * TAU / 9.0 + seed * 0.37
 			var q := p + Vector2.from_angle(ang) * r * (1.0 + 0.1 * bk) + Vector2(0, -sin(PI * bk) * 20.0)
-			ci.draw_circle(q, 3.5 * (1.0 - bk) + 1.0, Color(sombre.lightened(0.15), 1.0 - bk))
+			Encre.disque(ci, q, 3.5 * (1.0 - bk) + 1.0, Color(sombre.lightened(0.15), 1.0 - bk))
 
 
 ## Arrachement (mutation de l'ancrage) : la terre se fend en étoile, des mottes volent.
@@ -302,11 +304,11 @@ static func _arrache(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 			var tip := p + Vector2.from_angle(ang) * r * (0.5 + 0.5 * g)
 			ci.draw_line(p, tip, Color(Art.ec("racine", "sombre"), 0.8 * a), 4.0 * a + 1.0, true)
 		return
-	ci.draw_arc(p, r * g, 0.0, TAU, 40, Color(Art.ec("racine", "clair"), 0.85 * a), 3.0 + 3.0 * a, true)
+	Encre.cercle(ci, p, r * g, Color(Art.ec("racine", "clair"), 0.85 * a), 3.0 + 3.0 * a)
 	for i in 10:
 		var ang := i * TAU / 10.0 + seed * 0.2
 		var at := p + Vector2.from_angle(ang) * r * 0.8 * g + Vector2(0, -sin(PI * k) * 26.0)
-		ci.draw_circle(at, 4.0 * a + 1.5, Color(PIERRE.darkened(0.2), a))
+		Encre.disque(ci, at, 4.0 * a + 1.5, Color(PIERRE.darkened(0.2), a))
 
 
 ## Pieu : la terre tremble et se fend (au sol, windup › pieu), puis un grand pieu et deux petits
@@ -327,20 +329,20 @@ static func _pieu(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		var a := 1.0 - sink
 		# Tremblement : la tache de terre vibre et les fentes s'allongent avant le jaillissement.
 		var jit := Vector2(sin(t * 160.0 + seed) * 2.0 * (1.0 - rise), 0)
-		ci.draw_colored_polygon(Art.ellipse(p + jit, r * (0.5 + 0.3 * tw) + 1.0, r * (0.22 + 0.13 * tw) + 1.0, 16), Color(sombre, 0.35 * a))
+		Encre.forme(ci, Art.ellipse(p + jit, r * (0.5 + 0.3 * tw) + 1.0, r * (0.22 + 0.13 * tw) + 1.0, 16), Color(sombre, 0.35 * a))
 		for i in 4:
 			var ang := seed * 0.3 + i * TAU / 4.0
 			ci.draw_line(p, p + Vector2(cos(ang) * r * 0.9, sin(ang) * r * 0.4) * (0.3 + 0.7 * tw), Color(sombre, 0.7 * a), 2.0, true)
 		# Onde de choc au jaillissement.
 		var q := (t - w) / 0.25
 		if q > 0.0 and q < 1.0:
-			ci.draw_arc(p, r * (0.4 + 0.8 * q), 0.0, TAU, 24, Color(Art.ec("racine", "clair"), 0.6 * (1.0 - q)), 2.5, true)
+			Encre.cercle(ci, p, r * (0.4 + 0.8 * q), Color(Art.ec("racine", "clair"), 0.6 * (1.0 - q)), 2.5)
 		return
 	if tw < 1.0:
 		# Cailloux qui sautillent sur la terre qui tremble.
 		for i in SkillFx._take(SkillFx.amount(3)):
 			var ang := seed + i * 2.1
-			ci.draw_circle(p + Vector2(cos(ang) * r * 0.5, sin(ang) * r * 0.2 - absf(sin(t * 90.0 + i)) * 5.0), 2.0, Color(PIERRE, 0.9))
+			Encre.disque(ci, p + Vector2(cos(ang) * r * 0.5, sin(ang) * r * 0.2 - absf(sin(t * 90.0 + i)) * 5.0), 2.0, Color(PIERRE, 0.9))
 		return
 	# Mottes projetées au jaillissement.
 	var mk := (t - w) / 0.35
@@ -348,7 +350,7 @@ static func _pieu(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		for i in SkillFx._take(SkillFx.amount(5)):
 			var ang := -PI / 2.0 + (i - 2) * 0.55 + sin(seed + i) * 0.2
 			var q := p + Vector2.from_angle(ang) * r * 0.9 * Anim.ease_out(mk) + Vector2(0, 40.0 * mk * mk)
-			ci.draw_circle(q, 3.5 * (1.0 - mk) + 1.0, Color(sombre.lightened(0.1), 1.0 - mk))
+			Encre.disque(ci, q, 3.5 * (1.0 - mk) + 1.0, Color(sombre.lightened(0.1), 1.0 - mk))
 	if h <= 0.02:
 		return
 	var big := r * 2.0
@@ -390,9 +392,9 @@ static func _fissure(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 			if t < at:
 				# Point à venir : la terre frémit sous un anneau de poussière qui se resserre.
 				var c := clampf(1.0 - (at - t) / maxf(at, 0.001), 0.0, 1.0)
-				ci.draw_arc(to, r * (1.2 - 0.6 * c), 0.0, TAU, 20, Color(clair, 0.3 + 0.5 * c), 1.5 + 1.5 * c, true)
+				Encre.cercle(ci, to, r * (1.2 - 0.6 * c), Color(clair, 0.3 + 0.5 * c), 1.5 + 1.5 * c)
 		elif u < 1.0 and u > 0.0:
-			ci.draw_circle(head, 4.0, Color(clair, 0.9 * a))
+			Encre.disque(ci, head, 4.0, Color(clair, 0.9 * a))
 
 
 ## Coup de massue : un secteur brun balayé, la massue (manche et tête noueuse) au bout de l'arc,
@@ -413,11 +415,11 @@ static func _massue(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) ->
 		for i in steps + 1:
 			wedge.append(p + Vector2.from_angle(lerpf(a0, head, float(i) / steps)) * r)
 		if absf(head - a0) > 0.05:
-			ci.draw_colored_polygon(wedge, Color(Art.ec("racine"), 0.14 * fade))
+			Encre.forme(ci, wedge, Color(Art.ec("racine"), 0.14 * fade))
 		if k > 0.5:
 			var q := (k - 0.5) / 0.5
 			var at := p + Vector2.from_angle(head) * r * 0.8
-			ci.draw_colored_polygon(Art.ellipse(at, 18.0 + 22.0 * q, 8.0 + 10.0 * q, 14), Color(PIERRE, 0.35 * (1.0 - q)))
+			Encre.forme(ci, Art.ellipse(at, 18.0 + 22.0 * q, 8.0 + 10.0 * q, 14), Color(PIERRE, 0.35 * (1.0 - q)))
 		return
 	var hand := p + Vector2.from_angle(head) * r * 0.25
 	var tip := p + Vector2.from_angle(head) * r * 0.82
@@ -429,19 +431,18 @@ static func _massue(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) ->
 	ci.draw_line(hand, tip, Color(BOIS, fade), 6.0, true)
 	# Tête noueuse : un gros nœud ovale et deux bosses.
 	var hr := 18.0 + (6.0 if e.get("empowered", false) else 0.0)
-	ci.draw_colored_polygon(Art.ellipse(tip, hr + 2.0, hr * 0.8 + 2.0, 14), Color(Art.c("contour"), 0.9 * fade))
-	ci.draw_colored_polygon(Art.ellipse(tip, hr, hr * 0.8, 14), Color(BOIS.lightened(0.08), fade))
-	ci.draw_circle(tip + n * hr * 0.55 + d * 2.0, hr * 0.35, Color(Art.ec("racine", "sombre"), fade))
-	ci.draw_circle(tip - n * hr * 0.4 - d * 3.0, hr * 0.28, Color(Art.ec("racine", "sombre"), fade))
-	ci.draw_circle(tip + d * hr * 0.3, hr * 0.22, Color(Art.ec("racine", "clair"), 0.85 * fade))
+	Encre.forme(ci, Art.ellipse(tip, hr + 2.0, hr * 0.8 + 2.0, 14), Color(Art.c("contour"), 0.9 * fade))
+	Encre.forme(ci, Art.ellipse(tip, hr, hr * 0.8, 14), Color(BOIS.lightened(0.08), fade))
+	Encre.disque(ci, tip + n * hr * 0.55 + d * 2.0, hr * 0.35, Color(Art.ec("racine", "sombre"), fade))
+	Encre.disque(ci, tip - n * hr * 0.4 - d * 3.0, hr * 0.28, Color(Art.ec("racine", "sombre"), fade))
+	Encre.disque(ci, tip + d * hr * 0.3, hr * 0.22, Color(Art.ec("racine", "clair"), 0.85 * fade))
 	# Traînée de l'arc, épaisse et sourde.
 	ci.draw_arc(p, r * 0.82, head - flip * 0.45 * sweep, head, 8, Color(Art.ec("racine", "clair"), 0.45 * fade), 5.0, true)
 	if k > 0.5:
 		var q := (k - 0.5) / 0.5
 		for i in 5:
 			var ang := head + (i - 2) * 0.35
-			ci.draw_circle(tip + Vector2.from_angle(ang) * (10.0 + 26.0 * q) + Vector2(0, -sin(PI * q) * 12.0), 2.5 * (1.0 - q) + 1.0,
-				Color(PIERRE.darkened(0.1), 1.0 - q))
+			Encre.disque(ci, tip + Vector2.from_angle(ang) * (10.0 + 26.0 * q) + Vector2(0, -sin(PI * q) * 12.0), 2.5 * (1.0 - q) + 1.0, Color(PIERRE.darkened(0.1), 1.0 - q))
 
 
 ## Secousse : un anneau de terre soulevée et quelques cailloux au point d'impact.
@@ -451,20 +452,20 @@ static func _secousse(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 	var a := 1.0 - k
 	var g := Anim.ease_out(k)
 	if on_ground:
-		ci.draw_colored_polygon(Art.ellipse(p, r * g + 1.0, r * 0.5 * g + 1.0, 20), Color(Art.ec("racine", "sombre"), 0.25 * a))
+		Encre.forme(ci, Art.ellipse(p, r * g + 1.0, r * 0.5 * g + 1.0, 20), Color(Art.ec("racine", "sombre"), 0.25 * a))
 		ci.draw_polyline(Art.ellipse(p, r * g + 1.0, r * 0.5 * g + 1.0, 20), Color(Art.ec("racine", "clair"), 0.6 * a), 2.0, true)
 		return
 	for i in 6:
 		var ang := i * TAU / 6.0 + 0.4
 		var at := p + Vector2(cos(ang) * r * 0.7 * g, sin(ang) * r * 0.35 * g - sin(PI * k) * 18.0)
-		ci.draw_circle(at, 3.0 * a + 1.0, Color(PIERRE, a))
+		Encre.disque(ci, at, 3.0 * a + 1.0, Color(PIERRE, a))
 
 
 ## Aubier : un éclat d'écorce se referme un instant sur le héros (le bouclier se remplit).
 static func _aubier(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var p: Vector2 = e["pos"] + Vector2(0, -4)
 	var a := 1.0 - k
-	ci.draw_arc(p, 20.0 + 6.0 * k, 0.0, TAU, 24, Color(Art.ec("racine", "clair"), 0.7 * a), 2.0, true)
+	Encre.cercle(ci, p, 20.0 + 6.0 * k, Color(Art.ec("racine", "clair"), 0.7 * a), 2.0)
 	for i in 4:
 		var a0 := i * TAU / 4.0 + k
 		plaque(ci, p, 18.0, 23.0, a0, a0 + 0.8, Color(BOIS, 0.7 * a), Color(Art.ec("racine", "clair"), 0.6 * a))
