@@ -18,7 +18,8 @@ Mère-Ronce.
 Plans (TRAVAIL/<plan>.avi et .log, filmés par le Movie Maker de Godot, 30 i/s), cartons (dessinés
 ici avec la police du jeu, à partir de la bannière « Le Masque » de steam/key-art). Sorties dans
 SORTIE : bande-annonce-<version>-<langue>.mp4 (60, 30 et 15 s, complet et démo ; 30 et 15 s aussi en
-vertical 9:16) et gif/<nom>-<langue>.gif (5 GIF muets de 3 à 4,5 s pour la description de la page).
+vertical 9:16) et gif/<nom>-<langue>.gif (5 GIF muets de 3 à 4,5 s, 616 px, 12 i/s, pour la description
+de la page ; ceux de la démo seulement quand le plan y change).
 """
 import json
 import math
@@ -561,6 +562,8 @@ def build(version, lang, works, track, sr, out_dir, tmp, vertical=False):
 def gifs(lang, works, out_dir, tmp, variant):
     os.makedirs(os.path.join(out_dir, "gif"), exist_ok=True)
     for name, spec in GIFS.items():
+        if variant == "demo" and spec["plan"] not in DEMO_CLIPS:
+            continue   # les autres GIF sont les mêmes pour la démo
         work = works["demo"] if (variant == "demo" and spec["plan"] in DEMO_CLIPS) else works["complet"]
         film = Film(work, spec["plan"])
         dur = spec["b"] * BAR
@@ -569,7 +572,7 @@ def gifs(lang, works, out_dir, tmp, variant):
         suffix = "-demo" if variant == "demo" else ""
         out = os.path.join(out_dir, "gif", f"{name}{suffix}-{lang}.gif")
         ff("-i", path + ".mp4", "-vf",
-           "fps=15,scale=616:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
+           "fps=12,scale=616:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];"
            "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", "-loop", "0", out)
         print(f"MONTAGE {out} ({os.path.getsize(out) // 1024} Ko)")
 
