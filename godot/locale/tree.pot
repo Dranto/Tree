@@ -6835,7 +6835,7 @@ msgid "frais"
 msgstr ""
 
 #. data/branches/vent.json › vent › notable › names
-#. scripts/hud.gd:350
+#. scripts/hud.gd:356
 msgid "libre"
 msgstr ""
 
@@ -9196,32 +9196,32 @@ msgstr ""
 msgid "Tiens la zone : %d s"
 msgstr ""
 
-#. scripts/hud.gd:282
+#. scripts/hud.gd:288
 msgid "Compétence principale %d (%s)"
 msgstr ""
 
-#. scripts/hud.gd:283
+#. scripts/hud.gd:289
 msgid "Compétence secondaire %d (%s)"
 msgstr ""
 
-#. scripts/hud.gd:347
+#. scripts/hud.gd:353
 msgid "verrouillé"
 msgstr ""
 
-#. scripts/hud.gd:402
+#. scripts/hud.gd:408
 msgid ""
 "%s  (réserve)\n"
 "%s\n"
 "Glisse-la sur un emplacement, ou clique-la puis presse la commande de l'emplacement."
 msgstr ""
 
-#. scripts/hud.gd:425
+#. scripts/hud.gd:431
 msgid ""
 "%s : emplacement libre.\n"
 "Clique pour y placer une compétence acquise, ou glisse-en une dessus."
 msgstr ""
 
-#. scripts/hud.gd:430
+#. scripts/hud.gd:436
 msgid ""
 "%s  (%s)\n"
 "%s\n"
