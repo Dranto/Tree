@@ -71,7 +71,7 @@ static func draw_perle(ci: CanvasItem, dir: Vector2, r: float) -> void:
 	Encre.disque(ci, Vector2.ZERO, r * 2.0, Color(col, 0.14))
 	# Queue de la goutte : un triangle arrondi vers l'arrière.
 	var tail := PackedVector2Array([n * r * 0.95, -dir * r * 2.1, -n * r * 0.95])
-	ci.draw_colored_polygon(tail, Color(col, 0.75))
+	Encre.forme(ci, tail, Color(col, 0.75))
 	Encre.disque(ci, Vector2.ZERO, r * 1.12, sombre)
 	Encre.disque(ci, Vector2.ZERO, r * 0.98, col)
 	Encre.disque(ci, -dir * r * 0.2 - n * r * 0.25, r * 0.55, Color(sombre, 0.35))
@@ -152,7 +152,7 @@ static func _liane_jet(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool)
 		if u < 1.0:
 			# Sillon de terre soulevée derrière la bosse.
 			ci.draw_line(from, head, Color(Art.ec("racine", "sombre"), 0.5), 4.0, true)
-			ci.draw_colored_polygon(Art.ellipse(head, 12.0, 6.0, 12), Color(Art.ec("racine", "sombre"), 0.8))
+			Encre.forme(ci, Art.ellipse(head, 12.0, 6.0, 12), Color(Art.ec("racine", "sombre"), 0.8))
 			return
 		var a := 1.0 - ok
 		Encre.cercle(ci, p, r * (0.85 + 0.15 * Anim.ease_out(ok)), Color(Art.ec("seve"), 0.45 * a), Art.TRAIT_FIN)
@@ -194,7 +194,7 @@ static func _fontaine(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 	if t < w:
 		var u := t / w
 		if on_ground:
-			ci.draw_colored_polygon(Art.ellipse(p, 10.0 + 26.0 * u, 5.0 + 13.0 * u, 16), Color(Art.ec("racine", "sombre"), 0.6))
+			Encre.forme(ci, Art.ellipse(p, 10.0 + 26.0 * u, 5.0 + 13.0 * u, 16), Color(Art.ec("racine", "sombre"), 0.6))
 			for i in 5:
 				var ang := i * TAU / 5.0 + 0.3
 				ci.draw_line(p, p + Vector2(cos(ang) * 40.0, sin(ang) * 20.0) * u, Color(sombre, 0.9), 2.0, true)
@@ -217,8 +217,8 @@ static func _fontaine(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 				var q := p + Vector2(side * 70.0 * jk, -hh * 0.9 + 140.0 * jk * jk * (0.6 + 0.4 * absf(side)))
 				Encre.disque(ci, q, 3.0, Color(clair, 1.0 - jk))
 	if on_ground:
-		ci.draw_colored_polygon(Art.ellipse(p, r * appear + 1.0, r * 0.62 * appear + 1.0, 32), Color(sombre, 0.3 * a))
-		ci.draw_colored_polygon(Art.ellipse(p, r * 0.82 * appear + 1.0, r * 0.5 * appear + 1.0, 28), Color(col, 0.16 * a))
+		Encre.forme(ci, Art.ellipse(p, r * appear + 1.0, r * 0.62 * appear + 1.0, 32), Color(sombre, 0.3 * a))
+		Encre.forme(ci, Art.ellipse(p, r * 0.82 * appear + 1.0, r * 0.5 * appear + 1.0, 28), Color(col, 0.16 * a))
 		# Bord de mousse : des touffes le long de l'ellipse.
 		for i in 14:
 			var ang := i * TAU / 14.0
@@ -278,7 +278,7 @@ static func _cocon(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var appear := Anim.pop(clampf((t - w) / 0.2, 0.0, 1.0))
 	var b := 0.5 + 0.5 * sin(t * 4.0)
 	var rr := r * appear * (1.0 + 0.04 * b)
-	ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, -r * 0.15), rr, rr * 1.15, 28), Color(col, 0.12 + 0.12 * part))
+	Encre.forme(ci, Art.ellipse(p + Vector2(0, -r * 0.15), rr, rr * 1.15, 28), Color(col, 0.12 + 0.12 * part))
 	# Feuilles de la coque : autant qu'il reste de bouclier (de 3 à 8).
 	var leaves := 3 + int(round(5.0 * part))
 	for i in leaves:

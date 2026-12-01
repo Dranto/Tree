@@ -75,7 +75,7 @@ static func _lance(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		var a := 1.0 - k
 		var pts := PackedVector2Array([from + n * w * 0.7, from + dir * length + n * w * 0.3,
 			from + dir * length - n * w * 0.3, from - n * w * 0.7])
-		ci.draw_colored_polygon(pts, Color(Art.ec("lumiere", "sombre"), 0.25 * a))
+		Encre.forme(ci, pts, Color(Art.ec("lumiere", "sombre"), 0.25 * a))
 		return
 	_beam(ci, from, dir, length, w, k, false)
 	# Les premières images : un cœur blanc plus épais, et le souffle qui part derrière.
@@ -189,7 +189,7 @@ static func _prisme(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	var appear := Anim.ease_out_back(clampf((form - 0.6) / 0.4, 0.0, 1.0))
 	var a := 1.0 - clampf((t - (dur - 0.5)) / 0.5, 0.0, 1.0)
 	if on_ground:
-		ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, 6), 18.0 * appear + 1.0, 7.0 * appear + 1.0, 14), Color(Art.c("ombre"), 0.5 * a))
+		Encre.forme(ci, Art.ellipse(p + Vector2(0, 6), 18.0 * appear + 1.0, 7.0 * appear + 1.0, 14), Color(Art.c("ombre"), 0.5 * a))
 		Encre.disque(ci, p, 40.0 * appear + 1.0, Color(col, 0.1 * a))
 		if form < 1.0:
 			Encre.disque(ci, p, 30.0 * (1.0 - form) + 8.0, Color(clair, 0.3 * form))
@@ -202,7 +202,7 @@ static func _prisme(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		for i in SkillFx._take(SkillFx.amount(5)):
 			var d := Vector2.from_angle(i * TAU / 5.0 + form * 2.0)
 			var q := c0 + d * 46.0 * (1.0 - Anim.ease_in(minf(form / 0.8, 1.0)))
-			ci.draw_colored_polygon(PackedVector2Array([q + d * 6.0, q + d.orthogonal() * 3.0, q - d.orthogonal() * 3.0]), Color(clair, 0.9))
+			Encre.forme(ci, PackedVector2Array([q + d * 6.0, q + d.orthogonal() * 3.0, q - d.orthogonal() * 3.0]), Color(clair, 0.9))
 	if appear < 0.15:
 		return
 	var sk := (t - w) / 0.3
@@ -229,8 +229,8 @@ static func _prisme(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	var right := c + Vector2(hw, 0)
 	Encre.disque(ci, c, 26.0 * appear, Color(col, 0.18 * a))
 	# Deux facettes : la gauche éclairée, la droite dans l'ombre.
-	ci.draw_colored_polygon(PackedVector2Array([top, c + Vector2(hw * sin(turn) * 0.5, 0), bottom, left]), Color(col, a))
-	ci.draw_colored_polygon(PackedVector2Array([top, right, bottom, c + Vector2(hw * sin(turn) * 0.5, 0)]), Color(col.darkened(0.25), a))
+	Encre.forme(ci, PackedVector2Array([top, c + Vector2(hw * sin(turn) * 0.5, 0), bottom, left]), Color(col, a))
+	Encre.forme(ci, PackedVector2Array([top, right, bottom, c + Vector2(hw * sin(turn) * 0.5, 0)]), Color(col.darkened(0.25), a))
 	ci.draw_polyline(PackedVector2Array([top, right, bottom, left, top]), Color(sombre, a), Art.TRAIT_FIN, true)
 	ci.draw_line(top + Vector2(-2, 6), left + Vector2(4, -1), Color(clair, a), Art.TRAIT_FIN, true)
 	# Reflets qui tournent autour du cristal.

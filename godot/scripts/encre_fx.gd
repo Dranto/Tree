@@ -189,3 +189,20 @@ static func _ribbon(ci: CanvasItem, pts: PackedVector2Array, widths: PackedFloat
 ## Coup de pinceau effilé dans le repère du monde.
 static func pinceau(ci: CanvasItem, pts: PackedVector2Array, w: float, col: Color, taper_start := 0.0, taper_end := 0.0) -> void:
 	Ink.brush(ci, Transform2D.IDENTITY, pts, w, col, taper_start, taper_end)
+
+
+## Remplace draw_colored_polygon : une forme translucide assez grande (secteur, cône, voile) reçoit le
+## bord où le pigment se dépose ; les petites formes et les formes opaques (épines, feuilles) restent nettes.
+static func forme(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	ci.draw_colored_polygon(pts, col)
+	if col.a >= OPAQUE or col.a <= 0.002 or pts.size() < 3 or not on():
+		return
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for q in pts:
+		box = box.expand(q)
+	var sz := maxf(box.size.x, box.size.y)
+	if sz < 40.0:
+		return
+	var edge := pts.duplicate()
+	edge.append(pts[0])
+	ci.draw_polyline(edge, Color(col, minf(1.0, col.a * _bord)), clampf(sz * 0.011, 1.2, 3.0), true)

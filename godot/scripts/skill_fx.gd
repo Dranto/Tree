@@ -274,7 +274,7 @@ static func _graine_depart(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	Encre.disque(ci, p, 10.0 * Anim.ease_out(k) + 3.0, Color(Art.ec("seve"), 0.35 * a))
 	for sgn: int in [-1, 1]:
 		var la := d.angle() + sgn * (0.7 + 0.5 * k)
-		ci.draw_colored_polygon(HeroArt.leaf_pts(p + Vector2.from_angle(la) * 7.0 * (0.5 + k), 4.0, la), Color(Art.ec("seve", "clair"), a))
+		Encre.forme(ci, HeroArt.leaf_pts(p + Vector2.from_angle(la) * 7.0 * (0.5 + k), 4.0, la), Color(Art.ec("seve", "clair"), a))
 
 
 ## Impact d'une graine : elle éclate en une corolle de sève et quatre petites feuilles.
@@ -289,7 +289,7 @@ static func _graine_impact(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	for i in 4:
 		var la := d.angle() + PI + (i - 1.5) * 0.7
 		var q := p + Vector2.from_angle(la) * r * (0.8 + 3.0 * g) + Vector2(0, 6.0 * k * k)
-		ci.draw_colored_polygon(HeroArt.leaf_pts(q, r * 0.45, la + k * 4.0), Color(Art.ec("seve"), a))
+		Encre.forme(ci, HeroArt.leaf_pts(q, r * 0.45, la + k * 4.0), Color(Art.ec("seve"), a))
 
 
 ## Impact d'une épine (volée) : un éclat d'os et deux gouttes de sang.
@@ -360,8 +360,8 @@ static func _nova(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 		# Épine en volume : une moitié claire, une moitié dans l'ombre, liseré sombre.
 		var nn := d.orthogonal()
 		var tip := base + d * len
-		ci.draw_colored_polygon(PackedVector2Array([base + nn * len * 0.28, tip, base]), Color(clair, 1.0 - fade * 0.6))
-		ci.draw_colored_polygon(PackedVector2Array([base, tip, base - nn * len * 0.28]), Color(col.darkened(0.15), 1.0 - fade * 0.6))
+		Encre.forme(ci, PackedVector2Array([base + nn * len * 0.28, tip, base]), Color(clair, 1.0 - fade * 0.6))
+		Encre.forme(ci, PackedVector2Array([base, tip, base - nn * len * 0.28]), Color(col.darkened(0.15), 1.0 - fade * 0.6))
 		ci.draw_polyline(PackedVector2Array([base + nn * len * 0.28, tip, base - nn * len * 0.28]), Color(sombre, 1.0 - fade), 1.0, true)
 		# Traînée de vitesse derrière chaque épine pendant le vol.
 		if fade == 0.0 and g < 0.98:
@@ -513,7 +513,7 @@ static func _racines(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 	if on_ground:
 		var c := Anim.ease_out(clampf(t / crack, 0.0, 1.0))
 		var a := 1.0 - end_k
-		ci.draw_colored_polygon(Art.ellipse(p, r * c, r * c * 0.92, 28), Color(sombre, 0.35 * a))
+		Encre.forme(ci, Art.ellipse(p, r * c, r * c * 0.92, 28), Color(sombre, 0.35 * a))
 		Encre.cercle(ci, p, r * c, Color(col, 0.7 * a), Art.TRAIT)
 		# Fissures noueuses du centre vers le bord.
 		for i in 7:
@@ -537,7 +537,7 @@ static func _racines(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 				rng.randf()
 			var base := p + Vector2.from_angle(a) * dist
 			var shake := Vector2(sin(t * 80.0 + i) * 1.5 * pk, 0)
-			ci.draw_colored_polygon(Art.ellipse(base + shake + Vector2(0, -3.0 * pk), 9.0 * pk + 1.0, 5.0 * pk + 0.5, 10), sombre.lightened(0.1))
+			Encre.forme(ci, Art.ellipse(base + shake + Vector2(0, -3.0 * pk), 9.0 * pk + 1.0, 5.0 * pk + 0.5, 10), sombre.lightened(0.1))
 			if pk > 0.5:
 				Art._thorn(ci, base + shake + Vector2(0, -4.0), Vector2.UP, 10.0 * (pk - 0.5), clair)
 		return
@@ -652,7 +652,7 @@ static func _saignee(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 				var sn := sd.orthogonal() * 4.0 * (1.0 - bk)
 				# Triangle dégénéré (début ou fin de l'éclatement) : Godot refuse de le trianguler.
 				if sn.length() > 0.3 and b > 0.02:
-					ci.draw_colored_polygon(PackedVector2Array([q + sn, q + sd * 30.0 * b, q - sn]), Color(col, 0.9 * (1.0 - bk)))
+					Encre.forme(ci, PackedVector2Array([q + sn, q + sd * 30.0 * b, q - sn]), Color(col, 0.9 * (1.0 - bk)))
 			for i in 7:
 				var la := i * TAU / 7.0 - PI / 2.0
 				var dq: Vector2 = q + Vector2.from_angle(la) * 24.0 * b + Vector2(0, 14.0 * bk * bk)
@@ -701,7 +701,7 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		var u := t / w
 		var jit := Vector2(sin(t * 90.0) * 2.0 * u, 0)
 		if on_ground:
-			ci.draw_colored_polygon(Art.ellipse(p, 10.0 + r * 0.3 * u, (10.0 + r * 0.3 * u) * 0.5, 18), Color(sombre, 0.35))
+			Encre.forme(ci, Art.ellipse(p, 10.0 + r * 0.3 * u, (10.0 + r * 0.3 * u) * 0.5, 18), Color(sombre, 0.35))
 			return
 		var pr := 6.0 + r * 0.22 * Anim.ease_in(u)
 		Encre.disque(ci, p + jit, pr, Color(col, 0.75))
@@ -718,7 +718,7 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		Encre.cercle(ci, p, r * (0.2 + 0.9 * Anim.ease_out(pop_k)), Color(clair, 0.9 * (1.0 - pop_k)), 4.0 * (1.0 - pop_k) + 1.0)
 	if on_ground:
 		# Tache de sol rongé et bord en pointillés (la zone qui fait mal).
-		ci.draw_colored_polygon(Art.ellipse(p, r * appear + 1.0, r * appear * 0.94 + 1.0, 32), Color(sombre, 0.3 * a))
+		Encre.forme(ci, Art.ellipse(p, r * appear + 1.0, r * appear * 0.94 + 1.0, 32), Color(sombre, 0.3 * a))
 		var segs := 20
 		for i in segs:
 			var a0 := i * TAU / segs + t * 0.25
@@ -789,7 +789,7 @@ static func _bloom(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		for i in 4:
 			var la := -PI / 2.0 + (i - 1.5) * 0.35 * (1.0 + 0.4 * u)
 			var pl := HeroArt.leaf_pts(p + Vector2(0, -6.0) + Vector2.from_angle(la) * 6.0, 10.0 + 5.0 * u, la)
-			ci.draw_colored_polygon(pl, seve.lerp(clair, 0.3 * u))
+			Encre.forme(ci, pl, seve.lerp(clair, 0.3 * u))
 			Art.outline(ci, pl, Art.ec("seve", "sombre"), 1.0)
 		return
 	k = (k - bud) / maxf(1.0 - bud, 0.001)
@@ -809,7 +809,7 @@ static func _bloom(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 			continue   # pétale trop petit : Godot refuse de trianguler une feuille écrasée
 		var pl := HeroArt.leaf_pts(q, 13.0 * o * (1.0 - 0.4 * fly), la + fly * 5.0 * (1.0 if i % 2 == 0 else -1.0))
 		var pc := seve.lerp(clair, 0.35 if i % 2 == 0 else 0.0)
-		ci.draw_colored_polygon(pl, Color(pc, 1.0 - fly))
+		Encre.forme(ci, pl, Color(pc, 1.0 - fly))
 		Art.outline(ci, pl, Color(Art.ec("seve", "sombre"), 1.0 - fly), 1.0)
 	# Pollen qui s'envole.
 	if k > open:
@@ -833,12 +833,12 @@ static func _chute(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	# Silhouette qui s'efface.
 	# Elle finit en point : rien à dessiner une fois réduite à rien (triangulation impossible).
 	if u < 0.98:
-		ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, 4), 16.0 * (1.0 - u), 9.0 * (1.0 - u), 16), Color(Art.c("decor"), 0.7 * (1.0 - u)))
+		Encre.forme(ci, Art.ellipse(p + Vector2(0, 4), 16.0 * (1.0 - u), 9.0 * (1.0 - u), 16), Color(Art.c("decor"), 0.7 * (1.0 - u)))
 	for i in 10:
 		var la := -PI / 2.0 + (i - 4.5) * 0.35
 		var q := p + Vector2.from_angle(la) * (6.0 + 40.0 * Anim.ease_out(u)) + Vector2(30.0 * u * u + sin(u * 6.0 + i) * 6.0, 10.0 * u)
 		var lc := Art.c("joueur_accent").darkened(0.3).lerp(Art.c("decor").lightened(0.3), u)
-		ci.draw_colored_polygon(HeroArt.leaf_pts(q, 5.0, u * 6.0 + i), Color(lc, 1.0 - u))
+		Encre.forme(ci, HeroArt.leaf_pts(q, 5.0, u * 6.0 + i), Color(lc, 1.0 - u))
 
 
 # --- Spore ---
@@ -862,7 +862,7 @@ static func _vesse(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 				var u := it / maxf(inf, 0.001)
 				var s0 := 13.0 * (1.0 + 0.6 * Anim.ease_in(u))
 				var jit := Vector2(sin(t * 120.0) * 2.0, 0)
-				ci.draw_colored_polygon(Art.ellipse(p + jit + Vector2(0, -13.0 * 0.6), s0, s0 * 0.8, 18), col.lerp(clair, 0.4 * u))
+				Encre.forme(ci, Art.ellipse(p + jit + Vector2(0, -13.0 * 0.6), s0, s0 * 0.8, 18), col.lerp(clair, 0.4 * u))
 				Encre.cercle(ci, p + jit + Vector2(0, -13.0 * 0.6), s0, Art.c("contour"), Art.TRAIT)
 			return
 		var bk := clampf((it - inf) / 0.45, 0.0, 1.0)
@@ -882,7 +882,7 @@ static func _vesse(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	var breathe := 1.0 + 0.06 * sin(t * 4.0)
 	var emerge := clampf(t / 0.4, 0.0, 1.0)
 	if on_ground:
-		ci.draw_colored_polygon(Art.ellipse(p + Vector2(0, 4), 15.0 * grow + 1.0, 6.0 * grow + 1.0, 14), Color(Art.c("ombre"), 0.5))
+		Encre.forme(ci, Art.ellipse(p + Vector2(0, 4), 15.0 * grow + 1.0, 6.0 * grow + 1.0, 14), Color(Art.c("ombre"), 0.5))
 		if emerge < 1.0:
 			# La terre se fend là où le champignon perce.
 			for i in 4:
@@ -905,7 +905,7 @@ static func _vesse(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	var cap := Art.ellipse(p + Vector2(0, -s * 0.6), s * breathe, s * 0.75 * breathe, 18)
 	var edge := cap.duplicate()
 	edge.append(cap[0])
-	ci.draw_colored_polygon(cap, col)
+	Encre.forme(ci, cap, col)
 	ci.draw_polyline(edge, Art.c("contour"), Art.TRAIT, true)
 	Encre.disque(ci, p + Vector2(-s * 0.35, -s * 0.85), s * 0.18, clair)
 	Encre.disque(ci, p + Vector2(s * 0.3, -s * 0.6), s * 0.14, clair)
@@ -1028,7 +1028,7 @@ static func _esquive(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 			var w := 9.0 * trail_k * (1.0 - fade)
 			var a := 0.5 * (1.0 - fade)
 			if w > 0.5 and tail.distance_to(to) > 2.0:   # sinon quadrilatère dégénéré, refusé par Godot
-				ci.draw_colored_polygon(PackedVector2Array([tail, to + n * w, to + d * w * 0.6, to - n * w]), Color(seve, a * 0.55))
+				Encre.forme(ci, PackedVector2Array([tail, to + n * w, to + d * w * 0.6, to - n * w]), Color(seve, a * 0.55))
 			ci.draw_line(tail, to, Color(clair, a), maxf(2.5 * (1.0 - fade), 1.0), true)
 			# Trois filets de vitesse de part et d'autre.
 			for j in 3:
@@ -1060,7 +1060,7 @@ static func _esquive(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		var q := from + Vector2.from_angle(la) * sp * Anim.ease_out(lk) + Vector2(0, -34.0 * sin(lk * PI) * (0.6 + h) + 10.0 * lk)
 		q.x += sin(lk * 9.0 + i) * 5.0 * lk
 		var col := leaf_col if i % 3 != 0 else grass
-		ci.draw_colored_polygon(HeroArt.leaf_pts(q, 4.0 + 1.5 * h, la + lk * (6.0 + 4.0 * h) * (1.0 if i % 2 == 0 else -1.0)), Color(col, 1.0 - lk * lk))
+		Encre.forme(ci, HeroArt.leaf_pts(q, 4.0 + 1.5 * h, la + lk * (6.0 + 4.0 * h) * (1.0 if i % 2 == 0 else -1.0)), Color(col, 1.0 - lk * lk))
 
 
 ## Relâche d'un lancer : à la lanterne, un anneau dans la couleur de l'élément s'ouvre d'un coup,
@@ -1112,7 +1112,7 @@ static func _esquive_mesure(ci: CanvasItem, e: Dictionary, k: float, on_ground: 
 			var r := (13.0 + 2.5 * sin(i * 2.7 + 1.0) + 1.5 * sin(i * 5.1)) * grow
 			var v := Vector2.from_angle(la) * maxf(r, 1.0)
 			pts.append(p + d * v.x * 1.25 + side * v.y * 0.9)
-		ci.draw_colored_polygon(pts, Color(ink, 0.5 * a))
+		Encre.forme(ci, pts, Color(ink, 0.5 * a))
 		for sgn: float in [-1.0, 1.0]:
 			Encre.disque(ci, p + side * sgn * 21.0 * grow - d * 4.0, 3.0 * grow + 0.5, Color(ink, 0.5 * a))
 		Encre.disque(ci, p, 9.0 * grow + 1.0, Color(col, 0.25 * a))
@@ -1161,7 +1161,7 @@ static func _pret(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 	for i in 4:
 		var la := i * PI / 2.0
 		var dir := Vector2.from_angle(la)
-		ci.draw_colored_polygon(PackedVector2Array([star + dir * s * 1.6, star + dir.orthogonal() * s * 0.28, star - dir * 0.0, star - dir.orthogonal() * s * 0.28]), Color(hi, a))
+		Encre.forme(ci, PackedVector2Array([star + dir * s * 1.6, star + dir.orthogonal() * s * 0.28, star - dir * 0.0, star - dir.orthogonal() * s * 0.28]), Color(hi, a))
 	Encre.disque(ci, star, 2.5 * a + 1.0, Color(Color.WHITE, a))
 	Encre.disque(ci, p, 15.0, Color(hi, 0.3 * a))
 	Encre.cercle(ci, p, 16.0 + 14.0 * u, Color(hi, 0.9 * a), 3.0 * a + 0.5)

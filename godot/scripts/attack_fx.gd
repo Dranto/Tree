@@ -397,7 +397,7 @@ static func _fouet(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	for i in steps + 1:
 		wedge.append(p + Vector2.from_angle(lerpf(a0, head, float(i) / steps)) * r)
 	if absf(head - a0) > 0.02:
-		ci.draw_colored_polygon(wedge, Color(col, 0.16 * fade))
+		Encre.forme(ci, wedge, Color(col, 0.16 * fade))
 	# Lanière : de la main jusqu'à la pointe, qui suit le bord de l'arc.
 	var pts := PackedVector2Array()
 	var tail := maxf(a0, head - 1.1) if flip > 0.0 else minf(a0, head + 1.1)
