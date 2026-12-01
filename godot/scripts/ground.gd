@@ -102,6 +102,7 @@ func _ready() -> void:
 	mat.set_shader_parameter("noise_period", NOISE_PERIOD)
 	# Papier (vague A graphique) : grain et pigment cuits dans les carrés, data/feel.json › papier.
 	var M = load("res://scripts/moments.gd")
+	mat.set_shader_parameter("grave", Vector3(M.feel("gravure", "craquelures", 0.0), M.feel("gravure", "hachures", 0.0), M.feel("gravure", "sediment", 0.0)))
 	mat.set_shader_parameter("paper", Vector2(M.feel("papier", "grain", 0.05), M.feel("papier", "pigment", 0.7)))
 	mat.set_shader_parameter("region_inner", Regions.INNER)
 	# Frontières entre régions (vague 3 B) : bande d'îlots, mêmes constantes que world_art/frontieres.gd.

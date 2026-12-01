@@ -54,6 +54,9 @@ uniform vec3 alive_light;
 uniform vec3 seve_col;
 // Papier (shaders/herbier.gdshaderinc › herbier_bake) : x grain, y pigment ; 0 : couleurs d'avant.
 uniform vec2 paper = vec2(0.0);
+// Sol flétri gravé (vague C de l'étude graphique, piste 8) : force des craquelures, des hachures
+// dans les creux (plaques sombres) et du sédiment (data/feel.json › gravure). 0 : sol d'avant.
+uniform vec3 grave = vec3(0.0);
 
 // Bord du ravivé en lavis (vague A de l'étude graphique, 1/12) : la carte de vie est lue un peu
 // déplacée (shaders/lavis.gdshaderinc), le disque d'une vague devient une tache aux lobes doux ; le
@@ -77,6 +80,61 @@ float border_shift(float s, float half_w, float n) {
 
 vec3 plaques(vec3 d, vec3 m, vec3 l, vec2 k) {
 	return mix(mix(m, d, k.x), l, k.y);
+}
+
+// Gravure de la terre morte : de loin, le sol flétri n'est plus une suite de taches plates.
+//   craquelures : bords d'un pavage irrégulier (cellules ~76 px du monde), par plaques (bruit) ;
+//   hachures    : traits obliques tous les 5 px, seulement dans les plaques sombres (les creux),
+//                 épaisseur qui varie avec le bruit, comme une taille-douce ;
+//   sédiment    : grains épars, un sur deux sombre, l'autre clair.
+// Les traits ont une largeur en px du monde, adoucie sur un pixel d'écran (wpx).
+vec3 gravure(vec3 c, vec2 w, vec4 nz, vec2 k, float wpx) {
+	vec3 ink = c * 0.58;
+	if (grave.x > 0.0) {
+		// Pavage déformé par le bruit (pas de cellules régulières), craquelures interrompues.
+		vec2 g = (w + (nz.ba - 0.5) * 70.0) / 76.0;
+		vec2 ip = floor(g);
+		vec2 fp = fract(g);
+		float d1 = 8.0;
+		float d2 = 8.0;
+		for (int y = -1; y <= 1; y++) {
+			for (int x = -1; x <= 1; x++) {
+				vec2 o = vec2(float(x), float(y));
+				uint h = hash_u(ip + o + vec2(311.0, 97.0));
+				vec2 r = o + vec2(float(h & 255u), float((h >> 8u) & 255u)) / 255.0 * 0.8 + 0.1 - fp;
+				float dd = dot(r, r);
+				if (dd < d1) {
+					d2 = d1;
+					d1 = dd;
+				} else if (dd < d2) {
+					d2 = dd;
+				}
+			}
+		}
+		float e = (sqrt(d2) - sqrt(d1)) * 38.0;
+		float wid = mix(0.25, 0.9, nz.b);
+		float crack = 1.0 - smoothstep(wid, wid + wpx * 1.2, e);
+		float patch = smoothstep(0.44, 0.56, nz.g) * smoothstep(0.25, 0.45, fract(dot(w, vec2(0.011, 0.016)) + nz.r * 1.7));
+		c = mix(c, ink, crack * patch * grave.x);
+	}
+	// Hachures : seulement sur une bande au bord intérieur des plaques sombres (l'ombre d'un creux).
+	float creux = k.x * smoothstep(0.32, 0.37, nz.r);
+	if (grave.y > 0.0 && creux > 0.01) {
+		float hl = abs(fract((w.x - w.y + nz.b * 6.0) / 8.5) - 0.5) * 6.0;
+		float thick = mix(0.2, 0.7, nz.b);
+		float hatch = (1.0 - smoothstep(thick, thick + wpx, hl)) * creux;
+		c = mix(c, ink, hatch * grave.y);
+	}
+	if (grave.z > 0.0) {
+		vec2 cell = floor(w / 5.0);
+		uint hs = hash_u(cell + vec2(13.0, 701.0));
+		if ((hs & 31u) == 0u) {
+			vec2 at = (cell + vec2(float((hs >> 8u) & 255u), float((hs >> 16u) & 255u)) / 255.0) * 5.0;
+			float dm = 1.0 - smoothstep(0.5, 0.5 + wpx, length(w - at));
+			c = mix(c, (hs & 32u) != 0u ? ink : min(c * 1.3, vec3(1.0)), dm * grave.z);
+		}
+	}
+	return c;
 }
 
 void fragment() {
@@ -157,6 +215,9 @@ void fragment() {
 			}
 		}
 		alive = mix(alive, stroke, hit * 0.22);
+	}
+	if (edge < 1.0) {
+		dead = gravure(dead, w, nz, k, wpx);
 	}
 	vec3 col = mix(dead, alive, edge);
 	// Bord d'un îlot de la bande : une terre posée sur l'autre, un liseré à peine plus sombre.
