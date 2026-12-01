@@ -14,6 +14,8 @@
 class_name AttackFx
 extends Node2D
 
+const Encre = preload("res://scripts/encre_fx.gd")
+
 const DrawBatch = preload("res://scripts/draw_batch.gd")
 
 const MAX_EFFECTS := 40
@@ -354,7 +356,7 @@ static func _rideau(ci: CanvasItem, e: Dictionary, k: float) -> void:
 			pts.append(q)
 		ci.draw_polyline(pts, Color(col, 0.8 * fade), 2.2, true)
 		for j in [2, 4, 6]:
-			ci.draw_circle(pts[j], 2.2, Color(clair, 0.8 * fade))
+			Encre.disque(ci, pts[j], 2.2, Color(clair, 0.8 * fade))
 
 
 ## Racine de pierre (héritage de l'Ancien) : un sillon de terre fendue file du joueur vers le point
@@ -372,7 +374,7 @@ static func _racine_pierre(ci: CanvasItem, e: Dictionary, k: float) -> void:
 		var side := (b - a).normalized().orthogonal() * (4.0 if i % 2 == 0 else -4.0)
 		pts.append(a.lerp(b, t) + side * (1.0 - t * 0.5))
 	ci.draw_polyline(pts, Color(col, 0.75 * fade), 3.0, true)
-	ci.draw_circle(a.lerp(b, run), 5.0, Color("8a867c", 0.9 * fade))
+	Encre.disque(ci, a.lerp(b, run), 5.0, Color("8a867c", 0.9 * fade))
 
 
 ## Coup de fouet : la lanière balaie l'arc d'un bord à l'autre, hérissée d'épines ; derrière elle,
@@ -411,7 +413,7 @@ static func _fouet(ci: CanvasItem, e: Dictionary, k: float) -> void:
 		var q: Vector2 = pts[i]
 		_spike(ci, q, Vector2.from_angle(a + flip * PI / 2.0 * -1.0), 7.0, Color(clair, fade))
 	ci.draw_arc(p, r, head - flip * 0.25, head, 6, Color(clair, 0.9 * fade), 3.0, true)
-	ci.draw_circle(pts[8], 4.0 * fade + 1.0, Color(clair, fade))
+	Encre.disque(ci, pts[8], 4.0 * fade + 1.0, Color(clair, fade))
 
 
 ## Fourche : le projectile se divise ; un éclat en Y s'ouvre au point d'impact.
@@ -422,7 +424,7 @@ static func _fourche(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var g := Anim.ease_out(k)
 	var a := 1.0 - k
 	var n: int = int(e.get("n", 1))
-	ci.draw_circle(p, 5.0 + 6.0 * g, Color(col, 0.45 * a))
+	Encre.disque(ci, p, 5.0 + 6.0 * g, Color(col, 0.45 * a))
 	for i in n + 1:
 		var side := 0.0 if i == 0 else (-1.0 if i % 2 == 1 else 1.0) * float((i + 1) / 2)
 		var d := dir.rotated(side * float(e.get("a", 0.42)))
@@ -448,8 +450,8 @@ static func _eclat(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var g := Anim.ease_out(k)
 	var a := 1.0 - k
 	var col := Art.ec("epine", "clair")
-	ci.draw_circle(p, 8.0 + 10.0 * g, Color(Art.ec("saignement", "clair"), 0.3 * a))
-	ci.draw_arc(p, 6.0 + 26.0 * g, 0.0, TAU, 20, Color(col, 0.8 * a), 2.5 * a + 0.5, true)
+	Encre.disque(ci, p, 8.0 + 10.0 * g, Color(Art.ec("saignement", "clair"), 0.3 * a))
+	Encre.cercle(ci, p, 6.0 + 26.0 * g, Color(col, 0.8 * a), 2.5 * a + 0.5)
 	for i in 8:
 		var d := Vector2.from_angle(i * TAU / 8.0 + 0.2)
 		_spike(ci, p + d * (6.0 + 20.0 * g), d, 8.0 * a, Color(col, a))
@@ -463,11 +465,11 @@ static func _renforcee(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var a := 1.0 - k
 	if k < 0.4:
 		var q := k / 0.4
-		ci.draw_arc(p, 46.0 - 24.0 * Anim.ease_in(q), 0.0, TAU, 28, Color(col, 0.85), 3.0, true)
+		Encre.cercle(ci, p, 46.0 - 24.0 * Anim.ease_in(q), Color(col, 0.85), 3.0)
 	else:
 		var q := (k - 0.4) / 0.6
-		ci.draw_circle(p, 20.0 + 14.0 * q, Color(el, 0.3 * (1.0 - q)))
-		ci.draw_arc(p, 22.0 + 30.0 * Anim.ease_out(q), 0.0, TAU, 28, Color(col, a), 3.0 * a + 0.5, true)
+		Encre.disque(ci, p, 20.0 + 14.0 * q, Color(el, 0.3 * (1.0 - q)))
+		Encre.cercle(ci, p, 22.0 + 30.0 * Anim.ease_out(q), Color(col, a), 3.0 * a + 0.5)
 		for i in 6:
 			var d := Vector2.from_angle(i * TAU / 6.0)
 			ci.draw_line(p + d * (24.0 + 20.0 * q), p + d * (32.0 + 28.0 * q), Color(col, a), 2.0, true)
@@ -481,9 +483,9 @@ static func _volee(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var clair := Art.ec(str(e.get("element", "seve")), "clair")
 	var g := Anim.ease_out(k)
 	var a := 1.0 - k
-	ci.draw_circle(p, r * (0.3 + 1.2 * g), Color(col, 0.14 * a))
-	ci.draw_arc(p, r * (0.3 + 1.6 * g), 0.0, TAU, 36, Color(clair, 0.8 * a), 3.0 * a + 0.5, true)
-	ci.draw_arc(p, r * (0.2 + 1.1 * g), 0.0, TAU, 36, Color(col, 0.6 * a), 1.5, true)
+	Encre.disque(ci, p, r * (0.3 + 1.2 * g), Color(col, 0.14 * a))
+	Encre.cercle(ci, p, r * (0.3 + 1.6 * g), Color(clair, 0.8 * a), 3.0 * a + 0.5)
+	Encre.cercle(ci, p, r * (0.2 + 1.1 * g), Color(col, 0.6 * a), 1.5)
 
 
 ## Enracinement : trois racines jaillissent du sol et se referment sur l'ennemi.
@@ -499,7 +501,7 @@ static func _enracine(ci: CanvasItem, e: Dictionary, k: float) -> void:
 		var mid := base.lerp(tip, 0.5) + Vector2((i - 1) * r * 0.5, -r * 0.3)
 		var pts := PackedVector2Array([base, base.lerp(mid, g), mid.lerp(tip, g)])
 		ci.draw_polyline(pts, Color(Art.ec("racine"), a), 3.5, true)
-		ci.draw_circle(pts[2], 2.0, Color(col, a))
+		Encre.disque(ci, pts[2], 2.0, Color(col, a))
 
 
 ## Saut : un filament de mycélium relie l'ennemi touché au suivant, empoisonné, et une spore
@@ -517,8 +519,8 @@ static func _saut(ci: CanvasItem, e: Dictionary, k: float) -> void:
 		var u := i / 6.0
 		pts.append(p + d * u + n * sin(u * PI) * (1.0 if i % 2 == 0 else 0.6))
 	ci.draw_polyline(pts, Color(col, 0.7 * a), 2.0, true)
-	ci.draw_circle(p.lerp(to, minf(1.0, k * 1.6)) + n * sin(minf(1.0, k * 1.6) * PI), 3.5, Color(clair, a))
-	ci.draw_circle(p, 3.0 + 6.0 * Anim.ease_out(k), Color(clair, 0.4 * a))
+	Encre.disque(ci, p.lerp(to, minf(1.0, k * 1.6)) + n * sin(minf(1.0, k * 1.6) * PI), 3.5, Color(clair, a))
+	Encre.disque(ci, p, 3.0 + 6.0 * Anim.ease_out(k), Color(clair, 0.4 * a))
 
 
 ## Spore lobée qui éclate au sol : une collerette de poussière s'ouvre, six spores partent en étoile.
@@ -529,8 +531,8 @@ static func _eclosion_spore(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var clair := Art.ec("poison", "clair")
 	var g := Anim.ease_out(k)
 	var a := 1.0 - k
-	ci.draw_circle(p, r * (0.3 + 0.7 * g), Color(col, 0.22 * a))
-	ci.draw_arc(p, r * (0.3 + 0.7 * g), 0.0, TAU, 28, Color(clair, 0.85 * a), 2.5 * a + 0.5, true)
+	Encre.disque(ci, p, r * (0.3 + 0.7 * g), Color(col, 0.22 * a))
+	Encre.cercle(ci, p, r * (0.3 + 0.7 * g), Color(clair, 0.85 * a), 2.5 * a + 0.5)
 	for i in 6:
 		var d := Vector2.from_angle(i * TAU / 6.0 + 0.3)
-		ci.draw_circle(p + d * r * (0.2 + 0.75 * g), 3.0 * a + 1.0, Color(clair, a))
+		Encre.disque(ci, p + d * r * (0.2 + 0.75 * g), 3.0 * a + 1.0, Color(clair, a))

@@ -9,6 +9,8 @@
 class_name SkillFx
 extends Node2D
 
+const Encre = preload("res://scripts/encre_fx.gd")
+
 const Content = preload("res://scripts/content.gd")
 
 ## Au plus autant d'effets à la fois (les plus anciens partent d'abord).
@@ -269,7 +271,7 @@ static func _graine_depart(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var p: Vector2 = e["pos"]
 	var d: Vector2 = e["dir"]
 	var a := 1.0 - k
-	ci.draw_circle(p, 10.0 * Anim.ease_out(k) + 3.0, Color(Art.ec("seve"), 0.35 * a))
+	Encre.disque(ci, p, 10.0 * Anim.ease_out(k) + 3.0, Color(Art.ec("seve"), 0.35 * a))
 	for sgn: int in [-1, 1]:
 		var la := d.angle() + sgn * (0.7 + 0.5 * k)
 		ci.draw_colored_polygon(HeroArt.leaf_pts(p + Vector2.from_angle(la) * 7.0 * (0.5 + k), 4.0, la), Color(Art.ec("seve", "clair"), a))
@@ -281,8 +283,8 @@ static func _graine_impact(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var r: float = e.get("r", 6.0)
 	var a := 1.0 - k
 	var g := Anim.ease_out(k)
-	ci.draw_circle(p, r * (1.0 + 1.2 * g), Color(Art.ec("seve", "clair"), 0.5 * Anim.flash(k * 2.0)))
-	ci.draw_arc(p, r * (1.0 + 2.6 * g), 0, TAU, 20, Color(Art.ec("seve"), 0.85 * a), maxf(2.5 * a, 1.0), true)
+	Encre.disque(ci, p, r * (1.0 + 1.2 * g), Color(Art.ec("seve", "clair"), 0.5 * Anim.flash(k * 2.0)))
+	Encre.cercle(ci, p, r * (1.0 + 2.6 * g), Color(Art.ec("seve"), 0.85 * a), maxf(2.5 * a, 1.0))
 	var d: Vector2 = e.get("dir", Vector2.RIGHT)
 	for i in 4:
 		var la := d.angle() + PI + (i - 1.5) * 0.7
@@ -323,8 +325,8 @@ static func _nova(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 		var g := Anim.ease_out(clampf((k - grow) / (hit - grow), 0.0, 1.0))
 		var rad := lerpf(18.0, r, g)
 		var a := 1.0 - clampf((k - hit) / (1.0 - hit), 0.0, 1.0)
-		ci.draw_circle(p, rad, Color(col, 0.10 * a))
-		ci.draw_arc(p, r, 0, TAU, 56, Color(col, 0.25 * a * g), Art.TRAIT_FIN, true)
+		Encre.disque(ci, p, rad, Color(col, 0.10 * a))
+		Encre.cercle(ci, p, r, Color(col, 0.25 * a * g), Art.TRAIT_FIN)
 		for i in n:
 			var d := Vector2.from_angle(i * TAU / n + 0.17)
 			var mid := p + d * rad * 0.55 + d.orthogonal() * 6.0 * sin(i * 2.7)
@@ -340,7 +342,7 @@ static func _nova(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 		for i in n:
 			var d := Vector2.from_angle(i * TAU / n)
 			Art._thorn(ci, p + shake + d * (16.0 - squeeze), d, 14.0 * g + 4.0 * u, clair)
-		ci.draw_arc(p, 30.0 - 10.0 * u, 0, TAU, 32, Color(Art.c("danger_eclair"), 0.45 * u), 2.0, true)
+		Encre.cercle(ci, p, 30.0 - 10.0 * u, Color(Art.c("danger_eclair"), 0.45 * u), 2.0)
 		return
 	var g := Anim.ease_out(clampf((k - grow) / (hit - grow), 0.0, 1.0))
 	var rad := lerpf(18.0, r, g)
@@ -348,9 +350,9 @@ static func _nova(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 	# Onde de choc pâle, épaisse au moment du coup.
 	if k < hit + 0.1:
 		var w := Anim.flash((k - grow) / (hit - grow + 0.1))
-		ci.draw_arc(p, rad, 0, TAU, 56, Color(Art.c("danger_eclair"), 0.8 * w), 3.0 + 9.0 * w, true)
+		Encre.cercle(ci, p, rad, Color(Art.c("danger_eclair"), 0.8 * w), 3.0 + 9.0 * w)
 		# Seconde onde, en retard, plus fine : l'onde a de l'épaisseur.
-		ci.draw_arc(p, rad * 0.78, 0, TAU, 48, Color(clair, 0.5 * w), 2.0 + 3.0 * w, true)
+		Encre.cercle(ci, p, rad * 0.78, Color(clair, 0.5 * w), 2.0 + 3.0 * w)
 	for i in n:
 		var d := Vector2.from_angle(i * TAU / n + 0.08 * g)
 		var len := 22.0 * (1.0 - 0.9 * Anim.ease_in(fade))
@@ -369,7 +371,7 @@ static func _nova(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 		for i in 9:
 			var d := Vector2.from_angle(i * TAU / 9.0 + 0.3)
 			var q := p + d * (r + 10.0 * fade) + Vector2(0, -14.0 * fade)
-			ci.draw_circle(q, 5.0 * (1.0 - fade), Color(Art.c("brume").lightened(0.3), 0.6 * (1.0 - fade)))
+			Encre.disque(ci, q, 5.0 * (1.0 - fade), Color(Art.c("brume").lightened(0.3), 0.6 * (1.0 - fade)))
 
 
 ## Fouet de ronce : la liane recule (anticipation), claque en arc devant le héros (coup), puis se
@@ -451,7 +453,7 @@ static func _fouet(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	if k >= wind and k < sweep:
 		var crack := Anim.flash(absf(s - 0.55) * 4.0)
 		if crack > 0.0:
-			ci.draw_circle(tip, 13.0 * crack, Color(Art.c("danger_eclair"), 0.85 * crack))
+			Encre.disque(ci, tip, 13.0 * crack, Color(Art.c("danger_eclair"), 0.85 * crack))
 			for i in 6:
 				var la := tdir.angle() + i * PI / 3.0 + 0.4
 				var l1 := 14.0 + (18.0 if i % 2 == 0 else 9.0) * crack
@@ -460,7 +462,7 @@ static func _fouet(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	var snap := clampf((k - (wind + (sweep - wind) * 0.5)) / 0.3, 0.0, 1.0)
 	if snap > 0.0 and snap < 1.0:
 		var sp := p + Vector2.from_angle(a0 + arc * 0.62) * reach
-		ci.draw_arc(sp, 8.0 + 30.0 * Anim.ease_out(snap), 0.0, TAU, 28, Color(clair, 0.8 * (1.0 - snap)), 3.0 * (1.0 - snap) + 0.5, true)
+		Encre.cercle(ci, sp, 8.0 + 30.0 * Anim.ease_out(snap), Color(clair, 0.8 * (1.0 - snap)), 3.0 * (1.0 - snap) + 0.5)
 	# Gouttes de sang projetées du bout, qui retombent (saignement posé par le fouet).
 	if k > sweep * 0.8:
 		var u := (k - sweep * 0.8) / (1.0 - sweep * 0.8)
@@ -491,7 +493,7 @@ static func _fouet_coil(ci: CanvasItem, p: Vector2, a0: float, w: float) -> void
 		var dir := (pts[i + 1] - pts[i]).normalized()
 		Art._thorn(ci, pts[i], dir.orthogonal(), 4.0 + 3.0 * (1.0 - w), clair)
 	# La tension monte : un point de lumière au cœur de la spirale.
-	ci.draw_circle(c, 3.0 + 4.0 * w, Color(Art.c("danger_eclair"), 0.5 * w))
+	Encre.disque(ci, c, 3.0 + 4.0 * w, Color(Art.c("danger_eclair"), 0.5 * w))
 
 
 ## Racines voraces : le sol se fend en cercle (anticipation), des racines noueuses jaillissent
@@ -512,7 +514,7 @@ static func _racines(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 		var c := Anim.ease_out(clampf(t / crack, 0.0, 1.0))
 		var a := 1.0 - end_k
 		ci.draw_colored_polygon(Art.ellipse(p, r * c, r * c * 0.92, 28), Color(sombre, 0.35 * a))
-		ci.draw_arc(p, r * c, 0, TAU, 40, Color(col, 0.7 * a), Art.TRAIT, true)
+		Encre.cercle(ci, p, r * c, Color(col, 0.7 * a), Art.TRAIT)
 		# Fissures noueuses du centre vers le bord.
 		for i in 7:
 			var d := Vector2.from_angle(i * TAU / 7.0 + 0.4)
@@ -562,20 +564,20 @@ static func _racines(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 		Art.fill_safe(ci, PackedVector2Array([base + side * w * 0.2, mid + side * w * 0.5, tip, mid + side * w * 0.05]), col.lightened(0.18))
 		Art.outline(ci, poly, Art.c("contour"), Art.TRAIT_FIN)
 		# Nœuds et mousse au bout.
-		ci.draw_circle(mid, w * 0.38, sombre)
-		ci.draw_circle(mid + Vector2(-w * 0.12, -w * 0.12), w * 0.15, col.lightened(0.3))
-		ci.draw_circle(tip, maxf(w * 0.3, 1.5), clair)
+		Encre.disque(ci, mid, w * 0.38, sombre)
+		Encre.disque(ci, mid + Vector2(-w * 0.12, -w * 0.12), w * 0.15, col.lightened(0.3))
+		Encre.disque(ci, tip, maxf(w * 0.3, 1.5), clair)
 		# Mottes de terre projetées à la sortie.
 		var burst := clampf((t - crack - delay) / 0.2, 0.0, 1.0)
 		if burst < 1.0:
 			for j in amount(5):
 				var la := -PI / 2.0 + (j - 2) * 0.6
 				var q := base + Vector2.from_angle(la) * 24.0 * burst + Vector2(0, 34.0 * burst * burst)
-				ci.draw_circle(q, 3.2 * (1.0 - burst), sombre.lightened(0.15))
+				Encre.disque(ci, q, 3.2 * (1.0 - burst), sombre.lightened(0.15))
 	# Prise : au moment où les racines se referment, un anneau se serre sur la zone.
 	var grab := clampf((t - rise + 0.04) / 0.22, 0.0, 1.0)
 	if grab > 0.0 and grab < 1.0:
-		ci.draw_arc(p, r * lerpf(0.95, 0.45, Anim.ease_out(grab)), 0.0, TAU, 40, Color(clair, 0.85 * (1.0 - grab)), 4.0 * (1.0 - grab) + 1.0, true)
+		Encre.cercle(ci, p, r * lerpf(0.95, 0.45, Anim.ease_out(grab)), Color(clair, 0.85 * (1.0 - grab)), 4.0 * (1.0 - grab) + 1.0)
 
 
 ## Volée d'épines : un éventail d'os s'ouvre devant le héros au moment du tir (les épines elles-mêmes
@@ -593,7 +595,7 @@ static func _volee(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	# Départ : une bouffée claire et un anneau de recul derrière le héros.
 	var burst := clampf(k / 0.35, 0.0, 1.0)
 	if burst < 1.0:
-		ci.draw_circle(lantern, 14.0 * Anim.flash(burst), Color(Art.c("danger_eclair"), 0.85 * (1.0 - burst)))
+		Encre.disque(ci, lantern, 14.0 * Anim.flash(burst), Color(Art.c("danger_eclair"), 0.85 * (1.0 - burst)))
 		ci.draw_arc(p - d * 6.0, 14.0 + 26.0 * Anim.ease_out(burst), d.angle() + PI - 1.1, d.angle() + PI + 1.1, 16, Color(clair, 0.7 * (1.0 - burst)), 3.0, true)
 	for i in count:
 		var la := d.angle() + ((i / float(maxi(count - 1, 1))) - 0.5) * spread
@@ -627,10 +629,10 @@ static func _saignee(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 	if on_ground:
 		var c := Anim.ease_in(clampf(k / close, 0.0, 1.0))
 		var a := 1.0 - clampf((k - close) / 0.3, 0.0, 1.0)
-		ci.draw_circle(p, r, Color(sombre, 0.18 * a))
-		ci.draw_circle(p, lerpf(r, 24.0, c), Color(sombre, 0.16 * a * c))
-		ci.draw_arc(p, lerpf(r, 24.0, c), 0, TAU, 56, Color(col, 0.85 * a), 5.0 + 4.0 * c, true)
-		ci.draw_arc(p, r, 0, TAU, 56, Color(clair, 0.35 * a), Art.TRAIT_FIN, true)
+		Encre.disque(ci, p, r, Color(sombre, 0.18 * a))
+		Encre.disque(ci, p, lerpf(r, 24.0, c), Color(sombre, 0.16 * a * c))
+		Encre.cercle(ci, p, lerpf(r, 24.0, c), Color(col, 0.85 * a), 5.0 + 4.0 * c)
+		Encre.cercle(ci, p, r, Color(clair, 0.35 * a), Art.TRAIT_FIN)
 		return
 	# Gouttes entraînées par l'anneau qui se resserre.
 	if k < close:
@@ -643,7 +645,7 @@ static func _saignee(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 		var bk := clampf((k - close * 0.6) / 0.3, 0.0, 1.0)
 		if bk > 0.0 and bk < 1.0:
 			var b := Anim.ease_out(bk)
-			ci.draw_circle(q, 22.0 * b, Color(clair, 0.55 * (1.0 - bk)))
+			Encre.disque(ci, q, 22.0 * b, Color(clair, 0.55 * (1.0 - bk)))
 			# Étoile de sang : six pointes qui jaillissent du Flétri.
 			for i in 6:
 				var sd := Vector2.from_angle(i * TAU / 6.0 + 0.3)
@@ -675,11 +677,11 @@ static func _saignee(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 	# Le héros boit : deux battements rouge clair à la fin, et le corps s'empourpre.
 	if k > 0.6:
 		var hk := (k - 0.6) / 0.4
-		ci.draw_circle(p, 15.0, Color(clair, 0.35 * Anim.flash(hk * 1.5)))
-		ci.draw_arc(p, 18.0 + 18.0 * Anim.ease_out(hk), 0, TAU, 32, Color(clair, 0.85 * (1.0 - hk)), 3.5, true)
+		Encre.disque(ci, p, 15.0, Color(clair, 0.35 * Anim.flash(hk * 1.5)))
+		Encre.cercle(ci, p, 18.0 + 18.0 * Anim.ease_out(hk), Color(clair, 0.85 * (1.0 - hk)), 3.5)
 		if hk > 0.25:
 			var h2 := (hk - 0.25) / 0.75
-			ci.draw_arc(p, 18.0 + 12.0 * Anim.ease_out(h2), 0, TAU, 32, Color(col, 0.7 * (1.0 - h2)), 2.5, true)
+			Encre.cercle(ci, p, 18.0 + 12.0 * Anim.ease_out(h2), Color(col, 0.7 * (1.0 - h2)), 2.5)
 
 
 ## Nuage de spores : des volutes violettes gonflent (apparition), tournent lentement en crachant
@@ -702,18 +704,18 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 			ci.draw_colored_polygon(Art.ellipse(p, 10.0 + r * 0.3 * u, (10.0 + r * 0.3 * u) * 0.5, 18), Color(sombre, 0.35))
 			return
 		var pr := 6.0 + r * 0.22 * Anim.ease_in(u)
-		ci.draw_circle(p + jit, pr, Color(col, 0.75))
-		ci.draw_circle(p + jit + Vector2(-pr * 0.3, -pr * 0.3), pr * 0.35, Color(clair, 0.6))
-		ci.draw_arc(p + jit, pr, 0.0, TAU, 20, Color(sombre, 0.9), 1.5, true)
+		Encre.disque(ci, p + jit, pr, Color(col, 0.75))
+		Encre.disque(ci, p + jit + Vector2(-pr * 0.3, -pr * 0.3), pr * 0.35, Color(clair, 0.6))
+		Encre.cercle(ci, p + jit, pr, Color(sombre, 0.9), 1.5)
 		for i in 3:
-			ci.draw_circle(p + jit + Vector2.from_angle(i * 2.1 + 0.5) * pr * 0.55, pr * 0.12, Color(sombre, 0.8))
+			Encre.disque(ci, p + jit + Vector2.from_angle(i * 2.1 + 0.5) * pr * 0.55, pr * 0.12, Color(sombre, 0.8))
 		return
 	var appear := Anim.pop(clampf((t - w) / 0.35, 0.0, 1.0))
 	var end_k := clampf((t - (dur - 0.6)) / 0.6, 0.0, 1.0)
 	var a := 1.0 - end_k
 	var pop_k := (t - w) / 0.35
 	if pop_k < 1.0 and not on_ground:
-		ci.draw_arc(p, r * (0.2 + 0.9 * Anim.ease_out(pop_k)), 0.0, TAU, 40, Color(clair, 0.9 * (1.0 - pop_k)), 4.0 * (1.0 - pop_k) + 1.0, true)
+		Encre.cercle(ci, p, r * (0.2 + 0.9 * Anim.ease_out(pop_k)), Color(clair, 0.9 * (1.0 - pop_k)), 4.0 * (1.0 - pop_k) + 1.0)
 	if on_ground:
 		# Tache de sol rongé et bord en pointillés (la zone qui fait mal).
 		ci.draw_colored_polygon(Art.ellipse(p, r * appear + 1.0, r * appear * 0.94 + 1.0, 32), Color(sombre, 0.3 * a))
@@ -729,9 +731,9 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		var dist := r * (0.45 + 0.12 * sin(t * 1.3 + i))
 		var q := p + Vector2.from_angle(ang) * dist * (1.0 + 0.3 * end_k)
 		var pr := r * (0.38 + 0.05 * sin(t * 2.0 + i * 1.7)) * appear * (1.0 + 0.4 * end_k)
-		ci.draw_circle(q, pr, Color(col, 0.14 * a))
-		ci.draw_circle(q + Vector2(-pr * 0.2, -pr * 0.25), pr * 0.55, Color(clair, 0.08 * a))
-	ci.draw_circle(p, r * 0.4 * appear, Color(col, 0.16 * a))
+		Encre.disque(ci, q, pr, Color(col, 0.14 * a))
+		Encre.disque(ci, q + Vector2(-pr * 0.2, -pr * 0.25), pr * 0.55, Color(clair, 0.08 * a))
+	Encre.disque(ci, p, r * 0.4 * appear, Color(col, 0.16 * a))
 	# Bulles qui montent et éclatent (le motif du poison).
 	for i in 10:
 		var bk := fposmod(t * 0.55 + i * 0.137, 1.0)
@@ -739,11 +741,11 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		var q := p + Vector2.from_angle(ang) * r * 0.75 * fposmod(i * 0.618, 1.0) + Vector2(0, -bk * r * 0.5)
 		var br := (2.5 + 3.5 * bk) * appear
 		if bk < 0.85:
-			ci.draw_arc(q, br, 0, TAU, 12, Color(clair, 0.75 * a * (1.0 - bk)), Art.TRAIT_FIN, true)
+			Encre.cercle(ci, q, br, Color(clair, 0.75 * a * (1.0 - bk)), Art.TRAIT_FIN)
 		else:
 			# Éclatement : quatre petits points.
 			for j in 4:
-				ci.draw_circle(q + Vector2.from_angle(j * PI / 2.0) * br * 1.4, 1.2, Color(clair, 0.7 * a))
+				Encre.disque(ci, q + Vector2.from_angle(j * PI / 2.0) * br * 1.4, 1.2, Color(clair, 0.7 * a))
 
 
 ## Floraison : une grande fleur de sève s'ouvre autour du héros (anticipation), l'onde de vie
@@ -760,8 +762,8 @@ static func _bloom(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		k = clampf((k - bud0) / maxf(1.0 - bud0, 0.001), 0.0, 1.0)
 		var g := Anim.ease_out(clampf((k - open * 0.5) / (wave - open * 0.5), 0.0, 1.0))
 		var a := 1.0 - clampf((k - wave) / (1.0 - wave), 0.0, 1.0)
-		ci.draw_circle(p, r * g, Color(seve, 0.12 * a))
-		ci.draw_arc(p, r * g, 0, TAU, 56, Color(clair, 0.7 * a), 4.0, true)
+		Encre.disque(ci, p, r * g, Color(seve, 0.12 * a))
+		Encre.cercle(ci, p, r * g, Color(clair, 0.7 * a), 4.0)
 		# Brins d'herbe qui poussent au passage de l'onde.
 		for i in 16:
 			var d := Vector2.from_angle(i * TAU / 16.0 + 0.2)
@@ -782,7 +784,7 @@ static func _bloom(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		for i in amount(8):
 			var d := Vector2.from_angle(i * TAU / 8.0 + 0.2)
 			var q := p + d * lerpf(r * 0.55, 10.0, Anim.ease_in(u)) + Vector2(0, -6.0 * u)
-			ci.draw_circle(q, 3.0, Color(clair, 0.5 + 0.5 * u))
+			Encre.disque(ci, q, 3.0, Color(clair, 0.5 + 0.5 * u))
 		Art.glow(ci, p, 18.0 + 14.0 * u, "seve")
 		for i in 4:
 			var la := -PI / 2.0 + (i - 1.5) * 0.35 * (1.0 + 0.4 * u)
@@ -796,7 +798,7 @@ static func _bloom(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	var o := Anim.ease_out_back(clampf(k / open, 0.0, 1.0))
 	if k < 0.2:
 		# Éclatement du bouton : un anneau clair.
-		ci.draw_arc(p, 20.0 + 60.0 * Anim.ease_out(k / 0.2), 0.0, TAU, 32, Color(clair, 1.0 - k / 0.2), 4.0, true)
+		Encre.cercle(ci, p, 20.0 + 60.0 * Anim.ease_out(k / 0.2), Color(clair, 1.0 - k / 0.2), 4.0)
 	var fly := clampf((k - wave * 0.8) / (1.0 - wave * 0.8), 0.0, 1.0)
 	Art.glow(ci, p, 30.0 + 40.0 * o * (1.0 - fly), "seve")
 	for i in petals:
@@ -815,7 +817,7 @@ static func _bloom(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		for i in 10:
 			var la := i * 2.39996
 			var q := p + Vector2.from_angle(la) * (20.0 + r * 0.6 * u * fposmod(i * 0.618, 1.0) + 20.0 * u) + Vector2(0, -24.0 * u)
-			ci.draw_circle(q, 2.0, Color(Art.c("butin").lerp(clair, 0.5), 1.0 - u))
+			Encre.disque(ci, q, 2.0, Color(Art.c("butin").lerp(clair, 0.5), 1.0 - u))
 
 
 ## Chute du héros : il se fane sur place (le corps se ternit, la cape tombe), puis s'efface en
@@ -861,19 +863,19 @@ static func _vesse(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 				var s0 := 13.0 * (1.0 + 0.6 * Anim.ease_in(u))
 				var jit := Vector2(sin(t * 120.0) * 2.0, 0)
 				ci.draw_colored_polygon(Art.ellipse(p + jit + Vector2(0, -13.0 * 0.6), s0, s0 * 0.8, 18), col.lerp(clair, 0.4 * u))
-				ci.draw_arc(p + jit + Vector2(0, -13.0 * 0.6), s0, 0.0, TAU, 18, Art.c("contour"), Art.TRAIT, true)
+				Encre.cercle(ci, p + jit + Vector2(0, -13.0 * 0.6), s0, Art.c("contour"), Art.TRAIT)
 			return
 		var bk := clampf((it - inf) / 0.45, 0.0, 1.0)
 		var g := Anim.ease_out(bk)
 		var a := 1.0 - bk
 		if on_ground:
-			ci.draw_circle(p, r * (0.4 + 0.6 * g), Color(sombre, 0.3 * a))
+			Encre.disque(ci, p, r * (0.4 + 0.6 * g), Color(sombre, 0.3 * a))
 			return
-		ci.draw_arc(p, r * (0.3 + 0.75 * g), 0.0, TAU, 40, Color(clair, 0.9 * a), 4.0 * a + 0.5, true)
+		Encre.cercle(ci, p, r * (0.3 + 0.75 * g), Color(clair, 0.9 * a), 4.0 * a + 0.5)
 		for i in 10:
 			var d := Vector2.from_angle(i * TAU / 10.0 + 0.2)
-			ci.draw_circle(p + d * r * (0.15 + 0.8 * g) + Vector2(0, -12.0 * sin(bk * PI)), (5.0 - 3.0 * bk), Color(col, a))
-		ci.draw_circle(p, 10.0 * (1.0 - g), Color(clair, a))
+			Encre.disque(ci, p + d * r * (0.15 + 0.8 * g) + Vector2(0, -12.0 * sin(bk * PI)), (5.0 - 3.0 * bk), Color(col, a))
+		Encre.disque(ci, p, 10.0 * (1.0 - g), Color(clair, a))
 		return
 	var grow := Anim.pop(clampf(t / 0.3, 0.0, 1.0))
 	var armed: bool = t >= float(e.get("arm", 0.5))
@@ -896,7 +898,7 @@ static func _vesse(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 		# Mottes de terre qui tombent du chapeau en sortant.
 		for i in _take(amount(4)):
 			var q := p + Vector2((i - 1.5) * 8.0, -16.0 * grow + 30.0 * emerge * emerge)
-			ci.draw_circle(q, 2.5 * (1.0 - emerge) + 0.5, Color(Art.ec("racine", "sombre").lightened(0.15), 1.0 - emerge))
+			Encre.disque(ci, q, 2.5 * (1.0 - emerge) + 0.5, Color(Art.ec("racine", "sombre").lightened(0.15), 1.0 - emerge))
 	# Pied clair, chapeau rond violet tacheté, contour de la charte.
 	var s := 13.0 * grow
 	ci.draw_rect(Rect2(p + Vector2(-s * 0.28, -s * 0.5), Vector2(s * 0.56, s * 0.9)), Art.ec("poison", "clair").lightened(0.3))
@@ -905,13 +907,13 @@ static func _vesse(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 	edge.append(cap[0])
 	ci.draw_colored_polygon(cap, col)
 	ci.draw_polyline(edge, Art.c("contour"), Art.TRAIT, true)
-	ci.draw_circle(p + Vector2(-s * 0.35, -s * 0.85), s * 0.18, clair)
-	ci.draw_circle(p + Vector2(s * 0.3, -s * 0.6), s * 0.14, clair)
-	ci.draw_circle(p + Vector2(s * 0.0, -s * 1.05), s * 0.1, clair)
+	Encre.disque(ci, p + Vector2(-s * 0.35, -s * 0.85), s * 0.18, clair)
+	Encre.disque(ci, p + Vector2(s * 0.3, -s * 0.6), s * 0.14, clair)
+	Encre.disque(ci, p + Vector2(s * 0.0, -s * 1.05), s * 0.1, clair)
 	if armed:
 		# Une spore monte du chapeau toutes les 0,8 s.
 		var bk := fposmod(t, 0.8) / 0.8
-		ci.draw_circle(p + Vector2(sin(t * 3.0) * 4.0, -s * 1.4 - bk * 22.0), 2.5 * (1.0 - bk) + 0.5, Color(clair, 1.0 - bk))
+		Encre.disque(ci, p + Vector2(sin(t * 3.0) * 4.0, -s * 1.4 - bk * 22.0), 2.5 * (1.0 - bk) + 0.5, Color(clair, 1.0 - bk))
 
 
 ## Essaim : un filament de spores file d'un ennemi à l'autre, une boule de spores à sa tête,
@@ -929,7 +931,7 @@ static func _essaim(ci: CanvasItem, e: Dictionary, k: float) -> void:
 			var u := k / sw
 			for i in _take(amount(6)):
 				var q := p + Vector2.from_angle(i * TAU / 6.0 + u * 7.0) * lerpf(26.0, 6.0, Anim.ease_in(u))
-				ci.draw_circle(q, 2.5, Color(clair if i % 2 == 0 else col, 0.9))
+				Encre.disque(ci, q, 2.5, Color(clair if i % 2 == 0 else col, 0.9))
 			return
 		k = (k - sw) / (1.0 - sw)
 	var head := Anim.ease_out(clampf(k / 0.5, 0.0, 1.0))
@@ -944,15 +946,15 @@ static func _essaim(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	ci.draw_polyline(pts, Color(clair, 0.5 * a), 1.2, true)
 	var q: Vector2 = pts[pts.size() - 1]
 	for i in 4:
-		ci.draw_circle(q + Vector2.from_angle(i * TAU / 4.0 + k * 8.0) * 4.0, 3.0, Color(col, a))
-	ci.draw_circle(q, 3.5, Color(clair, a))
+		Encre.disque(ci, q + Vector2.from_angle(i * TAU / 4.0 + k * 8.0) * 4.0, 3.0, Color(col, a))
+	Encre.disque(ci, q, 3.5, Color(clair, a))
 	if k > 0.45:
 		var bk := (k - 0.45) / 0.55
-		ci.draw_arc(to, 6.0 + 14.0 * Anim.ease_out(bk), 0.0, TAU, 16, Color(clair, 0.8 * (1.0 - bk)), 2.0, true)
+		Encre.cercle(ci, to, 6.0 + 14.0 * Anim.ease_out(bk), Color(clair, 0.8 * (1.0 - bk)), 2.0)
 		# La boule crève sur sa cible : une gerbe de spores.
 		for i in _take(amount(5)):
 			var sd := Vector2.from_angle(i * TAU / 5.0 + 0.3)
-			ci.draw_circle(to + sd * 18.0 * Anim.ease_out(bk) + Vector2(0, -6.0 * bk), 2.5 * (1.0 - bk) + 0.5, Color(col, 1.0 - bk))
+			Encre.disque(ci, to + sd * 18.0 * Anim.ease_out(bk) + Vector2(0, -6.0 * bk), 2.5 * (1.0 - bk) + 0.5, Color(col, 1.0 - bk))
 
 
 ## Éclosion : un anneau violet se resserre sur le héros (anticipation), le poison de chaque Flétri
@@ -968,20 +970,20 @@ static func _eclosion(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 	if on_ground:
 		var c := Anim.ease_in(clampf(k / close, 0.0, 1.0))
 		var a := 1.0 - clampf((k - close) / 0.3, 0.0, 1.0)
-		ci.draw_circle(p, r, Color(sombre, 0.16 * a))
-		ci.draw_arc(p, lerpf(r, 28.0, c), 0, TAU, 56, Color(col, 0.7 * a), 4.0, true)
+		Encre.disque(ci, p, r, Color(sombre, 0.16 * a))
+		Encre.cercle(ci, p, lerpf(r, 28.0, c), Color(col, 0.7 * a), 4.0)
 		for q: Vector2 in targets:
 			var bk := clampf((k - close * 0.6) / 0.5, 0.0, 1.0)
-			ci.draw_circle(q, 30.0 * Anim.ease_out(bk), Color(sombre, 0.25 * (1.0 - bk)))
+			Encre.disque(ci, q, 30.0 * Anim.ease_out(bk), Color(sombre, 0.25 * (1.0 - bk)))
 		return
 	if k < close * 0.6:
 		# Anticipation : le poison de chaque Flétri gonfle en bulle qui tremble.
 		var u := k / (close * 0.6)
 		for q: Vector2 in targets:
 			var jit := Vector2(sin(k * 300.0 + q.x) * 1.5 * u, 0)
-			ci.draw_circle(q + jit + Vector2(0, -6), 5.0 + 11.0 * Anim.ease_in(u), Color(col, 0.35 + 0.3 * u))
-			ci.draw_arc(q + jit + Vector2(0, -6), 5.0 + 11.0 * Anim.ease_in(u), 0.0, TAU, 14, Color(clair, 0.8), 1.2, true)
-		ci.draw_circle(p, 14.0 + 4.0 * sin(u * PI * 3.0), Color(col, 0.25 * u))
+			Encre.disque(ci, q + jit + Vector2(0, -6), 5.0 + 11.0 * Anim.ease_in(u), Color(col, 0.35 + 0.3 * u))
+			Encre.cercle(ci, q + jit + Vector2(0, -6), 5.0 + 11.0 * Anim.ease_in(u), Color(clair, 0.8), 1.2)
+		Encre.disque(ci, p, 14.0 + 4.0 * sin(u * PI * 3.0), Color(col, 0.25 * u))
 	for q: Vector2 in targets:
 		var bk := clampf((k - close * 0.6) / 0.6, 0.0, 1.0)
 		if bk <= 0.0 or bk >= 1.0:
@@ -991,14 +993,14 @@ static func _eclosion(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 		# Fleur de spores : cinq pétales ronds qui s'ouvrent, cœur clair, poussière qui monte.
 		for i in 5:
 			var d := Vector2.from_angle(i * TAU / 5.0 - PI / 2.0)
-			ci.draw_circle(q + d * 14.0 * b, 7.0 * (1.0 - 0.4 * bk), Color(col, 0.8 * a))
-		ci.draw_circle(q, 5.0 * (1.0 - bk) + 1.0, Color(clair, a))
+			Encre.disque(ci, q + d * 14.0 * b, 7.0 * (1.0 - 0.4 * bk), Color(col, 0.8 * a))
+		Encre.disque(ci, q, 5.0 * (1.0 - bk) + 1.0, Color(clair, a))
 		for i in 6:
 			var d := Vector2.from_angle(i * TAU / 6.0 + 0.4)
-			ci.draw_circle(q + d * 26.0 * b + Vector2(0, -16.0 * bk), 2.0, Color(clair, 0.8 * a))
+			Encre.disque(ci, q + d * 26.0 * b + Vector2(0, -16.0 * bk), 2.0, Color(clair, 0.8 * a))
 	if k > 0.6:
 		var hk := (k - 0.6) / 0.4
-		ci.draw_arc(p, 18.0 + 16.0 * Anim.ease_out(hk), 0, TAU, 32, Color(clair, 0.7 * (1.0 - hk)), 3.0, true)
+		Encre.cercle(ci, p, 18.0 + 16.0 * Anim.ease_out(hk), Color(clair, 0.7 * (1.0 - hk)), 3.0)
 
 
 # --- Esquive, relâche, compétence prête (jalon Éclat) ---
@@ -1072,8 +1074,8 @@ static func _relache(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var lantern := p + d * 20.0
 	var g := Anim.ease_out(k)
 	var a := 1.0 - k
-	ci.draw_circle(lantern, 13.0 * Anim.flash(k * 1.6), Color(hi, 0.55 * a))
-	ci.draw_arc(lantern, 6.0 + 22.0 * g, 0.0, TAU, 28, Color(hi, 0.85 * a), 1.0 + 3.0 * a, true)
+	Encre.disque(ci, lantern, 13.0 * Anim.flash(k * 1.6), Color(hi, 0.55 * a))
+	Encre.cercle(ci, lantern, 6.0 + 22.0 * g, Color(hi, 0.85 * a), 1.0 + 3.0 * a)
 	# Onde au sol, écrasée en ellipse sous le héros.
 	var ring := Art.ellipse(p + Vector2(0, 10), 12.0 + 26.0 * g, (12.0 + 26.0 * g) * 0.42, 24)
 	ring.append(ring[0])
@@ -1112,8 +1114,8 @@ static func _esquive_mesure(ci: CanvasItem, e: Dictionary, k: float, on_ground: 
 			pts.append(p + d * v.x * 1.25 + side * v.y * 0.9)
 		ci.draw_colored_polygon(pts, Color(ink, 0.5 * a))
 		for sgn: float in [-1.0, 1.0]:
-			ci.draw_circle(p + side * sgn * 21.0 * grow - d * 4.0, 3.0 * grow + 0.5, Color(ink, 0.5 * a))
-		ci.draw_circle(p, 9.0 * grow + 1.0, Color(col, 0.25 * a))
+			Encre.disque(ci, p + side * sgn * 21.0 * grow - d * 4.0, 3.0 * grow + 0.5, Color(ink, 0.5 * a))
+		Encre.disque(ci, p, 9.0 * grow + 1.0, Color(col, 0.25 * a))
 		return
 	# Gouttes : deux éventails perpendiculaires à l'élan, qui volent puis retombent en s'amenuisant.
 	var n := amount(10)
@@ -1125,12 +1127,12 @@ static func _esquive_mesure(ci: CanvasItem, e: Dictionary, k: float, on_ground: 
 		var dist := (22.0 + 6.0 * float(i % 3)) + 34.0 * Anim.ease_out(k)
 		var q := p + dir.normalized() * dist
 		var rad := lerpf(3.4 - 0.6 * float(i % 3), 0.8, k)
-		ci.draw_circle(q, rad, Color(ink, 0.9 * a))
+		Encre.disque(ci, q, rad, Color(ink, 0.9 * a))
 		ci.draw_line(q, q - dir.normalized() * rad * 2.2, Color(ink, 0.6 * a), rad * 0.9, true)
 	# Anneau de la couleur du boss, cerné d'encre, qui s'ouvre sur le temps.
 	var rr := 14.0 + 34.0 * Anim.ease_out(k)
-	ci.draw_arc(p, rr + 1.5, 0.0, TAU, 40, Color(ink, 0.55 * a), 3.0 * a + 0.5, true)
-	ci.draw_arc(p, rr, 0.0, TAU, 40, Color(col.lerp(Color.WHITE, 0.25), 0.9 * a), 2.2 * a + 0.5, true)
+	Encre.cercle(ci, p, rr + 1.5, Color(ink, 0.55 * a), 3.0 * a + 0.5)
+	Encre.cercle(ci, p, rr, Color(col.lerp(Color.WHITE, 0.25), 0.9 * a), 2.2 * a + 0.5)
 
 
 static func _pret(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> void:
@@ -1140,17 +1142,17 @@ static func _pret(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 	var close := 0.45
 	if on_ground:
 		var c := Anim.ease_in(clampf(k / close, 0.0, 1.0))
-		ci.draw_arc(p, lerpf(52.0, 18.0, c), 0.0, TAU, 40, Color(hi, 0.75 * (1.0 - c * 0.4)), 3.5, true)
+		Encre.cercle(ci, p, lerpf(52.0, 18.0, c), Color(hi, 0.75 * (1.0 - c * 0.4)), 3.5)
 		if k > close:
 			var u := (k - close) / (1.0 - close)
-			ci.draw_circle(p, 18.0 + 10.0 * Anim.ease_out(u), Color(col, 0.18 * (1.0 - u)))
+			Encre.disque(ci, p, 18.0 + 10.0 * Anim.ease_out(u), Color(col, 0.18 * (1.0 - u)))
 		return
 	if k < close:
 		# Quatre lueurs aspirées vers le héros avec l'anneau.
 		var c := Anim.ease_in(k / close)
 		for i in amount(4):
 			var la := i * TAU / 4.0 + 0.6 + c * 1.4
-			ci.draw_circle(p + Vector2.from_angle(la) * lerpf(46.0, 16.0, c), 2.6, Color(hi, 0.9))
+			Encre.disque(ci, p + Vector2.from_angle(la) * lerpf(46.0, 16.0, c), 2.6, Color(hi, 0.9))
 		return
 	var u := (k - close) / (1.0 - close)
 	var a := 1.0 - u
@@ -1160,6 +1162,6 @@ static func _pret(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> v
 		var la := i * PI / 2.0
 		var dir := Vector2.from_angle(la)
 		ci.draw_colored_polygon(PackedVector2Array([star + dir * s * 1.6, star + dir.orthogonal() * s * 0.28, star - dir * 0.0, star - dir.orthogonal() * s * 0.28]), Color(hi, a))
-	ci.draw_circle(star, 2.5 * a + 1.0, Color(Color.WHITE, a))
-	ci.draw_circle(p, 15.0, Color(hi, 0.3 * a))
-	ci.draw_arc(p, 16.0 + 14.0 * u, 0.0, TAU, 32, Color(hi, 0.9 * a), 3.0 * a + 0.5, true)
+	Encre.disque(ci, star, 2.5 * a + 1.0, Color(Color.WHITE, a))
+	Encre.disque(ci, p, 15.0, Color(hi, 0.3 * a))
+	Encre.cercle(ci, p, 16.0 + 14.0 * u, Color(hi, 0.9 * a), 3.0 * a + 0.5)

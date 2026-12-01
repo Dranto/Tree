@@ -9,6 +9,8 @@
 class_name SeveFx
 extends RefCounted
 
+const Encre = preload("res://scripts/encre_fx.gd")
+
 ## Durée par défaut de chaque signature (secondes) ; la liane, la fontaine et le cocon donnent la leur.
 const DUREE := {
 	"liane": 3.0, "liane_jet": 0.5, "fontaine": 6.0, "fontaine_geyser": 0.6,
@@ -66,14 +68,14 @@ static func draw_perle(ci: CanvasItem, dir: Vector2, r: float) -> void:
 	var clair := Art.ec("seve", "clair")
 	var sombre := Art.ec("seve", "sombre")
 	var n := dir.orthogonal()
-	ci.draw_circle(Vector2.ZERO, r * 2.0, Color(col, 0.14))
+	Encre.disque(ci, Vector2.ZERO, r * 2.0, Color(col, 0.14))
 	# Queue de la goutte : un triangle arrondi vers l'arrière.
 	var tail := PackedVector2Array([n * r * 0.95, -dir * r * 2.1, -n * r * 0.95])
 	ci.draw_colored_polygon(tail, Color(col, 0.75))
-	ci.draw_circle(Vector2.ZERO, r * 1.12, sombre)
-	ci.draw_circle(Vector2.ZERO, r * 0.98, col)
-	ci.draw_circle(-dir * r * 0.2 - n * r * 0.25, r * 0.55, Color(sombre, 0.35))
-	ci.draw_circle(dir * r * 0.3 + n * r * 0.35, r * 0.28, clair)
+	Encre.disque(ci, Vector2.ZERO, r * 1.12, sombre)
+	Encre.disque(ci, Vector2.ZERO, r * 0.98, col)
+	Encre.disque(ci, -dir * r * 0.2 - n * r * 0.25, r * 0.55, Color(sombre, 0.35))
+	Encre.disque(ci, dir * r * 0.3 + n * r * 0.35, r * 0.28, clair)
 
 
 # --- Compétences ---
@@ -123,14 +125,14 @@ static func _liane(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	for i in 3:
 		var q := 1.0 - fposmod(t * 1.4 + i / 3.0, 1.0)
 		var wave := sin(q * 9.0 + t * 6.0 + seed) * 10.0 * sin(PI * q)
-		ci.draw_circle(from + dir * l * q + n * wave, 3.2, Color(clair, a))
+		Encre.disque(ci, from + dir * l * q + n * wave, 3.2, Color(clair, a))
 	# Prise : trois petites feuilles serrées sur l'ennemi.
 	for i in 3:
 		Art._leaf(ci, to, 5.0, dir.angle() + PI + (i - 1) * 0.9, Color(col, a))
 	# Au moment où la liane saisit : un anneau se serre sur l'ennemi.
 	var sk := (t - 0.18) / 0.22
 	if sk > 0.0 and sk < 1.0:
-		ci.draw_arc(to, lerpf(30.0, 12.0, Anim.ease_out(sk)), 0.0, TAU, 20, Color(clair, 1.0 - sk), 3.0 * (1.0 - sk) + 1.0, true)
+		Encre.cercle(ci, to, lerpf(30.0, 12.0, Anim.ease_out(sk)), Color(clair, 1.0 - sk), 3.0 * (1.0 - sk) + 1.0)
 
 
 ## Départ des lianes (anticipation, windup › liane) : une bosse de terre file sous le sol du héros
@@ -153,13 +155,13 @@ static func _liane_jet(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool)
 			ci.draw_colored_polygon(Art.ellipse(head, 12.0, 6.0, 12), Color(Art.ec("racine", "sombre"), 0.8))
 			return
 		var a := 1.0 - ok
-		ci.draw_arc(p, r * (0.85 + 0.15 * Anim.ease_out(ok)), 0.0, TAU, 40, Color(Art.ec("seve"), 0.45 * a), Art.TRAIT_FIN, true)
-		ci.draw_circle(p, r * 0.25 * (1.0 - ok), Color(sombre, 0.25 * a))
+		Encre.cercle(ci, p, r * (0.85 + 0.15 * Anim.ease_out(ok)), Color(Art.ec("seve"), 0.45 * a), Art.TRAIT_FIN)
+		Encre.disque(ci, p, r * 0.25 * (1.0 - ok), Color(sombre, 0.25 * a))
 		return
 	if u < 1.0:
 		# Mottes qui sautent sur la bosse.
 		for i in SkillFx._take(SkillFx.amount(3)):
-			ci.draw_circle(head + Vector2((i - 1) * 7.0, -absf(sin(t * 40.0 + i)) * 8.0), 2.2, Color(Art.ec("racine", "sombre").lightened(0.2), 0.9))
+			Encre.disque(ci, head + Vector2((i - 1) * 7.0, -absf(sin(t * 40.0 + i)) * 8.0), 2.2, Color(Art.ec("racine", "sombre").lightened(0.2), 0.9))
 		return
 	# Pousses qui jaillissent du cercle et retombent.
 	if ok < 0.8:
@@ -200,7 +202,7 @@ static func _fontaine(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 		for i in SkillFx._take(SkillFx.amount(5)):
 			var bk := fposmod(u * 2.0 + i * 0.37, 1.0)
 			var q := p + Vector2(cos(i * 2.4) * 18.0 * u, sin(i * 2.4) * 8.0 * u - bk * 10.0)
-			ci.draw_arc(q, 2.0 + 3.0 * bk, 0.0, TAU, 10, Color(clair, 1.0 - bk), 1.2, true)
+			Encre.cercle(ci, q, 2.0 + 3.0 * bk, Color(clair, 1.0 - bk), 1.2)
 		return
 	var appear := Anim.ease_out(clampf((t - w) / 0.35, 0.0, 1.0))
 	if not on_ground:
@@ -213,7 +215,7 @@ static func _fontaine(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 			for i in SkillFx._take(SkillFx.amount(8)):
 				var side := (i - 3.5) / 3.5
 				var q := p + Vector2(side * 70.0 * jk, -hh * 0.9 + 140.0 * jk * jk * (0.6 + 0.4 * absf(side)))
-				ci.draw_circle(q, 3.0, Color(clair, 1.0 - jk))
+				Encre.disque(ci, q, 3.0, Color(clair, 1.0 - jk))
 	if on_ground:
 		ci.draw_colored_polygon(Art.ellipse(p, r * appear + 1.0, r * 0.62 * appear + 1.0, 32), Color(sombre, 0.3 * a))
 		ci.draw_colored_polygon(Art.ellipse(p, r * 0.82 * appear + 1.0, r * 0.5 * appear + 1.0, 28), Color(col, 0.16 * a))
@@ -221,21 +223,21 @@ static func _fontaine(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) 
 		for i in 14:
 			var ang := i * TAU / 14.0
 			var q := p + Vector2(cos(ang) * r, sin(ang) * r * 0.62) * appear
-			ci.draw_circle(q, 5.0 + 2.0 * sin(i * 2.3), Color(sombre.lightened(0.15), 0.8 * a))
+			Encre.disque(ci, q, 5.0 + 2.0 * sin(i * 2.3), Color(sombre.lightened(0.15), 0.8 * a))
 		# Rides qui partent du centre.
 		for i in 3:
 			var q := fposmod(t * 0.6 + i / 3.0, 1.0)
 			ci.draw_polyline(Art.ellipse(p, r * 0.8 * q * appear, r * 0.5 * q * appear, 24), Color(clair, 0.4 * (1.0 - q) * a), Art.TRAIT_FIN, true)
 		return
 	var b := 0.5 + 0.5 * sin(t * 3.0)
-	ci.draw_circle(p, r * 0.18 * (1.0 + 0.15 * b) * appear, Color(col, 0.25 * a))
+	Encre.disque(ci, p, r * 0.18 * (1.0 + 0.15 * b) * appear, Color(col, 0.25 * a))
 	# Jet : des gouttes montent puis retombent en gerbe.
 	for i in 7:
 		var q := fposmod(t * 1.1 + i / 7.0, 1.0)
 		var side := (i - 3) / 3.0
 		var h := sin(PI * q) * 46.0 * appear
 		var x := side * 22.0 * q
-		ci.draw_circle(p + Vector2(x, -h), 3.0 * (1.0 - 0.4 * q), Color(clair, 0.9 * a))
+		Encre.disque(ci, p + Vector2(x, -h), 3.0 * (1.0 - 0.4 * q), Color(clair, 0.9 * a))
 
 
 ## Geyser (mutation de la fontaine) : une colonne de sève jaillit et retombe en anneau.
@@ -244,7 +246,7 @@ static func _geyser(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) ->
 	var r: float = e.get("r", 140.0)
 	var a := 1.0 - k
 	if on_ground:
-		ci.draw_arc(p, r * Anim.ease_out(k), 0.0, TAU, 40, Color(Art.ec("seve", "clair"), 0.8 * a), 2.0 + 5.0 * a, true)
+		Encre.cercle(ci, p, r * Anim.ease_out(k), Color(Art.ec("seve", "clair"), 0.8 * a), 2.0 + 5.0 * a)
 		return
 	var h := 120.0 * sin(PI * minf(k * 1.4, 1.0))
 	ci.draw_line(p, p + Vector2(0, -h), Color(Art.ec("seve"), 0.7 * a), 16.0 * a + 2.0, true)
@@ -290,7 +292,7 @@ static func _cocon(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var sk := (t - w) / 0.25
 	if sk > 0.0 and sk < 1.0:
 		ci.draw_polyline(Art.ellipse(p + Vector2(0, -r * 0.15), rr * (1.0 + 0.5 * sk), rr * 1.15 * (1.0 + 0.5 * sk), 28), Color(clair, 1.0 - sk), 3.0 * (1.0 - sk) + 1.0, true)
-		ci.draw_circle(p + Vector2(0, -r * 1.2), 6.0 * (1.0 - sk) + 1.0, Color(Color.WHITE, 1.0 - sk))
+		Encre.disque(ci, p + Vector2(0, -r * 1.2), 6.0 * (1.0 - sk) + 1.0, Color(Color.WHITE, 1.0 - sk))
 
 
 ## Éclatement du cocon : les feuilles s'envolent en étoile, un anneau de sève s'élargit.
@@ -300,9 +302,9 @@ static func _cocon_eclat(ci: CanvasItem, e: Dictionary, k: float, on_ground: boo
 	var a := 1.0 - k
 	var g := Anim.ease_out(k)
 	if on_ground:
-		ci.draw_circle(p, r * g, Color(Art.ec("seve"), 0.15 * a))
+		Encre.disque(ci, p, r * g, Color(Art.ec("seve"), 0.15 * a))
 		return
-	ci.draw_arc(p, r * g, 0.0, TAU, 40, Color(Art.ec("seve", "clair"), 0.85 * a), 2.0 + 4.0 * a, true)
+	Encre.cercle(ci, p, r * g, Color(Art.ec("seve", "clair"), 0.85 * a), 2.0 + 4.0 * a)
 	for i in 8:
 		var ang := i * TAU / 8.0 + 0.3
 		Art._leaf(ci, p + Vector2.from_angle(ang) * r * 0.8 * g, 7.0 * a + 2.0, ang, Color(Art.ec("seve"), a))
@@ -314,10 +316,10 @@ static func _perle_eclat(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var r: float = e.get("r", 56.0)
 	var a := 1.0 - k
 	var g := Anim.ease_out(k)
-	ci.draw_arc(p, r * g, 0.0, TAU, 24, Color(Art.ec("seve"), 0.6 * a), 1.5 + 2.0 * a, true)
+	Encre.cercle(ci, p, r * g, Color(Art.ec("seve"), 0.6 * a), 1.5 + 2.0 * a)
 	for i in 6:
 		var ang := i * TAU / 6.0 + 0.4
-		ci.draw_circle(p + Vector2.from_angle(ang) * r * (0.4 + 0.6 * g), 2.5 * a + 1.0, Color(Art.ec("seve", "clair"), a))
+		Encre.disque(ci, p + Vector2.from_angle(ang) * r * (0.4 + 0.6 * g), 2.5 * a + 1.0, Color(Art.ec("seve", "clair"), a))
 
 
 ## Rosée : une goutte claire file de l'ennemi tombé jusqu'au héros.
@@ -326,8 +328,8 @@ static func _rosee(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var to: Vector2 = e["pos"]
 	var q := Anim.ease_in(k)
 	var at := from.lerp(to, q) + Vector2(0, -sin(PI * q) * 30.0)
-	ci.draw_circle(at, 7.0, Color(Art.ec("seve"), 0.25))
-	ci.draw_circle(at, 3.5, Art.ec("seve", "clair"))
+	Encre.disque(ci, at, 7.0, Color(Art.ec("seve"), 0.25))
+	Encre.disque(ci, at, 3.5, Art.ec("seve", "clair"))
 
 
 # --- Icônes ---

@@ -8,6 +8,8 @@
 class_name VentFx
 extends RefCounted
 
+const Encre = preload("res://scripts/encre_fx.gd")
+
 ## Durée par défaut de chaque signature (secondes) ; la tornade et la ruée donnent la leur.
 const DUREE := {"tornade": 3.5, "ruee": 0.4, "appel_air": 0.95, "bourrasque": 0.26}
 ## Icônes de Vent : compétences, puis formes de l'attaque.
@@ -44,7 +46,7 @@ static func draw_lame(ci: CanvasItem, dir: Vector2, r: float) -> void:
 	var clair := Art.ec("vent", "clair")
 	var sombre := Art.ec("vent", "sombre")
 	var a0 := dir.angle()
-	ci.draw_circle(Vector2.ZERO, r * 2.0, Color(col, 0.14))
+	Encre.disque(ci, Vector2.ZERO, r * 2.0, Color(col, 0.14))
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()
 	for i in 11:
@@ -100,7 +102,7 @@ static func _tornade(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 			if i % 3 == 0:
 				ci.draw_colored_polygon(HeroArt.leaf_pts(q, 4.0, ang * 2.0), Color(Art.c("joueur_accent").darkened(0.3), 0.9))
 			else:
-				ci.draw_circle(q, 2.2, Color(sombre.lightened(0.2), 0.85))
+				Encre.disque(ci, q, 2.2, Color(sombre.lightened(0.2), 0.85))
 		var thread := PackedVector2Array()
 		for j in 8:
 			var q := j / 7.0
@@ -141,7 +143,7 @@ static func _tornade(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -
 		var q := fposmod(i * 0.37 + t * 0.6, 1.0)
 		var ang := spin * 1.3 + i * 1.7
 		var c := p + Vector2(cos(ang) * r * (0.3 + 0.7 * q), -q * r * 1.0 + sin(ang) * r * 0.2 * q) * appear
-		ci.draw_circle(c, 2.0 + 1.5 * (1.0 - q), Color(sombre.lightened(0.2), 0.8 * a))
+		Encre.disque(ci, c, 2.0 + 1.5 * (1.0 - q), Color(sombre.lightened(0.2), 0.8 * a))
 
 
 ## Ruée : l'air se tasse sur le héros (anticipation, windup › ruee), il part en laissant au départ
@@ -218,8 +220,8 @@ static func _appel_air(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool)
 	if t < pull:
 		var q := t / pull
 		if on_ground:
-			ci.draw_circle(p, r, Color(sombre, 0.12 * (1.0 - q * 0.5)))
-			ci.draw_arc(p, r, 0.0, TAU, 48, Color(col, 0.5), Art.TRAIT_FIN, true)
+			Encre.disque(ci, p, r, Color(sombre, 0.12 * (1.0 - q * 0.5)))
+			Encre.cercle(ci, p, r, Color(col, 0.5), Art.TRAIT_FIN)
 			return
 		for i in 6:
 			var pts := PackedVector2Array()
@@ -237,20 +239,20 @@ static func _appel_air(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool)
 			if i % 3 == 0:
 				ci.draw_colored_polygon(HeroArt.leaf_pts(at, 4.0, ang * 3.0), Color(Art.c("joueur_accent").darkened(0.3), 0.85))
 			else:
-				ci.draw_circle(at, 2.0, Color(sombre.lightened(0.25), 0.85))
+				Encre.disque(ci, at, 2.0, Color(sombre.lightened(0.25), 0.85))
 		# Les derniers instants : l'air se comprime en un point qui blanchit.
 		var cq := clampf((q - 0.8) / 0.2, 0.0, 1.0)
-		ci.draw_circle(p, 6.0 + 10.0 * q - 8.0 * cq, Color(clair.lerp(Color.WHITE, cq), 0.3 + 0.4 * q + 0.3 * cq))
+		Encre.disque(ci, p, 6.0 + 10.0 * q - 8.0 * cq, Color(clair.lerp(Color.WHITE, cq), 0.3 + 0.4 * q + 0.3 * cq))
 		if cq > 0.0:
-			ci.draw_arc(p, lerpf(60.0, 10.0, Anim.ease_in(cq)), 0.0, TAU, 24, Color(sombre, 0.7 * cq), 3.0, true)
+			Encre.cercle(ci, p, lerpf(60.0, 10.0, Anim.ease_in(cq)), Color(sombre, 0.7 * cq), 3.0)
 		return
 	var q := clampf((t - pull) / maxf(e["dur"] - pull, 0.01), 0.0, 1.0)
 	var a := 1.0 - q
 	if on_ground:
-		ci.draw_circle(p, r * 0.45 * (0.6 + 0.6 * q), Color(col, 0.18 * a))
+		Encre.disque(ci, p, r * 0.45 * (0.6 + 0.6 * q), Color(col, 0.18 * a))
 		return
 	var g := Anim.ease_out(q)
-	ci.draw_arc(p, r * 0.45 * (0.3 + 0.9 * g), 0.0, TAU, 40, Color(Art.c("danger_eclair"), 0.8 * a), 2.0 + 6.0 * a, true)
+	Encre.cercle(ci, p, r * 0.45 * (0.3 + 0.9 * g), Color(Art.c("danger_eclair"), 0.8 * a), 2.0 + 6.0 * a)
 	for i in 8:
 		var d := Vector2.from_angle(i * TAU / 8.0 + 0.2)
 		Art._gust(ci, p + d * r * 0.45 * (0.5 + 0.7 * g), 18.0 * a + 4.0, Color(clair, a), 2.0)

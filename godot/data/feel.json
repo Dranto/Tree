@@ -517,6 +517,12 @@
 		"grain": 0.05,
 		"pigment": 0.0
 	},
+	"encre": {
+		"_doc": "Encre et pigment des signatures d'attaques et de compétences (scripts/encre_fx.gd, vague B de l'étude graphique). force 0 : cercles et aplats d'avant. bord : opacité du bord d'un lavis (× celle de la tache). bosse : écart du contour au cercle parfait.",
+		"force": 1.0,
+		"bord": 2.2,
+		"bosse": 0.045
+	},
 	"cadrage": {
 		"_doc": "Cadrage selon la situation (moments.gd › _step_framing) : zoom de la caméra en exploration (proche), quand les Flétris se pressent (foule : poids des Flétris à foule_rayon px, une élite compte triple, entrée à foule_entree, sortie sous foule_sortie pendant foule_delai s) et quand une arène, un siège de Cœur ou la finale doit tenir à l'écran (large, dès approche px de leur bord). tenue : secondes au moins entre deux changements (sauf vers large). vitesse : glissement amorti (95 % en 3/vitesse s). Repères au bord de l'écran (edge_markers.gd) : Flétris qui frappent de loin, élites et gros Flétris hors de l'écran à moins de repere_portee px, au plus repere_max.",
 		"proche": 1.35,
