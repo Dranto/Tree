@@ -100,6 +100,9 @@ func _ready() -> void:
 	mat.set_shader_parameter("world_size", Vector2(SIZE, SIZE))
 	mat.set_shader_parameter("noise_tex", noise_texture())
 	mat.set_shader_parameter("noise_period", NOISE_PERIOD)
+	# Papier (vague A graphique) : grain et pigment cuits dans les carrés, data/feel.json › papier.
+	var M = load("res://scripts/moments.gd")
+	mat.set_shader_parameter("paper", Vector2(M.feel("papier", "grain", 0.05), M.feel("papier", "pigment", 0.7)))
 	mat.set_shader_parameter("region_inner", Regions.INNER)
 	# Frontières entre régions (vague 3 B) : bande d'îlots, mêmes constantes que world_art/frontieres.gd.
 	mat.set_shader_parameter("border_half", Frontieres.HALF)
@@ -284,12 +287,26 @@ func _update_tiles() -> void:
 	var s := xf.get_scale().x
 	if s <= 0.0:
 		return
+	# Zoom changé (cadrage de la caméra, zoom bref d'un moment fort) : refaire tous les carrés tout de
+	# suite coûtait ~20 ms par image en rendu logiciel tant que le zoom glissait. Les carrés gardent
+	# leur échelle (montrés un peu agrandis ou réduits, en filtrage doux) jusqu'à ce que le zoom se
+	# pose ; ils sont alors refaits peu à peu, les anciens restant dessous jusqu'au dernier.
 	if not is_equal_approx(s, _tile_scale):
-		_clear_tiles()
-		_tile_scale = s
-	var world := tile_px / s
+		if _tile_scale <= 0.0 or tile_budget <= 0:
+			_clear_tiles()
+			_clear_old_tiles()
+			_tile_scale = s
+		else:
+			_scale_still = _scale_still + 1 if is_equal_approx(s, _seen_scale) else 0
+			if _scale_still >= SCALE_SETTLE:
+				_swap_scale(s)
+	_seen_scale = s
+	_set_smooth(not is_equal_approx(s, _tile_scale))
+	var world := tile_px / _tile_scale
 	# Marge : la caméra (lissage, secousse) bouge encore après ce calcul, dans la même image.
 	var view := (xf.affine_inverse() * Rect2(Vector2.ZERO, vp.get_visible_rect().size * vp.get_final_transform().get_scale())).grow(TILE_MARGIN)
+	var made := 0
+	var missing := false
 	var lo := Vector2i(floori(view.position.x / world), floori(view.position.y / world))
 	var hi := Vector2i(floori(view.end.x / world), floori(view.end.y / world))
 	for ty in range(lo.y, hi.y + 1):
@@ -299,11 +316,17 @@ func _update_tiles() -> void:
 			if not _tiles.has(key):
 				if hidden:
 					continue
+				if not _old_tiles.is_empty() and made >= SWAP_BUDGET:
+					missing = true
+					continue
 				_tiles[key] = _make_tile(key, world)
+				made += 1
 			var t: Dictionary = _tiles[key]
 			t["used"] = _frame
 			if t["sprite"].visible == hidden:
 				t["sprite"].visible = not hidden
+	if not missing and not _old_tiles.is_empty():
+		_clear_old_tiles()
 	_refresh_dirty(view.get_center())
 	var keep := (hi.x - lo.x + 1) * (hi.y - lo.y + 1) + TILE_SPARE
 	if _tiles.size() > keep:
@@ -360,7 +383,7 @@ func _make_tile(key: Vector2i, world: float) -> Dictionary:
 	sprite.position = origin
 	sprite.scale = Vector2(world, world) / tile_px
 	sprite.texture = vp.get_texture()
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _smooth else CanvasItem.TEXTURE_FILTER_NEAREST
 	if _tile_mat == null:
 		_tile_mat = ShaderMaterial.new()
 		_tile_mat.shader = preload("res://shaders/ground_tile.gdshader")
@@ -424,6 +447,46 @@ func _free_tile(key: Vector2i) -> void:
 func _clear_tiles() -> void:
 	for key in _tiles.keys():
 		_free_tile(key)
+
+
+## --- Changement d'échelle des carrés (zoom de la caméra) ---
+## Images d'affilée où l'échelle de l'écran n'a pas bougé avant de refaire les carrés.
+const SCALE_SETTLE := 12
+## Carrés neufs au plus par image pendant le remplacement (les anciens restent montrés dessous).
+const SWAP_BUDGET := 3
+var _seen_scale := 0.0
+var _scale_still := 0
+## Carrés de l'échelle précédente, montrés sous les neufs jusqu'à ce que ceux-ci couvrent la vue.
+var _old_tiles: Array = []
+var _smooth := false
+
+
+func _swap_scale(s: float) -> void:
+	for t in _tiles.values():
+		_old_tiles.append(t)
+	_tiles.clear()
+	_tile_scale = s
+	_scale_still = 0
+
+
+func _clear_old_tiles() -> void:
+	for t in _old_tiles:
+		t["sprite"].queue_free()
+		t["vp"].queue_free()
+	_old_tiles.clear()
+
+
+## Filtrage des carrés : net (un pixel de texture par pixel d'écran) quand l'échelle est la leur,
+## doux quand ils sont montrés agrandis ou réduits.
+func _set_smooth(on: bool) -> void:
+	if on == _smooth:
+		return
+	_smooth = on
+	var f := CanvasItem.TEXTURE_FILTER_LINEAR if on else CanvasItem.TEXTURE_FILTER_NEAREST
+	for t in _tiles.values():
+		t["sprite"].texture_filter = f
+	for t in _old_tiles:
+		t["sprite"].texture_filter = f
 
 
 ## Redessine les carrés qui touchent ce rectangle du monde (tous s'il est infini) : tout de suite,

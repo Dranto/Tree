@@ -106,6 +106,9 @@ func _run() -> void:
 	main.autotest_shots = []
 	main.autotest_done = true
 	root.add_child(main)
+	# Cadres et seuils mesurés à l'échelle 1 (positions du héros et des Flétris en pixels d'écran) : le
+	# cadrage selon la situation (moments.gd) ne change pas les couleurs, il est coupé ici.
+	main.moments.framing = false
 	main.tree_ui.play_intro = false
 	await process_frame
 	var banc = Banc.new(self, main)

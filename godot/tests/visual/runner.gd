@@ -124,6 +124,7 @@ func _ready() -> void:
 	main.autotest_shots = []
 	main.autotest_done = true
 	add_child(main)
+	main.moments.framing_instant = true   # cadrage posé tout de suite : les captures ne prennent pas un zoom en cours
 	main.tree_ui.play_intro = false   # pas d'onde d'ouverture : les captures de l'arbre sont prises tout de suite
 
 	match scenario:

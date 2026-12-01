@@ -87,6 +87,7 @@ func _boot(build := "fouet") -> void:
 	main.autotest_shots = []
 	main.autotest_done = true
 	add_child(main)
+	main.moments.framing = false   # la vitrine cadre elle-même (zoom_base)
 	main.tree_ui.play_intro = false
 	await _frames(3)
 	main.autotest = false

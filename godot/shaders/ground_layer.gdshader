@@ -17,12 +17,16 @@ uniform float front = 0.45;
 uniform float region_purified[6];
 // Terre morte apaisée : couleur du flétri multipliée par ce gain (rapport des sols apaisé / flétri).
 uniform vec3 region_calm_gain[6];
+// Même lecture déplacée de la vie que le sol (bord en lavis, shaders/lavis.gdshaderinc).
+uniform sampler2D noise_tex : filter_linear, repeat_enable;
+uniform float noise_period = 3000.0;
+#include "res://shaders/lavis.gdshaderinc"
 
 void vertex() {
 	float kind = floor(UV.x * 0.5);
 	float reg = floor(UV.y * 0.5);
 	vec2 a = UV - vec2(kind, reg) * 2.0;
-	float l = textureLod(life_map, a, 0.0).r;
+	float l = textureLod(life_map, lavis_uv(noise_tex, noise_period, a, world_size), 0.0).r;
 	float g;
 	if (kind < 0.5) {
 		g = 1.0 - smoothstep(front - 0.12, front + 0.01, l);
