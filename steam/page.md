@@ -4,7 +4,7 @@
 coller les textes dans Steamworks ; ne jamais l'écrire en dur ici.
 
 Visuels : `tools/steam-art.sh` (capsules, logo, icône, succès, captures) et
-`tools/steam-trailer.sh` (bande-annonce). Où les déposer dans Steamworks : en bas de ce fichier.
+`tools/steam-trailer.sh` (bandes-annonces et GIF). Où les déposer dans Steamworks : en bas de ce fichier.
 
 ---
 
@@ -142,23 +142,25 @@ vend surtout l'arbre ; on mène donc par les boss et la musique, l'arbre vient e
 de comparaison se place dans la description longue, pas dans la courte. Les deux mentions
 (« aucune image générée… », « la musique des boss est composée par le développeur ») sont vraies
 et précises ; ne jamais écrire « sans IA » ni « 100 % fait main » (le code est écrit avec un
-assistant). Le mot « rythme » est utilisé au sens musical ; le tag Rhythm n'est pas posé (voir plus bas).
+assistant). Le mot « rythme » est utilisé au sens musical ; le tag Rhythm est posé depuis le lot B (voir plus bas).
 
 ---
 
 ## Tags proposés (Steam en garde 20)
 
 Ordre = importance pour la page (les 3 premiers pèsent le plus) : **Action RPG, Action-Adventure,
-Music, Atmospheric, Hack and Slash, Top-Down, 2D, Stylized, Fantasy, Nature, Character
-Customization, Exploration, Colorful, Singleplayer, Indie.** (15 retenus.)
+Music, Rhythm, Atmospheric, Hack and Slash, Top-Down, 2D, Stylized, Fantasy, Nature, Character
+Customization, Exploration, Colorful, Singleplayer, Indie.** (16 retenus.)
 
 Ajoutés par le lot V3 : *Action-Adventure* (l'exploration et les gardiens) et *Music* (les combats
 calés sur la musique). Beautiful et Great Soundtrack : à ajouter plus tard, quand les joueurs les
 méritent.
 
-**Rhythm** : à ne poser qu'une fois « Rythme à l'image » (V1) et « Esquive en mesure » (E) livrés ;
-sans eux, le tag promettrait un jeu de rythme que l'on ne joue pas. *Bullet Hell* : non, seuls les
-boss en ont l'esprit. *Relaxing* : non, le combat ne l'est pas.
+**Rhythm** : posé par le lot B du jalon Vitrine (1/12), maintenant que « Rythme à l'image » (V1,
+PR #254) et « Esquive en mesure » (E, PR #261) sont dans le jeu : le combat se lit et se joue sur les
+temps. Placé juste après *Music*, pas plus haut : ce n'est pas un jeu de rythme pur, et la
+bande-annonce montre l'esquive en mesure dès les premières secondes pour tenir la promesse.
+*Bullet Hell* : non, seuls les boss en ont l'esprit. *Relaxing* : non, le combat ne l'est pas.
 
 Genre Steam : Action, RPG, Indie. Fonctionnalités Steam à cocher : Solo, Succès Steam, Steam Cloud,
 Contrôleur entièrement pris en charge, Sous-titres *(sans objet : pas de voix)*, Steam Deck
@@ -208,7 +210,11 @@ Radeon RX 460 / Intel Iris Xe.*
 | `steam/captures-demo/<langue>/*.png` | Captures de la page de la démo (Ronce seule, `DEMO=1 tools/steam-art.sh`) |
 | `steam/art-demo/<langue>/*.png` | Capsules et logo de la page de la démo (mêmes formats, ruban « Démo » / « Demo » : déposer `fr/` et `en/`) |
 | `steam/key-art/*.png` | Bannière officielle « Le Masque » (avec et sans titre) et ses capsules ; `tools/steam-masque.py` depuis la capture `heros_portrait` de la vitrine. Les capsules principale, d'en-tête et petite de `steam/art` et `steam/art-demo` sont celles du Masque (couleurs : variante B « Rouge contrasté » de l'étude du 1/12, petite capsule au titre plein cadre) |
-| bande-annonce `.mp4` (fichiers du projet, `captures/jalon13-E/`) | Bandes-annonces (la démo a la sienne, `--demo`) |
+| `bande-annonce-60-complet-<langue>.mp4` (fichiers du projet, `captures/vitrine/`) | Bande-annonce principale de la page (la première vidéo : c'est elle qui joue en muet en haut de la page) |
+| `bande-annonce-30-complet-<langue>.mp4`, `bande-annonce-15-complet-<langue>.mp4` | Bandes-annonces courtes (deuxième vidéo de la page, publicités, festivals) |
+| `bande-annonce-{60,30,15}-demo-<langue>.mp4` | Bandes-annonces de la page de la démo (Ronce seule) |
+| `bande-annonce-*-vertical-<langue>.mp4` (9:16, 30 et 15 s) | Hors Steam : réseaux sociaux (TikTok, Shorts, Reels) |
+| `gif/*.gif` (616 px de large) | Images animées de la description longue, une par paragraphe (muettes : le rythme se lit à l'image) |
 
 Les capsules de la version anglaise ne diffèrent que si le nom du jeu change d'une langue à l'autre
 (Steam permet une capsule par langue ; sinon, ne déposer que `fr/`).

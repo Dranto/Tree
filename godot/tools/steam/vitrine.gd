@@ -41,17 +41,23 @@ const INK := Color("2a1d14")
 ## Plans de la bande-annonce (secondes), filmés un par un par le Movie Maker de Godot
 ## (tools/steam-trailer.sh). Chaque plan annonce « VITRINE debut N » à l'image N où il commence
 ## vraiment (la mise en place qui précède est coupée au montage).
-const CLIPS := {"titre": 5.0, "eveil": 9.0, "combat": 13.0, "arbre": 7.0, "coeur": 10.0, "boss": 13.0,
-	"spore": 5.0, "vent": 5.0, "aube": 5.0, "finale": 7.0, "fin": 7.0, "fin_demo": 7.0}
-## Ligne de la fin (seul texte de la bande-annonce avec le nom du jeu), par langue.
-const END_LINE := {
-	"fin": {"fr": "Bientôt sur Steam", "en": "Coming soon to Steam"},   # i18n: non (bande-annonce)
-	"fin_demo": {"fr": "Démo jouable sur Steam", "en": "Play the demo on Steam"},   # i18n: non (bande-annonce)
+const CLIPS := {"eveil": 9.0, "combat": 13.0, "arbre": 7.0, "coeur": 10.0, "appel": 16.0,
+	"mesure_ronce": 0.0, "esquive": 0.0, "mesure_spore": 0.0, "mesure_vent": 0.0, "mesure_seve": 0.0,
+	"mesure_aube": 0.0, "mesure_finale": 0.0}
+## Combats en mesure (bande-annonce du jalon Vitrine, lot B) : mesures de boucle filmées dans chaque
+## phase avant le coup qui la termine ; après la dernière, le boss tombe (« fall » faux : il reste
+## debout). « esquive » : la Mère-Ronce de près. Zoom de la caméra par plan.
+const MESURE := {
+	"mesure_ronce": {"region": "ronce", "bars": [10, 8, 6], "zoom": SHOT_ZOOM},
+	"esquive": {"region": "ronce", "bars": [8], "zoom": 1.7, "fall": false},
+	"mesure_spore": {"region": "spore", "bars": [8], "zoom": SHOT_ZOOM, "fall": false},
+	"mesure_vent": {"region": "vent", "bars": [8], "zoom": SHOT_ZOOM, "fall": false},
+	"mesure_seve": {"region": "seve", "bars": [8], "zoom": SHOT_ZOOM, "fall": false},
+	"mesure_aube": {"region": "aube", "bars": [8], "zoom": SHOT_ZOOM, "fall": false},
+	"mesure_finale": {"region": "finale", "bars": [10], "zoom": 0.8, "fall": false},
 }
 const FPS := 30
 const RONCE_SKILLS := ["fouet", "volee", "racines", "nova", "saignee"]
-const TitleScene = preload("res://scenes/title.tscn")
-const UiTheme = preload("res://scripts/ui_theme.gd")
 
 var main
 var out_dir := "res://tests/visual/out/steam"
@@ -611,7 +617,10 @@ func _film(clip: String) -> void:
 	var bus := AudioServer.get_bus_index(Music.BUS)
 	if bus >= 0:
 		AudioServer.set_bus_mute(bus, true)
-	await call("_clip_" + clip.trim_suffix("_demo"), clip)
+	var fn := clip
+	if fn.begins_with("mesure_"):
+		fn = "mesure"
+	await call("_clip_" + fn, clip)
 
 
 func _mark() -> void:
@@ -674,27 +683,193 @@ func _skill_cycle(i: int, every := 20) -> void:
 	_cast(RONCE_SKILLS[(i / every) % RONCE_SKILLS.size()], best.position)
 
 
-## Écran titre du jeu, sans ses entrées : le nom, l'arbre gravé. « fin » : avec une seule ligne.
-func _clip_titre(clip: String) -> void:
-	var title = TitleScene.instantiate()
-	add_child(title)
-	await _frames(2)
-	title.menu.visible = false
-	title.controls_card.visible = false
-	if END_LINE.has(clip):
-		var l := Label.new()
-		l.text = END_LINE[clip].get(Loc.lang(), END_LINE[clip]["en"])
-		l.add_theme_font_override("font", UiTheme.serif(600, 2))
-		l.add_theme_font_size_override("font_size", 40)
-		l.add_theme_color_override("font_color", UiTheme.GOLD)
-		l.position = Vector2(title.size.x * title.MENU_X, 470)
-		title.add_child(l)
+## --- Combats en mesure (jalon Vitrine, lot B) ---
+## Le vrai combat, calé sur le morceau fait main du boss : le robot de l'arène joue le héros (il évite
+## les coups, frappe, lance les compétences) et esquive sur les temps (esquive en mesure : éclat d'encre).
+## Chaque image est notée (« VITRINE mesure image clip mesures ») : le montage (tools/steam-montage.py)
+## retrouve la mesure du morceau jouée à chaque image et coupe sur les temps de la musique.
+class MesureBot:
+	const BP = preload("res://scripts/beat_pulse.gd")
+	var arena
+	var last_beat := -1
+	var dodges := 0
+
+	func input(_m, p) -> Dictionary:
+		var r: Dictionary = arena.bot_input(p)
+		var bp = BP
+		if not bp.active() or not arena.in_combat() or arena.boss == null or arena.boss.music_waiting():
+			return r
+		var b := int(floor(bp.beats + 0.001))
+		var f := fposmod(bp.beats, 1.0)
+		# Une esquive par mesure sur le premier temps, et sur le troisième une mesure sur deux.
+		var bar_pos := posmod(b, bp.bar_beats)
+		var want := bar_pos == 0 or (bar_pos == 2 and posmod(b / bp.bar_beats, 2) == 1)
+		if want and b != last_beat and f < 0.08:
+			last_beat = b
+			p.dash_cd = 0.0
+			# De côté par rapport au boss, comme un joueur qui esquive un coup.
+			var side: Vector2 = (p.position - arena.boss.position).normalized().orthogonal()
+			if dodges % 2 == 1:
+				side = -side
+			dodges += 1
+			r["move"] = side
+			r["dash"] = true
+			print("VITRINE moment %d esquive" % Engine.get_frames_drawn())
+		return r
+
+	func step(_m, _delta: float) -> void:
+		pass
+
+
+func _log_mesure(clip: String, arena = null) -> void:
+	var h = Music.get("hand")
+	var bars := -1.0
+	var cur := ""
+	# Pendant un combat : la grille que suivent le boss, ses coups et les pulsations (boss_sync.gd ;
+	# l'horloge du jeu quand celle du morceau n'est pas sûre, comme ici en Movie Maker).
+	var sync = arena.get("sync") if arena != null else null
+	if arena != null and arena.boss != null and is_instance_valid(arena.boss) and arena.boss.sync != null:
+		sync = arena.boss.sync
+	if sync != null and sync.running:
+		bars = sync.bars_now()
+		cur = sync.stage if sync.stage != "" else "combat"
+	elif h != null and h.active() and h.grid_t0 > -1e6:
+		# Hors combat (l'appel) : la grille de l'approche qui joue, celle des pulsations.
+		var data: Dictionary = h.track_data(h.boss_id, h.dir)
+		bars = (h.audio_time() - h.grid_t0) / h.bar_time(data)
+		cur = h.current_clip()
+	print("VITRINE mesure %d %s %s %.4f %s %s" % [Engine.get_frames_drawn(), clip, cur if cur != "" else "-", bars,
+		str(h.boss_id) if h != null and h.boss_id != "" else "-", str(h.state) if h != null and h.state != "" else "-"])
+
+
+func _moment(what: String) -> void:
+	print("VITRINE moment %d %s" % [Engine.get_frames_drawn(), what])
+
+
+func _clip_mesure(clip: String) -> void:
+	var cfg: Dictionary = MESURE[clip]
+	var region: String = cfg["region"]
+	await _boot("fouet", HERO_LEVEL)
+	_all_ronce_skills()
+	await _dress(main.player)
+	var arena
+	var bot := MesureBot.new()
+	if region == "finale":
+		arena = main.finale
+		for id in Regions.ids():
+			Game.flags[Regions.heart_flag(id)] = true
+			Game.flags[Regions.boss_flag(id)] = true
+			Game.flags[Regions.ending_flag(id)] = true
+		arena._open()
+		main.player.position = arena.DESCENT + Vector2(0, 40)
+	else:
+		arena = main.arenas[region]
+		for h in main.region_hearts[region]:
+			Game.flags[h.flag] = true
+		var out: Vector2 = (arena.entrance() - arena.center).normalized()
+		main.player.position = arena.center + out * (arena.max_radius - 120.0)
+	main.player.reset_physics_interpolation()
+	_place(main.player.position, float(cfg["zoom"]))
+	bot.arena = arena
+	main.zone_bot = bot
+	main.autotest = true
+	main.spawn_timer = 1e9
+	main.hud.glyphs.hide()
 	_mark()
-	await _frames(_secs(clip))
+	# Jusqu'au premier temps du combat (descente de la Flétrissure comprise).
+	var t := 0
+	while t < 120 * FPS:
+		_keep_alive()
+		_log_mesure(clip, arena)
+		var b = arena.boss
+		if arena.in_combat() and b != null and is_instance_valid(b) and not b.music_waiting() and float(b.intro) <= 0.0:
+			break
+		if region == "finale" and arena.state == "ouverte" and not arena.descending:
+			main.player.position = arena.DESCENT
+		await get_tree().process_frame
+		t += 1
+	_moment("combat")
+	var bars: Array = cfg["bars"]
+	for k in bars.size():
+		var b = arena.boss
+		var bar_t: float = 60.0 / 160.0 * 4.0
+		if b.sync != null:
+			bar_t = b.sync.bar
+		var n := int(float(bars[k]) * bar_t * FPS)
+		var lo: float = float(b.phase_limits[b.phase - 1]) if b.phase - 1 < b.phase_limits.size() else 0.0
+		for i in n:
+			_keep_alive()
+			_log_mesure(clip, arena)
+			if is_instance_valid(b) and not b.dead:
+				b.hp = maxf(b.hp, b.max_hp * (lo + 0.01))
+			await get_tree().process_frame
+		if not is_instance_valid(b) or b.dead:
+			break
+		if k == bars.size() - 1:
+			if cfg.get("fall", true):
+				b.take_damage(b.hp + 1.0, false)
+				_moment("chute")
+				for i in int((b.death_time + 5.0) * FPS):
+					_keep_alive()
+					_log_mesure(clip, arena)
+					await get_tree().process_frame
+			break
+		# Changement de phase : le boss y entre entre deux attaques, le drop part à la mesure suivante,
+		# le combat reprend après.
+		var lim: float = float(b.phase_limits[b.phase - 1])
+		var want: int = b.phase + 1
+		b.take_damage(maxf(0.0, b.hp - b.max_hp * (lim - 0.02)), false)
+		var w := 0
+		var seen := false
+		while w < 20 * FPS and is_instance_valid(b) and (b.phase < want or b.music_waiting() or (b.has_method("airborne") and b.airborne())):
+			if not seen and b.phase >= want:
+				seen = true
+				_moment("phase %d" % want)
+			_keep_alive()
+			_log_mesure(clip, arena)
+			await get_tree().process_frame
+			w += 1
+		_moment("reprise %d" % (k + 2))
+	main.zone_bot = null
+	main.autotest = false
 
 
-func _clip_fin(clip: String) -> void:
-	await _clip_titre(clip)
+## Le héros ne meurt pas pendant les plans en mesure.
+func _keep_alive() -> void:
+	var p = main.player
+	p.invuln = maxf(p.invuln, 0.05)
+	p.hp = Game.stats["max_hp"]
+
+
+func _clip_esquive(clip: String) -> void:
+	await _clip_mesure(clip)
+
+
+## L'arrivée (objectif à l'arrivée, PR #262) : le sanctuaire de la Graine et ses pierres des gardiens,
+## l'appel de la Mère-Ronce au loin (veine, feuille et pierre battent sur ses temps), puis la stèle de
+## la Mère-Ronce, son portrait en mesure.
+func _clip_appel(clip: String) -> void:
+	await _boot("")
+	Game.level = 5
+	main.player.position = Vector2(0, 60)
+	_place(main.player.position, 1.0)
+	var target := Vector2(0, 60)
+	for st in main.steles:
+		if str(st.region) == "ronce":
+			target = st.position + Vector2(0, 34)
+	await _run(30)
+	_mark()
+	var n := _secs(clip)
+	await _run(n, func(i):
+		_log_mesure(clip)
+		var p = main.player
+		var to: Vector2 = target - p.position
+		var walk: bool = float(i) / FPS >= 4.0 and to.length() > 10.0
+		if walk and main.camera.zoom.x < SHOT_ZOOM:
+			main.moments.zoom_base = minf(SHOT_ZOOM, main.moments.zoom_base + 0.004)
+			main.camera.zoom = Vector2.ONE * main.moments.zoom_base
+		_steer(to.normalized() * 0.7 if walk else Vector2.ZERO))
+	_steer(Vector2.ZERO)
 
 
 ## La terre morte de Ronce : le héros (niveau 1) marche, ranime la terre ; la vague de vie gagne.
@@ -714,8 +889,9 @@ func _clip_eveil(clip: String) -> void:
 
 ## En pleine horde : le build du fouet au niveau 22, toutes les compétences de Ronce.
 func _clip_combat(clip: String) -> void:
-	await _boot()
+	await _boot("fouet", HERO_LEVEL)
 	_all_ronce_skills()
+	await _dress(main.player)
 	var spot: Vector2 = main.region_center("ronce") * 0.75
 	_place(spot)
 	await _run(10)
@@ -745,8 +921,9 @@ func _clip_arbre(clip: String) -> void:
 
 ## Le Cœur de flétrissure : les dernières secondes du siège, puis la purification.
 func _clip_coeur(clip: String) -> void:
-	await _boot()
+	await _boot("fouet", HERO_LEVEL)
 	_all_ronce_skills()
+	await _dress(main.player)
 	var heart = main.heart
 	var spot: Vector2 = heart.center + Vector2(-70, 90)
 	_place(spot)
@@ -756,90 +933,6 @@ func _clip_coeur(clip: String) -> void:
 	_ring(heart.center, 10, heart.zone + 20.0, heart.zone + 140.0, ["fletri", "cendreux", "colosse", "cracheur", "chargeur"])
 	await _play(clip, func(i): _skill_cycle(i, 24),
 		[[0.0, Vector2(0.3, -0.2)], [2.0, Vector2(-0.3, -0.3)], [4.0, Vector2(0.3, 0.1)], [6.5, Vector2.ZERO]])
-
-
-## La Mère-Ronce : sa phase 2, puis sa chute et l'arène qui refleurit.
-func _clip_boss(clip: String) -> void:
-	await _boss_fight(clip, "ronce", 0.62, 8.5)
-
-
-func _clip_spore(clip: String) -> void:
-	await _boss_fight(clip, "spore", 0.55, -1.0)
-
-
-func _clip_vent(clip: String) -> void:
-	await _boss_fight(clip, "vent", 0.3, -1.0)
-
-
-func _clip_aube(clip: String) -> void:
-	await _boss_fight(clip, "aube", 0.5, -1.0)
-
-
-## Un combat de boss en direct ; « fall » : seconde où il tombe (négatif : il reste debout).
-func _boss_fight(clip: String, region: String, hp: float, fall: float) -> void:
-	await _boot()
-	_all_ronce_skills()
-	var arena = main.arenas[region]
-	var spot: Vector2 = arena.center + Vector2(140, 170)
-	_place(spot)
-	arena._start_fight()
-	arena.gap_open = 0.0
-	var boss = arena.boss
-	boss.intro = 0.0
-	boss.hp = boss.max_hp * hp
-	await _run(int(1.5 * FPS))
-	main.fx.rings = []
-	main.hud.banner_time = 0.0
-	await _play(clip, func(i):
-		if is_instance_valid(boss) and not boss.dead:
-			if fall < 0.0:
-				boss.hp = maxf(boss.hp, boss.max_hp * hp * 0.8)
-			elif i == int(fall * FPS):
-				boss.take_damage(boss.hp + 1.0, false)
-			_skill_cycle(i, 26),
-		[[0.0, Vector2(-0.4, 0.3)], [2.5, Vector2(-0.4, -0.4)], [5.0, Vector2(0.4, -0.3)], [7.5, Vector2(0.4, 0.4)], [10.0, Vector2(-0.2, 0.3)]])
-
-
-## La Flétrissure, sous la graine, dans sa seconde forme.
-func _clip_finale(clip: String) -> void:
-	await _boot()
-	_all_ronce_skills()
-	var finale = main.finale
-	for id in Regions.ids():
-		Game.flags[Regions.heart_flag(id)] = true
-		Game.flags[Regions.boss_flag(id)] = true
-	finale._open()
-	finale.descend()
-	await _run(30)
-	var p = main.player
-	p.position = finale.center + Vector2(150, 160)
-	p.reset_physics_interpolation()
-	finale._start_fight()
-	var boss = finale.boss
-	boss.intro = 0.0
-	# Sans l'attente calée sur le morceau (le plan est trop court pour la partition entière).
-	if finale.sync != null:
-		finale.sync.stop()
-	# La seconde forme, d'emblée (comme le banc visuel) : l'île au-dessus du gouffre, la ramure de braise.
-	boss.phase = 3
-	boss.unbound = true
-	boss.morph_time = -1.0
-	finale.collapse_t = -1.0
-	finale.collapse_k = 1.0
-	finale.radius = finale.collapse_radius
-	boss.hp = boss.max_hp * 0.25
-	p.position = finale.center + Vector2(130, 140)
-	p.reset_physics_interpolation()
-	# La ramure entière à l'écran : la caméra recule un peu.
-	main.moments.zoom_base = 0.72
-	main.camera.zoom = Vector2.ONE * 0.72
-	await _run(int(1.5 * FPS))
-	main.fx.rings = []
-	await _play(clip, func(i):
-		if is_instance_valid(boss):
-			boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
-		_skill_cycle(i, 26),
-		[[0.0, Vector2(-0.4, 0.2)], [2.5, Vector2(0.3, -0.4)]])
 
 
 func _frames(n: int) -> void:
