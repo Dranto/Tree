@@ -180,6 +180,8 @@ static func material(g) -> ShaderMaterial:
 	m.set_shader_parameter("life_map", g.tex)
 	m.set_shader_parameter("world_size", Vector2(g.SIZE, g.SIZE))
 	m.set_shader_parameter("front", g.FRONT)
+	m.set_shader_parameter("noise_tex", g.noise_texture())
+	m.set_shader_parameter("noise_period", g.NOISE_PERIOD)
 	var gains := PackedVector3Array()
 	for id in g._region_ids:
 		var p := world_palette(id)

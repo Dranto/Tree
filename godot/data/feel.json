@@ -510,6 +510,29 @@
 			"defaut": "#e0675e"
 		}
 	},
+	"papier": {
+		"_doc": "Lumière et papier du monde (shaders/herbier.gdshaderinc, posés par moments.gd) : lumière de la planche (part d'éclairage perdue vers le bas à droite de l'écran ; elle n'éclaircit jamais le sol), chaleur (le côté éclairé tire vers le chaud à luminosité égale), grain (amplitude de la marbrure du papier) et pigment (part des verts vifs ramenés vers une couleur de pigment, 0 : il rapprochait les sols ravivés des régions pour les daltoniens, banc des paysages), ces deux-là cuits dans les carrés du sol (ground.gd). Tout à 0 : couleurs d'avant.",
+		"lumiere": 0.16,
+		"chaleur": 0.9,
+		"grain": 0.05,
+		"pigment": 0.0
+	},
+	"cadrage": {
+		"_doc": "Cadrage selon la situation (moments.gd › _step_framing) : zoom de la caméra en exploration (proche), quand les Flétris se pressent (foule : poids des Flétris à foule_rayon px, une élite compte triple, entrée à foule_entree, sortie sous foule_sortie pendant foule_delai s) et quand une arène, un siège de Cœur ou la finale doit tenir à l'écran (large, dès approche px de leur bord). tenue : secondes au moins entre deux changements (sauf vers large). vitesse : glissement amorti (95 % en 3/vitesse s). Repères au bord de l'écran (edge_markers.gd) : Flétris qui frappent de loin, élites et gros Flétris hors de l'écran à moins de repere_portee px, au plus repere_max.",
+		"proche": 1.35,
+		"foule": 1.15,
+		"large": 1.0,
+		"aucun": 1.0,
+		"approche": 320.0,
+		"foule_rayon": 560.0,
+		"foule_entree": 9.0,
+		"foule_sortie": 4.0,
+		"foule_delai": 2.5,
+		"tenue": 3.0,
+		"vitesse": 2.2,
+		"repere_portee": 760.0,
+		"repere_max": 6.0
+	},
 	"camera": {
 		"_doc": "Caméra (moments.gd) : à-coup en pixels (kick_px à force 1) qui retombe (kick_decay par seconde), zoom bref (zoom_max à force 1, rapproche seulement), cadrage vers un point (focus_frac du chemin, au plus focus_max pixels). Par moment : force du zoom, durées en secondes réelles. Dosé par l'option shake_strength ; à 0, caméra immobile.",
 		"kick_px": 9.0,
