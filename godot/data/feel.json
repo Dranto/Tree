@@ -511,7 +511,7 @@
 		}
 	},
 	"papier": {
-		"_doc": "Lumière et papier du monde (shaders/herbier.gdshaderinc, posés par moments.gd) : lumière de la planche (part d'éclairage gagnée en haut à gauche de l'écran et perdue en bas à droite), chaleur (lueur chaude près de la lumière), grain du papier (amplitude) et pigment (part des verts vifs ramenés vers une couleur de pigment), ces deux-là cuits dans les carrés du sol (ground.gd). Tout à 0 : couleurs d'avant.",
+		"_doc": "Lumière et papier du monde (shaders/herbier.gdshaderinc, posés par moments.gd) : lumière de la planche (part d'éclairage perdue vers le bas à droite de l'écran ; elle n'éclaircit jamais le sol), chaleur (le côté éclairé tire vers le chaud à luminosité égale), grain (amplitude de la marbrure du papier) et pigment (part des verts vifs ramenés vers une couleur de pigment, 0 : il rapprochait les sols ravivés des régions pour les daltoniens, banc des paysages), ces deux-là cuits dans les carrés du sol (ground.gd). Tout à 0 : couleurs d'avant.",
 		"lumiere": 0.16,
 		"chaleur": 0.9,
 		"grain": 0.05,

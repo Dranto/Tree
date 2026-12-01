@@ -7,12 +7,12 @@
 //   n'éclaircit rien : le fond reste sombre sous les personnages) ;
 // - pigment : les verts très saturés (terre ravivée, feuillages) tirent vers une couleur de pigment
 //   (moins vive, un peu plus jaune) au lieu d'un vert d'écran ;
-// - grain du papier, ancré au monde (il ne glisse pas sur l'écran).
+// - marbrure du papier, ancrée au monde (elle ne glisse pas sur l'écran).
 // Réglages : data/feel.json › papier, posés par scripts/moments.gd (zéro hors du jeu : rien ne change).
 //
 // herbier_view : centre de la vue (x, y, pixels du monde), demi-largeur et demi-hauteur visibles.
 // herbier_light : x force de la lumière, y chaleur (z et w libres).
-// Le pigment et le grain sont cuits dans les carrés du sol (herbier_bake), pas recalculés à chaque image.
+// Le pigment et la marbrure sont cuits dans les carrés du sol (herbier_bake), pas recalculés à chaque image.
 global uniform vec4 herbier_view;
 global uniform vec4 herbier_light;
 
@@ -39,8 +39,8 @@ vec3 herbier_rgb(vec3 c, vec2 world) {
 	return c;
 }
 
-// À la cuisson d'un carré de sol (ground.gdshader, une fois par carré) : pigment et grain du papier.
-// « paper » : x grain, y pigment (data/feel.json › papier, passés par ground.gd).
+// À la cuisson d'un carré de sol (ground.gdshader, une fois par carré) : pigment et marbrure du papier.
+// « pp » : x grain (marbrure), y pigment (data/feel.json › papier, passés par ground.gd).
 vec3 herbier_bake(vec3 c, vec2 world, vec2 pp) {
 	if (pp == vec2(0.0)) {
 		return c;
@@ -52,8 +52,15 @@ vec3 herbier_bake(vec3 c, vec2 world, vec2 pp) {
 	float green = smoothstep(0.02, 0.10, c.g - max(c.r, c.b)) * smoothstep(0.30, 0.70, sat);
 	vec3 pig = vec3(l) + (c - vec3(l)) * 0.6 + vec3(0.03, 0.014, 0.0);
 	c = mix(c, max(pig, vec3(0.0)), pp.y * green);
-	// Grain : fibres fines (cases d'un pixel et demi du monde) et marbrure large du papier.
-	float fine = herbier_hash(world * 0.7) - 0.5;
-	float mottle = herbier_hash(world * 0.045) + herbier_hash(world * 0.045 + vec2(0.5)) - 1.0;
-	return c * (1.0 + pp.x * (fine * 0.9 + mottle * 0.5));
+	// Marbrure du papier : taches larges et douces (pas de grain fin au pixel : il ne se voit guère à
+	// cette échelle et chaque capture de référence en pèserait le double).
+	vec2 q = world * 0.012;
+	vec2 f = fract(q);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = herbier_hash(q);
+	float b = herbier_hash(q + vec2(1.0, 0.0));
+	float e = herbier_hash(q + vec2(0.0, 1.0));
+	float g = herbier_hash(q + vec2(1.0, 1.0));
+	float mottle = mix(mix(a, b, f.x), mix(e, g, f.x), f.y) - 0.5;
+	return c * (1.0 + pp.x * mottle * 1.6);
 }
