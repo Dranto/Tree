@@ -28,8 +28,10 @@ const Assist = preload("res://scripts/assist.gd")
 const BossBar = preload("res://scripts/boss_bar.gd")
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
+const Demo = preload("res://scripts/demo.gd")
 const BossEclat = preload("res://scripts/boss_eclat.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
 ## Fondu des pièces vers leur image ravivée après la victoire (secondes).
 const REVIVE_TIME := 2.0
@@ -203,6 +205,7 @@ func entrance() -> Vector2:
 
 func _process(delta: float) -> void:
 	t += delta
+	beat_step()
 	quake = maxf(0.0, quake - delta / 0.9)
 	shiver = maxf(0.0, shiver - delta / 0.25)
 	revive_k = 1.0 if frozen else minf(1.0, revive_k + delta / REVIVE_TIME)
@@ -298,6 +301,33 @@ func approach_level() -> float:
 		return 0.0
 	var d: float = main.player.position.distance_to(center) - max_radius - APPROACH_FULL
 	return smoothstep(0.0, 1.0, 1.0 - clampf(d / APPROACH_RANGE, 0.0, 1.0))
+
+
+## L'appel (objectif à l'arrivée, 30/11) : tant que le boss attend, le début de son morceau s'entend de
+## loin, dès la graine, et monte à mesure qu'on s'approche ; étouffé tant que ses Cœurs ne sont pas
+## purifiés. La veine, la feuille et sa pierre à la graine battent avec lui (beat_pulse.gd ›
+## update_call). Réglages : « boss › appel » de la région (portee, proche, ferme) ; sans section, pas
+## d'appel. Muet pendant un siège.
+func call_level() -> float:
+	if main == null or main.player == null or Game.flags.get(flag, false):
+		return 0.0
+	if state != "ouverte" and state != "fermee":
+		return 0.0
+	var cfg: Dictionary = Regions.section(region, "boss").get("appel", {})
+	if cfg.is_empty() or not Demo.region_open(region):
+		return 0.0
+	if main.has_method("siege_heart") and main.siege_heart() != null:
+		return 0.0
+	var data := BossTrackRef.track_data(region)
+	if data.is_empty() or not data["clips"].has("approche"):
+		return 0.0
+	return call_at(main.player.position.distance_to(center) - max_radius, state == "ouverte", cfg)
+
+
+## Volume de l'appel à « d » px du mur (0 au-delà de la portée).
+static func call_at(d: float, open: bool, cfg: Dictionary) -> float:
+	var k := smoothstep(0.0, 1.0, 1.0 - clampf(d / float(cfg.get("portee", 2600.0)), 0.0, 1.0))
+	return k * float(cfg.get("proche", 0.6)) * (1.0 if open else float(cfg.get("ferme", 0.45)))
 
 
 ## Vrai pendant que le morceau du boss joue hors combat (la finale : la descente). Lu par boss_track.gd.
@@ -531,11 +561,61 @@ func _draw() -> void:
 			draw_line(center + dir * (radius - 24.0), center + dir * lerpf(radius - 24.0, min_radius + 8.0, 0.3 + 0.2 * blink), Color(1.0, 0.35, 0.2, 0.35), 3.0)
 	if not baked:
 		art.draw_arena_wall(self, self)
+	draw_beat_ring(radius)
 	# Le boss endormi, puis ce qui pousse à sa place : dessinés par son script (BossBase).
 	if state == "ouverte" or state == "fermee":
 		boss_script.draw_sleeper(self)
 	elif state == "vaincue":
 		boss_script.draw_victory(self)
+
+
+# --- Rythme à l'image (jalon Vitrine V1, beat_pulse.gd) ---
+
+
+## Vrai tant que cette arène mène le rythme (BeatPulse).
+var _beat_lead := false
+
+
+## En combat, le boss donne le tempo aux dessins (cercle, trait d'encre, télégraphes, cadre).
+func beat_step() -> void:
+	if frozen:
+		return
+	if state == "combat" and is_instance_valid(boss) and not boss.dead:
+		BeatPulse.update(boss, region, bar_color)
+		_beat_lead = true
+	elif _beat_lead:
+		# Seule l'arène qui menait le rythme l'arrête.
+		_beat_lead = false
+		if BeatPulse.active() and BeatPulse.region == region:
+			BeatPulse.stop()
+
+
+## Le bord de l'arène bat sur les temps : un trait d'encre qui s'épaissit sur chaque temps, plus fort
+## sur le temps fort, et une onde à la couleur de la région qui part du bord vers l'intérieur au
+## premier temps de chaque mesure. « r » : rayon du bord.
+func draw_beat_ring(r: float) -> void:
+	if state != "combat" or frozen:
+		return
+	var k := BeatPulse.strength()
+	if k <= 0.0:
+		return
+	var be := BeatPulse.beat_env()
+	var de := BeatPulse.down_env()
+	var kick := BeatPulse.kick_env()
+	var ink := Art.c("contour")
+	var col := bar_color
+	var edge := r - BeatPulse.feel("retrait", 14.0)
+	var w := BeatPulse.feel("trait", 2.0) + BeatPulse.feel("trait_temps", 3.0) * k * maxf(be, de)
+	# Trait d'encre au bord : toujours là pendant le combat, plus épais et plus sombre sur les temps.
+	draw_arc(center, edge, 0.0, TAU, 128, Color(ink, 0.22 + 0.38 * k * maxf(be, de)), w, true)
+	# Liseré de la région collé au trait, qui s'allume sur la grosse caisse.
+	draw_arc(center, edge - w * 0.5 - 2.0, 0.0, TAU, 128, Color(col, 0.18 * k + 0.55 * k * kick), 1.5 + 2.0 * k * kick, true)
+	# Temps fort : une onde fine part du bord vers l'intérieur et s'efface.
+	var u := fposmod(BeatPulse.beats, float(BeatPulse.bar_beats)) * BeatPulse.beat_len
+	var span := BeatPulse.feel("onde_duree", 0.55)
+	if u < span:
+		var f := u / span
+		draw_arc(center, edge - BeatPulse.feel("onde_portee", 70.0) * Anim.ease_out(f), 0.0, TAU, 128, Color(col, 0.5 * k * (1.0 - f)), 2.5 * (1.0 - f) + 0.5, true)
 
 
 # --- Arène en décor (vague 3 A) ---

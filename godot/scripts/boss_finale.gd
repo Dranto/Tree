@@ -446,6 +446,11 @@ func on_music_grid() -> bool:
 	return sync != null and sync.running and sync.stage == ""
 
 
+## Rythme à l'image (beat_pulse.gd) : sa propre partition.
+func kick_source() -> Array:
+	return [score_origin, score_len, score_drums]
+
+
 ## Vrai quand la partition mène le combat (morceau calé, pas ralentie) ; la cale sur la boucle de la
 ## phase au premier passage.
 func _score_ready() -> bool:

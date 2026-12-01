@@ -163,6 +163,7 @@ func _process(delta: float) -> void:
 	t += delta
 	if frozen:
 		return
+	beat_step()
 	_react_step()
 	var p: Vector2 = main.player.position
 	if holds(p) or (state != "fermee" and p.distance_squared_to(DESCENT) < 1600.0 * 1600.0):
@@ -742,6 +743,7 @@ func _draw_cave() -> void:
 		for i in 24:
 			var dir := Vector2.from_angle(TAU * i / 24.0)
 			draw_line(c + dir * (radius - 24.0), c + dir * lerpf(radius - 24.0, min_radius + 8.0, 0.3 + 0.2 * blink), Color(Art.c("danger"), 0.35), 3.0)
+	draw_beat_ring(radius)
 	# Ce qui bouge sur la paroi : radicelles qui frémissent, poussière qui tombe après une secousse.
 	var sk := _shake_now()
 	FinaleCreux.draw_hanging(self, c, r, t, sk, bloom)

@@ -188,21 +188,33 @@ const APPROACH_MAX := 1.0
 
 ## Le héros approche l'arène ouverte d'un boss qui a un clip « approche » : level (0 → 1) selon la
 ## distance. Lance l'approche au premier niveau non nul ; ne change rien pendant un combat.
-func approach(arena, lvl: float) -> void:
+## preview : aperçu (stèles des gardiens, guardian_stele.gd) : la boucle du clip « approche », depuis sa
+## batterie, plutôt que sa montée. Un autre boss que celui qui joue : le morceau en cours s'efface en
+## APPROACH_SWITCH s, puis le nouveau part.
+func approach(arena, lvl: float, preview := false) -> void:
 	if state != "" and state != "approche":
 		return
-	approach_target = clampf(lvl, 0.0, 1.0)
+	lvl = clampf(lvl, 0.0, 1.0)
 	if state == "approche":
+		var id := str(arena.region) if arena != null else boss_id
+		if lvl > 0.0 and id != boss_id and _has_approach(id):
+			_next_arena = arena
+			_next_level = lvl
+			_next_preview = preview
+			approach_target = 0.0
+			return
+		_next_arena = null
+		approach_target = lvl
 		if arena != _approach_arena and arena != null:
 			_approach_arena = arena
 		return
+	approach_target = lvl
 	if approach_target <= 0.0 or arena == null:
 		return
 	var id := str(arena.region)
-	var data := track_data(id, dir)
-	if data.is_empty() or not data["clips"].has("approche"):
+	if not _has_approach(id):
 		return
-	if begin(id, "approche"):
+	if (_begin_preview(id) if preview else begin(id, "approche")):
 		state = "approche"
 		_in_t = -1.0
 		approach_gain = 0.0
@@ -211,16 +223,75 @@ func approach(arena, lvl: float) -> void:
 		player.volume_db = SILENT_DB
 
 
+## Fondu (s) du morceau d'approche qui laisse la place à celui d'un autre boss.
+const APPROACH_SWITCH := 0.4
+var _next_arena = null
+var _next_level := 0.0
+var _next_preview := false
+## Vrai pendant un aperçu : la boucle du clip « approche » lue seule (pas de flux interactif).
+var preview := false
+
+
+func _has_approach(id: String) -> bool:
+	var data := track_data(id, dir)
+	return not data.is_empty() and data["clips"].has("approche")
+
+
+## Aperçu : l'ogg du clip « approche » lu seul, bouclé sur sa dernière section, depuis elle. La grille
+## (grid_t0) garde l'origine du clip : approach_bars() compte ses mesures comme pour l'appel.
+func _begin_preview(id: String) -> bool:
+	var data := track_data(id, dir)
+	var info: Dictionary = data["clips"]["approche"]
+	var path: String = dir + str(info["fichier"])
+	var ogg: AudioStreamOggVorbis = null
+	if ResourceLoader.exists(path):
+		ogg = load(path) as AudioStreamOggVorbis
+	elif FileAccess.file_exists(path):
+		ogg = AudioStreamOggVorbis.load_from_file(path)
+	if ogg == null:
+		return false
+	var bar := bar_time(data)
+	ogg = ogg.duplicate()
+	ogg.loop = true
+	ogg.loop_offset = float(info.get("boucle_depuis", 0)) * bar
+	if boss_id != id:
+		stream = null
+	boss_id = id
+	phase = 1
+	_end_left = -1.0
+	_fade_left = 0.0
+	requests.clear()
+	clip_start = "approche"
+	intro_bar = 0
+	preview = true
+	player.stream = ogg
+	player.volume_db = SILENT_DB
+	player.play(ogg.loop_offset)
+	grid_t0 = audio_time() + AudioServer.get_time_to_next_mix() + AudioServer.get_output_latency() - ogg.loop_offset
+	requests.append({"clip": "approche", "at": audio_time()})
+	return true
+
+
+## Mesures écoulées depuis le début de l'approche qui joue (horloge audio), -1 sans approche audible.
+func approach_bars() -> float:
+	if state != "approche" or grid_t0 < 0.0 or not player.playing:
+		return -1.0
+	var data := track_data(boss_id, dir)
+	if data.is_empty():
+		return -1.0
+	return (audio_time() - grid_t0) / bar_time(data)
+
+
 ## Vrai pendant l'approche du morceau de ce boss.
 func approaching(id: String) -> bool:
-	return state == "approche" and boss_id == id
+	return state == "approche" and boss_id == id and not preview
 
 
 ## Entrée dans l'arène pendant l'approche : l'intro part au début de la mesure suivante (la dernière
 ## mesure avant le drop, pendant que le boss charge), puis la première boucle. Renvoie la mesure (depuis
 ## grid_t0) où l'intro commence ; -1 sans approche.
 func enter() -> int:
-	if state != "approche":
+	if state != "approche" or preview:
 		return -1
 	var data := track_data(boss_id, dir)
 	var bar := bar_time(data)
@@ -253,6 +324,12 @@ func begin(id: String, clip := "intro") -> bool:
 	var data := track_data(id, dir)
 	if data.is_empty():
 		return false
+	# Un combat qui part de l'appel déjà entendu (le gardien de la lisière reprend son clip au début) :
+	# le volume repart de celui de l'appel, sans creux.
+	var from_gain := approach_gain if state == "approche" and boss_id == id and not preview else 0.0
+	if preview:
+		player.stop()
+	preview = false
 	if boss_id != id or stream == null:
 		stream = build_stream(data, dir)
 		if stream == null:
@@ -270,11 +347,11 @@ func begin(id: String, clip := "intro") -> bool:
 	stream.initial_clip = clip_names(data).find(clip)
 	player.stream = stream
 	_in_t = 0.0
-	_in_from = 0.0
+	_in_from = from_gain
 	# Une intro courte (la Mère-Ronce : une mesure) ne doit pas se perdre dans le fondu.
 	var intro_len := float(data["clips"][clip].get("boucle_depuis", 0)) * bar_time(data)
 	_in_len = clampf(intro_len * 0.25, 0.2, FADE_IN)
-	player.volume_db = SILENT_DB
+	player.volume_db = linear_to_db(from_gain) if from_gain > 0.001 else SILENT_DB
 	player.play()
 	# Le premier échantillon sort au prochain mélange, après la latence de sortie.
 	grid_t0 = audio_time() + AudioServer.get_time_to_next_mix() + AudioServer.get_output_latency()
@@ -339,6 +416,8 @@ func stop() -> void:
 	approach_gain = 0.0
 	approach_target = 0.0
 	_approach_arena = null
+	_next_arena = null
+	preview = false
 	intro_bar = 0
 
 
@@ -440,6 +519,17 @@ var _fade_from := 1.0
 
 ## Approche : le volume suit la distance ; plus rien à entendre un moment, elle s'arrête.
 func _approach_step(dt: float) -> void:
+	if _next_arena != null:
+		# Un autre boss attend : celui-ci s'efface vite, puis le suivant part.
+		approach_gain = move_toward(approach_gain, 0.0, dt / APPROACH_SWITCH)
+		player.volume_db = maxf(SILENT_DB, linear_to_db(approach_gain)) if approach_gain > 0.001 else SILENT_DB
+		if approach_gain <= 0.001:
+			var a = _next_arena
+			var lv := _next_level
+			var pv := _next_preview
+			stop()
+			approach(a, lv, pv)
+		return
 	var want := approach_target * APPROACH_MAX
 	var rate := (1.0 / APPROACH_RISE) if want > approach_gain else (1.0 / APPROACH_FALL)
 	approach_gain = move_toward(approach_gain, want, rate * dt)

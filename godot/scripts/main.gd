@@ -39,12 +39,15 @@ const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
+const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
 ## Démo (jalon 12 E) : régions hors démo fermées par une ronce épaisse (demo.gd, demo_wall.gd).
 const Demo = preload("res://scripts/demo.gd")
 const DemoWall = preload("res://scripts/demo_wall.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
+const BossTrack = preload("res://scripts/boss_track.gd")
 
 ## Apparitions par région (sortes du roncier, part selon la distance) : res://data/enemies.json.
 var region_spawn: Dictionary = _region_spawns()
@@ -130,6 +133,8 @@ var cycle_fruit
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
+## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
+var steles: Array = []
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -410,6 +415,7 @@ func _ready() -> void:
 		arena = finale
 	_place_sanctuaries()
 	_place_replay_stones()
+	_place_steles()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
 	cycle_fruit = CycleFruit.new()
 	cycle_fruit.main = self
@@ -467,8 +473,11 @@ func _ready() -> void:
 		arena.autotest_begin()
 	_set_direct_to_screen(get_tree().current_scene == self and ((benchmark and bench_shot == "") or "--rendu-direct" in OS.get_cmdline_user_args()))
 	# En jeu et dans le banc, les carrés de sol salis sont refaits peu à peu (pas pendant une capture).
+	# De même, le calque des états des Flétris est redessiné 24 fois par seconde au plus (enemy.gd).
+	Enemy.over_period = 0.0
 	if get_tree().current_scene == self and (not autotest or benchmark):
 		ground.tile_budget = ground.TILE_BUDGET
+		Enemy.over_period = 1.0 / 24.0
 	if benchmark and bench_scene == "coeur":
 		_bench_coeur_begin()
 	if benchmark:
@@ -614,7 +623,23 @@ func _physics_process(delta: float) -> void:
 		if ma == null and not under:
 			# Approche d'une arène ouverte : le début du morceau de son boss monte avec la distance.
 			var near = arenas.get(Regions.region_at(player.position))
-			Music.approach_boss(near, near.approach_level() if near != null else 0.0)
+			var lvl: float = near.approach_level() if near != null else 0.0
+			# L'appel d'un boss qui attend s'entend de plus loin (dès la graine) : le plus fort l'emporte.
+			for a in arenas.values():
+				var cl: float = a.call_level()
+				if cl > lvl:
+					near = a
+					lvl = cl
+			# Devant une stèle de gardien, quelques mesures de son morceau (aperçu : sa batterie).
+			var preview := false
+			for st in steles:
+				var sl: float = st.preview_level()
+				if sl > lvl:
+					near = st.arena
+					lvl = sl
+					preview = true
+			Music.approach_boss(near, lvl, preview)
+			_call_pulse()
 		Music.follow_boss(ma)
 	# Bruitages du combat de boss : plus bas, à la version du boss, accordés sur son morceau (sfx.gd).
 	var fight = active_arena()
@@ -657,6 +682,19 @@ func _physics_process(delta: float) -> void:
 		for i in Difficulty.spawn_burst(Game.level, depth):
 			if enemies.size() < cap:
 				_spawn_enemy()
+
+
+## Appel d'un boss au loin (objectif à l'arrivée) : pendant que le début de son morceau monte, la veine,
+## la feuille et la pierre du gardien à la graine battent sur ses temps (beat_pulse.gd › update_call).
+func _call_pulse() -> void:
+	var hand = Music.get("hand")
+	if hand == null or not hand.has_method("approach_bars"):
+		return
+	var bars: float = hand.approach_bars()
+	if bars < 0.0 or float(hand.approach_gain) <= 0.01:
+		return
+	var id := str(hand.boss_id)
+	BeatPulse.update_call(BossTrack.track_data(id), str(hand.clip_start), bars, float(hand.approach_gain), id)
 
 
 ## Tutoriel discret (jalon 11) : dans une nouvelle partie, le premier Flétri arrive seul, sur le
@@ -1417,8 +1455,10 @@ func player_died() -> void:
 	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
 	fx.ring(player.position, 16.0, 150.0, 0.9, Art.ec("seve"), 5.0)
 	fx.pickup(player.position, "seve", 10)
+	# Où attend la sève montrée par l'écran : là où il est tombé, devant l'arène, ou la flaque d'avant.
+	var where := "ancienne" if keep_old else ("arene" if reset == "boss" else "chute")
 	hud.show_death({"place": spot.place if spot != null else "de la Graine", # i18n: non (lieu jamais affiché)
-		 "dropped": dropped, "lost": lost, "reset": reset})
+		 "dropped": dropped, "lost": lost, "reset": reset, "where": where})
 	# Les annonces de l'endroit où il est tombé n'ont plus lieu d'être.
 	hud.drop_combat_banners()
 	request_autosave()
@@ -1464,6 +1504,24 @@ func _place_sanctuaries() -> void:
 		add_child(s)
 		move_child(s, actors_layer.get_index())
 		sanctuaries.append(s)
+
+
+## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région
+## (guardian_stele.gd), écartées des buissons.
+func _place_steles() -> void:
+	for reg in Regions.ids():
+		var st = GuardianStele.new()
+		st.main = self
+		st.region = reg
+		st.arena = arenas.get(reg)
+		var pos: Vector2 = GuardianStele.spot(reg)
+		for i in 6:
+			pos = flora.push_out(pos, GuardianStele.HALF_W + 14.0)
+		st.position = pos
+		st.frozen = build_bot != null or benchmark
+		add_child(st)
+		move_child(st, actors_layer.get_index())
+		steles.append(st)
 
 
 ## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de
@@ -1804,11 +1862,11 @@ func _set_direct_to_screen(on: bool) -> void:
 ## les cuisent ; le banc, qui pose le héros au Cœur dès la première image, mesurait ces cuissons (les 8
 ## premières secondes) et les Flétris cuits à froid au lieu du siège.
 func bench_prepared() -> bool:
-	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur"):
+	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur" and resume_from == ""):
 		return true
 	# La finale (finale_arena.gd) lance son combat tout de suite : le banc ne l'attend pas.
 	var busy := false
-	if bench_scene == "coeur":
+	if bench_scene == "coeur" or (bench_scene == "" and resume_from != ""):
 		# Le bord prépare une tuile par image : il est prêt quand rien n'a été mis en cuisson depuis
 		# BENCH_PREP_CALM images.
 		var f := Engine.get_process_frames()
@@ -1821,7 +1879,7 @@ func bench_prepared() -> bool:
 		busy = arena.bake_pending() or (world_edge != null and world_edge.pending() > 0) or DecorBake.pending()
 	if not busy or _bench_prep_frames >= BENCH_PREP_MAX:
 		_bench_prep_done = true
-		print("BENCHMARK préparation du %s : %d images (cuissons de l'approche)" % ["siège" if bench_scene == "coeur" else "combat", _bench_prep_frames])
+		print("BENCHMARK préparation du %s : %d images (cuissons de l'approche)" % ["combat" if bench_scene == "boss" else "siège" if bench_scene == "coeur" else "banc", _bench_prep_frames])
 	return _bench_prep_done
 
 
@@ -1848,6 +1906,10 @@ func _benchmark_setup() -> void:
 			bench_orbit = float(a.substr(14))
 		elif a.begins_with("--bench-run="):
 			bench_run = maxf(0.0, float(a.substr(12)))
+		elif a.begins_with("--bench-save="):
+			# Fin de partie chargée : le build, les greffes et le monde d'une sauvegarde (le héros joue
+			# avec ses sorts et ses attaques cumulées face aux 120 Flétris).
+			resume_from = a.substr(13)
 	get_tree().process_frame.connect(func(): _seg_start = Time.get_ticks_usec())
 	RenderingServer.frame_pre_draw.connect(func(): _seg_pre = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func():

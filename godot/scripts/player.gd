@@ -25,6 +25,7 @@ const Assist = preload("res://scripts/assist.gd")
 ## Attaque de base : forme et modificateurs donnés par l'arbre (attack.gd, data/attack.json).
 const AttackScript = preload("res://scripts/attack.gd")
 const Regions = preload("res://scripts/regions.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 ## Une compétence par fichier : scripts/skills/<id>.gd (classe Skill).
 const SKILLS_DIR := "res://scripts/skills/"
 ## Déplacement à la souris (Settings.move_mode).
@@ -50,6 +51,8 @@ var dash_cd := 0.0
 var dash_time := 0.0
 var dash_dir := Vector2.RIGHT
 var invuln := 0.0
+## Esquives lancées sur un temps du morceau pendant les boss (esquive en mesure, _dash_on_beat).
+var beat_dodges := 0
 var still_time := 0.0
 ## Secondes passées à bouger sans s'arrêter (état « en_mouvement » des conditions).
 var move_time := 0.0
@@ -559,6 +562,21 @@ func _sig(id: String, data := {}) -> void:
 		main.skill_fx.play(id, data)
 
 
+## Esquive en mesure (jalon Vitrine E) : pendant un combat de boss, une esquive lancée sur un temps du
+## morceau (data/difficulty.json › esquive_mesure › window) fait jaillir un éclat d'encre, sonne une note
+## dans la gamme du morceau (Sfx accorde « esquive_mesure » via harmony.gd) et prolonge un peu
+## l'invulnérabilité. Aucun bonus de dégâts.
+func _dash_on_beat() -> bool:
+	var cfg := Difficulty.beat_dodge()
+	if not bool(cfg.get("enabled", true)) or not BeatPulse.on_beat(float(cfg.get("window", 0.1))):
+		return false
+	beat_dodges += 1
+	invuln = maxf(invuln, DASH_TIME + 0.08 + float(cfg.get("invuln_bonus", 0.12)))
+	Sfx.play("esquive_mesure")
+	_sig("esquive_mesure", {"pos": position, "dir": dash_dir, "col": BeatPulse.color})
+	return true
+
+
 ## Logique à pas fixe : déplacement, tir, esquive et compétences.
 func _physics_process(delta: float) -> void:
 	var s: Dictionary = Game.stats
@@ -617,6 +635,7 @@ func _physics_process(delta: float) -> void:
 		_sig("esquive", {"pos": position, "dir": dash_dir, "facing": facing().angle(), "dash": DASH_TIME, "follow": self})
 		Rumble.play("dash")
 		Game.fire("dash", {"main": main})
+		_dash_on_beat()
 
 	if dash_time > 0.0:
 		dash_time -= delta

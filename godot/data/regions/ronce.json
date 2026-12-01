@@ -80,7 +80,8 @@
     "reward": {"points": 2, "graft": "greffe_mere"},
     "phases": ["Phase 1 sur 3", "Phase 2 sur 3 : les bourgeons éclosent", "Phase 3 sur 3 : les ronces se resserrent"],
     "phases_exaltees": ["Phase 1 sur 4", "Phase 2 sur 4 : les bourgeons éclosent", "Phase 3 sur 4 : les ronces se resserrent", "Phase 4 sur 4 : la rose s'embrase"],
-    "arena": {"radius": 470.0, "radius_min": 310.0, "offset": 800.0, "life_color": "#e0675e"}
+    "arena": {"radius": 470.0, "radius_min": 310.0, "offset": 800.0, "life_color": "#e0675e"},
+    "appel": {"_doc": "Objectif à l'arrivée : le début du morceau de la Mère-Ronce s'entend dès la graine tant qu'elle attend (boss_arena.gd › approach_level). portee : distance au mur (px) où il s'éteint ; proche : volume au mur, arène ouverte ; ferme : part gardée tant que ses Cœurs ne sont pas purifiés (un appel étouffé).", "portee": 2600.0, "proche": 0.6, "ferme": 0.45}
   },
   "ambience": "roncier",
   "music": "roncier"

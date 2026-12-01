@@ -22,6 +22,8 @@ const Demo = preload("res://scripts/demo.gd")
 const Prompt = preload("res://scripts/prompt.gd")
 const Lieux = preload("res://scripts/world_art/lieux.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
+const Gardiens = preload("res://scripts/world_art/gardiens_pierres.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
 ## Crochet visuel (sans logique de jeu) pour les événements du monde (tâche E) : le sanctuaire vient
 ## d'être ravivé (on_lit).
@@ -103,6 +105,8 @@ func setup(site: Dictionary) -> void:
 	shape.seed = hash(id)
 	for i in STONES:
 		_stones.append([shape.randf_range(-0.12, 0.12), shape.randf_range(0.8, 1.25), shape.randf_range(-0.4, 0.4)])
+	if id == "graine":
+		guardian_kinds = Gardiens.stone_kinds()
 
 
 func title() -> String:
@@ -125,6 +129,8 @@ func _process(delta: float) -> void:
 	_since_draw += delta
 	if (_since_draw >= 1.0 / 15.0 - 0.001 or flash > 0.0) and main.player.position.distance_squared_to(position) < 1300.0 * 1300.0 and _near_view():
 		_since_draw = 0.0
+		if id == "graine":
+			refresh_guardians()
 		queue_redraw()
 		_redraw_pieces()
 		_keep_baked()
@@ -291,6 +297,36 @@ func _free_pieces() -> void:
 	_pieces.clear()
 
 
+## Graine-boussole (gardiens_pierres.gd) : gardien de chaque pierre, posé à la mise en place.
+var guardian_kinds: Array = []
+## État de chaque gardien (« vaincu », « courant », « dormant »), relu avant chaque dessin.
+var guardian_states: Array = []
+
+
+func refresh_guardians() -> void:
+	guardian_states = guardian_kinds.map(func(k): return Gardiens.state(k))
+
+
+## Pulsation de l'appel du gardien (0 à 1) : sur les temps du morceau qui monte au loin (beat_pulse.gd).
+func call_beat() -> float:
+	if not BeatPulse.calling():
+		return 0.0
+	return maxf(BeatPulse.beat_env(), BeatPulse.down_env()) * BeatPulse.strength()
+
+
+## Fil du gardien courant : de sa pierre vers sa région (pas pour la Flétrissure : la veine mène à la
+## brèche, à deux pas). S'efface pendant un siège ou un combat de boss, comme la veine.
+func _draw_guardian_thread() -> void:
+	if dormant:
+		return
+	for i in guardian_kinds.size():
+		var kind: String = guardian_kinds[i]
+		if kind == Gardiens.FLETRISSURE or i >= guardian_states.size() or guardian_states[i] != "courant":
+			continue
+		var dir := Vector2.from_angle(Regions.angle_of(kind))
+		Gardiens.draw_thread(self, kind, _piece_pos(i) + dir * 14.0, dir, t, 1.0, call_beat())
+
+
 func _k() -> float:
 	return 1.0 if is_lit() else clampf(progress / LIGHT_TIME, 0.0, 1.0)
 
@@ -328,7 +364,7 @@ func _keep_baked() -> void:
 		var lean := stone_lean(i)
 		for on in [0, 1]:
 			var lit_on: bool = on == 1
-			jobs.append({"key": "s%d%d" % [i, on], "box": Lieux.stone_box(), "paint": func(ci): Lieux.sanct_stone(ci, reg, Vector2.ZERO, i, lit_on, lit_on, lean)})
+			jobs.append({"key": "s%d%d" % [i, on], "box": Lieux.stone_box(), "paint": func(ci): Lieux.sanct_stone(ci, reg, Vector2.ZERO, i, lit_on, lit_on, lean, reg != "")})
 	for on in [0, 1]:
 		var lit_on: bool = on == 1
 		jobs.append({"key": "v%d" % on, "box": Lieux.vasque_box(), "paint": func(ci): Lieux.sanct_vasque(ci, reg, Vector2.ZERO, lit_on)})
@@ -362,10 +398,19 @@ func draw_piece(c: CanvasItem, i: int) -> void:
 		return
 	var on := stone_on(i)
 	var lean := stone_lean(i)
+	var seed_site := id == "graine"
 	if on < 1.0 and not LieuxBake.draw(c, key, "s%d0" % i):
-		Lieux.sanct_stone(c, region, Vector2.ZERO, i, false, false, lean)
+		Lieux.sanct_stone(c, region, Vector2.ZERO, i, false, false, lean, not seed_site)
 	if on > 0.0 and not LieuxBake.draw(c, key, "s%d1" % i, Vector2.ZERO, 1.0, Color(1, 1, 1, on)) and on >= 0.5:
-		Lieux.sanct_stone(c, region, Vector2.ZERO, i, true, true, lean)
+		Lieux.sanct_stone(c, region, Vector2.ZERO, i, true, true, lean, not seed_site)
+	if seed_site:
+		# Graine-boussole : le signe du gardien de la pierre, et des fleurs s'il est vaincu.
+		var kind: String = guardian_kinds[i]
+		var st: String = guardian_states[i] if i < guardian_states.size() else "dormant"
+		if st == "vaincu":
+			Gardiens.draw_flowers(c, kind, Vector2.ZERO, i)
+		Gardiens.draw_on_stone(c, kind, Vector2.ZERO, i, lean, st, t, call_beat() if st == "courant" else 0.0)
+		return
 	Lieux.sanct_rune(c, Vector2.ZERO, i, minf(1.0, on + flash), t, lean)
 
 
@@ -400,6 +445,8 @@ func _draw() -> void:
 	elif lit_now:
 		var b := 0.5 + 0.5 * sin(t * TAU / Anim.DUREE["respiration"])
 		draw_circle(Vector2.ZERO, RADIUS * 0.5, Color(Art.ec("seve"), 0.04 + 0.03 * b + 0.25 * flash + (0.06 * b if healing else 0.0)))
+	if id == "graine":
+		_draw_guardian_thread()
 	if flash > 0.0:
 		var u := 1.0 - flash
 		draw_arc(Vector2.ZERO, ring_r + 70.0 * Anim.ease_out(u), 0.0, TAU, 64, Color(Art.ec("seve", "clair"), flash), Art.TRAIT_FORT * flash + 1.0, true)

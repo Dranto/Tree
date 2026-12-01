@@ -44,9 +44,20 @@ func _die_at(pos: Vector2) -> void:
 	await _steps(2)
 
 
-## Icônes de l'écran de mort (jalon 11 : plus de phrases), séparées par des espaces.
+## Lignes de l'écran de mort (sève, sève perdue, reprise, arbre).
 func _death_icons() -> Array:
 	return main.hud.death_screen.icon_list()
+
+
+## Tout le texte de l'étiquette de mort, sans les balises de couleur.
+func _death_text() -> String:
+	var out := ""
+	for n in main.hud.death_screen.find_children("*", "", true, false):
+		if n is RichTextLabel:
+			out += n.get_parsed_text() + "\n"
+		elif n is Label and n.visible:
+			out += n.text + "\n"
+	return out
 
 
 func _run() -> void:
@@ -122,11 +133,21 @@ func _run() -> void:
 	check(is_equal_approx(float(game.flags.get("seve_perdue", 0.0)), xp), "elle est gardée dans les drapeaux de la partie")
 	check(main.hud.death_screen.is_showing(), "l'écran de mort s'affiche")
 	var icons := _death_icons()
-	check(icons == ["renaissance", "seve", "arbre"] and roundi(float(main.hud.death_screen.info.get("dropped", 0.0))) == roundi(xp), "ses icônes : renaissance, sève au sol, arbre intact (%s)" % [icons])
-	check(main.hud.death_screen.find_children("*", "Label", true, false).filter(func(l): return l.visible and l.text.length() > 12).is_empty(), "aucune phrase à lire")
+	check(icons == ["seve", "arbre"] and roundi(float(main.hud.death_screen.info.get("dropped", 0.0))) == roundi(xp), "ses lignes : sève au sol, arbre intact (%s)" % [icons])
+	var said := _death_text()
+	check(Loc.t("Tombé") in said and (Loc.t("%s sève t'attend là où tu es tombé.") % roundi(xp)) in said, "elle dit en clair qu'il est tombé et où attend sa sève")
+	check(Loc.t("Reprends-la avant de retomber, sinon tu risques de la perdre.") in said and Loc.t("Ton arbre, tes greffes et tes points sont gardés.") in said, "qu'il faut la reprendre avant de retomber, et que l'arbre est gardé")
+	var screen = main.hud.death_screen
+	main.player.position += Vector2(200, 0)
+	await _steps(10)
+	check(screen.is_showing() and screen.time_left > screen.FADE_OUT, "un pas tout de suite ne la fait pas partir avant de l'avoir lue")
+	screen.time_left = screen.DURATION - screen.READ_TIME - 0.1
+	await _steps(4)
+	check(screen.time_left <= screen.FADE_OUT, "une fois lue, elle s'efface quand le joueur repart")
+	main.player.position = lisiere.position
 	check(main.enemies.is_empty(), "les ennemis se sont dissipés")
 	await _steps(30)
-	check(main.hud.death_screen._pointer_label.visible, "une flèche au bord de l'écran montre la sève hors de vue")
+	check(main.hud.death_screen._pointer.get_meta("show", false), "une flèche au bord de l'écran montre la sève hors de vue (sans nombre)")
 
 	print("Sauvegarde entre la mort et le ramassage")
 	var data: Dictionary = JSON.parse_string(JSON.stringify(save.capture(main)))
@@ -153,7 +174,7 @@ func _run() -> void:
 	await _die_at(b)
 	check(main.lost_sap != null and main.lost_sap.position == b and main.lost_sap.amount == 3.0, "la nouvelle sève tombe au nouvel endroit")
 	check(main.orbs_layer.get_children().filter(func(n): return n.get_script() == main.LostSap and not n.is_queued_for_deletion()).size() == 1, "l'ancienne sève est perdue")
-	check("seve_perdue" in _death_icons(), "l'écran le montre (sève perdue barrée, %d)" % roundi(first_drop))
+	check("seve_perdue" in _death_icons() and (Loc.t("%s sève d'une chute précédente est perdue.") % roundi(first_drop)) in _death_text(), "l'écran le dit (sève d'avant perdue, %d)" % roundi(first_drop))
 	await _die_at(a)
 	check(main.lost_sap == null and not game.flags.has("seve_perdue"), "mourir sans expérience ne laisse rien au sol et perd la sève restante")
 	check(game.points == points and game.allocated_uids() == uids, "toujours aucun point ni nœud perdu après trois morts")
@@ -165,7 +186,7 @@ func _run() -> void:
 	check(heart.state == "siege" and heart.progress > 1.5, "le siège a commencé")
 	await _die_at(heart.center + Vector2(heart.zone * 0.5, 0))
 	check(heart.state == "fletri" and heart.progress == 0.0 and not heart.bar.visible, "mourir pendant le siège remet le Cœur à zéro")
-	check("reprise" in _death_icons(), "l'écran de mort le montre (flèche de reprise)")
+	check("reprise" in _death_icons() and Loc.t("Le siège du Cœur recommence.") in _death_text(), "l'écran de mort le dit (le siège recommence)")
 	check(main.player.position == lisiere.position, "renaissance à la Lisière")
 
 	print("Deux sièges commencés")

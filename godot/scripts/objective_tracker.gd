@@ -18,6 +18,7 @@ const Regions = preload("res://scripts/regions.gd")
 const Controls = preload("res://scripts/controls_text.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
 const Glyphs = preload("res://scripts/tutorial_glyphs.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
 const HINT_REGION := "carte"
 const HINT_FINALE := "carte_finale"
@@ -143,17 +144,23 @@ func _draw() -> void:
 	dir = dir.rotated(sway)
 	side = dir.orthogonal()
 	var pulse := 0.75 + 0.25 * sin(t * 3.0)
+	# Appel d'un boss au loin (beat_pulse.gd) : la feuille bat sur sa grosse caisse.
+	var kick := BeatPulse.kick_env() * BeatPulse.strength() if BeatPulse.calling() else 0.0
+	pulse = maxf(pulse, kick)
+	var grow := 1.0 + BeatPulse.feel("feuille", 0.3) * kick
 	var gold := Color(UiTheme.GOLD, 0.9 * pulse)
+	if kick > 0.05:
+		draw_circle(pos, 22.0 * grow, Color(UiTheme.GOLD, 0.18 * kick))
 	# Une feuille : deux arcs qui se rejoignent à la pointe (vers la cible) et à la queue.
-	var tip := pos + dir * 18.0
-	var tail := pos - dir * 14.0
+	var tip := pos + dir * 18.0 * grow
+	var tail := pos - dir * 14.0 * grow
 	var pts := PackedVector2Array()
 	for i in 9:
 		var k := float(i) / 8.0
-		pts.append(tail.lerp(tip, k) + side * sin(k * PI) * 9.0)
+		pts.append(tail.lerp(tip, k) + side * sin(k * PI) * 9.0 * grow)
 	for i in range(7, 0, -1):
 		var k := float(i) / 8.0
-		pts.append(tail.lerp(tip, k) - side * sin(k * PI) * 9.0)
+		pts.append(tail.lerp(tip, k) - side * sin(k * PI) * 9.0 * grow)
 	draw_colored_polygon(pts, gold)
 	var outline := pts.duplicate()
 	outline.append(pts[0])

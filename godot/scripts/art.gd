@@ -10,6 +10,8 @@
 class_name Art
 extends RefCounted
 
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
+
 # --- Palette sémantique ---
 #
 # Hiérarchie de lecture : le fond est sourd et désaturé, ce qui se ramasse ou s'utilise est clair
@@ -910,19 +912,27 @@ static func telegraph(ci: CanvasItem, forme: Dictionary, progression: float, fra
 	if motifs:
 		hatch(ci, telegraph_polygon(forme, 1.0), Color(danger, 0.35 + 0.4 * p))
 	var a := 0.55 + 0.45 * p
+	# Pendant un boss (beat_pulse.gd), l'annonce suit le tempo : le clignotement tombe sur les
+	# croches du morceau, le contour s'appuie sur chaque temps et les tirets se resserrent d'un cran
+	# à chaque temps, pour se poser sur la zone pile au coup (qui tombe sur un temps).
+	var beat := BeatPulse.active()
+	var be := BeatPulse.beat_env() * BeatPulse.strength() if beat else 0.0
 	if p >= ANNONCE_CLIGNOTE:
-		a = 0.6 + 0.4 * (0.5 + 0.5 * cos(t * TAU * 6.0))
-	outline(ci, full, Color(danger, a), TRAIT)
+		if beat:
+			a = 0.6 + 0.4 * (0.5 + 0.5 * cos(BeatPulse.beats * TAU * 2.0))
+		else:
+			a = 0.6 + 0.4 * (0.5 + 0.5 * cos(t * TAU * 6.0))
+	outline(ci, full, Color(danger, a), TRAIT + 1.5 * be)
 	# Formes en plus de la couleur (daltonisme, foule) : un contour en tirets se resserre sur la
 	# zone jusqu'au coup (le temps qui reste se lit à sa distance), et des chevrons montrent le sens.
 	var marks := PackedVector2Array()
-	_telegraph_marks(marks, forme, full, p, t)
+	_telegraph_marks(marks, forme, full, p, t, be)
 	if not marks.is_empty():
 		ci.draw_multiline(marks, Color(danger, 0.5 + 0.5 * a), TRAIT_FIN)
 
 
 ## Tirets qui se resserrent et chevrons d'une annonce, en segments (un seul appel de dessin).
-static func _telegraph_marks(out: PackedVector2Array, forme: Dictionary, full: PackedVector2Array, p: float, t: float) -> void:
+static func _telegraph_marks(out: PackedVector2Array, forme: Dictionary, full: PackedVector2Array, p: float, t: float, be := 0.0) -> void:
 	var kind := str(forme.get("type", ""))
 	var o: Vector2
 	match kind:
@@ -933,7 +943,8 @@ static func _telegraph_marks(out: PackedVector2Array, forme: Dictionary, full: P
 		_:
 			return
 	# Contour en tirets, agrandi de 35 % au début de l'annonce, posé sur la zone au moment du coup.
-	var grow := 1.0 + 0.35 * (1.0 - p)
+	# Sur un temps (be), il fait un pas vers la zone puis se relâche à peine : il se referme en mesure.
+	var grow := 1.0 + 0.35 * (1.0 - p) * (1.0 - 0.3 * be)
 	var n := full.size()
 	for i in n:
 		var a := o + (full[i] - o) * grow

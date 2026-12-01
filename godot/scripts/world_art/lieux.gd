@@ -415,8 +415,9 @@ static func stone_box() -> Rect2:
 
 
 ## Une pierre levée du sanctuaire, pied en p : polygone cassé en deux tons, graine gravée (vert sève si
-## lit), une touffe au pied si ravive. lean : penche (vers l'extérieur du cercle).
-static func sanct_stone(ci: CanvasItem, reg: String, p: Vector2, i: int, lit: bool, ravive: bool, lean := 0.0) -> void:
+## lit), une touffe au pied si ravive. lean : penche (vers l'extérieur du cercle). rune = false : sans
+## graine gravée (la Graine porte à la place le signe d'un gardien, gardiens_pierres.gd).
+static func sanct_stone(ci: CanvasItem, reg: String, p: Vector2, i: int, lit: bool, ravive: bool, lean := 0.0, rune := true) -> void:
 	var st: Dictionary = pierre(reg, ravive)
 	var hh := stone_height(i)
 	var w := hh * 0.34
@@ -426,11 +427,12 @@ static func sanct_stone(ci: CanvasItem, reg: String, p: Vector2, i: int, lit: bo
 	O.part(ci, pts, st, 1.6, 1.0, 0.5)
 	var rc := rune_pos(p, i, lean)
 	var col: Color = Art.mc("commun", "", "seve") if lit else Color(st["ombre"].darkened(0.4), 0.9)
-	if lit:
+	if lit and rune:
 		ci.draw_circle(rc, 8.0, Color(col, 0.16))
 	# Graine gravée : une amande, une pousse qui en sort.
-	ci.draw_polyline(Ink.oval(rc + Vector2(0, 2), 2.6, 4.0, 12) + PackedVector2Array([rc + Vector2(0, -2)]), col, 1.2, true)
-	ci.draw_polyline(O.curve(rc + Vector2(0, -2), rc + Vector2(1, -6), rc + Vector2(3.5, -8), 4), col, 1.2, true)
+	if rune:
+		ci.draw_polyline(Ink.oval(rc + Vector2(0, 2), 2.6, 4.0, 12) + PackedVector2Array([rc + Vector2(0, -2)]), col, 1.2, true)
+		ci.draw_polyline(O.curve(rc + Vector2(0, -2), rc + Vector2(1, -6), rc + Vector2(3.5, -8), 4), col, 1.2, true)
 	if ravive:
 		var tt := touffe(reg)
 		O.tuft(ci, p + Vector2(w * 0.4, 1), 12.0, tt[0], tt[1], i * 13)

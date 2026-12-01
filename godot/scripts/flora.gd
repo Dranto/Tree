@@ -18,6 +18,8 @@ const DrawBatch = preload("res://scripts/draw_batch.gd")
 const Content = preload("res://scripts/content.gd")
 
 const MAX_FLOWERS := 900
+## Côtés des disques des pétales (FlowerChunk) : à ce rayon, l'écart au cercle reste sous 0,1 px.
+const PETAL_SIDES := 14
 const TREE_COUNT := 260
 const CHUNK := 512.0
 const ALIVE := 0.45
@@ -484,7 +486,9 @@ class DecorLandmark extends DecorTree:
 class FlowerChunk extends Node2D:
 	var items: Array = []
 
-	## Un seul appel de rendu pour tout le carré (lot fidèle) : un appel par pétale coûtait cher.
+	## Un seul appel de rendu pour tout le carré : un appel par pétale coûtait cher. Pétales et cœur en
+	## disques à PETAL_SIDES côtés (rayon 2 à 4 px) : le cercle à 64 points de Godot faisait ~450 sommets
+	## par fleur, 400 000 par image pour les 900 fleurs d'une fin de partie (~14 ms en rendu logiciel).
 	func _draw() -> void:
 		var b = DecorTree._b
 		var heart := Art.c("or").lightened(0.3)
@@ -496,8 +500,8 @@ class FlowerChunk extends Node2D:
 			var sz: float = f["size"]
 			var n: int = f["petals"]
 			for i in n:
-				b.draw_circle(p + Vector2.from_angle(TAU * i / n) * sz, sz * 0.8, f["color"])
-			b.draw_circle(p, sz * 0.6, heart)
+				b.disc(p + Vector2.from_angle(TAU * i / n) * sz, sz * 0.8, f["color"], PETAL_SIDES)
+			b.disc(p, sz * 0.6, heart, PETAL_SIDES)
 		b.flush(self)
 
 
