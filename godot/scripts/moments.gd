@@ -84,6 +84,22 @@ var zoom_base := 1.0
 var _warp = null
 var _cam_dirty := false
 
+# --- Cadrage selon la situation (vague A de l'étude graphique, 1/12) ---
+## La caméra se rapproche du héros quand rien ne presse, recule un peu dans la foule et montre tout
+## dans les arènes, les sièges de Cœur et la finale. Réglages : data/feel.json › cadrage.
+## Faux : seul zoom_base compte (vitrine, bande-annonce).
+var framing := true
+## Vrai : le cadrage se pose tout de suite au lieu de glisser (tests visuels, captures).
+var framing_instant := false
+## Zoom du cadrage en cours (multiplie zoom_base) ; glisse vers _frame_target.
+var frame_zoom := 1.0
+var _frame_target := -1.0
+## « proche » (exploration), « foule », « large » (arène, siège, finale) ou « aucun » (cadrage coupé).
+var frame_kind := "aucun"
+var _frame_hold := 0.0
+var _crowd_low := 0.0
+var _frame_check := 0.0
+
 ## Horloge en secondes réelles (avance même pendant un arrêt sur image ou un ralenti).
 var _clock := 0.0
 ## Figé (tests visuels) : l'impact frame en cours reste affichée.
@@ -126,9 +142,35 @@ func _ready() -> void:
 	add_child(_ghost_sprites)
 	if main != null and main.has_signal("elite_killed"):
 		main.elite_killed.connect(on_elite_kill)
+	if main != null:
+		paper(true)
+
+
+## Lumière et papier du monde (shaders/herbier.gdshaderinc), réglés par data/feel.json › papier.
+## Coupés (zéro) hors du jeu : titre, arbre, galeries et tests de dessin gardent leurs couleurs.
+static func paper(on: bool) -> void:
+	var v := Vector4.ZERO
+	if on:
+		v = Vector4(feel("papier", "lumiere", 0.22), feel("papier", "chaleur", 0.9), feel("papier", "grain", 0.05), feel("papier", "pigment", 0.7))
+	RenderingServer.global_shader_parameter_set("herbier_light", v)
+
+
+## Vue de la caméra pour la lumière de la planche (herbier.gdshaderinc) : centre et demi-taille (monde).
+func _paper_view(cam: Camera2D) -> void:
+	var half := get_viewport().get_visible_rect().size * 0.5 / maxf(cam.zoom.x, 0.01)
+	var c := cam.get_screen_center_position()
+	var v := Vector4(c.x, c.y, half.x, half.y)
+	if v != _paper_seen:
+		_paper_seen = v
+		RenderingServer.global_shader_parameter_set("herbier_view", v)
+
+
+var _paper_seen := Vector4.ZERO
 
 
 func _exit_tree() -> void:
+	if main != null:
+		paper(false)
 	_end_frame()
 	if not _slow.is_empty():
 		_slow = {}
@@ -566,9 +608,76 @@ static func _envelope(e: Dictionary, rise := 0.2) -> float:
 
 
 func zoom_now() -> float:
+	var base := zoom_base * frame_zoom
 	if _zoom.is_empty():
-		return zoom_base
-	return zoom_base + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, 0.18)
+		return base
+	return base + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, 0.18)
+
+
+## Cadrage voulu maintenant : « large » si une arène, un siège ou la finale doit tenir à l'écran,
+## « foule » si les Flétris se pressent autour du héros, sinon « proche ».
+func _frame_wanted() -> String:
+	var p = main.player
+	if main.has_method("in_boss_fight") and main.in_boss_fight():
+		return "large"
+	if main.has_method("underground") and main.underground():
+		return "large"
+	var pos: Vector2 = p.position
+	var ahead := feel("cadrage", "approche", 320.0)
+	for a in main.get("arenas").values() if main.get("arenas") != null else []:
+		if is_instance_valid(a) and a.state != "vaincue" and a.state != "fermee" \
+				and pos.distance_to(a.center) < a.max_radius + ahead:
+			return "large"
+	for h in main.get("all_hearts") if main.get("all_hearts") != null else []:
+		if is_instance_valid(h) and h.state != "purifie" and pos.distance_to(h.center) < h.zone + ahead:
+			return "large"
+	if main.get("finale") != null and is_instance_valid(main.finale) and main.finale.holds(pos):
+		return "large"
+	var weight := 0.0
+	for e in main.enemies_near(pos, feel("cadrage", "foule_rayon", 560.0), false):
+		weight += 3.0 if e.get("elite") == true else 1.0
+	if frame_kind == "foule":
+		# On ne quitte la foule qu'après foule_delai secondes sous le seuil de sortie.
+		_crowd_low = _crowd_low + 0.25 if weight <= feel("cadrage", "foule_sortie", 4.0) else 0.0
+		return "proche" if _crowd_low >= feel("cadrage", "foule_delai", 2.5) else "foule"
+	return "foule" if weight >= feel("cadrage", "foule_entree", 9.0) else "proche"
+
+
+## Fait avancer le cadrage ; vrai si le zoom a bougé.
+func _step_framing(real: float) -> bool:
+	var target := 1.0
+	var kind := "aucun"
+	if framing and main != null and main.get("player") != null and is_instance_valid(main.player):
+		_frame_check -= real
+		_frame_hold += real
+		kind = frame_kind
+		if _frame_check <= 0.0 or framing_instant or frame_kind == "aucun":
+			_frame_check = 0.25
+			var want := _frame_wanted()
+			# « large » passe tout de suite (rien ne doit sortir de l'écran) ; le reste attend un peu
+			# entre deux changements, pour que la caméra ne respire pas sans cesse.
+			if want != frame_kind and (want == "large" or framing_instant or frame_kind == "aucun" \
+					or _frame_hold >= feel("cadrage", "tenue", 3.0)):
+				frame_kind = want
+				_frame_hold = 0.0
+				_crowd_low = 0.0
+			kind = frame_kind
+		target = feel("cadrage", kind, 1.0)
+	else:
+		frame_kind = "aucun"
+	if framing_instant or _frame_target < 0.0:
+		_frame_target = target
+		var moved := frame_zoom != target
+		frame_zoom = target
+		return moved
+	_frame_target = target
+	if frame_zoom == target:
+		return false
+	# Glissement amorti : ~95 % du chemin en 3/vitesse secondes.
+	frame_zoom = lerpf(frame_zoom, target, 1.0 - exp(-feel("cadrage", "vitesse", 2.2) * real))
+	if absf(frame_zoom - target) < 0.002:
+		frame_zoom = target
+	return true
 
 
 func focus_offset() -> Vector2:
@@ -596,6 +705,8 @@ func _step_camera(real: float) -> void:
 	var cam: Camera2D = main.camera if main != null and main.get("camera") != null else null
 	if cam == null or not is_instance_valid(cam):
 		return
+	if _step_framing(real):
+		_cam_dirty = true
 	var shake: Vector2 = main.fx.shake_offset if main.get("fx") != null else Vector2.ZERO
 	var active := _kick != Vector2.ZERO or not _zoom.is_empty() or not _focus.is_empty()
 	if Settings.shake_strength() <= 0.0:
@@ -609,6 +720,7 @@ func _step_camera(real: float) -> void:
 		if cam.zoom.x != z:
 			cam.zoom = Vector2(z, z)
 	_cam_dirty = active
+	_paper_view(cam)
 
 
 func _process(delta: float) -> void:

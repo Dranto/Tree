@@ -5,6 +5,7 @@ extends Control
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Content = preload("res://scripts/content.gd")
 const DeathScreen = preload("res://scripts/death_screen.gd")
+const EdgeMarkers = preload("res://scripts/edge_markers.gd")
 
 ## Part du monde qu'il est possible de raviver (disque de l'arbre sur la carte carrée).
 const REVIVABLE := 0.67
@@ -31,6 +32,7 @@ var banner_kind := "info"
 var banner_queue: Array = []
 ## Tutoriel discret : glyphes de touches qui apparaissent au bon moment (tutorial_glyphs.gd).
 var glyphs
+var edge_markers
 ## Fiche des statistiques, visible tant qu'on tient la touche (stats_card.gd).
 var stats_card
 
@@ -62,6 +64,10 @@ func _ready() -> void:
 	_build_bottom_left()
 	_build_bottom_center()
 	_build_banner()
+	# Repères des Flétris hors de l'écran (caméra rapprochée) : sous le reste du HUD.
+	edge_markers = EdgeMarkers.new()
+	edge_markers.main = main
+	add_child(edge_markers)
 	glyphs = Glyphs.new()
 	glyphs.main = main
 	add_child(glyphs)

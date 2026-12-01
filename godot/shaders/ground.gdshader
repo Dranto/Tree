@@ -53,6 +53,11 @@ uniform vec3 alive_light;
 // Liseré du bord de vie (vert sève, réservé au bord de vie et à la graine).
 uniform vec3 seve_col;
 
+// Bord du ravivé en lavis (vague A de l'étude graphique, 1/12) : la carte de vie est lue un peu
+// déplacée (shaders/lavis.gdshaderinc), le disque d'une vague devient une tache aux lobes doux ; le
+// pigment s'accumule et fonce juste derrière le front, sur une largeur qui varie, comme un lavis qui sèche.
+#include "res://shaders/lavis.gdshaderinc"
+
 // Hachage entier (exact sur toutes les cartes graphiques) d'une case de la grille.
 uint hash_u(vec2 cell) {
 	uvec2 q = uvec2(ivec2(cell) + ivec2(65536));
@@ -79,7 +84,7 @@ void fragment() {
 	vec2 k = vec2(1.0 - smoothstep(0.37, 0.43, nz.r), smoothstep(0.57, 0.63, nz.a));
 
 	// Bord de vie : distance au front en pixels d'écran (+ dedans), le front ondule un peu.
-	float lv = texture(life_map, UV).r + (nz.g - 0.5) * 0.1;
+	float lv = texture(life_map, lavis_uv(noise_tex, noise_period, UV, world_size)).r + (nz.g - 0.5) * 0.1;
 	vec2 dl = vec2(dFdx(lv), dFdy(lv));
 	float g = max(length(dl), 1e-5);
 	float d = (lv - front) / g;
@@ -156,6 +161,10 @@ void fragment() {
 	// Herbe dense juste dedans (ombre), liseré de sève sur le front, léger halo dehors.
 	float band = edge * (1.0 - smoothstep(2.0, 9.0, d));
 	col = mix(col, band_col * 0.82, band * 0.5);
+	// Lavis qui sèche : le pigment fonce derrière le front sur 10 à 26 px d'écran (largeur tirée du bruit).
+	float rim_w = mix(10.0, 26.0, smoothstep(0.3, 0.7, nz.r));
+	float rim = edge * (1.0 - smoothstep(0.0, rim_w, d)) * (1.0 - band * 0.6);
+	col *= 1.0 - lavis_rim * rim;
 	float line = 1.0 - smoothstep(0.5, 1.3, abs(d - 1.2));
 	col = mix(col, seve_col, line * 0.7);
 	float halo = (1.0 - edge) * (1.0 - smoothstep(0.0, 5.0, -d));
@@ -179,7 +188,7 @@ void fragment() {
 				if (up < 0.0 || up > 15.0 * (0.65 + 0.7 * r1) || abs(w.x - root.x - lean * up) > 1.35 || root.y <= best) {
 					continue;
 				}
-				float lr = textureLod(life_map, root / world_size, 0.0).r + (textureLod(noise_tex, root / noise_period, 0.0).g - 0.5) * 0.1 - front;
+				float lr = textureLod(life_map, lavis_uv(noise_tex, noise_period, root / world_size, world_size), 0.0).r + (textureLod(noise_tex, root / noise_period, 0.0).g - 0.5) * 0.1 - front;
 				if (lr < -0.012 || lr > 0.13) {
 					continue;
 				}

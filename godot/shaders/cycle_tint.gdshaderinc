@@ -14,6 +14,9 @@ global uniform vec4 cycle_tint_to;
 global uniform vec4 cycle_tint_wave;
 global uniform vec3 cycle_tint_ash;
 
+// Lumière et papier du monde, appliqués après l'étalonnage du cycle (shaders/herbier.gdshaderinc).
+#include "res://shaders/herbier.gdshaderinc"
+
 // Première aventure (et hors du jeu) : aucun réglage, la couleur sort telle quelle.
 bool cycle_tint_off() {
 	return all(equal(cycle_tint_from, vec4(0.0))) && all(equal(cycle_tint_to, vec4(0.0)));
@@ -25,7 +28,7 @@ vec2 cycle_tint_world(vec2 v, mat4 model) {
 }
 
 // Couleur droite (non prémultipliée) étalonnée pour le cycle, au point « world » du monde.
-vec3 cycle_tint_rgb(vec3 c, vec2 world) {
+vec3 cycle_tint_core(vec3 c, vec2 world) {
 	if (cycle_tint_off()) {
 		return c;
 	}
@@ -50,9 +53,14 @@ vec3 cycle_tint_rgb(vec3 c, vec2 world) {
 	return c;
 }
 
+// Couleur droite étalonnée pour le cycle, puis éclairée sur le papier (herbier.gdshaderinc).
+vec3 cycle_tint_rgb(vec3 c, vec2 world) {
+	return herbier_rgb(cycle_tint_core(c, world), world);
+}
+
 // Même étalonnage pour une couleur en alpha prémultiplié.
 vec4 cycle_tint_premul(vec4 c, vec2 world) {
-	if (c.a <= 0.0 || cycle_tint_off()) {
+	if (c.a <= 0.0 || (cycle_tint_off() && all(equal(herbier_light, vec4(0.0))))) {
 		return c;
 	}
 	return vec4(cycle_tint_rgb(c.rgb / c.a, world) * c.a, c.a);
