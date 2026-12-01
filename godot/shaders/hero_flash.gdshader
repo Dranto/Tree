@@ -11,6 +11,6 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR = trait_vivant_lire(TEXTURE, UV, TEXTURE_PIXEL_SIZE) * tv_col;
+	COLOR = texture(TEXTURE, trait_vivant_uv(UV, TEXTURE_PIXEL_SIZE)) * tv_col;
 	COLOR.rgb = mix(COLOR.rgb, flash_col.rgb, flash);
 }
