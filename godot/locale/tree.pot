@@ -9233,17 +9233,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1383
+#. scripts/main.gd:1397
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:453
+#. scripts/main.gd:454
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:454
+#. scripts/main.gd:455
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
