@@ -129,12 +129,14 @@ func _process(delta: float) -> void:
 			t += delta
 			if t >= TITLE_AT + GROW:
 				t = INF
-		if t >= 0.0:
+		if t == INF:
+			_settled_redraw(delta)
+		elif t >= 0.0:
 			queue_redraw()
 		return
 	if not active:
 		if t == INF:
-			queue_redraw()
+			_settled_redraw(delta)
 		return
 	# La fin attend que le héros soit sorti de la brèche (finale_arena.gd › bring_up).
 	if main != null and is_instance_valid(main) and main.get("finale") != null and main.finale.ascent_waiting():
@@ -142,6 +144,28 @@ func _process(delta: float) -> void:
 	t += delta
 	_step()
 	queue_redraw()
+
+
+## Nom (ou chiffre) déjà poussé : seule l'herbe ondule, lentement. En jeu (main.gd), il n'est redessiné
+## que settled_period fois par seconde au plus et seulement à l'écran : son dessin (220 brins, fleurs,
+## lettres) coûtait ~8 ms par image dans le banc de fin de partie. 0 : à chaque image (captures).
+static var settled_period := 0.0
+var _settled_wait := 0.0
+## Boîte du nom et de son herbe autour de title_pos (pixels du monde, large pour le chiffre).
+const SETTLED_BOX := Rect2(-1100.0, -200.0, 2200.0, 330.0)
+
+
+func _settled_redraw(delta: float) -> void:
+	if settled_period <= 0.0:
+		queue_redraw()
+		return
+	_settled_wait -= delta
+	if _settled_wait > 0.0:
+		return
+	_settled_wait = settled_period
+	var view := get_viewport_transform().affine_inverse() * Rect2(Vector2.ZERO, get_viewport_rect().size)
+	if view.intersects(Rect2(title_pos() + SETTLED_BOX.position, SETTLED_BOX.size)):
+		queue_redraw()
 
 
 func _step() -> void:

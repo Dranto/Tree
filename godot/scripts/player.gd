@@ -410,7 +410,20 @@ func _wanted_skills() -> Dictionary:
 
 
 func mouse_world() -> Vector2:
-	return test_mouse if test_mouse != null else get_global_mouse_position()
+	if test_mouse != null:
+		return test_mouse
+	# Même calcul que get_global_mouse_position(), mais la position de la souris à l'écran n'est lue
+	# qu'une fois par image (plusieurs pas de jeu par image quand l'image est lente ; sous Linux, chaque
+	# lecture interroge le serveur d'affichage : ~0,25 ms).
+	var f := Engine.get_process_frames()
+	if f != _mouse_frame:
+		_mouse_frame = f
+		_mouse_screen = get_viewport().get_mouse_position()
+	return get_canvas_transform().affine_inverse() * _mouse_screen
+
+
+var _mouse_frame := -1
+var _mouse_screen := Vector2.ZERO
 
 
 ## Pose la destination du mode « moba » (bornée au monde). click : nouveau clic (le repère pulse).

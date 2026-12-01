@@ -416,3 +416,41 @@ Ce qui reste, dans l'ordre (profil) : la boucle physique (~6 pas de jeu par imag
 `_push_out_of_bushes`), le rendu des Flétris et de leurs états (traits lissés), les effets des sorts
 (`skill_fx`, `fx`, `world_fx` ~1 ms chacun), `enemy_remains` (~1,6 ms) et les emplacements du HUD
 redessinés à chaque image (~1 ms).
+
+
+## Jalon perf, lot 1 (1/12) : mesure réelle, nom dans l'herbe, pas de jeu, HUD
+
+Étude préalable (doc du projet « Arborescence : où gagner encore en performances ») : sans aucun rendu
+(`--headless`), les scripts d'une fin de partie coûtent ~59 ms par image dans le conteneur, contre ~9 ms en
+début de partie ; la fin de partie est limitée par le processeur, carte graphique ou non. Au-delà de 16,7 ms
+par image, Godot joue plusieurs pas de jeu par image (jusqu'à 8 : 7,7 au banc de fin de partie).
+
+**Mesure sur une vraie machine.** Le banc tourne aussi depuis un export (`Arborescence.exe -- --benchmark …`) :
+- `--bench-out=<fichier>` ajoute le résultat à ce fichier (un export Windows n'a pas de console) ;
+- dans un export, le banc affiche comme le jeu (pas de rendu direct à l'écran) ;
+- nouvelle ligne `BENCHMARK pas de jeu par image : N (carte : <nom de la carte>)` ;
+- `tools/banc-vraie-machine.bat`, posé dans le dossier du build avec `fin_de_partie_41.json`, lance
+  quatre bancs (début, fin de partie, Mère-Ronce, siège du Cœur) et écrit `banc-resultats.txt` ;
+- en jeu, **F3** (ou `-- --compteur`) affiche le compteur : temps par image moyen et 99e centile sur 2 s,
+  pas de jeu par image, appels de rendu et objets (`scripts/perf_overlay.gd`). Rien n'est dessiné tant
+  qu'il est caché.
+
+| Changement | Gain | Image |
+| --- | --- | --- |
+| Nom « Arborescence » (ou chiffre du cycle) dans l'herbe, une fois poussé : redessiné 12 fois par seconde au plus, et seulement s'il est à l'écran (`world_ending.gd › settled_period`, posé par main.gd en jeu et au banc) ; 220 brins, fleurs et lettres coûtaient ~8 ms par image à la graine | profil 7,8 → 4,2 ms au banc (6 images/s) ; ~1,6 ms au lieu de 7,8 à 60 images/s | identique en capture (redessiné à chaque image) ; en jeu, l'herbe ondule à 12 images/s |
+| Médaillons des compétences cuits en texture (`scripts/icon_cache.gd`) : barre, réserve, bande d'attaque, cœur de la barre de vie. Dessinés une fois dans un SubViewport à l'échelle de l'écran et au même décalage sous le pixel, repassés en alpha droit, posés pixel pour pixel ; dessin direct pendant les deux images de cuisson et quand le médaillon pousse ou pulse | appels de rendu du HUD ~530 → ~135 en fin de partie | mêmes pixels à 1 près sur 255 (`tests/icon_cache_test.gd`, échelles 1, 1,5 et 0,8) |
+| Position de la souris lue une fois par image et non à chaque pas (`player.mouse_world`) : sous Linux, chaque lecture interroge le serveur d'affichage | ~0,25 ms par pas au banc | identique |
+| `_push_out_of_bushes` : le test « aucun buisson dans le voisinage » est fait sans appeler `flora.push_out` ; la position est toujours réécrite (jalon 12) | ~0,1 ms par pas | identique |
+| Autels ravivés : plus de pas de jeu (`set_physics_process(false)`) | ~0,1 ms par pas | identique |
+
+Paires alternées contre develop 9d5fe20 (conteneur, rendu logiciel, chaque côté avec ses caches) :
+
+| Banc | develop (ms/image) | lot 1 (ms/image) | Écart par paire |
+| --- | --- | --- | --- |
+| Fin de partie (`--bench-save`, niveau 41) | 159,7 | 137,7 | **−13,6 %** (−15,8, −13,9, −14,2, −10,7) |
+| Siège du Cœur | 80,6 | 76,4 | −5,2 % (−5,3, −6,9, −4,7, −3,8) |
+| Combat de la Mère-Ronce | 50,9 | 51,1 | 0 % (+2,8, −8,6, +3,2, +4,5 : bruit) |
+| 120 Flétris, début de partie | — | — | 0 % (7 paires dans le bruit, une paire aberrante écartée) |
+
+Suite (lot 2 de l'étude) : états des Flétris par shader, héros (attaque cumulée et échos) ; puis, selon la
+mesure sur une vraie machine, rendu sur un autre fil, réglage Steam Deck, build Linux.
