@@ -4,6 +4,7 @@ extends RefCounted
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
+const IconCache = preload("res://scripts/icon_cache.gd")
 ## Captures des tests visuels : WorldLife.still fige aussi les anneaux animés de la réserve.
 const WorldLife = preload("res://scripts/world_life.gd")
 
@@ -148,7 +149,11 @@ class Slot extends Control:
 					# Prête : le médaillon gonfle un instant (jalon Éclat).
 					rr *= 1.0 + 0.12 * sin(ready_t / 0.35 * PI)
 				var rect := Rect2(c - Vector2(rr, rr), Vector2(rr, rr) * 2.0)
-				Art.icon_badge(self, skill_id, rect)
+				# Au repos, médaillon cuit (icon_cache.gd) ; pendant qu'il pousse ou pulse, dessin direct.
+				if rr == r:
+					IconCache.badge(self, skill_id, rect)
+				else:
+					Art.icon_badge(self, skill_id, rect)
 				if ratio > 0.0:
 					# Recharge : voile sombre qui se retire dans le sens des aiguilles d'une montre,
 					# puis anneau coloré qui se referme.
@@ -343,7 +348,7 @@ class Reserve extends Control:
 				r *= 1.12
 			elif k == _hover:
 				r *= 1.06
-			Art.icon_badge(self, id, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+			IconCache.badge(self, id, Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 			if on:
 				var pulse := 1.0 if WorldLife.still else 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
 				draw_arc(c, r + 3.0, 0.0, TAU, 40, Color(Art.c("or"), pulse), 2.5, true)
@@ -430,7 +435,7 @@ class Vital extends Control:
 			draw_colored_polygon(drop, Color(0.62, 0.6, 0.56))
 			draw_polyline(drop + PackedVector2Array([drop[0]]), Art.c("contour"), 1.0, true)
 		# Cœur de vie, à gauche : l'icône de la charte dans son médaillon.
-		Art.icon_badge(self, "vie", Rect2(Vector2(0, 0), Vector2(size.y, size.y)))
+		IconCache.badge(self, "vie", Rect2(Vector2(0, 0), Vector2(size.y, size.y)))
 		var font := UiTheme.font(true)
 		UiTheme.draw_text(self, font, back.position + Vector2(8, back.size.y - 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.MIN_HUD_SIZE, Art.c("texte"), 4)
 
@@ -713,7 +718,7 @@ class AttackStrip extends Control:
 			if i > 0:
 				# Un lien fin : l'écho tire avec la forme principale.
 				draw_line(Vector2(x - GAP - 1.0, cy), Vector2(x + 1.0, cy), Color(Art.c("or"), 0.55), 2.0, true)
-			Art.icon_badge(self, "attaque_" + str(forms_shown[i]), Rect2(Vector2(x, cy - d / 2.0), Vector2(d, d)))
+			IconCache.badge(self, "attaque_" + str(forms_shown[i]), Rect2(Vector2(x, cy - d / 2.0), Vector2(d, d)))
 			x += d + GAP
 		if synergies_shown.is_empty():
 			return

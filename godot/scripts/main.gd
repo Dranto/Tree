@@ -11,6 +11,7 @@ const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
+const PerfOverlay = preload("res://scripts/perf_overlay.gd")
 const WorldFx = preload("res://scripts/world_fx.gd")
 const ScreenFx = preload("res://scripts/screen_fx.gd")
 const Moments = preload("res://scripts/moments.gd")
@@ -471,11 +472,16 @@ func _ready() -> void:
 	Game.tree_changed.connect(request_autosave)
 	if autotest_boss:
 		arena.autotest_begin()
-	_set_direct_to_screen(get_tree().current_scene == self and ((benchmark and bench_shot == "") or "--rendu-direct" in OS.get_cmdline_user_args()))
+	# Banc lancé depuis un export (mesure sur une vraie machine) : affichage comme en jeu.
+	_set_direct_to_screen(get_tree().current_scene == self and ((benchmark and bench_shot == "" and not OS.has_feature("template")) or "--rendu-direct" in OS.get_cmdline_user_args()))
 	# En jeu et dans le banc, les carrés de sol salis sont refaits peu à peu (pas pendant une capture).
 	# De même, le calque des états des Flétris est redessiné 24 fois par seconde au plus (enemy.gd).
 	Enemy.over_period = 0.0
+	QuestUi.WorldEnding.settled_period = 0.0
 	if get_tree().current_scene == self and (not autotest or benchmark):
+		# Compteur de performance (F3, ou « -- --compteur ») : mesure sur une vraie machine.
+		add_child(PerfOverlay.new())
+		QuestUi.WorldEnding.settled_period = 1.0 / 12.0
 		ground.tile_budget = ground.TILE_BUDGET
 		Enemy.over_period = 1.0 / 24.0
 	if benchmark and bench_scene == "coeur":
@@ -818,9 +824,17 @@ func _separate() -> void:
 
 ## Les buissons d'épines du roncier sont des obstacles pour le joueur et les ennemis.
 func _push_out_of_bushes() -> void:
+	# Loin des buissons (aucun dans le voisinage 3 × 3 de son carré), flora.push_out rend la position
+	# telle quelle : le même test est fait ici, sans appel. La position est réécrite dans tous les cas
+	# (même inchangée, l'écrire compte pour l'interpolation physique : docs/performances.md, jalon 12).
+	var near: Dictionary = flora.bush_near
+	var cell: float = Flora.BUSH_CELL
 	for e in enemies:
 		if not e.anchored:
-			e.position = flora.push_out(e.position, e.radius)
+			var p: Vector2 = e.position
+			if near.has(Vector2i(floori(p.x / cell), floori(p.y / cell))):
+				p = flora.push_out(p, e.radius)
+			e.position = p
 	player.position = flora.push_out(player.position, player.radius)
 	# Démo : personne ne franchit la ronce qui ferme les autres régions.
 	if demo_wall != null:
@@ -1765,6 +1779,7 @@ func _benchmark_frame(delta: float) -> void:
 	bench_clock += delta
 	if bench_clock > BENCH_WARMUP and bench_frames.is_empty():
 		Prof.reset()
+		_bench_phys0 = Engine.get_physics_frames()
 		_bench_tiles = [ground.tiles_built, ground.tiles_redrawn]
 		Ground.GroundLayers.reset_stats()
 	if bench_clock > BENCH_WARMUP and bench_last_usec > 0:
@@ -1781,8 +1796,37 @@ func _benchmark_frame(delta: float) -> void:
 		_finish_benchmark()
 
 
+## Une ligne du résultat du banc : affichée, et gardée pour « --bench-out=<fichier> » (export sans console,
+## sous Windows : tools/banc-vraie-machine.bat).
+var _bench_lines: PackedStringArray = []
+## Pas de jeu au début de la mesure (« pas de jeu par image » : au-delà de 16,7 ms par image, Godot en
+## joue plusieurs par image).
+var _bench_phys0 := 0
+var bench_out := ""
+
+
+func _bp(line: String) -> void:
+	print(line)
+	_bench_lines.append(line)
+
+
+func _bench_write() -> void:
+	if bench_out == "":
+		return
+	var f := FileAccess.open(bench_out, FileAccess.READ_WRITE if FileAccess.file_exists(bench_out) else FileAccess.WRITE)
+	if f == null:
+		push_warning("--bench-out : impossible d'écrire %s" % bench_out)
+		return
+	f.seek_end()
+	f.store_string("== %s %s (%s, %s)\n" % [" ".join(OS.get_cmdline_user_args()), Time.get_datetime_string_from_system(), OS.get_name(), RenderingServer.get_video_adapter_name()])
+	for line in _bench_lines:
+		f.store_string(line + "\n")
+	f.close()
+
+
 func _finish_benchmark() -> void:
 	benchmark = false
+	_bench_lines.clear()
 	var sorted := bench_frames.duplicate()
 	sorted.sort()
 	var n := sorted.size()
@@ -1795,52 +1839,54 @@ func _finish_benchmark() -> void:
 	var k: float = maxf(1.0, bench_cpu["samples"])
 	match bench_scene:
 		"coeur":
-			print("BENCHMARK vague du Cœur, %.0f s, %d images (siège : %s)" % [bench_clock - BENCH_WARMUP, n, heart.state])
+			_bp("BENCHMARK vague du Cœur, %.0f s, %d images (siège : %s)" % [bench_clock - BENCH_WARMUP, n, heart.state])
 		"zones":
-			print("BENCHMARK tour des régions, %.0f s, %d images, %d à-coups de plus de %.0f ms" % [bench_clock - BENCH_WARMUP, n, bench_hitches.size(), HITCH_MS])
+			_bp("BENCHMARK tour des régions, %.0f s, %d images, %d à-coups de plus de %.0f ms" % [bench_clock - BENCH_WARMUP, n, bench_hitches.size(), HITCH_MS])
 		"boss":
-			print("BENCHMARK combat du boss, %.0f s, %d images (arène : %s)" % [bench_clock - BENCH_WARMUP, n, arena.state])
+			_bp("BENCHMARK combat du boss, %.0f s, %d images (arène : %s)" % [bench_clock - BENCH_WARMUP, n, arena.state])
 		_:
-			print("BENCHMARK %d Flétris, %.0f s, %d images" % [BENCH_ENEMIES, bench_time, n])
-	print("BENCHMARK temps par image : moyen %.2f ms (%.1f images/s), 99e centile %.2f ms, pire %.2f ms" % [avg, 1000.0 / maxf(avg, 0.001), p99, worst])
-	print("BENCHMARK scripts par image : _process %.2f ms, _physics_process %.2f ms" % [bench_cpu["process"] / k, bench_cpu["physics"] / k])
+			_bp("BENCHMARK %d Flétris, %.0f s, %d images" % [BENCH_ENEMIES, bench_time, n])
+	_bp("BENCHMARK temps par image : moyen %.2f ms (%.1f images/s), 99e centile %.2f ms, pire %.2f ms" % [avg, 1000.0 / maxf(avg, 0.001), p99, worst])
+	_bp("BENCHMARK scripts par image : _process %.2f ms, _physics_process %.2f ms" % [bench_cpu["process"] / k, bench_cpu["physics"] / k])
+	_bp("BENCHMARK pas de jeu par image : %.2f (carte : %s)" % [(Engine.get_physics_frames() - _bench_phys0) / maxf(1.0, n), RenderingServer.get_video_adapter_name()])
 	var sn: float = maxf(1.0, bench_seg["n"])
-	print("BENCHMARK découpage par image : scripts et dessins %.2f ms, rendu %.2f ms" % [bench_seg["script"] / 1000.0 / sn, bench_seg["render"] / 1000.0 / sn])
-	print("BENCHMARK rendu de la dernière image : %d appels de rendu, %d objets" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
+	_bp("BENCHMARK découpage par image : scripts et dessins %.2f ms, rendu %.2f ms" % [bench_seg["script"] / 1000.0 / sn, bench_seg["render"] / 1000.0 / sn])
+	_bp("BENCHMARK rendu de la dernière image : %d appels de rendu, %d objets" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
 	for line in Prof.report(n):
-		print(line)
+		_bp(line)
 	for line in Prof.spike_report():
-		print(line)
+		_bp(line)
 	for h in bench_hitches:
-		print("A-COUP %6.2f s %7.1f ms %-8s %s" % [h[0], h[1], h[2], h[3]])
+		_bp("A-COUP %6.2f s %7.1f ms %-8s %s" % [h[0], h[1], h[2], h[3]])
 	var sil = Enemy.Silhouettes
-	print("BENCHMARK silhouettes : %d dessins en cache, %d calculées pour le cache (%d maillages gardés), %d calculées en action" % [sil.hits, sil.misses, sil._meshes.size() + sil._old.size(), sil.live])
+	_bp("BENCHMARK silhouettes : %d dessins en cache, %d calculées pour le cache (%d maillages gardés), %d calculées en action" % [sil.hits, sil.misses, sil._meshes.size() + sil._old.size(), sil.live])
 	var secs := maxf(0.001, bench_clock - BENCH_WARMUP)
-	print("BENCHMARK sol : %d carrés construits (%.1f/s), %d refaits (%.1f/s), carré de %d px" % [ground.tiles_built - _bench_tiles[0], (ground.tiles_built - _bench_tiles[0]) / secs, ground.tiles_redrawn - _bench_tiles[1], (ground.tiles_redrawn - _bench_tiles[1]) / secs, ground.tile_px])
+	_bp("BENCHMARK sol : %d carrés construits (%.1f/s), %d refaits (%.1f/s), carré de %d px" % [ground.tiles_built - _bench_tiles[0], (ground.tiles_built - _bench_tiles[0]) / secs, ground.tiles_redrawn - _bench_tiles[1], (ground.tiles_redrawn - _bench_tiles[1]) / secs, ground.tile_px])
 	if ground.layered:
 		var gs := Ground.GroundLayers.stats()
-		print("BENCHMARK sol en couches : %d calques dessinés, %.2f ms chacun, %d sommets chacun" % [gs["draws"], gs["usec"] / 1000.0 / maxf(1.0, gs["draws"]), gs["verts"] / maxi(1, gs["draws"])])
-	print("BENCHMARK décor : %d éléments, %d à l'écran du départ, cuit %s (%d dessins cuits, %d en direct), atlas %.1f Mo (%d régions), cuisson %.0f ms (%d images, cache %d)" % [flora.trees.size(), DecorCompose.count_in_screen(flora, bench_origin), "oui" if DecorBake.enabled else "non", DecorBake.drawn, DecorBake.fallback, DecorBake.total_bytes() / 1048576.0, DecorBake.atlases.size(), DecorBake.bake_usec / 1000.0, DecorBake.jobs_baked, DecorBake.cache_hits])
-	print("BENCHMARK partie : niveau %d, tués %d, fleurs %d" % [Game.level, Game.kills, flora.flowers.size()])
+		_bp("BENCHMARK sol en couches : %d calques dessinés, %.2f ms chacun, %d sommets chacun" % [gs["draws"], gs["usec"] / 1000.0 / maxf(1.0, gs["draws"]), gs["verts"] / maxi(1, gs["draws"])])
+	_bp("BENCHMARK décor : %d éléments, %d à l'écran du départ, cuit %s (%d dessins cuits, %d en direct), atlas %.1f Mo (%d régions), cuisson %.0f ms (%d images, cache %d)" % [flora.trees.size(), DecorCompose.count_in_screen(flora, bench_origin), "oui" if DecorBake.enabled else "non", DecorBake.drawn, DecorBake.fallback, DecorBake.total_bytes() / 1048576.0, DecorBake.atlases.size(), DecorBake.bake_usec / 1000.0, DecorBake.jobs_baked, DecorBake.cache_hits])
+	_bp("BENCHMARK partie : niveau %d, tués %d, fleurs %d" % [Game.level, Game.kills, flora.flowers.size()])
 	var kinds := {}
 	for e in enemies:
 		# Les boss sont aussi dans la liste, sans sorte.
 		var kid = e.get("kind_id") if is_instance_valid(e) else null
 		if kid != null:
 			kinds[kid] = kinds.get(kid, 0) + 1
-	print("BENCHMARK sortes à l'écran : %s" % str(kinds))
+	_bp("BENCHMARK sortes à l'écran : %s" % str(kinds))
 	# Empreinte de l'état du jeu (graine fixe, --fixed-fps) : le rendu, cuit ou non, ne la change pas
 	# (tools/sprites-determinisme.sh compare « --no-sprites » et le rendu cuit).
 	var dig := [Game.kills, Game.level, player.position.snapped(Vector2(0.01, 0.01)), snappedf(player.hp, 0.01)]
 	for e in enemies:
 		if is_instance_valid(e):
 			dig.append([str(e.get("kind_id")), e.position.snapped(Vector2(0.01, 0.01)), snappedf(float(e.get("hp")), 0.01)])
-	print("BENCHMARK empreinte du jeu : %08x (%d ennemis, %d tués)" % [hash(dig) & 0xffffffff, enemies.size(), Game.kills])
+	_bp("BENCHMARK empreinte du jeu : %08x (%d ennemis, %d tués)" % [hash(dig) & 0xffffffff, enemies.size(), Game.kills])
 	if bench_shot != "":
 		get_viewport().get_texture().get_image().save_png(bench_shot)
 	var spr = Enemy.Sprites
 	if spr.enabled:
-		print("BENCHMARK sprites ×%.0f : %d atlas, %.1f Mo, cuisson %.0f ms (calcul %.0f ms), %d du cache, %d images de l'atlas, %d dessins directs" % [spr.scale, spr.atlases.size(), spr.total_bytes() / 1048576.0, spr.bake_usec / 1000.0, spr.build_usec / 1000.0, spr.cache_hits, spr.drawn, spr.fallback])
+		_bp("BENCHMARK sprites ×%.0f : %d atlas, %.1f Mo, cuisson %.0f ms (calcul %.0f ms), %d du cache, %d images de l'atlas, %d dessins directs" % [spr.scale, spr.atlases.size(), spr.total_bytes() / 1048576.0, spr.bake_usec / 1000.0, spr.build_usec / 1000.0, spr.cache_hits, spr.drawn, spr.fallback])
+	_bench_write()
 	get_tree().quit()
 
 
@@ -1906,6 +1952,8 @@ func _benchmark_setup() -> void:
 			bench_orbit = float(a.substr(14))
 		elif a.begins_with("--bench-run="):
 			bench_run = maxf(0.0, float(a.substr(12)))
+		elif a.begins_with("--bench-out="):
+			bench_out = a.substr(12)
 		elif a.begins_with("--bench-save="):
 			# Fin de partie chargée : le build, les greffes et le monde d'une sauvegarde (le héros joue
 			# avec ses sorts et ses attaques cumulées face aux 120 Flétris).

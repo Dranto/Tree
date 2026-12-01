@@ -163,6 +163,8 @@ func _physics_process(delta: float) -> void:
 		seen = 1.0
 		Game.flags[flag() + "_vu"] = true
 	if active:
+		# Ravivé pour de bon : plus rien à suivre à chaque pas (une trentaine d'autels dans le monde).
+		set_physics_process(false)
 		return
 	if d < ZONE:
 		progress += delta
