@@ -90,15 +90,18 @@ func _states() -> void:
 	check(lit == 1, "au départ : une seule pierre brille (%d)" % lit)
 	check(Gardiens.state(Gardiens.FLETRISSURE) == "dormant", "la Flétrissure dort")
 	game().flags[Regions.boss_flag(first)] = true
+	Gardiens.forget()
 	check(Gardiens.state(first) == "vaincu", "%s vaincu : sa pierre fleurit" % first)
 	var next := Gardiens.current_region()
 	check(next != "" and next != first and Gardiens.state(next) == "courant", "puis la suivante s'allume (%s)" % next)
 	for reg in Regions.ids():
 		game().flags[Regions.boss_flag(reg)] = true
+	Gardiens.forget()
 	check(Gardiens.state(Gardiens.FLETRISSURE) == "courant", "toutes libérées : la Flétrissure brille")
 	game().flags["finale_vaincue"] = true
 	check(Gardiens.state(Gardiens.FLETRISSURE) == "vaincu", "la Flétrissure vaincue")
 	game().flags = saved
+	Gardiens.forget()
 
 
 func _call() -> void:

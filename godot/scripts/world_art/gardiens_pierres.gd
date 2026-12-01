@@ -38,6 +38,8 @@ static func _flags() -> Dictionary:
 ## Gardien de chaque pierre (index 0 à STONES - 1) : une région, ou FLETRISSURE. Chaque région prend,
 ## dans l'ordre des branches, la pierre libre la plus proche de l'axe de son secteur.
 static func stone_kinds() -> Array:
+	if not _kinds.is_empty():
+		return _kinds.duplicate()
 	var out: Array = []
 	out.resize(Lieux.STONES)
 	out.fill(FLETRISSURE)
@@ -55,7 +57,15 @@ static func stone_kinds() -> Array:
 				best = i
 		out[best] = reg
 		free.erase(best)
-	return out
+	_kinds = out
+	return out.duplicate()
+
+
+## Pierres déjà réparties (elles ne changent pas en cours de partie), et gardien courant de l'image
+## (lu par sept pierres et six stèles : une fois par image suffit).
+static var _kinds: Array = []
+static var _current := ""
+static var _current_frame := -1
 
 
 ## Angle de la pierre i autour du centre (sans le petit écart de chaque sanctuaire).
@@ -82,6 +92,20 @@ static func state(kind: String, flags = null) -> String:
 
 ## Région du gardien à vaincre maintenant : celle de l'objectif suivi, si son boss attend encore.
 static func current_region() -> String:
+	var f := Engine.get_process_frames()
+	if f == _current_frame:
+		return _current
+	_current = _current_region()
+	_current_frame = f
+	return _current
+
+
+## Oublie le gardien courant de l'image (tests : drapeaux changés dans la même image).
+static func forget() -> void:
+	_current_frame = -1
+
+
+static func _current_region() -> String:
 	var flags := _flags()
 	var obj := _node("Objectives")
 	var reg: String = obj.followed_region() if obj != null else ""
