@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 	_label.text = text_for(_frames, steps, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)))
 
 
-## Texte du compteur (testé à part).
+## Texte du compteur (outil de mesure, pas traduit).
 static func text_for(frames: PackedFloat32Array, steps: float, calls: int, objects: int) -> String:
 	if frames.is_empty():
 		return ""
@@ -72,4 +72,4 @@ static func text_for(frames: PackedFloat32Array, steps: float, calls: int, objec
 		total += v
 	var avg := total / sorted.size()
 	var p99: float = sorted[mini(sorted.size() - 1, int(sorted.size() * 0.99))]
-	return "%.1f ms (%d i/s) · 99 %% : %.1f ms · pas de jeu %.1f · %d appels · %d objets" % [avg, roundi(1000.0 / maxf(avg, 0.001)), p99, steps, calls, objects]
+	return "%.1f ms (%d i/s) · 99 %% : %.1f ms · pas de jeu %.1f · %d appels · %d objets" % [avg, roundi(1000.0 / maxf(avg, 0.001)), p99, steps, calls, objects] # i18n: non (compteur de mesure, F3)

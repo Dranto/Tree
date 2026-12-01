@@ -81,7 +81,7 @@ static func _bake(ci: CanvasItem, key: String, id: String, size: Vector2, col: C
 	_baking[key] = []
 	if _holder == null or not is_instance_valid(_holder):
 		_holder = Node.new()
-		_holder.name = "IconCache"
+		_holder.name = "IconCache" # i18n: non
 		ci.get_tree().root.add_child.call_deferred(_holder)
 	var px := Vector2i((size * k + Vector2(MARGIN, MARGIN) * 2.0 + Vector2(2.0, 2.0) + size * k * 0.1).ceil())
 	var vp := _viewport(px)

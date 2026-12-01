@@ -41,7 +41,7 @@ SINK_CALLS = {"add_item", "add_check_item", "add_radio_check_item", "set_item_te
               "add_separator"}
 SINK_PROPS = {"text", "tooltip_text", "placeholder_text"}
 # Appels dont les textes ne sont jamais montrés au joueur (journal, erreurs des données).
-IGNORE_CALLS = {"push_error", "push_warning", "print", "printerr", "prints", "printt", "print_rich",
+IGNORE_CALLS = {"push_error", "push_warning", "print", "_bp", "printerr", "prints", "printt", "print_rich",
                 "print_debug", "assert", "errors.append", "err.append", "error.append", "_err", "_fail",
                 "fail", "warnings.append", "OS.get_environment", "OS.has_feature", "load", "preload",
                 "has_node", "get_node", "get_node_or_null", "find_child", "InputMap.add_action",
