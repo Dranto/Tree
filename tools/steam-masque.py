@@ -1,20 +1,34 @@
 """Bannière officielle « Le Masque » (jalon Vitrine, choisie par Antoine le 30/11) et ses déclinaisons.
 L'Esprit masqué en buste, mi-vivant mi-fané, sur un rouge Ronce ; tout est dessiné par le code à partir
 du portrait du héros pris dans le jeu (vitrine.tscn, capture « heros_portrait » : avec et sans le héros).
-  python3 tools/steam-masque.py PORTRAIT FOND LOGO SORTIE
-Sorties : banniere_masque(.png, _sans_titre.png), capsule_principale, capsule_entete, capsule_petite."""
+  python3 tools/steam-masque.py PORTRAIT FOND LOGO SORTIE [--capsules]
+Sorties : banniere_masque(.png, _sans_titre.png), capsule_principale, capsule_entete, capsule_petite ;
+avec --capsules, seulement les trois capsules (steam/art/<langue>/ et steam/art-demo/<langue>/, où LOGO est
+le logo de la démo, ruban compris).
+
+Couleurs (étude du 1/12, variante B « Rouge contrasté ») : le rouge Ronce reste au centre mais les bords
+tombent presque au noir (le Masque était la capsule la plus plate en clair-obscur de 42 jeux comparables),
+un liseré crème détache la cape verte du fond, une ombre sombre porte le titre ; la petite capsule
+donne 90 % de sa largeur au titre, épaissi pour rester lisible à 120 px (Steam : le logo doit presque
+remplir la petite capsule)."""
 import sys, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps, ImageChops, ImageEnhance
 
 PORT, FOND, LOGO, OUT = sys.argv[1:5]
+CAPSULES_SEULES = '--capsules' in sys.argv[5:]
 ## Le héros garde ce qui est au-dessus de l'anneau au sol (part de sa hauteur).
 HERO_CROP = 0.78
 ## Lisière vivant / fané, en part de la largeur du héros : juste à droite de la fêlure du masque
 ## (« graine fendue »), pour que la fêlure et sa lueur restent du côté vivant.
 SPLIT = 0.585
-INKR = (52, 8, 10)          # encre de la gravure, rouge très sombre
+INKR = (30, 4, 6)            # encre de la gravure, rouge presque noir (variante B)
 CREAM = (246, 236, 214)
-RED_HI, RED_MID, RED_LO = (206, 66, 50), (150, 34, 32), (62, 12, 14)
+RED_HI, RED_MID, RED_LO = (214, 70, 48), (128, 24, 26), (26, 6, 8)   # bords presque noirs (variante B)
+FALL = 1.1                  # dégradé radial plus serré autour de la tête
+HALO = (255, 226, 186)      # halo crème derrière le héros…
+HALO_A = 0.75               # … plus fort
+RIM, RIM_COL = 5, (255, 232, 200)   # liseré clair autour de la silhouette (px à 1080 de haut)
+TITLE_SHADE = 0.85          # ombre sombre sous le titre
 GREY = (132, 128, 120)
 
 # ------------------------------------------------------------------ le héros détouré
@@ -25,6 +39,8 @@ mask = diff.point(lambda v: 255 if v > 10 else 0).filter(ImageFilter.MaxFilter(3
 _m = mask.copy(); _bb = _m.getbbox()
 ImageDraw.floodfill(_m, (_bb[0] + (_bb[2] - _bb[0]) // 2, _bb[1] + (_bb[3] - _bb[1]) // 3), 128)
 mask = _m.point(lambda v: 255 if v == 128 else 0)
+# Contour lissé : le bord de la cape cuite en marches d'escalier devient une courbe.
+mask = mask.filter(ImageFilter.GaussianBlur(3)).point(lambda v: max(0, min(255, (v - 128) * 6 + 128)))
 bb = mask.getbbox()
 hero = a.crop(bb); hero.putalpha(mask.crop(bb).filter(ImageFilter.GaussianBlur(0.8)))
 hero = hero.crop((0, 0, hero.width, int(hero.height * HERO_CROP)))   # sans l'anneau au sol
@@ -84,7 +100,7 @@ def background(W, H, cx, cy, seed=1):
     R = math.hypot(max(cx, W - cx), max(cy, H - cy))
     for i in range(80, 0, -1):
         r = R * i / 80
-        dg.ellipse((cx - r, cy - r, cx + r, cy + r), fill=int(255 * (1 - i / 80) ** 0.8))
+        dg.ellipse((cx - r, cy - r, cx + r, cy + r), fill=int(255 * (1 - i / 80) ** FALL))
     g = g.filter(ImageFilter.GaussianBlur(30))
     lo = Image.new('RGB', (W, H), RED_LO); mid = Image.new('RGB', (W, H), RED_MID); hi = Image.new('RGB', (W, H), RED_HI)
     im = Image.composite(mid, lo, g.point(lambda v: min(255, v * 2)))
@@ -99,7 +115,7 @@ def background(W, H, cx, cy, seed=1):
     # hachures diagonales dans les coins sombres
     hatch = Image.new('L', (W, H), 0); dh = ImageDraw.Draw(hatch)
     for x in range(-H, W, 9):
-        dh.line([(x, H), (x + H, 0)], fill=60, width=1)
+        dh.line([(x, H), (x + H, 0)], fill=80, width=1)
     vig = ImageOps.invert(g).point(lambda v: max(0, v - 90) * 255 // 165)
     hatch = ImageChops.multiply(hatch, vig)
     im = Image.composite(Image.new('RGB', (W, H), INKR), im, hatch)
@@ -164,9 +180,26 @@ def specks(d, box, n, seed, kind):
             d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(150, 146, 138, 150))
 
 
-def place_logo(im, cx, cy, width, logo):
+def place_logo(im, cx, cy, width, logo, bold=False):
+    """Titre posé sur une ombre d'encre ; « bold » : lettres épaissies (petite capsule, lue à 120 px)."""
+    W, H = im.size
     lg = logo.resize((width, round(logo.height * width / logo.width)), Image.LANCZOS)
-    im.paste(lg, (round(cx - lg.width / 2), round(cy - lg.height / 2)), lg)
+    pos = (round(cx - lg.width / 2), round(cy - lg.height / 2))
+    a = lg.getchannel('A')
+    sh = Image.new('L', (W, H), 0); sh.paste(a.filter(ImageFilter.MaxFilter(5)), pos)
+    sh = sh.filter(ImageFilter.GaussianBlur(max(3, 14 * H / 1080))).point(lambda v: v * TITLE_SHADE)
+    im.paste(Image.new('RGB', (W, H), INKR), (0, 0), sh)
+    if bold:
+        # Lettres claires grossies d'un pixel sous le logo : le trait de la Cormorant tient à 120 px.
+        # seulement le crème des lettres (pas l'or du filet ni du ruban : son bleu est bas)
+        r, g, bl = lg.convert('RGB').split()
+        light = ImageChops.multiply(ImageChops.multiply(r.point(lambda v: 255 if v > 170 else 0), bl.point(lambda v: 255 if v > 140 else 0)),
+                                    a.point(lambda v: 255 if v > 128 else 0)).filter(ImageFilter.MaxFilter(3))
+        ring = Image.new('L', (W, H), 0); ring.paste(light.filter(ImageFilter.MaxFilter(3)), pos)
+        im.paste(Image.new('RGB', (W, H), (30, 8, 8)), (0, 0), ring)
+        fill = Image.new('L', (W, H), 0); fill.paste(light, pos)
+        im.paste(Image.new('RGB', (W, H), CREAM), (0, 0), fill)
+    im.paste(lg, pos, lg)
 
 
 def frame(im, inset=22):
@@ -178,7 +211,7 @@ def frame(im, inset=22):
 logo = Image.open(LOGO).convert('RGBA')
 lb = logo.getchannel('A').getbbox(); logo = logo.crop(lb)
 
-def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=True, seed=1):
+def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=True, seed=1, bold=False):
     """hero_x : centre du héros ; hero_top : haut des bois ; title : (cx, cy, largeur) du logo."""
     k = hero_h / HH
     h = hero.resize((round(HW * k), round(HH * k)), Image.LANCZOS)
@@ -196,12 +229,16 @@ def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=
     # halo crème derrière le héros
     halo = Image.new('L', (W, H), 0)
     halo.paste(h.getchannel('A').filter(ImageFilter.MaxFilter(9)), (x0, y0))
-    halo = halo.filter(ImageFilter.GaussianBlur(40 * H / 1080)).point(lambda v: v * 0.55)
-    im = Image.composite(Image.new('RGB', (W, H), (255, 214, 170)), im, halo)
+    halo = halo.filter(ImageFilter.GaussianBlur(40 * H / 1080)).point(lambda v: v * HALO_A)
+    im = Image.composite(Image.new('RGB', (W, H), HALO), im, halo)
     # ombre portée
-    sh = Image.new('RGBA', h.size, INKR + (0,)); sh.putalpha(h.getchannel('A').point(lambda v: v * 0.5))
+    sh = Image.new('RGBA', h.size, (14, 2, 4, 0)); sh.putalpha(h.getchannel('A').point(lambda v: v * 0.7))
     sh = sh.filter(ImageFilter.GaussianBlur(16 * H / 1080))
     im.paste(sh, (x0 + round(18 * H / 1080), y0 + round(24 * H / 1080)), sh)
+    # liseré clair : la cape verte et le fond rouge ont la même valeur (ils se confondent en vignette)
+    rw = max(2, round(RIM * H / 1080))
+    rim = Image.new('L', (W, H), 0); rim.paste(h.getchannel('A').filter(ImageFilter.MaxFilter(rw * 2 + 1)), (x0, y0))
+    im = Image.composite(Image.new('RGB', (W, H), RIM_COL), im, rim.filter(ImageFilter.GaussianBlur(1)))
     im.paste(h, (x0, y0), h)
     d = ImageDraw.Draw(im, 'RGBA')
     # pétales côté vivant, cendres côté fané
@@ -210,19 +247,20 @@ def compose(W, H, hero_h, hero_x, hero_top, title=None, brambles=True, frame_on=
         specks(d, (cut - h.width * 0.85, y0 + 80, cut - 40, H), int(22 * W / 1920), 9, 'petale')
     specks(d, (cut + 30, y0, cut + h.width * 0.8, H), int(60 * W / 1920), 10, 'cendre')
     if title:
-        place_logo(im, *title, logo)
+        place_logo(im, *title, logo, bold=bold)
     if frame_on:
         frame(im, round(22 * H / 1080))
     return im
 
 
 out = OUT
-# Bannière officielle 1920x1080 (et sans titre, pour la presse)
-key = compose(1920, 1080, 1140, 1360, 30, title=(510, 520, 820))
-key.save(f'{out}/banniere_masque.png')
-compose(1920, 1080, 1140, 1360, 30, title=None).save(f'{out}/banniere_masque_sans_titre.png')
-# Capsule principale 1232x706, en-tête 920x430, petite 462x174
+if not CAPSULES_SEULES:
+    # Bannière officielle 1920x1080 (et sans titre, pour la presse)
+    compose(1920, 1080, 1140, 1360, 30, title=(510, 520, 820)).save(f'{out}/banniere_masque.png')
+    compose(1920, 1080, 1140, 1360, 30, title=None).save(f'{out}/banniere_masque_sans_titre.png')
+# Capsule principale 1232x706, en-tête 920x430 ; petite 462x174 : titre à 90 % de la largeur, héros
+# rejeté à droite (seuls le masque et les bois dépassent).
 compose(1232, 706, 880, 880, -30, title=(345, 355, 560)).save(f'{out}/capsule_principale_1232x706.png')
 compose(920, 430, 560, 668, -20, title=(270, 220, 440)).save(f'{out}/capsule_entete_920x430.png')
-compose(462, 174, 290, 418, -14, title=(170, 92, 310), brambles=False, frame_on=False).save(f'{out}/capsule_petite_462x174.png')
+compose(462, 174, 330, 452, -24, title=(208, 90, 404), brambles=False, frame_on=False, bold=True).save(f'{out}/capsule_petite_462x174.png')
 print('ok')

@@ -5,7 +5,9 @@
 #      large et en hauteur), les portraits des boss (icônes des succès) et les 8 captures 1920x1080
 #      de la page (caméra rapprochée, cran « Rapproché » de l'option de zoom) ;
 #      (et, rejouée avec « -- --cycle=2 » puis 3, la Flétrissure fanée des succès CYCLE_2/CYCLE_3) ;
-#   2. godot/tools/steam/steam_art.tscn en tire les capsules, le logo, l'icône et les succès.
+#   2. godot/tools/steam/steam_art.tscn en tire les capsules, le logo, l'icône et les succès ;
+#   3. tools/steam-masque.py remplace les capsules principale, d'en-tête et petite par celles de la
+#      bannière officielle « Le Masque » (portrait du héros pris par la vitrine), et refait steam/key-art/.
 # Le nom du jeu vient de project.godot (Loc.game_name) : relancer ce script après un changement de nom.
 #   tools/steam-art.sh [fr en]           (langues, « fr en » par défaut)
 #   SHOTS=a,b tools/steam-art.sh fr      (seulement ces captures ; « SHOTS=- » : aucune)
@@ -26,6 +28,18 @@ run() {   # run RESOLUTION args…
   xvfb-run -a -s "-screen 0 ${res}x24" "$ROOT/tools/godot.sh" --audio-driver Dummy --fixed-fps 60 \
     --resolution "$res" --position 0,0 "$@" 2>&1 | grep -E "VITRINE|CAPSULE|SCRIPT ERROR|^ERROR" | grep -v "leaked at exit" || true
 }
+# Capsules « Le Masque » (étude des couleurs du 1/12 : variante B) : le portrait du héros, sans texte,
+# puis les trois capsules à partir du logo de chaque langue (DIR = steam/art ou steam/art-demo).
+masque() {   # masque DIR
+  if [ ! -f "$WORK/heros_portrait.png" ]; then
+    run 3840x2160 res://tools/steam/vitrine.tscn -- --shots=heros_portrait --out="$WORK"
+    [ -f "$WORK/heros_portrait.png" ] || { echo "Portrait du héros absent"; exit 1; }
+  fi
+  for lang in "${LANGS[@]}"; do
+    python3 "$ROOT/tools/steam-masque.py" "$WORK/heros_portrait.png" "$WORK/heros_portrait_fond.png" \
+      "$1/$lang/logo_1280x720.png" "$1/$lang" --capsules
+  done
+}
 # Les illustrations ne dépendent pas de la langue (aucun texte).
 illustrations() {
   run 3840x2160 res://tools/steam/vitrine.tscn -- --shots=illustration,illustration_v "$@" --out="$WORK"
@@ -44,6 +58,7 @@ if [ "${DEMO:-0}" = 1 ]; then
     run 1600x900 res://tools/steam/steam_art.tscn -- --illustration="$WORK/illustration.png" \
       --out="$ROOT/steam/art-demo/$lang" --lang="$lang" --demo
   done
+  masque "$ROOT/steam/art-demo"
   echo "Démo : $ROOT/steam/captures-demo, $ROOT/steam/art-demo"
   exit 0
 fi
@@ -66,4 +81,7 @@ for lang in "${LANGS[@]}"; do
   run 1600x900 res://tools/steam/steam_art.tscn -- --illustration="$WORK/illustration.png" \
     --out="$ROOT/steam/art/$lang" --lang="$lang"
 done
-echo "Visuels : $ROOT/steam/art, $ROOT/steam/captures"
+masque "$ROOT/steam/art"
+python3 "$ROOT/tools/steam-masque.py" "$WORK/heros_portrait.png" "$WORK/heros_portrait_fond.png" \
+  "$ROOT/steam/art/${LANGS[0]}/logo_1280x720.png" "$ROOT/steam/key-art"
+echo "Visuels : $ROOT/steam/art, $ROOT/steam/captures, $ROOT/steam/key-art"

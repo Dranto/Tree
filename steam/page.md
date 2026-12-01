@@ -207,7 +207,7 @@ Radeon RX 460 / Intel Iris Xe.*
 | `steam/captures/<langue>/*.png` | Captures d'écran (1920×1080, au moins 5) |
 | `steam/captures-demo/<langue>/*.png` | Captures de la page de la démo (Ronce seule, `DEMO=1 tools/steam-art.sh`) |
 | `steam/art-demo/<langue>/*.png` | Capsules et logo de la page de la démo (mêmes formats, ruban « Démo » / « Demo » : déposer `fr/` et `en/`) |
-| `steam/key-art/*.png` | Bannière officielle « Le Masque » (avec et sans titre) et ses capsules ; `tools/steam-masque.py` depuis la capture `heros_portrait` de la vitrine |
+| `steam/key-art/*.png` | Bannière officielle « Le Masque » (avec et sans titre) et ses capsules ; `tools/steam-masque.py` depuis la capture `heros_portrait` de la vitrine. Les capsules principale, d'en-tête et petite de `steam/art` et `steam/art-demo` sont celles du Masque (couleurs : variante B « Rouge contrasté » de l'étude du 1/12, petite capsule au titre plein cadre) |
 | bande-annonce `.mp4` (fichiers du projet, `captures/jalon13-E/`) | Bandes-annonces (la démo a la sienne, `--demo`) |
 
 Les capsules de la version anglaise ne diffèrent que si le nom du jeu change d'une langue à l'autre
