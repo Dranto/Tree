@@ -151,7 +151,7 @@ func _ready() -> void:
 static func paper(on: bool) -> void:
 	var v := Vector4.ZERO
 	if on:
-		v = Vector4(feel("papier", "lumiere", 0.22), feel("papier", "chaleur", 0.9), feel("papier", "grain", 0.05), feel("papier", "pigment", 0.7))
+		v = Vector4(feel("papier", "lumiere", 0.22), feel("papier", "chaleur", 0.9), 0.0, 0.0)
 	RenderingServer.global_shader_parameter_set("herbier_light", v)
 
 

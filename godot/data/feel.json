@@ -511,11 +511,11 @@
 		}
 	},
 	"papier": {
-		"_doc": "Lumière et papier du monde (shaders/herbier.gdshaderinc, posés par moments.gd) : lumière de la planche (part d'éclairage gagnée en haut à gauche de l'écran et perdue en bas à droite), chaleur (lueur chaude près de la lumière), grain du papier (amplitude), pigment (part des verts vifs ramenés vers une couleur de pigment). Tout à 0 : couleurs d'avant.",
-		"lumiere": 0.22,
+		"_doc": "Lumière et papier du monde (shaders/herbier.gdshaderinc, posés par moments.gd) : lumière de la planche (part d'éclairage gagnée en haut à gauche de l'écran et perdue en bas à droite), chaleur (lueur chaude près de la lumière), grain du papier (amplitude) et pigment (part des verts vifs ramenés vers une couleur de pigment), ces deux-là cuits dans les carrés du sol (ground.gd). Tout à 0 : couleurs d'avant.",
+		"lumiere": 0.16,
 		"chaleur": 0.9,
 		"grain": 0.05,
-		"pigment": 0.7
+		"pigment": 0.0
 	},
 	"cadrage": {
 		"_doc": "Cadrage selon la situation (moments.gd › _step_framing) : zoom de la caméra en exploration (proche), quand les Flétris se pressent (foule : poids des Flétris à foule_rayon px, une élite compte triple, entrée à foule_entree, sortie sous foule_sortie pendant foule_delai s) et quand une arène, un siège de Cœur ou la finale doit tenir à l'écran (large, dès approche px de leur bord). tenue : secondes au moins entre deux changements (sauf vers large). vitesse : glissement amorti (95 % en 3/vitesse s). Repères au bord de l'écran (edge_markers.gd) : Flétris qui frappent de loin, élites et gros Flétris hors de l'écran à moins de repere_portee px, au plus repere_max.",

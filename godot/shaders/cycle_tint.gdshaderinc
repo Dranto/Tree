@@ -60,7 +60,7 @@ vec3 cycle_tint_rgb(vec3 c, vec2 world) {
 
 // Même étalonnage pour une couleur en alpha prémultiplié.
 vec4 cycle_tint_premul(vec4 c, vec2 world) {
-	if (c.a <= 0.0 || (cycle_tint_off() && all(equal(herbier_light, vec4(0.0))))) {
+	if (c.a <= 0.0 || (cycle_tint_off() && herbier_light.x == 0.0 && herbier_light.y == 0.0)) {
 		return c;
 	}
 	return vec4(cycle_tint_rgb(c.rgb / c.a, world) * c.a, c.a);

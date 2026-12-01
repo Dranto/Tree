@@ -52,11 +52,14 @@ uniform vec3 alive_mid;
 uniform vec3 alive_light;
 // Liseré du bord de vie (vert sève, réservé au bord de vie et à la graine).
 uniform vec3 seve_col;
+// Papier (shaders/herbier.gdshaderinc › herbier_bake) : x grain, y pigment ; 0 : couleurs d'avant.
+uniform vec2 paper = vec2(0.0);
 
 // Bord du ravivé en lavis (vague A de l'étude graphique, 1/12) : la carte de vie est lue un peu
 // déplacée (shaders/lavis.gdshaderinc), le disque d'une vague devient une tache aux lobes doux ; le
 // pigment s'accumule et fonce juste derrière le front, sur une largeur qui varie, comme un lavis qui sèche.
 #include "res://shaders/lavis.gdshaderinc"
+#include "res://shaders/herbier.gdshaderinc"
 
 // Hachage entier (exact sur toutes les cartes graphiques) d'une case de la grille.
 uint hash_u(vec2 cell) {
@@ -204,5 +207,5 @@ void fragment() {
 		}
 		col = blade;
 	}
-	COLOR = vec4(col, 1.0);
+	COLOR = vec4(herbier_bake(col, w - world_size * 0.5, paper), 1.0);
 }
