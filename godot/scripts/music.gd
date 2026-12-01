@@ -238,9 +238,10 @@ func follow_boss(arena) -> void:
 
 ## Approche d'une arène ouverte (null : aucune) : son morceau, s'il a une approche, monte avec
 ## « level » (0 → 1) sous la musique du monde, qui s'efface d'autant (boss_track.gd › approach).
-func approach_boss(arena, level: float) -> void:
+## preview : l'aperçu d'une stèle de gardien (boucle de batterie du clip, guardian_stele.gd).
+func approach_boss(arena, level: float, preview := false) -> void:
 	if hand != null and started:
-		hand.approach(arena, level)
+		hand.approach(arena, level, preview)
 
 
 ## Vrai pendant qu'un morceau de boss fait à la main tient la musique.

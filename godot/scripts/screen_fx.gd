@@ -85,6 +85,9 @@ func _process(delta: float) -> void:
 	_glow["t"] = minf(_glow["t"] + real, _glow["dur"])
 	# Le cadre bat sur la grosse caisse du morceau du boss : un bord d'encre qui fonce et s'éteint.
 	beat_alpha = BeatPulse.feel("cadre", 0.85) * BeatPulse.kick_env() * BeatPulse.strength()
+	# Appel d'un boss au loin (hors combat) : à peine, puis davantage à mesure qu'il monte.
+	if BeatPulse.calling():
+		beat_alpha *= BeatPulse.feel("cadre_appel", 0.6) * BeatPulse.call_gain
 	if beat_alpha * BeatPulse.feel("cadre_px", 9.0) < 1.0:
 		beat_alpha = 0.0
 	_canvas.queue_redraw()

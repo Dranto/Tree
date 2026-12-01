@@ -29,7 +29,6 @@ const SpatialGrid = preload("res://scripts/spatial_grid.gd")
 const BLEED_BASE_DURATION := 4.0
 const Heart = preload("res://scripts/heart.gd")
 const BossArena = preload("res://scripts/boss_arena.gd")
-const GuardianArena = preload("res://scripts/guardian_arena.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
 const Regions = preload("res://scripts/regions.gd")
 const WorldPreload = preload("res://scripts/world_preload.gd")
@@ -40,12 +39,15 @@ const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
+const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
 ## Démo (jalon 12 E) : régions hors démo fermées par une ronce épaisse (demo.gd, demo_wall.gd).
 const Demo = preload("res://scripts/demo.gd")
 const DemoWall = preload("res://scripts/demo_wall.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
+const BossTrack = preload("res://scripts/boss_track.gd")
 
 ## Apparitions par région (sortes du roncier, part selon la distance) : res://data/enemies.json.
 var region_spawn: Dictionary = _region_spawns()
@@ -116,8 +118,6 @@ var arena
 ## dans l'ordre des régions.
 var hearts: Dictionary = {}
 var arenas: Dictionary = {}
-## Gardiens de lisière (guardian_arena.gd) : région -> arène, pour les régions qui en ont un.
-var guardians: Dictionary = {}
 ## Tous les Cœurs de chaque région (identifiant -> liste, trois depuis le jalon 10), et tous ensemble.
 var region_hearts: Dictionary = {}
 ## Écran de chargement du lancement (null une fois fini ou quand il n'y en a pas).
@@ -133,6 +133,8 @@ var cycle_fruit
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
+## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
+var steles: Array = []
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -411,9 +413,9 @@ func _ready() -> void:
 	move_child(finale, actors_layer.get_index())
 	if focus_region() == "finale":
 		arena = finale
-	_place_guardians()
 	_place_sanctuaries()
 	_place_replay_stones()
+	_place_steles()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
 	cycle_fruit = CycleFruit.new()
 	cycle_fruit.main = self
@@ -621,7 +623,23 @@ func _physics_process(delta: float) -> void:
 		if ma == null and not under:
 			# Approche d'une arène ouverte : le début du morceau de son boss monte avec la distance.
 			var near = arenas.get(Regions.region_at(player.position))
-			Music.approach_boss(near, near.approach_level() if near != null else 0.0)
+			var lvl: float = near.approach_level() if near != null else 0.0
+			# L'appel d'un boss qui attend s'entend de plus loin (dès la graine) : le plus fort l'emporte.
+			for a in arenas.values():
+				var cl: float = a.call_level()
+				if cl > lvl:
+					near = a
+					lvl = cl
+			# Devant une stèle de gardien, quelques mesures de son morceau (aperçu : sa batterie).
+			var preview := false
+			for st in steles:
+				var sl: float = st.preview_level()
+				if sl > lvl:
+					near = st.arena
+					lvl = sl
+					preview = true
+			Music.approach_boss(near, lvl, preview)
+			_call_pulse()
 		Music.follow_boss(ma)
 	# Bruitages du combat de boss : plus bas, à la version du boss, accordés sur son morceau (sfx.gd).
 	var fight = active_arena()
@@ -664,6 +682,19 @@ func _physics_process(delta: float) -> void:
 		for i in Difficulty.spawn_burst(Game.level, depth):
 			if enemies.size() < cap:
 				_spawn_enemy()
+
+
+## Appel d'un boss au loin (objectif à l'arrivée) : pendant que le début de son morceau monte, la veine,
+## la feuille et la pierre du gardien à la graine battent sur ses temps (beat_pulse.gd › update_call).
+func _call_pulse() -> void:
+	var hand = Music.get("hand")
+	if hand == null or not hand.has_method("approach_bars"):
+		return
+	var bars: float = hand.approach_bars()
+	if bars < 0.0 or float(hand.approach_gain) <= 0.01:
+		return
+	var id := str(hand.boss_id)
+	BeatPulse.update_call(BossTrack.track_data(id), str(hand.clip_start), bars, float(hand.approach_gain), id)
 
 
 ## Tutoriel discret (jalon 11) : dans une nouvelle partie, le premier Flétri arrive seul, sur le
@@ -825,12 +856,9 @@ static func focus_region() -> String:
 	return Regions.ids()[0] if not Regions.ids().is_empty() else ""
 
 
-## Arène où un combat de boss a lieu (celle d'une région, d'un gardien de lisière ou la finale), ou null.
+## Arène où un combat de boss a lieu (celle d'une région ou la finale), ou null.
 func active_arena():
 	for a in arenas.values():
-		if a.in_combat():
-			return a
-	for a in guardians.values():
 		if a.in_combat():
 			return a
 	if finale != null and finale.in_combat():
@@ -1478,20 +1506,22 @@ func _place_sanctuaries() -> void:
 		sanctuaries.append(s)
 
 
-## Gardiens de lisière (section « gardien » des régions, guardian_arena.gd). Le robot des boss joue
-## celui de sa région avec « -- --autotest=boss --region=<id> --gardien ».
-func _place_guardians() -> void:
-	for id in Regions.ids():
-		if Regions.guardian(id).is_empty():
-			continue
-		var g = GuardianArena.new()
-		g.main = self
-		g.region = id
-		guardians[id] = g
-		add_child(g)
-		move_child(g, actors_layer.get_index())
-		if autotest_boss and "--gardien" in OS.get_cmdline_user_args() and id == focus_region():
-			arena = g
+## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région
+## (guardian_stele.gd), écartées des buissons.
+func _place_steles() -> void:
+	for reg in Regions.ids():
+		var st = GuardianStele.new()
+		st.main = self
+		st.region = reg
+		st.arena = arenas.get(reg)
+		var pos: Vector2 = GuardianStele.spot(reg)
+		for i in 6:
+			pos = flora.push_out(pos, GuardianStele.HALF_W + 14.0)
+		st.position = pos
+		st.frozen = build_bot != null or benchmark
+		add_child(st)
+		move_child(st, actors_layer.get_index())
+		steles.append(st)
 
 
 ## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de

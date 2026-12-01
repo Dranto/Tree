@@ -11,7 +11,13 @@
 ##   testeur a cherché la fin cinq minutes autour de la graine).
 ## - Une fois la fin vue, elle mène au fruit de la graine, l'entrée du cycle suivant (New Game+).
 ## Couleur : Art.ec("seve", "clair"), la sève vivante.
+##
+## Appel d'un boss au loin (objectif à l'arrivée, 30/11) : tant que le début de son morceau monte
+## (beat_pulse.gd › calling), les gouttes gonflent sur chaque temps, plus fort sur le premier : suivre la
+## veine, c'est suivre la musique.
 extends Node2D
+
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
 ## Longueur maximale du filet (pixels du monde) et écart entre deux gouttes.
 const LENGTH := 520.0
@@ -135,6 +141,9 @@ func _draw() -> void:
 	# Gouttes qui avancent : chacune glisse de STEP par cycle, apparaît au départ et s'éteint au bout.
 	var shift := fmod(t * FLOW, STEP)
 	var s := START + shift
+	var beat := 0.0
+	if BeatPulse.calling():
+		beat = maxf(BeatPulse.beat_env() * 0.6, BeatPulse.down_env()) * BeatPulse.strength()
 	while s < reach:
 		var k := (s - START) / (reach - START)
 		# Fondu à l'entrée et à la sortie du filet.
@@ -143,7 +152,8 @@ func _draw() -> void:
 		var p := from + dir * s + side * wave
 		var pulse := 0.8 + 0.2 * sin(t * 5.0 - s * 0.05)
 		var a := alpha * fade * pulse
-		draw_circle(p, 9.0, Color(deep, 0.2 * a))
-		draw_circle(p, 4.5, Color(col, 0.9 * a))
-		draw_circle(p, 2.0, Color(1, 1, 0.92, 0.8 * a))
+		var swell := 1.0 + BeatPulse.feel("veine", 0.7) * beat
+		draw_circle(p, 9.0 * swell, Color(deep, (0.2 + 0.15 * beat) * a))
+		draw_circle(p, 4.5 * swell, Color(col, 0.9 * a))
+		draw_circle(p, 2.0 * swell, Color(1, 1, 0.92, 0.8 * a))
 		s += STEP
