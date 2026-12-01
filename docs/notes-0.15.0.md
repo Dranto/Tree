@@ -44,8 +44,8 @@ test 480). Sauvegardes de 0.14.2 reprises.
 - Plein écran par défaut sur Steam Deck.
 
 ## Performances
-- Fin de partie plus légère : états des Flétris, autels, essences et fleurs moins coûteux (≈ ×4 plus lent
-  qu'au niveau 1 avant ce lot, sur la sauvegarde de niveau 41).
+- Fin de partie plus légère (retour du premier testeur) : états des Flétris, autels, essences et fleurs
+  coûtent moins cher ; nouveau banc sur une sauvegarde de niveau 41.
 
 ## Page Steam (hors build)
 - Textes FR/EN menés par les boss en musique, tags Action-Adventure, Music et Rhythm, capsules « Le Masque »
