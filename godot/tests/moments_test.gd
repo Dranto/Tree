@@ -86,6 +86,7 @@ func _run() -> void:
 	var at := Vector2(-1500, 600)
 	main.player.position = at
 	var m = main.moments
+	m.framing_instant = true   # cadrage posé tout de suite : le zoom de repos ne glisse pas pendant les mesures
 	var p = main.player
 	check(m != null, "main.moments existe")
 	await _frames(2)
@@ -147,7 +148,9 @@ func _run() -> void:
 	m.zoom_pulse(1.0, 0.5)
 	m.focus(at + Vector2(500, 0), 0.5)
 	await _frames(2)
-	check(main.camera.offset == Vector2.ZERO and main.camera.zoom == Vector2.ONE, "secousse à 0 : caméra immobile")
+	# Zoom de repos : le cadrage selon la situation (moments.gd › _step_framing), sans à-coup ni zoom bref.
+	var rest: Vector2 = Vector2.ONE * m.zoom_base * m.frame_zoom
+	check(main.camera.offset == Vector2.ZERO and main.camera.zoom == rest, "secousse à 0 : caméra immobile")
 	settings.shake_scale = 1.0
 	settings.hitstop_scale = 0.0
 	check(not m.slowmo(1.0, 0.3) and Engine.time_scale == 1.0, "arrêts à 0 : pas de ralenti")
@@ -159,10 +162,11 @@ func _run() -> void:
 	m.zoom_pulse(1.0, 0.4)
 	await _wait_real(0.06)
 	check(main.camera.offset.x > 1.0, "à-coup dans le sens du coup (%.1f px)" % main.camera.offset.x)
-	check(main.camera.zoom.x > 1.0 and main.camera.zoom.x <= 1.0 + float(feel["camera"]["zoom_max"]) + 0.001, "zoom bref, vers l'avant seulement (%.3f)" % main.camera.zoom.x)
+	var base: float = m.zoom_base * m.frame_zoom
+	check(main.camera.zoom.x > base and main.camera.zoom.x <= base + float(feel["camera"]["zoom_max"]) + 0.001, "zoom bref, vers l'avant seulement (%.3f)" % main.camera.zoom.x)
 	await _wait_real(0.5)
 	await _frames(2)
-	check(main.camera.zoom == Vector2.ONE and main.camera.offset.length() < 0.5, "retour au cadrage normal")
+	check(main.camera.zoom == Vector2.ONE * m.zoom_base * m.frame_zoom and main.camera.offset.length() < 0.5, "retour au cadrage normal")
 	_settle(m)
 
 	print("Ralenti")
