@@ -5,6 +5,7 @@ extends RefCounted
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
 const IconCache = preload("res://scripts/icon_cache.gd")
+const Encre = preload("res://scripts/encre_fx.gd")
 ## Captures des tests visuels : WorldLife.still fige aussi les anneaux animés de la réserve.
 const WorldLife = preload("res://scripts/world_life.gd")
 
@@ -169,7 +170,8 @@ class Slot extends Control:
 						draw_circle(c, rr * 0.9, veil)
 					elif ratio > 0.01:
 						draw_colored_polygon(pts, veil)
-					draw_arc(c, rr + 3.0, a0, a0 + TAU * (1.0 - ratio), 48, Color(col, 0.9), 2.5, true)
+					# Recharge : un arc d'encre tracé au pinceau (vague C, HUD Herbier).
+					Encre.arc(self, c, rr + 3.0, a0, a0 + TAU * (1.0 - ratio), Color(col, 0.9), 2.5)
 					if seconds >= 0.1:
 						var txt := _secs_text(seconds)
 						var fs := 20
@@ -410,21 +412,63 @@ class Vital extends Control:
 			ghost = maxf(ratio, ghost - delta * 0.35)
 		queue_redraw()
 
+	## Barre de vie en tige (vague C de l'étude graphique, HUD Herbier) : une tige creuse, plus
+	## épaisse près du cœur, qui se remplit de sève rouge ; contour d'encre, bourgeons tous les quarts.
+	func _tige(x0: float, x1: float, x_end: float, inset := 0.0) -> PackedVector2Array:
+		var top := PackedVector2Array()
+		var bot := PackedVector2Array()
+		var cy := size.y * 0.5
+		var n := maxi(3, int((x1 - x0) / 10.0))
+		for i in n + 1:
+			var x := lerpf(x0, x1, float(i) / n)
+			var u := clampf((x - 22.0) / maxf(x_end - 22.0, 1.0), 0.0, 1.0)
+			# Plus épaisse près du cœur, la pointe s'arrondit au bout.
+			var tip := sqrt(clampf((x_end + 2.0 - x) / 10.0, 0.0, 1.0))
+			var half := lerpf(size.y * 0.42, size.y * 0.27, u) * maxf(tip, 0.25) - inset
+			var y := cy + sin(u * 5.0) * 1.2
+			top.append(Vector2(x, y - half))
+			bot.append(Vector2(x, y + half))
+		bot.reverse()
+		top.append_array(bot)
+		return top
+
 	func _draw() -> void:
-		var back := Rect2(Vector2(22, 3), Vector2(size.x - 22, size.y - 6))
-		draw_rect(back.grow(2.0), Art.c("contour"))
-		draw_rect(back, Color(0.16, 0.05, 0.06))
+		var x0 := 22.0
+		var x1 := size.x - 4.0
+		var shell := _tige(x0 - 2.0, x1 + 2.0, x1, -2.0)
+		draw_colored_polygon(shell, Art.c("contour"))
+		draw_colored_polygon(_tige(x0, x1, x1), Color(0.16, 0.05, 0.06))
+		var span := x1 - x0
 		if ghost > ratio:
-			draw_rect(Rect2(back.position, Vector2(back.size.x * ghost, back.size.y)), Color(Art.c("danger_eclair"), 0.55))
+			draw_colored_polygon(_tige(x0, x0 + span * ghost, x1), Color(Art.c("danger_eclair"), 0.55))
 		var fill := Color(0.78, 0.25, 0.25).lerp(Color.WHITE, 0.6 * flash)
 		if blocked:
 			fill = Color(0.5, 0.36, 0.4)
-		var fw := back.size.x * ratio
-		draw_rect(Rect2(back.position, Vector2(fw, back.size.y)), fill)
-		draw_rect(Rect2(back.position, Vector2(fw, back.size.y * 0.4)), Color(1, 1, 1, 0.12))
+		var fw := span * ratio
+		if fw > 1.0:
+			draw_colored_polygon(_tige(x0, x0 + fw, x1), fill)
+			# Reflet : une fine bande claire le long du haut de la tige.
+			var hi := _tige(x0 + 2.0, x0 + maxf(fw - 2.0, 3.0), x1, size.y * 0.2)
+			var half_n := hi.size() / 2
+			draw_polyline(hi.slice(0, half_n), Color(1, 1, 1, 0.18), 2.0, true)
 		if heal_from < ratio - 0.002:
-			var hx := back.size.x * heal_from
-			draw_rect(Rect2(back.position + Vector2(hx, 0), Vector2(fw - hx, back.size.y)), Color(Art.ec("seve", "clair"), 0.8))
+			draw_colored_polygon(_tige(x0 + span * heal_from, x0 + fw, x1), Color(Art.ec("seve", "clair"), 0.8))
+		# Bourgeons d'encre tous les quarts : la tige se lit d'un coup d'œil.
+		for q: float in [0.25, 0.5, 0.75]:
+			var bx := x0 + span * q
+			var u: float = q
+			var half := lerpf(size.y * 0.42, size.y * 0.27, u) - 1.5
+			var y := size.y * 0.5 + sin(u * 5.0) * 1.2 - half
+			# Bourgeon : une petite feuille penchée vers la droite, comme sur une tige.
+			var bud := Color(0.55, 0.2, 0.2) if ratio >= q else Color(0.3, 0.12, 0.12)
+			var leaf := PackedVector2Array([Vector2(bx - 4.0, y + 1.5), Vector2(bx - 1.0, y - 3.0), Vector2(bx + 5.0, y - 5.5), Vector2(bx + 2.5, y - 0.5), Vector2(bx + 1.0, y + 1.5)])
+			draw_colored_polygon(leaf, bud)
+			leaf.append(leaf[0])
+			draw_polyline(leaf, Art.c("contour"), 1.0, true)
+		var outline := _tige(x0 - 1.0, x1 + 1.0, x1, -1.0)
+		outline.append(outline[0])
+		draw_polyline(outline, Color(Art.c("contour"), 0.9), 1.2, true)
+		var back := Rect2(Vector2(x0, 3), Vector2(span, size.y - 6))
 		if blocked:
 			# Goutte grise posée au bout du remplissage : le soin attend.
 			var p := back.position + Vector2(fw, -3.0)

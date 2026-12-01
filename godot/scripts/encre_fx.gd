@@ -266,3 +266,22 @@ static func rayon(ci: CanvasItem, from: Vector2, to: Vector2, w: float, col: Col
 		pts.append(from + d * u + nrm * w * 0.06 * sin(u * 7.0 + seed))
 		widths.append(w * press * tip * start)
 	_ribbon(ci, pts, widths, col)
+
+
+## Arc tracé au pinceau de a0 à a1 (radians) : appuyé au départ, effilé à l'arrivée (recharge).
+static func arc(ci: CanvasItem, p: Vector2, r: float, a0: float, a1: float, col: Color, w := 2.0) -> void:
+	if col.a <= 0.002 or absf(a1 - a0) < 0.01:
+		return
+	if not on():
+		ci.draw_arc(p, r, a0, a1, 48, col, w, true)
+		return
+	var n := clampi(int(absf(a1 - a0) * r / 4.0), 6, 64)
+	var pts := PackedVector2Array()
+	var widths := PackedFloat32Array()
+	for i in n + 1:
+		var u := float(i) / n
+		var ang := lerpf(a0, a1, u)
+		pts.append(p + Vector2(cos(ang), sin(ang)) * r)
+		var ends := clampf(minf(u / 0.04 + 0.5, (1.0 - u) / 0.15), 0.25, 1.0)
+		widths.append(w * 1.3 * ends * (0.9 + 0.12 * sin(ang * 3.0)))
+	_ribbon(ci, pts, widths, col)
