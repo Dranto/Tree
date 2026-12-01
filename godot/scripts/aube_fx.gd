@@ -49,11 +49,12 @@ static func _beam(ci: CanvasItem, from: Vector2, dir: Vector2, length: float, w:
 	var a := 1.0 - Anim.ease_in(k)
 	var thin := 1.0 - 0.7 * k
 	var to := from + dir * length
+	# Trois coups de pinceau superposés : un lavis large et pâle, le pigment, le cœur clair.
 	if empowered:
-		ci.draw_line(from, to, Color(Art.c("or"), 0.5 * a), w * 1.8 * thin, true)
-	ci.draw_line(from, to, Color(col, 0.35 * a), w * 1.3 * thin, true)
-	ci.draw_line(from, to, Color(col, 0.85 * a), w * 0.6 * thin, true)
-	ci.draw_line(from, to, Color(clair, a), maxf(1.5, w * 0.25 * thin), true)
+		Encre.rayon(ci, from, to, w * 1.8 * thin, Color(Art.c("or"), 0.5 * a), 4.1)
+	Encre.rayon(ci, from, to, w * 1.3 * thin, Color(col, 0.3 * a), 1.3)
+	Encre.rayon(ci, from, to, w * 0.6 * thin, Color(col, 0.85 * a), 2.7)
+	Encre.rayon(ci, from, to, maxf(1.5, w * 0.25 * thin), Color(clair, a), 0.4)
 	Encre.disque(ci, from, w * 0.55 * thin, Color(clair, a))
 	# Étoile à la pointe : quatre éclats.
 	for i in 4:
@@ -82,7 +83,7 @@ static func _lance(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	var hk := clampf(k / 0.25, 0.0, 1.0)
 	if hk < 1.0:
 		var ha := 1.0 - hk
-		ci.draw_line(from, from + dir * length, Color(Color.WHITE, 0.85 * ha), w * 0.5 * ha + 1.0, true)
+		Encre.rayon(ci, from, from + dir * length, w * 0.5 * ha + 1.0, Color(Color.WHITE, 0.85 * ha), 5.2)
 		Encre.disque(ci, from, w * (0.6 + 0.8 * hk), Color(clair, 0.6 * ha))
 		for i in SkillFx._take(SkillFx.amount(5)):
 			var la := dir.angle() + PI + (i - 2) * 0.4

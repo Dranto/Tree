@@ -717,23 +717,28 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	if pop_k < 1.0 and not on_ground:
 		Encre.cercle(ci, p, r * (0.2 + 0.9 * Anim.ease_out(pop_k)), Color(clair, 0.9 * (1.0 - pop_k)), 4.0 * (1.0 - pop_k) + 1.0)
 	if on_ground:
-		# Tache de sol rongé et bord en pointillés (la zone qui fait mal).
-		Encre.forme(ci, Art.ellipse(p, r * appear + 1.0, r * appear * 0.94 + 1.0, 32), Color(sombre, 0.3 * a))
-		var segs := 20
+		# Tache de sol rongé, et le bord de la zone qui fait mal en coups de pinceau interrompus.
+		Encre.nuee(ci, p, r * appear + 1.0, Color(sombre, 0.26 * a), 9, 0.7, t * 0.3, false)
+		var segs := 12
 		for i in segs:
 			var a0 := i * TAU / segs + t * 0.25
-			ci.draw_arc(p, r * appear, a0, a0 + TAU / segs * 0.55, 4, Color(clair, 0.55 * a), Art.TRAIT_FIN + 0.5, true)
+			var arc := PackedVector2Array()
+			var wd := PackedFloat32Array()
+			for j in 6:
+				var u := j / 5.0
+				var ang := a0 + TAU / segs * 0.62 * u
+				arc.append(p + Vector2.from_angle(ang) * r * appear * (1.0 + 0.02 * sin(ang * 5.0 + i)))
+				wd.append((Art.TRAIT_FIN + 1.6) * sin(PI * clampf(u, 0.08, 0.92)))
+			Encre.ruban(ci, arc, wd, Color(clair, 0.6 * a))
 		return
-	# Volutes : des disques qui tournent autour du centre et respirent.
-	var puffs := 9
-	for i in puffs:
-		var ang := i * TAU / puffs + t * 0.35 * (1.0 if i % 2 == 0 else -0.7)
-		var dist := r * (0.45 + 0.12 * sin(t * 1.3 + i))
-		var q := p + Vector2.from_angle(ang) * dist * (1.0 + 0.3 * end_k)
-		var pr := r * (0.38 + 0.05 * sin(t * 2.0 + i * 1.7)) * appear * (1.0 + 0.4 * end_k)
-		Encre.disque(ci, q, pr, Color(col, 0.14 * a))
-		Encre.disque(ci, q + Vector2(-pr * 0.2, -pr * 0.25), pr * 0.55, Color(clair, 0.08 * a))
-	Encre.disque(ci, p, r * 0.4 * appear, Color(col, 0.16 * a))
+	# Le nuage : un seul lavis à volutes qui respire, deux poches de pigment plus dense qui tournent
+	# dedans, et un reflet clair vers la lumière (haut gauche).
+	var cr := r * 0.98 * appear * (1.0 + 0.35 * end_k)
+	Encre.nuee(ci, p, cr, Color(col, 0.2 * a), 7, t * 0.25, t)
+	for i in 2:
+		var ang := t * (0.4 if i == 0 else -0.3) + i * PI
+		Encre.nuee(ci, p + Vector2.from_angle(ang) * cr * 0.28, cr * 0.42, Color(sombre, 0.16 * a), 5, t * 0.5 + i * 2.0, t, false)
+	Encre.nuee(ci, p + Vector2(-cr, -cr) * 0.22, cr * 0.38, Color(clair, 0.1 * a), 4, 1.3 - t * 0.3, t, false)
 	# Bulles qui montent et éclatent (le motif du poison).
 	for i in 10:
 		var bk := fposmod(t * 0.55 + i * 0.137, 1.0)

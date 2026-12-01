@@ -110,8 +110,16 @@ static func _liane(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 		var q := i / float(steps) * reach
 		var wave := sin(q * 9.0 + t * 6.0 + seed) * 10.0 * sin(PI * q)
 		pts.append(from + dir * l * q + n * wave)
-	ci.draw_polyline(pts, Color(sombre, 0.9 * a), Art.TRAIT + 1.0, true)
-	ci.draw_polyline(pts, Color(col, a), Art.TRAIT_FIN + 0.5, true)
+	# Liane au pinceau : épaisse au départ du héros, renflée en son milieu, effilée vers la prise.
+	var wd := PackedFloat32Array()
+	var wl := PackedFloat32Array()
+	for i in steps + 1:
+		var q := i / float(steps)
+		var body := (1.0 - 0.55 * q) * (1.0 + 0.25 * sin(q * 13.0 + seed))
+		wd.append((Art.TRAIT + 5.0) * body)
+		wl.append((Art.TRAIT_FIN + 3.0) * body)
+	Encre.ruban(ci, pts, wd, Color(sombre, 0.9 * a))
+	Encre.ruban(ci, pts, wl, Color(col, a))
 	# Vrille claire enroulée autour de la liane.
 	var curl := PackedVector2Array()
 	for i in steps + 1:
