@@ -35,6 +35,7 @@ TESTS=(
   "heritage|--headless|"
   "defense_offense|--headless --fixed-fps 60|"
   "boss|--headless --fixed-fps 60|"
+  "etage_murs|--headless --fixed-fps 60|"
   "boss@seve_cycle2|--headless --fixed-fps 60|--region=seve --cycle=2"
   "boss@aube_cycle2|--headless --fixed-fps 60|--region=aube --cycle=2"
   "boss@racine_cycle2|--headless --fixed-fps 60|--region=racine --cycle=2"
