@@ -1196,6 +1196,23 @@ func _draw_world(c: CanvasItem) -> void:
 		TreeArt.crowns(c, _extent(), _branch_colors(), z, keep, mass)
 		TreeArt.limbs_foliage(c, _extent(), _branch_colors(), z, keep)
 	var batches := _link_batches(level, z)
+	if TreeArt.botanique > 1 and level != LOD_OVERVIEW:
+		# Ombres portées des branches de bois, à l'opposé de la lumière (en haut à gauche), sous le réseau.
+		var is_wood: PackedByteArray = _skel["tree"]
+		var wgt: PackedFloat32Array = _skel["weight"]
+		var shade := Color(0.0, 0.0, 0.0, 0.2)
+		for i in tree.edges.size():
+			if is_wood[i] != 1 or wgt[i] < 2.0:
+				continue
+			var pts: PackedVector2Array = _curves[i]
+			if not (keep.has_point(pts[0]) or keep.has_point(pts[CURVE_SEGS])):
+				continue
+			var lw := TreeArt.limb_width(wgt[i])
+			var off := TreeArt.LIGHT_SHADOW * lw * 0.45
+			var moved := PackedVector2Array()
+			for q in pts:
+				moved.append(q + off)
+			c.draw_polyline(moved, shade, lw * 0.9)
 	TreeArt.flush(c, batches[0])
 	TreeArt.flush(c, batches[1])
 	if TreeArt.botanique > 0 and level != LOD_OVERVIEW:
@@ -1246,7 +1263,7 @@ func _draw_world(c: CanvasItem) -> void:
 			TreeArt.seed_node(c, p, r, col, w, detail)
 			continue
 		# Vue d'ensemble : les nœuds majeurs sortent en relief au-dessus des houppiers.
-		var raised := TreeArt.botanique > 1 and level == LOD_OVERVIEW and not _ashen(n)
+		var raised := TreeArt.botanique > 1 and level != LOD_CLOSE and not _ashen(n)
 		if raised:
 			TreeArt.relief_shadow(c, shape_points(kind, p, r), p, r)
 		draw_node(c, n, p, r, st, w, level)
@@ -1892,10 +1909,28 @@ func _draw_sap(c: CanvasItem) -> void:
 			continue
 		var col: Color = _edge_color(tree.edges[i]).lerp(Color.WHITE, 0.55)
 		var fade := sin(u * PI)
-		var tail := _curve_at(i, maxf(u - 0.18, 0.0), reversed)
-		var mid := _curve_at(i, maxf(u - 0.09, 0.0), reversed)
-		c.draw_line(tail, mid, Color(col, 0.25 * fade), base * 0.4)
-		c.draw_line(mid, head, Color(col, 0.55 * fade), base * 0.55)
+		if TreeArt.botanique > 0 and _skel["tree"][i] == 1:
+			# Planche botanique : la sève coule dans le fil du bois (côté lumière de la branche) et suit
+			# sa courbe, au lieu de couper au plus court.
+			var lw := TreeArt.limb_width(_skel["weight"][i])
+			var trail := PackedVector2Array()
+			var cols := PackedColorArray()
+			for j in 7:
+				var uj := maxf(u - 0.18 * (1.0 - j / 6.0), 0.0)
+				var a := _curve_at(i, maxf(uj - 0.01, 0.0), reversed)
+				var b := _curve_at(i, minf(uj + 0.01, 1.0), reversed)
+				var side := (b - a).orthogonal().normalized()
+				if side.dot(TreeArt.LIGHT_SHADOW) > 0.0:
+					side = -side
+				trail.append(_curve_at(i, uj, reversed) + side * lw * 0.22)
+				cols.append(Color(col, (0.1 + 0.5 * j / 6.0) * fade))
+			head = trail[6]
+			c.draw_polyline_colors(trail, cols, base * 0.5)
+		else:
+			var tail := _curve_at(i, maxf(u - 0.18, 0.0), reversed)
+			var mid := _curve_at(i, maxf(u - 0.09, 0.0), reversed)
+			c.draw_line(tail, mid, Color(col, 0.25 * fade), base * 0.4)
+			c.draw_line(mid, head, Color(col, 0.55 * fade), base * 0.55)
 		c.draw_circle(head, base * 1.25, Color(col, 0.18 * fade))
 		c.draw_circle(head, base * 0.5, Color(col, 0.95 * fade))
 		c.draw_circle(head, base * 0.22, Color(1, 1, 1, fade))
