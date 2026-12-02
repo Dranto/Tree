@@ -7,7 +7,7 @@ Ce qui tourne sur chaque PR vers `develop`, combien de temps, et comment fusionn
 | Workflow | Jobs en parallèle | Durée d'un job | Lancé quand la PR touche |
 | --- | --- | --- | --- |
 | Banc de performance | 4 (jeu 1600×900, jeu 1280×800, pics + six régions, pics à six régions + finale) | ≈ 4 min | le jeu (`godot/` hors `godot/tests/`, sauf `tests/regions/`), les outils du banc |
-| Tests visuels | 4 parts + rapport | ≈ 4 min | tout sauf la documentation |
+| Tests visuels | 5 parts + rapport | ≈ 4 min | tout sauf la documentation |
 | Tests de logique | 2 parts | ≈ 4 min | tout sauf la documentation |
 | Builds | 2 (jeu, démo ; Windows puis Linux) | ≈ 4 min | le jeu hors `godot/tests/` et `steam/` |
 | Arbre de vie | 1 | ≈ 2 min | tout sauf la documentation |
@@ -30,7 +30,7 @@ au même moment font donc attendre quelques jobs.
 
 ## Répartition des parts
 
-- Tests visuels : `SHARD=k/4 tools/visual-tests.sh`, répartition selon `WEIGHT` (durée de chaque
+- Tests visuels : `SHARD=k/5 tools/visual-tests.sh`, répartition selon `WEIGHT` (durée de chaque
   scénario) dans `tools/visual-tests.sh`. Ajouter le poids d'un nouveau scénario long.
 - Tests de logique : `SHARD=k/2 tools/unit-tests.sh`, répartition selon `WEIGHT` dans
   `tools/unit-tests.sh` ; les plus longs sont aussi lancés en premier. Un test sans poids compte 10 s.
