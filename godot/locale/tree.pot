@@ -9183,7 +9183,7 @@ msgstr ""
 msgid "Sous terre"
 msgstr ""
 
-#. scripts/etage_arene.gd:211
+#. scripts/etage_arene.gd:217
 msgid "Phase %d sur %d"
 msgstr ""
 
