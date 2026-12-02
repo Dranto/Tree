@@ -72,15 +72,11 @@ func _fight_step(delta: float) -> void:
 	if _last_beat < 0:
 		_last_beat = b
 	var wanted := phase_for(hp / max_hp)
-	if wanted > phase and attack == "":
+	if wanted > phase and stage != "frappe":
 		_enter_phase(wanted)
 		_last_beat = b
 		return
-	while _last_beat < b:
-		_last_beat += 1
-		_on_beat(_last_beat)
-	if attack == "":
-		return
+	# La frappe annoncée tombe d'abord (sur son temps), puis les temps de la partition.
 	if stage == "annonce":
 		timer = (strike_beat - now) * beat_s() if strike_beat >= 0.0 else timer - delta * cadence()
 		_announce_step(delta)
@@ -88,7 +84,14 @@ func _fight_step(delta: float) -> void:
 			stage = "frappe"
 			stage_time = 0.0
 			_strike()
-	elif stage == "frappe":
+	while _last_beat < b:
+		_last_beat += 1
+		# Une retombée qui finit sur ce temps laisse la place au coup suivant.
+		if stage == "frappe" and timer <= 0.15:
+			_strike_step(maxf(timer, 0.0) + 0.001)
+			_end_attack()
+		_on_beat(_last_beat)
+	if stage == "frappe":
 		timer -= delta
 		_strike_step(delta)
 		if timer <= 0.0:

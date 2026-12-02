@@ -31,7 +31,7 @@ const SCORE := {
 	2: {"len": 16, "coups": [[2, "saisie"], [6, "ronds"], [10, "fils"], [14, "spores"]], "batterie": [0, 4, 8, 12]},
 	3: {"len": 16, "coups": [[1, "fils"], [5, "saisie"], [9, "ronds"], [13, "spores"]], "batterie": [0, 4, 8, 10, 12]},
 	4: {"len": 16, "coups": [[1, "ronds"], [5, "fils"], [8, "saisie"], [11, "spores"], [14, "saisie"]], "batterie": [0, 2, 4, 6, 8, 10, 12, 14]},
-	5: {"len": 16, "coups": [[1, "reseau"], [7, "ronds"], [10, "saisie"], [13, "fils"]], "batterie": [0, 2, 4, 6, 8, 10, 12, 14], "deluge": true},
+	5: {"len": 16, "coups": [[1, "reseau"], [6, "ronds"], [11, "saisie"], [14, "fils"]], "batterie": [0, 2, 4, 6, 8, 10, 12, 14], "deluge": true},
 }
 const ANNOUNCE := {"fils": 2, "ronds": 2, "saisie": 2, "spores": 2, "reseau": 3}
 ## Par phase : chapeaux qui poussent par coup de batterie, vesses (phase 3+), fils tendus, mains, ronds.
@@ -48,7 +48,9 @@ const HEART_ARMOR := 0.35
 const EXPOSE_BEATS := 6.0
 ## Chapeau : rayon frappable, part de la vie du boss qu'il encaisse avant de se briser, temps allumé
 ## avant de crever, temps avant de repousser une fois brisé.
-const CAP := {"radius": 26.0, "hp": 0.035, "lit_beats": 6, "regrow_beats": 6}
+## Échelle du dessin d'un chapeau du réseau (Art_.cap) : bien visible à côté du cœur.
+const CAP_DRAW := 1.7
+const CAP := {"radius": 32.0, "hp": 0.035, "lit_beats": 6, "regrow_beats": 6}
 const LINE := {"width": 34.0, "damage": 16.0}
 const RING := {"speed": 230.0, "width": 30.0, "gap": 1.05, "turn": 0.75, "damage": 15.0}
 const GRIP := {"radius": 52.0, "spread": 120.0, "damage": 18.0}
@@ -214,7 +216,7 @@ func _light(i: int) -> void:
 	var n: Dictionary = nodes[i]
 	n["state"] = "allume"
 	n["beats"] = CAP["lit_beats"]
-	n["part"] = add_part(n["pos"] + Vector2(0, -14.0), CAP["radius"], 1.0, "chapeau")
+	n["part"] = add_part(n["pos"] + Vector2(0, -24.0), CAP["radius"], 1.0, "chapeau")
 	night_flash(n["pos"], 150.0, 1.0, beat_s() * 1.2)
 
 
@@ -321,7 +323,7 @@ func _strike() -> void:
 			_end_attack()
 		"ronds":
 			ring_clock = 0.0
-			timer = beat_s() * float(ring_gaps.size()) + 0.05
+			timer = beat_s() * float(ring_gaps.size() - 1) + 0.02
 		"saisie":
 			for g in grips:
 				if p.position.distance_to(g) < GRIP["radius"] + p.radius * 0.5:
@@ -342,7 +344,7 @@ func _strike() -> void:
 			net_strike = 0
 			net_clock = 0.0
 			_net_hit()
-			timer = beat_s() * float(NET["strikes"] - 1) + 0.05
+			timer = beat_s() * float(NET["strikes"] - 1) + 0.02
 
 
 func _strike_step(delta: float) -> void:
@@ -519,9 +521,9 @@ func _pose_n() -> int:
 
 
 func _draw() -> void:
-	var h := Art_.HEIGHT * 1.25
+	var h := Art_.HEIGHT * 1.0
 	if _cache == null:
-		_cache = BodyCache.new(self, Rect2(Vector2(-0.8, -1.25) * h, Vector2(1.6, 1.45) * h), func(ci, p): Art_.draw(ci, Vector2.ZERO, h, p))
+		_cache = BodyCache.new(self, Rect2(Vector2(-0.95, -1.75) * h, Vector2(1.9, 1.95) * h), func(ci, p): Art_.draw(ci, Vector2.ZERO, h, p))
 	var die := clampf(dying / death_time, 0.0, 1.0) if dead else 0.0
 	var b := sin(t * TAU / 3.0) * (0.0 if dead else 1.0)
 	var sink := Anim.ease_out(die) * 0.5
@@ -553,8 +555,10 @@ func draw_marks(c: CanvasItem) -> void:
 		if cut:
 			# Fil coupé : deux bouts qui pendent, sans lien.
 			var half := pts.size() / 2
-			c.draw_polyline(pts.slice(0, half - 1), Color(col, 0.35 * alive), 2.0, true)
-			c.draw_polyline(pts.slice(half + 1), Color(col, 0.35 * alive), 2.0, true)
+			var a_end := pts.slice(0, maxi(2, half - 1))
+			var b_end := pts.slice(mini(half + 1, pts.size() - 2))
+			c.draw_polyline(a_end, Color(col, 0.35 * alive), 2.0, true)
+			c.draw_polyline(b_end, Color(col, 0.35 * alive), 2.0, true)
 			continue
 		c.draw_polyline(pts, Color(D.c(1, "tache"), 0.6 * alive), 5.0, true)
 		c.draw_polyline(pts, Color(col, (0.55 + 0.4 * lit) * alive), 2.2 + 1.5 * lit, true)
@@ -573,14 +577,13 @@ func draw_marks(c: CanvasItem) -> void:
 			"dormant", "brise":
 				c.draw_colored_polygon(Art.ellipse(p, 7.0 * n["sz"], 4.0 * n["sz"], 12), Color(D.c(1, "chair_ombre"), alive))
 			"pousse":
-				var xf := Transform2D(0.0, Vector2(0.55, 0.55), 0.0, Vector2.ZERO)
-				Art_.cap(c, xf, p / 0.55, n["sz"] * 0.9, 0.0, 0, 0.0)
+				Art_.cap(c, Transform2D(0.0, Vector2(1.0, 1.0) * CAP_DRAW * 0.6, 0.0, p), Vector2.ZERO, n["sz"], 0.0, 0, 0.0)
 			"allume":
 				var g: float = n["glow"]
-				Ink.halo(c, p + Vector2(0, -16), 46.0 * (0.8 + 0.2 * sin(t * 6.0 + i)), D.c(1, "or"), 0.7 * g)
+				Ink.halo(c, p + Vector2(0, -28), 60.0 * (0.8 + 0.2 * sin(t * 6.0 + i)), D.c(1, "or"), 0.7 * g)
 				var lean := 0.06 * sin(t * 1.3 + i)
 				var bigger := 1.15 + 0.1 * float(n["beats"] <= 1) * sin(t * 20.0)
-				Art_.cap(c, Transform2D.IDENTITY, p, n["sz"] * bigger, lean, 2 if phase >= 5 else 1, g)
+				Art_.cap(c, Transform2D(0.0, Vector2(1.0, 1.0) * CAP_DRAW * bigger, 0.0, p), Vector2.ZERO, n["sz"], lean, 2 if phase >= 5 else 1, g)
 				# Dernier temps avant de crever : bordé de rouge.
 				if n["beats"] <= 1:
 					Art.telegraph(c, {"type": "cercle", "centre": p, "rayon": CLOUD["radius"]}, 0.6, -1.0, t)
@@ -598,7 +601,7 @@ func _wavy(a: Vector2, b: Vector2, amp: float, salt: float) -> PackedVector2Arra
 
 
 func _draw_announces(c: CanvasItem) -> void:
-	var k := announce_k()
+	var k := maxf(announce_k(), 0.03)
 	match attack:
 		"fils":
 			for l in lines:
@@ -643,6 +646,8 @@ func _draw_bands(c: CanvasItem, par: int, k: float) -> void:
 	while r0 + i * NET["band"] < lim:
 		var a: float = r0 + i * NET["band"]
 		var b: float = minf(a + NET["band"], lim)
+		if b - a < 10.0:
+			break
 		Art.telegraph(c, {"type": "anneau", "centre": anchor, "interieur": a, "rayon": b, "debut": 0.0, "fin": TAU}, k, -1.0, t)
 		i += 2
 

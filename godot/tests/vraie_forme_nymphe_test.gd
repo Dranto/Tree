@@ -18,15 +18,22 @@ func _phase_checks(b, ph: int) -> void:
 				b.take_damage(1.0, false)
 			check(b.seen > s0, "chaque coup la fait mieux voir le héros")
 		2:
-			b.seen = 1.0
-			b.attack = ""
-			b.stage = ""
+			var r0: int = b.reflects
+			for i in 300:
+				b.seen = 1.0
+				if b.reflects > r0:
+					break
+				await _frames(1)
+			check(b.reflects > r0, "pleinement vue, elle renvoie la lumière (reflet)")
 		3:
 			check(b.hatched and b._pose_n() == 1, "elle a éclos entre les phases 2 et 3")
-			check(b.reflects >= 1, "pleinement vue, elle renvoie la lumière (reflet)")
 			check(b.kinds_seen.has("balayage"), "balayage de lumière dès l'éclosion")
 		5:
 			check(b._pose_n() == 2, "phase 5 : elle plane au-dessus de la coque vide")
+			for i in 900:
+				if b.dark_until > 0.0:
+					break
+				await _frames(1)
 			check(b.kinds_seen.has("extinction") and b.kinds_seen.has("pluie"), "extinction du masque et pluie de verre")
 			check(load("res://scripts/etage_nuit.gd").active(), "la nuit est montée à l'étage I")
 			check(b.dark_until > 0.0, "le noir est tombé au moins une fois")

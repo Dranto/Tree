@@ -12,8 +12,8 @@
 ##     - extinction : elle éteint le masque du héros quelques temps (Nuit.dim_mask) ; dans le noir,
 ##                  seuls les reflets de ses éclats (et les annonces) montrent où frapper ;
 ##     - pluie    : des colonnes de verre tombent autour du joueur (cercles), repérées par leurs reflets.
-## Regard (« seen », 0 → 1) : chaque coup reçu, et la lumière où se tient le héros (Nuit.light_at), le
-## font monter ; il retombe quand le héros reste dans l'ombre sans frapper. Peu vue, elle vise mal (ses
+## Regard (« seen », 0 → 1) : chaque coup reçu le fait monter, et la proximité (ou, masque éteint, la
+## lumière où se tient le héros : Nuit.light_at) ; il retombe quand le héros reste loin sans frapper. Peu vue, elle vise mal (ses
 ## coups visés partent vers la dernière place où elle l'a vu) ; pleinement vue, elle renvoie la lumière
 ## en un reflet droit sur lui (ligne, ébloui), puis son regard retombe un peu.
 ## La batterie : chaque coup fait tomber un rai de lumière près du joueur, un temps plus tard ; la
@@ -49,8 +49,8 @@ const PILLAR := {"radius": 46.0, "spread": 150.0, "damage": 16.0}
 const RAI := {"radius": 28.0, "damage": 5.0, "near": 30.0, "far": 120.0}
 ## Éclosion : anneau d'éclats de la coque, brèches, vitesse, largeur, dégâts.
 const HATCH := {"gaps": 3, "gap": 1.0, "speed": 300.0, "width": 26.0, "damage": 14.0}
-## Regard : par coup reçu, par seconde selon la lumière du héros, perte par seconde.
-const SEEN := {"per_hit": 0.07, "light": 0.12, "decay": 0.1, "after_reflect": 0.3}
+## Regard : par coup reçu, par seconde au plus près (ou en pleine lumière, masque éteint), perte par seconde.
+const SEEN := {"per_hit": 0.06, "light": 0.2, "decay": 0.08, "after_reflect": 0.3}
 ## Extinction : temps de noir.
 const DARK_BEATS := 5.0
 
@@ -119,11 +119,14 @@ func take_damage(amount: float, crit: bool, dot := false) -> void:
 
 func _projectiles_step(delta: float) -> void:
 	var p = main.player
-	var light := night_light_at(p.position)
-	if dark_until > beat_clock():
-		light *= 0.3
-	seen = clampf(seen + (SEEN["light"] * light - SEEN["decay"] * (1.0 - light)) * delta, 0.0, 1.0)
-	if light > 0.5 or seen > 0.6:
+	# Le masque éclaire toujours le héros : c'est la lumière d'ailleurs (coups, champignons, rais) qui
+	# compte, et la proximité ; sans coup ni lumière, son regard retombe.
+	var near := 1.0 - clampf((p.position.distance_to(anchor) - radius) / 220.0, 0.0, 1.0)
+	var light := 0.0
+	if Nuit.active() and Nuit.mask_factor() < 0.5:
+		light = night_light_at(p.position)
+	seen = clampf(seen + (SEEN["light"] * maxf(near, light) - SEEN["decay"]) * delta, 0.0, 1.0)
+	if near > 0.3 or light > 0.5 or seen > 0.6:
 		seen_at = seen_at.lerp(p.position, minf(1.0, delta * (1.0 + 4.0 * seen)))
 	if strike_flash >= 0.0:
 		strike_flash += delta
@@ -162,7 +165,7 @@ func _on_beat(b: int) -> void:
 				hurt(RAI["damage"])
 			night_flash(r["pos"], 90.0, 0.9, 0.4)
 	# Pleinement vue : le reflet passe avant la partition.
-	if attack == "" and seen >= 1.0 and phase >= 2:
+	if attack == "" and seen >= 0.95 and phase >= 2:
 		_start("reflet", float(b + ANNOUNCE["reflet"]))
 		if attack != "":
 			return
@@ -450,9 +453,9 @@ func _pose_n() -> int:
 
 
 func _draw() -> void:
-	var h := Art_.HEIGHT * 1.3
+	var h := Art_.HEIGHT * 1.05
 	if _cache == null:
-		_cache = BodyCache.new(self, Rect2(Vector2(-1.1, -1.45) * h, Vector2(2.2, 1.6) * h), func(ci, p): Art_.draw(ci, Vector2.ZERO, h, p))
+		_cache = BodyCache.new(self, Rect2(Vector2(-1.35, -2.45) * h, Vector2(2.7, 2.65) * h), func(ci, p): Art_.draw(ci, Vector2.ZERO, h, p))
 	var die := clampf(dying / death_time, 0.0, 1.0) if dead else 0.0
 	if absf(aim.x) > 0.25:
 		face_left = aim.x < 0.0
@@ -477,7 +480,7 @@ func _draw() -> void:
 
 
 func draw_marks(c: CanvasItem) -> void:
-	var k := announce_k()
+	var k := maxf(announce_k(), 0.03)
 	var fl := strike_flash / 0.3 if strike_flash >= 0.0 else -1.0
 	match attack:
 		"eclats":

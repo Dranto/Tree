@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-634 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+635 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -622,6 +622,10 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `gif.gd` < SceneTree : Images du GIF « marche, annonce, attaque, coup reçu » des Flétris de Vent (R3) : avant (en haut) et après (en bas), sur le sol des plateaux, à ×2 la taille à l'écran en…
 - `planche.gd` < SceneTree : Planche avant / après des Flétris de Vent (refonte des personnages, vague 1, R3) : pour chaque sorte, en grand et à la taille réelle sur le sol des plateaux,…
 - `scene.gd` < Node : Scène de combat avant / après des Flétris de Vent (refonte des personnages, R3) : la vraie partie, sur les plateaux, le héros et huit Flétris figés (Piqueurs,…
+
+## godot/tests/descente/
+
+- `gardiens_vues.gd` < SceneTree : Captures des vraies formes de l'étage I (jalon 15 V1, Mycélium et Nymphe) en jeu, nuit comprise : chaque gardien en phases 1, 3 et 5, au moment d'une annonce.
 
 ## godot/tests/paysages/
 

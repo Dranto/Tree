@@ -11,7 +11,7 @@ var m
 var etage := 1
 var id := ""
 ## Physiques (1/60 s) jouées dans chaque phase avant de passer à la suivante (16 temps = 12 s).
-var frames_per_phase := 420
+var frames_per_phase := 980
 
 
 func check(cond: bool, what: String) -> void:
@@ -72,6 +72,8 @@ func _run() -> void:
 	m.player.position = a.center + Vector2(0.0, a.radius - 90.0)
 	await _frames(5)
 	check(a.in_combat() and is_instance_valid(a.boss), "entrer dans la chambre réveille le gardien")
+	# Le héros reste planté là (il ne frappe pas de lui-même : la vie du boss ne bouge que par le test).
+	m.player.set_physics_process(false)
 	var b = a.boss
 	check(b.has_method("beat_clock") and b.phase_limits.size() == 4, "le gardien est une vraie forme (cinq phases)")
 	for i in 600:
@@ -89,9 +91,10 @@ func _run() -> void:
 			await _frames(1)
 			if b.phase >= ph and b.transition <= 0.0 and i > frames_per_phase / 2 and b.phase == ph:
 				pass
+		print("    phase %d : coups %s, batterie %d, temps %.1f" % [b.phase, b.kinds_seen, b.drums_played, b.beat_clock()])
 		check(b.phase == ph, "phase %d atteinte" % ph)
 		check(b.drums_played > 0, "la batterie joue (phase %d)" % ph)
-		_phase_checks(b, ph)
+		await _phase_checks(b, ph)
 	_end_checks(b)
 	# Mort.
 	for i in 300:
