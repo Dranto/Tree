@@ -37,26 +37,26 @@ func setup(m, law) -> void:
 	_shapes()
 	# Dessin direct (avant la cuisson, ou sans rendu) : le dessus, puis le sol et la paroi de chaque pièce.
 	_direct = Node2D.new()
-	_direct.name = "Direct"
+	_direct.name = "Direct" # i18n: non (nom de nœud)
 	add_child(_direct)
 	var top := Node2D.new()
-	top.name = "Dessus"
+	top.name = "Dessus" # i18n: non (nom de nœud)
 	top.draw.connect(_draw_top.bind(top))
 	_direct.add_child(top)
 	for i in pieces.size():
 		var n := Node2D.new()
-		n.name = "Piece%d" % i
+		n.name = "Piece%d" % i # i18n: non (nom de nœud)
 		n.draw.connect(_draw_piece.bind(n, i))
 		_direct.add_child(n)
 	for i in pieces.size():
 		var n := Node2D.new()
-		n.name = "Paroi%d" % i
+		n.name = "Paroi%d" % i # i18n: non (nom de nœud)
 		n.draw.connect(_draw_wall.bind(n, i))
 		_direct.add_child(n)
 	# Les portes passent au-dessus de la carte (lumière, faille) : un frère, pas un enfant ; un nœud par
 	# barrière (le moteur écarte celles hors de l'écran).
 	_gates = Node2D.new()
-	_gates.name = "PortesDeRacines"
+	_gates.name = "PortesDeRacines" # i18n: non (nom de nœud)
 	map.add_child(_gates)
 	_barriers = []
 	for i in murs.gates.size() + murs.hedges.size():

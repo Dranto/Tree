@@ -94,7 +94,7 @@ func attach(m, n: int) -> void:
 	# Le décor des galeries peint la terre et le sol sous la carte (lumière et faille par-dessus) ; les
 	# portes passent au-dessus.
 	art = Galeries.new()
-	art.name = "Galeries"
+	art.name = "Galeries" # i18n: non (nom de nœud)
 	art.show_behind_parent = true
 	map.ground_cover = true
 	map.add_child(art)
