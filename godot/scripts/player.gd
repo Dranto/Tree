@@ -722,6 +722,8 @@ func cast(id: String, s: Dictionary) -> void:
 	var obj = skill_object(id)
 	if obj != null:
 		obj.cast(self, s)
+	# Loi « nuit » (etage_nuit.gd) : une compétence éclaire un instant.
+	Nuit.add_light(position, Nuit.SKILL_LIGHT[0], Nuit.SKILL_LIGHT[1])
 	# Son choisi par les données (skills.json › « sound »), pour les compétences dont le script n'en joue pas.
 	var snd := str(skill(id).get("sound", ""))
 	if snd != "":

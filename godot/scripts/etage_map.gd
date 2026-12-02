@@ -20,6 +20,7 @@ extends Node2D
 
 const Regions = preload("res://scripts/regions.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
+const EtageDecor = preload("res://scripts/etage_decor.gd")
 
 ## Centre des étages : hors du monde, au nord (le creux de la finale est au sud), assez loin pour que
 ## l'écran le plus large ne voie jamais le bord du monde.
@@ -69,6 +70,12 @@ var open_t := -1.0
 var open_k := 0.0
 var _wait := 0.0
 var t := 0.0
+## Décor commun des chambres (etage_decor.gd, tâche N) et ce qui se dessine au-dessus de lui (lumière du
+## puits, faille, cercle du contact).
+var decor
+var _top: Node2D
+## Loi « nuit » de l'étage (etage_nuit.gd), quand elle s'applique.
+var nuit: Nuit
 
 
 func _ready() -> void:
@@ -77,6 +84,12 @@ func _ready() -> void:
 		open_k = 1.0
 	if main != null and main.get("ground") != null:
 		main.ground.covers.append(self)
+	decor = EtageDecor.new()
+	decor.map = self
+	add_child(decor)
+	_top = Top.new()
+	_top.map = self
+	add_child(_top)
 
 
 ## Après le chargement d'une partie (save_game.gd) ou au lancement : monte la carte de l'étage en
@@ -97,6 +110,9 @@ func resume() -> void:
 		_place_player(landing())
 	else:
 		built = 0
+		if decor != null:
+			decor.clear()
+		_set_law("")
 		_mount_law(0)
 	queue_redraw()
 
@@ -144,12 +160,27 @@ func build(n: int) -> void:
 	for r in rooms:
 		extent = maxf(extent, (r["pos"] - ORIGIN).length() + r["r"])
 	extent += 200.0
+	if decor != null:
+		decor.build(n)
+	_set_law(str(Etages.value("loi", "", n)))
 	_mount_law(n)
 	queue_redraw()
 
 
+## Lois d'étage : « nuit » (humus) a son nœud ; les autres lois (G, T) se branchent ici.
+func _set_law(loi: String) -> void:
+	if loi == "nuit":
+		if nuit == null:
+			nuit = Nuit.new()
+			nuit.main = main
+			main.add_child(nuit)
+	elif nuit != null:
+		nuit.queue_free()
+		nuit = null
+
+
 ## Loi de l'étage (data/etages.json › loi), montée en enfant de la carte : « maree » (etage_maree.gd).
-## Les autres lois (N, G) se montent ici de la même façon.
+## (La nuit, plein écran, se monte sur main : _set_law.)
 var law: Node = null
 
 
@@ -366,6 +397,9 @@ func go_to(n: int) -> void:
 		at = landing()
 	else:
 		built = 0
+		if decor != null:
+			decor.clear()
+		_set_law("")
 		_mount_law(0)
 	_place_player(at)
 	_check_fond()
@@ -400,6 +434,8 @@ func _process(_delta: float) -> void:
 	var p: Vector2 = main.player.position
 	if holds(p) or (open_k > 0.0 and p.distance_squared_to(WELL) < 1600.0 * 1600.0):
 		queue_redraw()
+		if _top != null:
+			_top.queue_redraw()
 
 
 func _draw() -> void:
@@ -419,7 +455,7 @@ func _draw_well() -> void:
 	draw_colored_polygon(Art.ellipse(WELL, r * 1.35, r * 0.95, 28), Color(lip, 0.9 * k))
 	draw_colored_polygon(Art.ellipse(WELL, r, r * 0.66, 28), Art.etc("humus", "terre"))
 	Art.outline(self, Art.ellipse(WELL, r * 1.35, r * 0.95, 28), Art.etc("humus", "trait"), Art.TRAIT)
-	_draw_hold(WELL, r * 1.5, "puits")
+	_draw_hold(self, WELL, r * 1.5, "puits")
 
 
 ## L'étage : la terre, les salles et couloirs, la lumière du puits, la faille.
@@ -427,7 +463,6 @@ func _draw_floor() -> void:
 	var terre := Art.etc(palette, "terre")
 	var sol := Art.etc(palette, "sol")
 	var ink := Art.etc(palette, "trait")
-	var lueur := Art.etc(palette, "lueur")
 	var half := extent + 2400.0
 	draw_rect(Rect2(ORIGIN - Vector2.ONE * half, Vector2.ONE * half * 2.0), terre)
 	# Bords à l'encre (un peu plus larges), puis le sol par-dessus.
@@ -441,22 +476,37 @@ func _draw_floor() -> void:
 		draw_circle(co["b"], co["w"] * 0.5, sol)
 	for rm in rooms:
 		draw_circle(rm["pos"], rm["r"], sol.lightened(0.04) if rm["kind"] == "chambre" else sol)
-	# La lumière qui tombe du puits.
+
+
+## Au-dessus du décor des chambres : la lumière qui tombe du puits, la faille.
+func _draw_top(ci: CanvasItem) -> void:
+	if built <= 0 or main == null or main.player == null or not holds(main.player.position):
+		return
+	var terre := Art.etc(palette, "terre")
+	var ink := Art.etc(palette, "trait")
+	var lueur := Art.etc(palette, "lueur")
 	var pulse := 0.5 + 0.5 * sin(t * 1.6)
-	draw_colored_polygon(Art.ellipse(shaft_point(), SHAFT_RADIUS * 1.6, SHAFT_RADIUS * 1.1, 28), Color(lueur, 0.10 + 0.05 * pulse))
-	draw_colored_polygon(Art.ellipse(shaft_point(), SHAFT_RADIUS, SHAFT_RADIUS * 0.7, 28), Color(lueur, 0.22 + 0.08 * pulse))
-	_draw_hold(shaft_point(), SHAFT_RADIUS * 1.2, "lumiere")
+	ci.draw_colored_polygon(Art.ellipse(shaft_point(), SHAFT_RADIUS * 1.6, SHAFT_RADIUS * 1.1, 28), Color(lueur, 0.10 + 0.05 * pulse))
+	ci.draw_colored_polygon(Art.ellipse(shaft_point(), SHAFT_RADIUS, SHAFT_RADIUS * 0.7, 28), Color(lueur, 0.22 + 0.08 * pulse))
+	_draw_hold(ci, shaft_point(), SHAFT_RADIUS * 1.2, "lumiere")
 	if rift_open():
 		var rp := rift_point()
 		var pts := PackedVector2Array([rp + Vector2(-RIFT_RADIUS, 0), rp + Vector2(-12, -14), rp + Vector2(0, -RIFT_RADIUS * 0.5),
 			rp + Vector2(14, -10), rp + Vector2(RIFT_RADIUS, 0), rp + Vector2(10, 12), rp + Vector2(0, RIFT_RADIUS * 0.45), rp + Vector2(-14, 10)])
-		draw_colored_polygon(pts, terre)
-		Art.outline(self, pts, ink, Art.TRAIT)
-		_draw_hold(rp, RIFT_RADIUS * 1.3, "faille")
+		ci.draw_colored_polygon(pts, terre)
+		Art.outline(ci, pts, ink, Art.TRAIT)
+		_draw_hold(ci, rp, RIFT_RADIUS * 1.3, "faille")
 
 
-func _draw_hold(at: Vector2, r: float, spot: String) -> void:
+class Top extends Node2D:
+	var map
+
+	func _draw() -> void:
+		map._draw_top(self)
+
+
+func _draw_hold(ci: CanvasItem, at: Vector2, r: float, spot: String) -> void:
 	if holding != spot or hold <= 0.0:
 		return
 	var k := clampf(hold / HOLD, 0.0, 1.0)
-	draw_arc(at, r, -PI * 0.5, -PI * 0.5 + TAU * k, 40, Color(Art.ec("seve", "clair"), 0.9), Art.TRAIT)
+	ci.draw_arc(at, r, -PI * 0.5, -PI * 0.5 + TAU * k, 40, Color(Art.ec("seve", "clair"), 0.9), Art.TRAIT)

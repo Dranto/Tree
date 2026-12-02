@@ -71,12 +71,6 @@ func _extent(item: Dictionary) -> float:
 			return item["s"]["r"] + 140.0
 		"arbre_noye":
 			return item["h"] + 50.0
-		"pendante":
-			return item["from"].distance_to(item["to"]) + 40.0
-		"paroi":
-			return item["r"] + 12.0
-		"vieille_racine":
-			return item["l"] * 0.5 + 30.0
 		"colonne":
 			return item["r"] * 4.0
 	return 45.0
@@ -153,8 +147,6 @@ func _build() -> void:
 	if map == null:
 		return
 	if under:
-		_earth(map)
-		_walls(map)
 		_scatter_bed(map)
 		var roots: Array = law.shapes.filter(func(x): return x["kind"] == "racine")
 		for s in law.shapes:
@@ -219,75 +211,6 @@ func _free_spot(map, c: Vector2, r: float, rng: RandomNumberGenerator) -> Vector
 		if map.keep_inside(p, 16.0) == p and law.ground(p) < 0.55:
 			return p
 	return Vector2.INF
-
-
-## La terre entre les salles (on la voit entre les couloirs) : sombre, mais pas vide : strates,
-## pierres prises dans la terre, vieilles racines, filets d'eau qui suintent.
-func _earth(map) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(["nappe_terre", map.built])
-	var half: float = map.extent + 300.0
-	var step := 95.0
-	var y := -half
-	while y < half:
-		var x := -half
-		while x < half:
-			var p: Vector2 = map.ORIGIN + Vector2(x, y) + Vector2(rng.randf_range(-35.0, 35.0), rng.randf_range(-35.0, 35.0))
-			x += step
-			if map._inside(p, -60.0):
-				continue
-			var roll := rng.randf()
-			if roll < 0.35:
-				_add(p, {"f": "strate", "l": rng.randf_range(40.0, 90.0), "a": rng.randf_range(-0.25, 0.25), "seed": rng.randf() * 10.0})
-			elif roll < 0.6:
-				_add(p, {"f": "caillou", "r": rng.randf_range(5.0, 14.0), "seed": rng.randf() * 10.0})
-			elif roll < 0.75:
-				_add(p, {"f": "vieille_racine", "l": rng.randf_range(60.0, 140.0), "a": rng.randf() * TAU, "seed": rng.randf() * 10.0})
-			elif roll < 0.8:
-				_add(p, {"f": "suinte", "l": rng.randf_range(20.0, 50.0), "seed": rng.randf() * 10.0})
-		y += step
-
-
-## Les parois de la nappe : roche mouillée le long des salles et couloirs (dehors), racines du
-## plafond qui pendent dans le noir, gouttes qui brillent.
-func _walls(map) -> void:
-	var edges: Array = []
-	for rm in map.rooms:
-		var n := int(TAU * rm["r"] / 24.0)
-		for i in n:
-			var a := TAU * i / n
-			edges.append([rm["pos"] + Vector2.from_angle(a) * rm["r"], Vector2.from_angle(a)])
-	for co in map.corridors:
-		var d: Vector2 = (co["b"] - co["a"]).normalized()
-		var side := d.orthogonal()
-		var n := int(co["a"].distance_to(co["b"]) / 24.0)
-		for i in n:
-			var q: Vector2 = co["a"].lerp(co["b"], (i + 0.5) / n)
-			edges.append([q + side * co["w"] * 0.5, side])
-			edges.append([q - side * co["w"] * 0.5, -side])
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(["nappe_parois", map.built])
-	for e in edges:
-		var at: Vector2 = e[0]
-		var out: Vector2 = e[1]
-		if rng.randf() < 0.18:
-			continue
-		var r := rng.randf_range(9.0, 22.0) if rng.randf() < 0.85 else rng.randf_range(28.0, 40.0)
-		# Un second rang, plus loin et plus sombre, par endroits.
-		if rng.randf() < 0.5:
-			var back := at + out * rng.randf_range(26.0, 44.0) + out.orthogonal() * rng.randf_range(-10.0, 10.0)
-			if not map._inside(back, 8.0):
-				_add(back, {"f": "paroi", "r": rng.randf_range(12.0, 26.0), "seed": rng.randf() * 10.0, "out": out, "dark": 0.35})
-		var p := at + out * (r * 0.45 + rng.randf_range(-4.0, 8.0)) + out.orthogonal() * rng.randf_range(-6.0, 6.0)
-		if map._inside(p - out * 6.0, 0.0) and map._inside(p + out * (r + 4.0), 0.0):
-			continue
-		if map._inside(p + out * (r + 4.0), 0.0):
-			continue
-		_add(p, {"f": "paroi", "r": r, "seed": rng.randf() * 10.0, "out": out, "dark": 0.0})
-		if rng.randf() < 0.06:
-			var from := at + out * rng.randf_range(70.0, 130.0) + out.orthogonal() * rng.randf_range(-50.0, 50.0)
-			if not map._inside(from, 0.0):
-				_add(at, {"f": "pendante", "to": at - out * rng.randf_range(4.0, 26.0), "from": from, "w": rng.randf_range(5.0, 9.0), "seed": rng.randf() * 10.0})
 
 
 func _scatter_bed(map) -> void:
@@ -366,31 +289,6 @@ func _draw_items(n: CanvasItem, items: Array) -> void:
 				_island(n, it["s"])
 			"racine":
 				_root(n, it["s"], it["ta"], it["tb"])
-			"strate":
-				var d := Vector2.from_angle(it["a"])
-				var p0: Vector2 = it["at"]
-				var pts := PackedVector2Array()
-				for k in 7:
-					var u := k / 6.0 - 0.5
-					pts.append(p0 + d * it["l"] * u + d.orthogonal() * sin(u * 4.0 + it["seed"]) * 4.0)
-				O.brush(n, pts, 2.0, Color(_pal("sol").darkened(0.45), 0.55), 0.5, 0.5)
-			"caillou":
-				O.part(n, O.blob(it["at"], it["r"], it["r"] * 0.7, it["seed"], 0.25, 12), {"ombre": _pal("terre").lightened(0.05), "clair": _pal("terre").lightened(0.1), "reflet": _pal("roche").darkened(0.4)}, 0.8, 1.0, 0.2)
-			"vieille_racine":
-				var d2 := Vector2.from_angle(it["a"])
-				var a0: Vector2 = it["at"] - d2 * it["l"] * 0.5
-				var b0: Vector2 = it["at"] + d2 * it["l"] * 0.5
-				var pts2 := O.curve(a0, it["at"] + d2.orthogonal() * sin(it["seed"]) * 20.0, b0, 8)
-				O.brush(n, pts2, 5.0, Color(_pal("racine").darkened(0.62), 0.9), 0.2, 1.0)
-				O.brush(n, pts2, 1.4, Color(_pal("racine").darkened(0.4), 0.7), 0.3, 1.0)
-			"suinte":
-				var q0: Vector2 = it["at"]
-				O.brush(n, PackedVector2Array([q0, q0 + Vector2(2, it["l"] * 0.5), q0 + Vector2(-1, it["l"])]), 1.4, Color(_pal("eau_reflet"), 0.18), 0.0, 1.0)
-				n.draw_circle(q0 + Vector2(-1, it["l"]), 1.4, Color(_pal("eau_reflet"), 0.4))
-			"paroi":
-				_wall_rock(n, it["at"], it["r"], it["seed"], it["out"], it["dark"])
-			"pendante":
-				_hanging_root(n, it["from"], it["to"], it["w"], it["seed"])
 			"roseaux":
 				_reeds(n, it["at"], it["h"], it["seed"])
 			"lueurs":
@@ -618,39 +516,6 @@ func _root(ci: CanvasItem, s: Dictionary, ta := 0.25, tb := 0.35) -> void:
 	for i in int(len / 70.0) + 1:
 		var q := a.lerp(b, rng.randf_range(0.2, 0.8)) + n * w * rng.randf_range(-0.3, 0.3)
 		O.part(ci, O.blob(q, w * 0.5, w * 0.36, q.x, 0.3, 12), {"ombre": _pal("racine"), "clair": _pal("racine_clair"), "reflet": _pal("pale")}, 0.9, 1.0, 0.25)
-
-
-## Roche de paroi : un bloc mouillé, plus clair vers la salle, une goutte qui brille.
-func _wall_rock(ci: CanvasItem, p: Vector2, r: float, seed: float, out: Vector2, dark := 0.0) -> void:
-	var pal := {"ombre": _pal("roche").darkened(0.5 + dark * 0.3), "clair": _pal("roche").darkened(0.18 + dark * 0.4), "reflet": _pal("roche_clair").darkened(dark)}
-	if dark > 0.0:
-		O.part(ci, O.blob(p, r, r * 0.8, seed, 0.3, 12, out.angle()), pal, 1.0, 0.8, 0.0)
-		return
-	O.part(ci, O.blob(p, r, r * 0.78, seed, 0.28, 14, out.angle()), pal, 1.3, 1.0, 0.35)
-	if fposmod(seed * 7.0, 1.0) < 0.35:
-		var q := p - out * r * 0.55
-		ci.draw_circle(q, 1.6, Color(_pal("eau_reflet"), 0.75))
-		ci.draw_line(q, q + out * r * 0.4, Color(_pal("eau_reflet"), 0.25), 1.0, true)
-	if fposmod(seed * 13.0, 1.0) < 0.25:
-		ci.draw_circle(p + out.orthogonal() * r * 0.3, r * 0.25, Color(_pal("mousse"), 0.5))
-
-
-## Racine du plafond qui pend dans le noir et touche presque l'eau.
-func _hanging_root(ci: CanvasItem, from: Vector2, to: Vector2, w: float, seed: float) -> void:
-	var d := (to - from)
-	var side := d.orthogonal().normalized()
-	var pts := PackedVector2Array()
-	for i in 13:
-		var u := i / 12.0
-		pts.append(from.lerp(to, u) + side * sin(u * 7.0 + seed * 3.0) * d.length() * 0.12 * sin(u * PI))
-	O.brush(ci, pts, w + 2.5, _pal("trait"), 0.0, 1.0)
-	O.brush(ci, pts, w, _pal("racine").darkened(0.5), 0.0, 1.0)
-	O.brush(ci, pts, w * 0.3, _pal("racine_clair").darkened(0.45), 0.0, 1.0)
-	for k in 2:
-		var q := from.lerp(to, 0.55 + 0.2 * k)
-		var tip := q + d.normalized().rotated(0.6 * (1 - 2 * k)) * 26.0
-		O.brush(ci, O.curve(q, q.lerp(tip, 0.5) + Vector2(0, 4), tip, 4), 1.6, _pal("racine").darkened(0.4), 0.0, 1.0)
-	ci.draw_circle(to, 1.8, Color(_pal("eau_reflet"), 0.8))
 
 
 ## Roseaux blanchis : brins pâles, quelques pointes plus sombres.

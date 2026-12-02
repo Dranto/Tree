@@ -8,7 +8,6 @@
 #   SCENE=coeur tools/bench.sh      # banc des pics : siège du Cœur (aussi : boss)
 #   P99_MS=33 tools/bench.sh        # budget du 99e centile (pics), vide : pas vérifié
 #   SCENE=finale tools/bench.sh     # banc de la finale : arène sous la graine et colosse
-#   SCENE=etage3 tools/bench.sh     # banc d'un étage de la descente (1 à 4) : le tour de l'anneau
 #   REGIONS=six tools/bench.sh      # monde à six régions : ajoute les régions factices de tests/regions/
 #                                   # (aujourd'hui Racine) à celles de data/regions/ ; une vraie région l'emporte
 #                                   # (« cinq » : ancien nom, même banc)
@@ -40,9 +39,6 @@ SCENE_ARG=()
 # La finale est le banc du boss, joué sous la graine (--region=finale).
 if [ "$SCENE" = "finale" ]; then
   SCENE_ARG=(--bench-scene=boss --region=finale)
-elif [[ "$SCENE" == etage* ]]; then
-  # Banc d'un étage de la descente (SCENE=etage3 : la nappe) : le tour de l'anneau des chambres.
-  SCENE_ARG=(--bench-scene=etage --etage="${SCENE#etage}")
 elif [ -n "$SCENE" ]; then
   SCENE_ARG=(--bench-scene="$SCENE")
 fi
