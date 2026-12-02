@@ -1408,7 +1408,7 @@
       "name": "Héritage du Mycélium",
       "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 1)",
       "ring": 5.5,
-      "angle": 0.3,
+      "angle": 0.6,
       "entry": ["k"],
       "requires_flag": "etage1_mycelium_heritage",
       "requires_text": "vaincs le Mycélium sous la terre.",
