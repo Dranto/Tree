@@ -945,6 +945,70 @@ static func limbs_foliage(c: CanvasItem, extent: float, colors: Array, z: float,
 		foliage(c, _limb_line(a, 0.0, 0.93 * extent, bi, extent), 0.13 * extent, colors[bi], z, bi, area)
 
 
+## Vue d'ensemble (lot C) : chaque maîtresse branche porte quelques houppiers, des masses de feuillage
+## gravées à la teinte de sa région (contour festonné, ombre hachurée du côté opposé à la lumière, en
+## haut à gauche). mass (0..1) : 1 en vue d'ensemble, s'efface en zoomant, quand les feuilles prennent le relais.
+static func crowns(c: CanvasItem, extent: float, colors: Array, z: float, area: Rect2, mass: float) -> void:
+	if mass <= 0.0:
+		return
+	var count := colors.size()
+	var sector := TAU / count
+	var px := 1.0 / z
+	var light := Vector2(-0.6, -0.8)
+	for bi in count:
+		var a := (bi + 0.5) * sector - PI / 2.0
+		var col: Color = colors[bi]
+		# Une couronne par région : des masses réparties dans le secteur, plus grosses vers le milieu.
+		for s in 11:
+			var h := sin(s * 91.7 + bi * 37.1) * 43758.5453
+			h -= floorf(h)
+			var h2 := sin(s * 17.3 + bi * 11.9) * 24634.6345
+			h2 -= floorf(h2)
+			var k := 0.32 + 0.6 * float(s) / 10.0
+			var big := extent * lerpf(0.13, 0.09, k) * (0.8 + 0.4 * h)
+			var spread := (h2 - 0.5) * sector * lerpf(0.35, 0.7, k)
+			var p := Vector2.from_angle(a + spread) * extent * k
+			if not area.grow(big * 1.3).has_point(p):
+				continue
+			var outline := PackedVector2Array()
+			var inner := PackedVector2Array()
+			var ph := h * TAU
+			for i in 29:
+				var th := TAU * i / 28.0
+				var rr := big * (0.82 + 0.18 * absf(sin(3.5 * th + ph)))
+				outline.append(p + Vector2.from_angle(th) * rr)
+				# Ombre : la même masse, plus petite et poussée à l'opposé de la lumière.
+				inner.append(p - light * big * 0.22 + Vector2.from_angle(th) * rr * 0.7)
+			outline.remove_at(28)
+			inner.remove_at(28)
+			c.draw_colored_polygon(outline, Color(col.darkened(0.4), 0.2 * mass))
+			c.draw_colored_polygon(inner, Color(col.darkened(0.7), 0.16 * mass))
+			outline.append(outline[0])
+			c.draw_polyline(outline, Color(col.darkened(0.15), 0.42 * mass), maxf(1.2 * px, 0.8))
+			# Reflet : un arc clair du côté de la lumière.
+			var la := light.angle()
+			c.draw_arc(p, big * 0.72, la - 0.7, la + 0.7, 10, Color(col.lightened(0.35), 0.3 * mass), maxf(1.4 * px, 0.8))
+
+
+## Nœud majeur en relief (vue d'ensemble) : ombre portée à l'opposé de la lumière, puis reflet après le
+## médaillon (relief_light).
+static func relief_shadow(c: CanvasItem, shape: PackedVector2Array, p: Vector2, r: float) -> void:
+	var off := Vector2(0.6, 0.8) * r * 0.3
+	var col := Color(0.0, 0.0, 0.0, 0.35)
+	if shape.is_empty():
+		c.draw_circle(p + off, r * 1.08, col)
+		return
+	var moved := PackedVector2Array()
+	for q in shape:
+		moved.append(p + (q - p) * 1.08 + off)
+	c.draw_colored_polygon(moved, col)
+
+
+static func relief_light(c: CanvasItem, p: Vector2, r: float, w: float) -> void:
+	var la := Vector2(-0.6, -0.8).angle()
+	c.draw_arc(p, r * 0.74, la - 0.75, la + 0.75, 12, Color(1.0, 1.0, 1.0, 0.32), maxf(r * 0.12, 1.2 * w))
+
+
 ## Feuillage sur une maîtresse branche : touffes de feuilles teintées, de part et d'autre, avec leur
 ## pétiole gravé ; plus fines vers le bout de la branche.
 static func foliage(c: CanvasItem, line: PackedVector2Array, w0: float, col: Color, z: float, key: int, area: Rect2) -> void:

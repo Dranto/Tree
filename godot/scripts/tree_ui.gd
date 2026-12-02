@@ -1190,7 +1190,10 @@ func _draw_world(c: CanvasItem) -> void:
 	TreeArt.margin(c, _extent(), _branch_colors(), area, z)
 
 	# Feuillage des maîtresses branches, sous le réseau (piste 10, gravure riche).
+	# Vue d'ensemble : houppiers par région, qui s'effacent en zoomant (lot C).
+	var mass := 1.0 - smoothstep(LOD_ALL * 0.85, LOD_ALL * 1.6, z)
 	if TreeArt.botanique > 1:
+		TreeArt.crowns(c, _extent(), _branch_colors(), z, keep, mass)
 		TreeArt.limbs_foliage(c, _extent(), _branch_colors(), z, keep)
 	var batches := _link_batches(level, z)
 	TreeArt.flush(c, batches[0])
@@ -1242,7 +1245,13 @@ func _draw_world(c: CanvasItem) -> void:
 		if kind == "root":
 			TreeArt.seed_node(c, p, r, col, w, detail)
 			continue
+		# Vue d'ensemble : les nœuds majeurs sortent en relief au-dessus des houppiers.
+		var raised := TreeArt.botanique > 1 and level == LOD_OVERVIEW and not _ashen(n)
+		if raised:
+			TreeArt.relief_shadow(c, shape_points(kind, p, r), p, r)
 		draw_node(c, n, p, r, st, w, level)
+		if raised:
+			TreeArt.relief_light(c, p, r, w)
 		_draw_seam(c, n, p, r * (1.12 if kind == "keystone" else 1.0), st, w)
 	_draw_demo_thicket(c, z, level, keep)
 	_draw_test_marks(c, "world", 3.0 / z)
