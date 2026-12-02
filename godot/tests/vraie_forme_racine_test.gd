@@ -3,7 +3,7 @@
 ##   - entrer dans la chambre la réveille, calée sur son morceau (racine_fletrissure.json, 5 phases) ;
 ##   - chaque phase joue sa partition (aucun coup sauté, chaque frappe sur un coup), toutes ses
 ##     attaques passent, la batterie attaque, et la charge monte d'une phase à l'autre ;
-##   - un bras de plus s'éveille à chaque phase ; les lois des étages se posent par phase et partent
+##   - un bras de plus s'éveille à chaque phase ; les lois des étages (nuit, haies, nappe) se posent par phase et partent
 ##     à la fin du combat ;
 ##   - vaincue : etage4_racine, le fond est fait (Etages.done(4), fond_vaincu), la fin est due.
 ## Sans son : la même grille sur le temps du jeu (boss_sync.gd).
@@ -113,6 +113,12 @@ func _run() -> void:
 			check(on == want, "phase %d : lois %s" % [ph, Boss.fond_law_for(ph)])
 			if "nuit" in want:
 				check(load("res://scripts/etage_nuit.gd").active(), "phase %d : la nuit tombe sur le fond" % ph)
+			var mar = load("res://scripts/etage_maree.gd")
+			if "maree" in want:
+				await _steps(2)
+				check(mar.law() != null and mar.law().get_parent() == main.etage_map, "phase %d : la nappe monte au fond" % ph)
+			else:
+				check(mar.law() == null, "phase %d : pas de nappe" % ph)
 			if "murs" in want:
 				await _steps(40)
 				var up: int = boss.laws.walls_up.count(true)
@@ -140,6 +146,7 @@ func _run() -> void:
 	check(laws == null or laws.on.is_empty(), "les lois des étages partent avec elle")
 	await _steps(2)
 	check(not load("res://scripts/etage_nuit.gd").active(), "la nuit se lève")
+	check(load("res://scripts/etage_maree.gd").law() == null, "la nappe se retire")
 	check(bool(game.flags.get(etages.flag(4, "racine"), false)) and etages.done(4), "etage4_racine : le fond est fait")
 	await _steps(3)
 	check(bool(game.flags.get(etages.FOND_WON, false)), "fond_vaincu : la vraie fin est due")

@@ -18,18 +18,16 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var rage := 1.0 if pose == 2 else 0.0
 	var xf := Ink.frame(feet, h, o.get("flip", false))
 	var bois := D.pal(3, "bois")
-	var eau := D.c(3, "eau")
-	var eau_c := D.c(3, "eau_clair")
 	var refl := D.c(3, "eau_reflet")
-	# Mare : niveau qui baisse pendant le geste (berge mouillée), déborde en phase 5.
-	var lvl := [1.0, 0.72, 1.25][pose] as float
-	Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 4), 120.0, 36.0, 40, 0.06, 9.0), D.c(3, "sol_clair").lightened(0.08), 2.0)
-	if pose == 1:
-		Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 4), 112.0, 33.0, 40, 0.06, 9.0), D.c(3, "tache"))
-	Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 4), 110.0 * lvl, 32.0 * lvl, 40, 0.05, 7.0), eau)
-	Ink.flat(ci, xf, Ink.lumpy(Vector2(-14, 0), 80.0 * lvl, 20.0 * lvl, 32, 0.05, 6.0), Color(eau_c, 0.55))
-	D.ripples(ci, xf, Vector2(0, 2), 70.0, 3, t, refl)
-	if pose == 1:
+	# En jeu (boss_buveur.gd), le corps est cuit (« layer » body) et ce qui bouge dessiné en direct
+	# (« live ») ; la mare est dessinée par le boss sous le corps (« pool » faux), au niveau de la marée.
+	var layer: String = o.get("layer", "")
+	var body := layer != "live"
+	var live := layer != "body"
+	if body and o.get("pool", true):
+		# Mare : niveau qui baisse pendant le geste (berge mouillée), déborde en phase 5.
+		pool(ci, xf, [1.0, 0.72, 1.25][pose] as float, t, pose == 1)
+	if live and pose == 1:
 		# Tourbillon d'aspiration autour du pied.
 		for k in 3:
 			var pts := PackedVector2Array()
@@ -45,7 +43,41 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		var reach := 92.0 + 26.0 * float(i % 3) + 10.0 * sin(i * 1.7)
 		var tip := Vector2(cos(ang) * reach, sin(ang) * reach * 0.34 + 8.0)
 		var base := Vector2(cos(ang) * 30.0, sin(ang) * 8.0 - 2.0)
-		_root(ci, xf, tip, base, -8.0 - 5.0 * float(i % 3), 4.6 - 0.6 * float(i % 3), bois, t + i * 0.37, pose, i)
+		_root(ci, xf, tip, base, -8.0 - 5.0 * float(i % 3), 4.6 - 0.6 * float(i % 3), bois, t + i * 0.37, pose, i, body, live)
+	if body:
+		_trunk(ci, xf, pose, rage, bois)
+	# Visage : creux du tronc, deux yeux de braise noyés (en direct : ils suivent les temps).
+	var fy := -48.0
+	if live:
+		D.eye(ci, xf, Vector2(-9, fy), 3.6, 0.6 if pose == 0 else 1.0, 0.3 + 0.4 * pose + 0.3 * float(o.get("glow", 0.0)))
+		D.eye(ci, xf, Vector2(10, fy - 2), 4.0, 0.6 if pose == 0 else 1.0, 0.3 + 0.4 * pose + 0.3 * float(o.get("glow", 0.0)))
+	var crown := Vector2(0, -96)
+	if body:
+		_crown(ci, xf, crown, t, pose)
+	if live and pose >= 1:
+		# Pluie recrachée par les bouts des branches.
+		for k in 6:
+			var a := -PI * 0.5 + (k - 2.5) * 0.5
+			D.jet(ci, xf, crown + Vector2(cos(a) * 70.0, sin(a) * 40.0), a, 50.0 + 10.0 * (k % 2), 1.8, t + k * 0.2, 3, 0.9)
+	if live and pose == 2:
+		D.ripples(ci, xf, Vector2(0, -2), 30.0, 3, t * 2.0, Color.WHITE)
+	if live and rage > 0.0:
+		Ink.sparks(ci, xf, Vector2(0, fy), Vector2(0, -1), 4, t, 1.4, 0.8)
+
+
+## Mare au pied du tronc, à « lvl » de sa taille (1 : pleine) ; dry : la berge mouillée se voit.
+static func pool(ci: CanvasItem, xf: Transform2D, lvl: float, t: float, dry := false) -> void:
+	Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 4), 120.0, 36.0, 40, 0.06, 9.0), D.c(3, "sol_clair").lightened(0.08), 2.0)
+	if dry:
+		Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 4), 112.0, 33.0, 40, 0.06, 9.0), D.c(3, "tache"))
+	if lvl > 0.05:
+		Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 4), 110.0 * lvl, 32.0 * lvl, 40, 0.05, 7.0), D.c(3, "eau"))
+		Ink.flat(ci, xf, Ink.lumpy(Vector2(-14, 0), 80.0 * lvl, 20.0 * lvl, 32, 0.05, 6.0), Color(D.c(3, "eau_clair"), 0.55))
+		D.ripples(ci, xf, Vector2(0, 2), 70.0 * lvl, 3, t, D.c(3, "eau_reflet"))
+
+
+static func _trunk(ci: CanvasItem, xf: Transform2D, pose: int, rage: float, bois: Dictionary) -> void:
+	var refl := D.c(3, "eau_reflet")
 	# Tronc creux, noueux, gonflé en phase 5 ; visage qui boit.
 	var sw := 1.0 + 0.22 * rage + 0.06 * (1 if pose == 1 else 0)
 	var trunk := PackedVector2Array()
@@ -67,12 +99,10 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 			if not Ink.mono:
 				Ink.brush(ci, xf, pts, 5.0, Color(D.c(3, "veine"), 0.25 + 0.2 * rage))
 			Ink.brush(ci, xf, pts, 1.8, D.c(3, "veine").lerp(Color.WHITE, 0.3 * rage))
-	# Visage : creux du tronc, deux yeux de braise noyés, bouche qui boit (tire l'eau en filets).
+	# Visage : creux du tronc (les yeux de braise sont en direct), bouche qui boit (tire l'eau en filets).
 	var fy := -48.0
 	Ink.flat(ci, xf, Ink.lumpy(Vector2(-9, fy), 8.0, 6.0, 12, 0.2, 4.0), D.c(3, "tache"), 1.6)
 	Ink.flat(ci, xf, Ink.lumpy(Vector2(10, fy - 2), 9.0, 6.5, 12, 0.2, 4.0, 1.0), D.c(3, "tache"), 1.6)
-	D.eye(ci, xf, Vector2(-9, fy), 3.6, 0.6 if pose == 0 else 1.0, 0.3 + 0.4 * pose)
-	D.eye(ci, xf, Vector2(10, fy - 2), 4.0, 0.6 if pose == 0 else 1.0, 0.3 + 0.4 * pose)
 	var mo := [4.0, 10.0, 12.0][pose] as float
 	Ink.flat(ci, xf, Ink.lumpy(Vector2(1, fy + 20), 11.0, mo * 0.6, 16, 0.15, 5.0), D.c(3, "tache").darkened(0.5), 1.6)
 	if pose == 1:
@@ -84,9 +114,10 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		for k in 4:
 			var x := -6.0 + k * 4.0
 			Ink.brush(ci, xf, PackedVector2Array([Vector2(x, fy + 22), Vector2(x + 2, fy + 50), Vector2(x - 1, -2)]), 3.0, Color(refl, 0.8), 1.0, 0.0)
-		D.ripples(ci, xf, Vector2(0, -2), 30.0, 3, t * 2.0, Color.WHITE)
-	# Cime : bouquet de branches qui retombent en longues chevelures de feuilles.
-	var crown := Vector2(0, -96)
+
+
+## Cime : bouquet de branches qui retombent en longues chevelures de feuilles.
+static func _crown(ci: CanvasItem, xf: Transform2D, crown: Vector2, t: float, pose: int) -> void:
 	# Branches maîtresses, puis la masse de la cime (feuillage sombre), puis les chevelures devant.
 	for k in 7:
 		var a := -PI * 0.5 + (k - 3) * 0.42
@@ -102,24 +133,20 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		var b := crown + Vector2(lerpf(-70.0, 70.0, u), -4.0 - 16.0 * sin(PI * u) + 4.0 * sin(k * 2.3))
 		var l := 60.0 + 34.0 * absf(u - 0.5) * 2.0 - 12.0 * float(k % 3)
 		_weep(ci, xf, b, (u - 0.5) * 20.0, l, t + k * 0.4, pose, k)
-	if pose >= 1:
-		# Pluie recrachée par les bouts des branches.
-		for k in 6:
-			var a := -PI * 0.5 + (k - 2.5) * 0.5
-			D.jet(ci, xf, crown + Vector2(cos(a) * 70.0, sin(a) * 40.0), a, 50.0 + 10.0 * (k % 2), 1.8, t + k * 0.2, 3, 0.9)
-	if rage > 0.0:
-		Ink.sparks(ci, xf, Vector2(0, fy), Vector2(0, -1), 4, t, 1.4, 0.8)
 
 
 ## Racine-tuyau de a (dans l'eau, loin) à b (pied du tronc), arquée vers apex ; gorgées qui remontent.
-static func _root(ci: CanvasItem, xf: Transform2D, a: Vector2, b: Vector2, apex: float, w: float, bois: Dictionary, t: float, pose: int, i: int) -> void:
+static func _root(ci: CanvasItem, xf: Transform2D, a: Vector2, b: Vector2, apex: float, w: float, bois: Dictionary, t: float, pose: int, i: int, body := true, live := true) -> void:
 	var pts := PackedVector2Array()
 	for k in 11:
 		var u := k / 10.0
 		pts.append(a.lerp(b, u) + Vector2(0, apex * sin(PI * u)))
-	Ink.brush(ci, xf, pts, w * 2.0 + 2.4, Ink.encre(), 0.9, 1.0)
-	Ink.brush(ci, xf, pts, w * 2.0, bois["clair"], 0.9, 1.0)
-	Ink.brush(ci, xf, pts, w * 0.7, Color(bois["reflet"], 0.6), 0.5, 0.5)
+	if body:
+		Ink.brush(ci, xf, pts, w * 2.0 + 2.4, Ink.encre(), 0.9, 1.0)
+		Ink.brush(ci, xf, pts, w * 2.0, bois["clair"], 0.9, 1.0)
+		Ink.brush(ci, xf, pts, w * 0.7, Color(bois["reflet"], 0.6), 0.5, 0.5)
+	if not live:
+		return
 	# Gorgées : bosses le long du tuyau (une au repos, plusieurs au geste).
 	var n := 1 if pose == 0 else 3
 	for g in n:

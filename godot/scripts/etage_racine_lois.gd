@@ -16,7 +16,6 @@
 ##     le monde (réglages : etages.json › "4" › maree).
 extends Node
 
-const MAREE_PATH := "res://scripts/etage_maree.gd"
 
 const NuitRef = preload("res://scripts/etage_nuit.gd")
 const RacineArt = preload("res://scripts/boss_art/racine_fletrissure.gd")
@@ -67,8 +66,8 @@ func _on(law: String, n: int) -> void:
 	match law:
 		"maree":
 			var map = boss.main.etage_map
-			if ResourceLoader.exists(MAREE_PATH) and map != null:
-				maree = load(MAREE_PATH).new(map)
+			if map != null and Maree.law() == null:
+				maree = Maree.new(map)
 				map.add_child(maree)
 		"murs":
 			_walls_on(n)

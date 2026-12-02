@@ -25,6 +25,12 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var rage := 1.0 if pose == 2 else 0.0
 	var xf := Ink.frame(feet, h, o.get("flip", false))
 	var st := stone(rage)
+	# En jeu, la dalle et le visage sont cuits (« layer » body) ; en direct (« live »), les gouttes qui
+	# coulent du front.
+	var layer: String = o.get("layer", "")
+	if layer == "live":
+		_drips(ci, xf, Vector2(0, -44), t)
+		return
 	# Dalle : plaques de pierre, eau dans les joints.
 	var slab := Ink.lumpy(Vector2(0, -10), 165.0, 52.0, 44, 0.05, 9.0)
 	Ink.part(ci, xf, slab, {"clair": D.c(3, "roche").darkened(0.35), "ombre": D.c(3, "roche_ombre").darkened(0.3)}, 2.0, 0.6, 0.0)
@@ -36,7 +42,10 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		var q := p + Vector2(rng.randf_range(-30, 30), rng.randf_range(-8, 8))
 		Ink.brush(ci, xf, PackedVector2Array([p, p.lerp(q, 0.5) + Vector2(3, -2), q]), 2.4, D.c(3, "eau_clair") if rage == 0.0 else Art.bc("braise"))
 	# Visage : affleure au fond, le menton sous la dalle.
-	_face(ci, xf, Vector2(0, -44), t, pose, st)
+	_face(ci, xf, Vector2(0, -44), t, pose, st, layer == "body")
+	# En jeu (boss_socle.gd), les mains bougent : le boss les dessine lui-même (« hands » faux).
+	if not o.get("hands", true):
+		return
 	# Mains : à plat (repos) ; poing levé + main ouverte (geste) ; deux poings levés (phase 5).
 	match pose:
 		0:
@@ -55,7 +64,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 
 
 ## Visage de pierre : front en surplomb, orbites profondes, nez en coin, bouche-faille, mousse.
-static func _face(ci: CanvasItem, xf: Transform2D, c: Vector2, t: float, pose: int, st: Dictionary) -> void:
+static func _face(ci: CanvasItem, xf: Transform2D, c: Vector2, t: float, pose: int, st: Dictionary, o_live_drips_off := false) -> void:
 	var rage := 1.0 if pose == 2 else 0.0
 	var head := PackedVector2Array([Vector2(-70, 34), Vector2(-76, 0), Vector2(-66, -40), Vector2(-40, -66), Vector2(0, -74), Vector2(42, -66), Vector2(70, -40), Vector2(78, 0), Vector2(72, 34)])
 	var hx := Transform2D(0.0, c)
@@ -94,10 +103,8 @@ static func _face(ci: CanvasItem, xf: Transform2D, c: Vector2, t: float, pose: i
 	var moss := {"clair": D.c(3, "feuille"), "ombre": D.c(3, "feuille").darkened(0.5)}
 	for k in 6:
 		Ink.part(ci, xf, hx * Ink.lumpy(Vector2(-50 + k * 20.0, -58 + 10.0 * absf(k - 2.5) / 2.5 - 4.0 * (k % 2)), 9.0, 4.0, 12, 0.3, 4.0, k), moss, 1.0, 1.0, 0.0)
-	for k in 3:
-		var x := -40.0 + k * 40.0
-		var u := fposmod(t * 0.5 + k * 0.3, 1.0)
-		ci.draw_circle(xf * (hx * Vector2(x, -50 + u * 60.0)), 1.8 * xf.get_scale().x, Color(D.c(3, "eau_reflet"), 0.8 * (1.0 - u)))
+	if not o_live_drips_off:
+		_drips(ci, xf, c, t)
 	# Rive : le bas du visage s'enfonce dans la dalle (bourrelet de gravats).
 	for k in 11:
 		var x := -74.0 + k * 14.8
@@ -142,3 +149,17 @@ static func _hand(ci: CanvasItem, xf: Transform2D, pos: Vector2, _a: float, side
 	var thumb := palm_c + Vector2(side * -20.0, 4.0)
 	D.rock(ci, xf, thumb + Vector2(side * -8.0, 0), 7.5, 5.6, 1.1, st, 1.4)
 	D.rock(ci, xf, thumb + Vector2(side * -19.0, -2.0), 6.2, 5.0, 2.1, st, 1.4)
+
+
+## Une main posée en jeu : poignet en « at » (repère de ci), échelle h comme draw ; side -1 gauche.
+static func hand(ci: CanvasItem, at: Vector2, h: float, side: float, lift: float, fist: bool, rage: float, t: float) -> void:
+	var xf := Ink.frame(at, h, false)
+	_hand(ci, xf, Vector2.ZERO, 0.0, side, lift, fist, stone(rage), t)
+
+
+## Gouttes qui coulent du front (c : centre du visage).
+static func _drips(ci: CanvasItem, xf: Transform2D, c: Vector2, t: float) -> void:
+	for k in 3:
+		var x := -40.0 + k * 40.0
+		var u := fposmod(t * 0.5 + k * 0.3, 1.0)
+		ci.draw_circle(xf * (c + Vector2(x, -50 + u * 60.0)), 1.8 * xf.get_scale().x, Color(D.c(3, "eau_reflet"), 0.8 * (1.0 - u)))

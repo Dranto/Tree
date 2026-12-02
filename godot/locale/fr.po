@@ -7255,6 +7255,54 @@ msgstr "Tireur d'épines"
 msgid "Traîne-vase"
 msgstr "Traîne-vase"
 
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › nom
+msgid "Le Buveur de nappe"
+msgstr "Le Buveur de nappe"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Deux vagues"
+msgstr "Deux vagues"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Il boit la nappe"
+msgstr "Il boit la nappe"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "La liane-sangsue"
+msgstr "La liane-sangsue"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Le saule se gorge"
+msgstr "Le saule se gorge"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Tout est bu"
+msgstr "Tout est bu"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › nom
+msgid "Le Socle"
+msgstr "Le Socle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Il se lève"
+msgstr "Il se lève"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La dalle se soulève"
+msgstr "La dalle se soulève"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La roche dort"
+msgstr "La roche dort"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les mains en cercle"
+msgstr "Les mains en cercle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les épaules affleurent"
+msgstr "Les épaules affleurent"
+
 #. data/etages.json › etages › 4 › gardiens_cfg › racine › nom
 msgid "La Racine de la Flétrissure"
 msgstr "La Racine de la Flétrissure"
@@ -9161,7 +9209,7 @@ msgstr "Enragé !"
 msgid "Sous terre"
 msgstr "Sous terre"
 
-#. scripts/etage_arene.gd:211
+#. scripts/etage_arene.gd:217
 msgid "Phase %d sur %d"
 msgstr "Phase %d sur %d"
 

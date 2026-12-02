@@ -654,17 +654,19 @@ func _physics_process(delta: float) -> void:
 		Game.fire("dash", {"main": main})
 		_dash_on_beat()
 
+	# Étage III : dans l'eau de la marée, le pas est ralenti (etage_maree.gd) ; l'esquive non.
+	var wade := Maree.slow_at(position)
 	if dash_time > 0.0:
 		dash_time -= delta
 		position += dash_dir * DASH_SPEED * delta
 	else:
-		position += mv * s["move_speed"] * (DAZZLE_SLOW if dazzle > 0.0 else 1.0) * stagger_slow() * delta
+		position += mv * s["move_speed"] * (DAZZLE_SLOW if dazzle > 0.0 else 1.0) * stagger_slow() * wade * delta
 	if main.has_method("clamp_to_world"):
 		position = main.clamp_to_world(position)
 	else:
 		var h: float = main.world_half
 		position = position.clamp(Vector2(-h, -h), Vector2(h, h))
-	_expected = 0.0 if dash_time > 0.0 else mv.length() * s["move_speed"] * delta
+	_expected = 0.0 if dash_time > 0.0 else mv.length() * s["move_speed"] * wade * delta
 
 	still_time = still_time + delta if mv.length() < 0.1 else 0.0
 	move_time = 0.0 if still_time > 0.0 else move_time + delta
