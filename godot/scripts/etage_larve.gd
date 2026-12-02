@@ -121,6 +121,11 @@ func _physics_process(delta: float) -> void:
 	if not active:
 		return
 	_trap_step(delta)
+	# Dans le noir de l'étage (loi « nuit ») : la larve luit à peine, le piège brille, les chutes éclairent.
+	if Nuit.active():
+		Nuit.add_light(head, 110.0, 0.1, 0.4)
+		var wk := clampf(warn / maxf(0.01, float(_cfg("annonce_piege"))), 0.0, 1.0) if warn >= 0.0 else 0.0
+		Nuit.add_light(center, float(_cfg("rayon_piege")) * 1.4, 0.1, 0.3 * trap_k + 0.6 * wk)
 	for r in rings:
 		r["age"] += delta
 	rings = rings.filter(func(r): return r["age"] < 0.9)
@@ -364,6 +369,7 @@ func _drop() -> void:
 
 func _impact(s: Dictionary) -> void:
 	main.fx.shake(0.25)
+	Nuit.add_light(s["pos"], 170.0, 0.5, 0.9)
 	main.fx.ring(s["pos"], 8.0, 90.0, 0.5, Color(Art.etc("humus", "lueur"), 0.8), 4.0)
 	if state == "assomme" or state == "enterree":
 		return
