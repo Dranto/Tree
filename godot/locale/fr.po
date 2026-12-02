@@ -9125,6 +9125,10 @@ msgstr "Enragé !"
 msgid "Sous terre"
 msgstr "Sous terre"
 
+#. scripts/etage_arene.gd:195
+msgid "Phase %d sur %d"
+msgstr "Phase %d sur %d"
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr "Phase 2 sur 3"
@@ -9243,7 +9247,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1426
+#. scripts/main.gd:1428
 msgid "%s vaincu"
 msgstr "%s vaincu"
 

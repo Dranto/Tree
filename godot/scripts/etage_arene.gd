@@ -64,7 +64,7 @@ func configure(_id: String) -> void:
 	boss_script = load(str(cfg.get("script", "res://scripts/boss_base.gd")))
 	boss_name = str(cfg.get("nom", guardian))
 	bar_color = Color(str(cfg.get("couleur", "#c84b44")))
-	phase_names = cfg.get("phases", ["Phase 1 sur 5", "Phase 2 sur 5", "Phase 3 sur 5", "Phase 4 sur 5", "Phase 5 sur 5"])
+	phase_names = cfg.get("phases", [])
 	exalted_phase_names = cfg.get("phases_exaltees", [])
 	life_color = Color(str(cfg.get("couleur_vie", "#7fc96b")))
 
@@ -184,6 +184,15 @@ func _physics_process(delta: float) -> void:
 			close_k = maxf(0.0, close_k - delta / 1.2)
 			bar.hide_bar()
 			_life_wave_step(delta)
+
+
+## Barre : sans noms de phases dans gardiens_cfg, « Phase n sur m ».
+func update_bar() -> void:
+	if not phase_names.is_empty():
+		super.update_bar()
+		return
+	var total: int = boss.phase_limits.size() + 1
+	bar.show_bar(Loc.data(boss_name), boss.hp / boss.max_hp, Loc.t("Phase %d sur %d") % [boss.phase, total], bar_color)
 
 
 func _start_fight() -> void:
