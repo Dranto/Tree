@@ -62,6 +62,23 @@ ne peut pas supprimer `ci-refs/<branche>` ensuite : la branche reste, et le run 
 Là où le stockage des artefacts de GitHub est joignable (poste d'Antoine), `tools/refs-from-ci.sh`
 sans option copie les captures changées du dernier run du commit courant, à committer soi-même.
 
+Jobs Linux sur nos propres machines (variable `CI_RUNS_ON`) : `docs/ci-runners.md`.
+
+## Artefacts (2/12)
+
+Le stockage des artefacts est gratuit en dépôt public, facturé en privé (≈ 68 Go produits par jour
+et 836 Go gardés le 2/12, surtout des captures). D'où :
+
+- **Tests visuels** : une part réussie ne publie que ses listes (`*.txt`, `*.md`, gardées 1 jour) ;
+  les captures ne sont publiées que si la part échoue ou sur demande de références (3 jours).
+  L'artefact « tests-visuels » (`rapport.html`) n'existe que si une part a échoué, ou sur lancement
+  manuel. `tools/refs-from-ci.sh` n'a besoin que des captures changées, donc d'une part en échec.
+- **Builds** : gardés 5 jours sur une PR, 14 jours sur `develop`.
+- **Tests de logique** : journaux gardés 5 jours.
+- **Steam sous Windows** (machine Windows de GitHub) : sur `develop`, à la main, ou sur une PR qui
+  touche à GodotSteam ou à l'export (`steam-fetch.sh`, `export.sh`, `steam_bridge.gd`,
+  `steam.json`, `export_presets.cfg`, `project.godot`, `build.yml`) ; l'étiquette `steam` le force.
+
 ## Fusionner par lots
 
 Quand plusieurs PR attendent, les fusionner une par une force chacune à se remettre à jour, refaire
