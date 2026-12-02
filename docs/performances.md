@@ -454,3 +454,28 @@ Paires alternées contre develop 9d5fe20 (conteneur, rendu logiciel, chaque côt
 
 Suite (lot 2 de l'étude) : états des Flétris par shader, héros (attaque cumulée et échos) ; puis, selon la
 mesure sur une vraie machine, rendu sur un autre fil, réglage Steam Deck, build Linux.
+
+## Jalon perf, lot 2 (2/12) : pas de jeu en retard, nom dans l'herbe
+
+Mesure réelle d'abord (PC d'Antoine : Ryzen 7 5800X, Radeon RX 580, 1920×1080, build develop 845cf47,
+`tools/banc-vraie-machine.bat`) : fin de partie 49 ms par image (20 images/s), 2,94 pas de jeu par
+image, 3 838 appels de rendu ; « scripts et dessins » 29,8 ms, rendu 10,2 ms. Début de partie 54 images/s,
+Mère-Ronce 60, siège du Cœur 55. La fin de partie est limitée par le processeur, pas par la carte.
+
+| Changement | Gain | Image |
+| --- | --- | --- |
+| Image en retard (plusieurs pas de jeu dans la même image) : séparation des Flétris et sortie des buissons au premier pas de l'image seulement (`main.gd › catch_up_light`) | ~0,7 ms par pas évité (conteneur) | identique à un pas par image (60 images/s, captures, tests) ; en retard, les Flétris se chevauchent un peu plus entre deux images |
+| Nom dans l'herbe : les brins d'une rangée en un seul tableau de triangles et un seul trait (`world_ending._draw_blades`), au lieu de deux appels par brin | profil 4,5 → ~1 ms par image au banc | `fin_generique`, `fin_monde` : quelques pixels des traits de l'herbe (ordre trait/aplat), références refaites |
+
+Rendu sur un autre fil (`--render-thread separate`) essayé : Godot 4.7 (Compatibility, X11) plante au
+lancement (« Index p_index = 0 is out of bounds », `propagate_notification` hors du fil principal).
+Abandonné.
+
+Paires alternées contre develop 845cf47 (conteneur, fin de partie, 15 s) : −8,1, 0, −17,5, −5,3, −3,0,
++1,0 % ; **−5,5 % en moyenne**. Le conteneur reste au plafond de 8 pas par image, il voit donc peu le
+gain sur les pas.
+
+Ce qui reste (sonde des appels de rendu, jeu en pause) : Flétris ~330 appels, HUD ~190, effets ~140,
+premier plan ~110, pierres du sanctuaire ~100. Au profil : calque des états des Flétris (`Part._draw`,
+~7 ms), effets des compétences et de l'attaque (~6 ms). Les gros gains restants changent l'image (états
+par shader, états redessinés moins souvent) : planche à montrer avant.

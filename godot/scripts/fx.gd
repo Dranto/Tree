@@ -26,6 +26,9 @@ var clouds: Array = []
 var particles: Array = []
 ## Étoiles des coups critiques : rayons qui jaillissent puis s'éteignent (une forme, pas seulement une couleur).
 var stars: Array = []
+## Traits d'encre des critiques lourds : un coup de pinceau bref qui barre la cible, quelques gouttes
+## (remplacent l'impact frame des critiques, trop envahissante ; dosage feel.json › crit_ink).
+var inks: Array = []
 var font: Font
 ## Élément du coup en cours de résolution (posé par main.player_hit_enemy, lu par impact()).
 var hit_element := ""
@@ -113,9 +116,13 @@ func impact(pos: Vector2, amount: float, crit: bool, radius := 14.0, element := 
 			star(pos, radius * feel("sparks", "crit_star", 2.4), int(feel("sparks", "crit_rays", 8.0)), Color(Art.c("butin"), 1.0))
 		shake(feel("shake", "boss_crit" if boss else "crit", 0.32))
 		hitstop(feel("hitstop", "boss_crit" if boss else "crit", 0.055))
-		# Critique lourd : impact frame « encre » (moments.gd).
-		if heavy and not boss and _moments() != null:
-			_moments().on_crit_heavy(pos)
+		# Critique lourd : un trait d'encre discret sur la cible (plus d'impact frame : elles sont
+		# réservées aux boss), et un à-coup de la caméra dans le sens du coup (moments.gd).
+		if heavy and not boss:
+			var from: Vector2 = main.player.position if main != null and main.get("player") != null else pos - Vector2.RIGHT
+			ink_mark(pos, pos - from, radius)
+			if _moments() != null:
+				_moments().on_crit_heavy(pos)
 		Rumble.play("crit_heavy" if heavy and not boss else "crit")
 	elif heavy:
 		Rumble.play("heavy")
@@ -147,6 +154,24 @@ func star(pos: Vector2, r: float, n: int, color: Color, dur := 0.22) -> void:
 	if stars.size() >= 12:
 		return
 	stars.append({"pos": pos, "r": r, "n": maxi(n, 4), "t": 0.0, "dur": dur, "color": color, "rot": _rng.randf() * TAU})
+
+
+## Critique lourd : un coup de pinceau à l'encre barre la cible en travers du coup, puis s'efface ;
+## quelques gouttes partent dans le sens du coup. Discret : pas de fond, pas d'éclair.
+func ink_mark(pos: Vector2, dir: Vector2, radius: float) -> void:
+	if inks.size() >= int(feel("crit_ink", "max", 6.0)):
+		return
+	var d := dir.normalized() if dir.length() > 0.001 else Vector2.RIGHT
+	# Le trait barre la cible presque en travers du coup, un peu penché (jamais deux fois pareil).
+	var a := d.orthogonal().angle() + _rng.randf_range(-0.45, 0.45)
+	var drops: Array = []
+	if not Settings.reduce_effects:
+		for i in int(feel("crit_ink", "drops", 4.0)):
+			drops.append({"v": d.rotated(_rng.randf_range(-0.6, 0.6)) * _rng.randf_range(60.0, 150.0), "s": _rng.randf_range(1.4, 3.2)})
+	inks.append({"pos": pos, "a": a, "bend": _rng.randf_range(-0.22, 0.22), "len": maxf(radius, 10.0) * feel("crit_ink", "length", 2.4),
+		"w": feel("crit_ink", "width", 4.5) * clampf(radius / 14.0, 0.8, 1.8), "t": 0.0, "dur": feel("crit_ink", "duration", 0.55), "drops": drops,
+		"ink": Color(str(Content.feel().get("impact_frame", {}).get("encre", "#140f0c"))),
+		"paper": Color(str(Content.feel().get("impact_frame", {}).get("papier", "#efe6cf")))})
 
 
 ## Un Flétri meurt : des traits jaillissent, une onde claire, puis il part en cendres qui
@@ -243,26 +268,33 @@ func _draw_streak() -> void:
 		draw_circle(q, s, Color(Art.ec("seve", "clair"), (1.0 - u) * k))
 
 
-## Un boss change de phase : onde, secousse et arrêt marqué (le combat change de rythme).
-func boss_phase(pos: Vector2, radius: float) -> void:
-	if not Settings.reduce_effects:
-		ring(pos, radius * 0.8, radius * 3.0, 0.5, Color(Art.c("danger_eclair"), 0.9), 6.0)
-	shake(feel("shake", "boss_phase", 0.6))
+## Un boss change de phase : arrêt marqué tout de suite, puis (moments.gd) tout se concentre vers
+## lui avant que l'impact frame n'éclate ; l'onde et la secousse partent avec l'explosion.
+## big faux (un drop suit : le grand moment éclatera sur la reprise) : arrêt, onde et secousse seuls.
+func boss_phase(pos: Vector2, radius: float, big := true) -> void:
 	hitstop(feel("hitstop", "boss_phase", 0.14))
-	if _moments() != null:
-		_moments().on_boss_phase(pos)
+	var burst := func(at: Vector2) -> void:
+		if not Settings.reduce_effects:
+			ring(at, radius * 0.8, radius * 3.0, 0.5, Color(Art.c("danger_eclair"), 0.9), 6.0)
+		shake(feel("shake", "boss_phase", 0.6))
+	if big and _moments() != null and _moments().on_boss_phase(pos, burst):
+		return
+	burst.call(pos)
 
 
-## Un boss meurt : long arrêt sur image, pleine secousse, voile clair sur l'écran.
+## Un boss meurt : long arrêt sur image, puis (moments.gd) la concentration et l'explosion ; l'étoile,
+## l'onde, la pleine secousse et le voile clair partent avec l'explosion.
 func boss_kill(pos: Vector2, radius: float) -> void:
-	if not Settings.reduce_effects:
-		star(pos, radius * 2.6, 12, Art.c("danger_eclair"), 0.5)
-		ring(pos, radius * 0.6, radius * 4.0, 0.7, Color(Art.c("danger_eclair"), 0.9), 8.0)
-	shake(feel("shake", "boss_kill", 1.0))
 	hitstop(feel("hitstop", "boss_kill", 0.32))
-	screen_flash(Art.c("danger_eclair"), feel("death", "boss_flash", 0.4), 0.5)
-	if _moments() != null:
-		_moments().on_boss_kill(pos)
+	var burst := func(at: Vector2) -> void:
+		if not Settings.reduce_effects:
+			star(at, radius * 2.6, 12, Art.c("danger_eclair"), 0.5)
+			ring(at, radius * 0.6, radius * 4.0, 0.7, Color(Art.c("danger_eclair"), 0.9), 8.0)
+		shake(feel("shake", "boss_kill", 1.0))
+		screen_flash(Art.c("danger_eclair"), feel("death", "boss_flash", 0.4), 0.5)
+	if _moments() != null and _moments().on_boss_kill(pos, burst):
+		return
+	burst.call(pos)
 
 
 ## Moments forts (moments.gd : impact frames, caméra, ralenti), ou null hors du jeu.
@@ -429,11 +461,12 @@ func _process(delta: float) -> void:
 			_apply_time()
 	_update_shake(real)
 	_update_streak(real)
-	for list in [rings, texts, particles, stars]:
+	for list in [rings, texts, particles, stars, inks]:
 		for e in list:
 			e["t"] += delta
 	rings = rings.filter(func(e): return e["t"] < e["dur"])
 	stars = stars.filter(func(e): return e["t"] < e["dur"])
+	inks = inks.filter(func(e): return e["t"] < e["dur"])
 	texts = texts.filter(func(e): return e["t"] < e["dur"])
 	particles = particles.filter(func(e): return e["t"] < e["dur"])
 	for p in particles:
@@ -451,7 +484,7 @@ func _process(delta: float) -> void:
 			p["rot"] += p["spin"] * delta
 		p["pos"] += p["vel"] * delta
 	# Redessiné tant qu'il y a un effet, puis une dernière fois pour effacer le dernier.
-	var busy := not (rings.is_empty() and texts.is_empty() and clouds.is_empty() and particles.is_empty() and stars.is_empty()) or streak > 0.0
+	var busy := not (rings.is_empty() and texts.is_empty() and clouds.is_empty() and particles.is_empty() and stars.is_empty() and inks.is_empty()) or streak > 0.0
 	if busy or drawn_something:
 		queue_redraw()
 	drawn_something = busy
@@ -513,6 +546,8 @@ func _draw() -> void:
 		_draw_particle(p)
 	for e in stars:
 		_draw_star(e)
+	for e in inks:
+		_draw_ink(e)
 	_draw_streak()
 	for e in texts:
 		var k: float = e["t"] / e["dur"]
@@ -554,6 +589,44 @@ func _draw_particle(p: Dictionary) -> void:
 			var d := Vector2.from_angle(a)
 			var n := d.orthogonal()
 			draw_colored_polygon(PackedVector2Array([pos + d * sz, pos + n * w * 0.6, pos - d * sz * 0.6, pos - n * w * 0.6]), col)
+
+
+## Trait d'encre d'un critique lourd : le pinceau file d'un bout à l'autre (premier cinquième), le
+## trait reste, puis pâlit et s'amincit. Un liseré papier dessous le garde lisible sur la cendre.
+func _draw_ink(e: Dictionary) -> void:
+	var k: float = e["t"] / e["dur"]
+	var grow := Anim.ease_out(clampf(k * 5.0, 0.0, 1.0))
+	var fade := clampf((k - 0.45) / 0.55, 0.0, 1.0)
+	var alpha := 1.0 - fade * fade
+	var ink: Color = e["ink"]
+	var paper: Color = e["paper"]
+	var axis := Vector2.from_angle(e["a"])
+	var side := axis.orthogonal()
+	var half: float = e["len"] * 0.5
+	var w: float = e["w"] * (1.0 - 0.35 * fade)
+	var n := 9
+	var top := PackedVector2Array()
+	var bottom := PackedVector2Array()
+	for i in n:
+		var s := float(i) / float(n - 1)
+		if s > grow:
+			s = grow
+		var along := lerpf(-half, half, s)
+		# Légère courbe et attaque du pinceau : épais au départ, effilé à la fin.
+		var mid: Vector2 = e["pos"] + axis * along + side * (e["bend"] * half * (1.0 - pow(2.0 * s - 1.0, 2.0)))
+		var thick := w * sin(PI * clampf(s * 0.92 + 0.06, 0.0, 1.0)) * (1.25 - 0.5 * s)
+		top.append(mid + side * thick * 0.5)
+		bottom.append(mid - side * thick * 0.5)
+	bottom.reverse()
+	var poly := top + bottom
+	if poly.size() >= 3:
+		draw_polyline(poly + PackedVector2Array([poly[0]]), Color(paper, 0.55 * alpha), 2.0, true)
+		draw_colored_polygon(poly, Color(ink, 0.9 * alpha))
+	for dr in e["drops"]:
+		var q: Vector2 = e["pos"] + dr["v"] * minf(e["t"], 0.18)
+		var r: float = dr["s"] * (1.0 - 0.5 * fade)
+		draw_circle(q, r + 0.8, Color(paper, 0.45 * alpha))
+		draw_circle(q, r, Color(ink, 0.9 * alpha))
 
 
 ## Étoile d'un critique : les rayons jaillissent vite (premier tiers), puis se rétractent en

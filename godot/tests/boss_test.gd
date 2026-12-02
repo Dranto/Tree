@@ -163,8 +163,10 @@ func _run() -> void:
 		print("Cycle exalté")
 		var at: float = boss.phase_limits[boss.phase_limits.size() - 1]
 		check(boss.phase_limits.size() == 3, "cycle %d : une phase exaltée de plus (sous %d %% de vie)" % [root.get_node("Cycles").current(), roundi(at * 100.0)])
-		boss.hp = minf(boss.hp, boss.max_hp * (at + 0.02))
+		# Sous le seuil sans compter sur le coup : un boss qui pare ou réduit les dégâts (vu en CI le
+		# 2/12 : Aube et Saule restés à 22,4 % pour un seuil de 22 %) ne passerait jamais en phase exaltée.
 		boss.take_damage(boss.max_hp * 0.03, false)
+		boss.hp = minf(boss.hp, boss.max_hp * (at - 0.01))
 		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde ; le héros tient
 		# aussi, intouchable (la batterie d'un boss sur son morceau frappe sans cesse, et le Saule qui
 		# le touche boit : il remonterait au-dessus de sa phase exaltée).
@@ -173,6 +175,8 @@ func _run() -> void:
 			main.player.invuln = maxf(main.player.invuln, 0.5)
 			if is_instance_valid(boss):
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
+				if boss.phase < 4:
+					boss.hp = minf(boss.hp, boss.max_hp * (at - 0.01))
 		_place(arena.center + Vector2(0, arena.radius * 0.6))
 		var reached: bool = await _until(func(): keep.call(); return boss.phase == 4, 2400)
 		if not reached and is_instance_valid(boss):
@@ -213,7 +217,7 @@ func _run() -> void:
 	check(arena.state == "vaincue" and not main.spawn_paused, "l'arène refleurit, les naissances reprennent")
 	# La durée de la mort varie selon le boss (1,6 s pour la Mère-Ronce, 2 s pour le Harfang…).
 	var boss_ref: WeakRef = weakref(boss)   # une capture libérée par le boss lui-même ferait une erreur au dernier appel
-	await _until(func(): return boss_ref.get_ref() == null, 300)
+	await _until(func(): return boss_ref.get_ref() == null, 900)
 	check(not is_instance_valid(boss) and not (boss in main.enemies), "la Mère-Ronce a disparu")
 
 	print("Sauvegarde")

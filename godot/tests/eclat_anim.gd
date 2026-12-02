@@ -108,11 +108,11 @@ func _run() -> void:
 	_begin("boss_phase")
 	await _frames(12)
 	boss.take_damage(boss.hp - boss.max_hp * 0.6, false)
-	await _frames(90)
+	await _frames(300)
 	_begin("boss_mort")
 	await _frames(12)
 	boss.take_damage(boss.hp + 1.0, false)
-	await _frames(130)
+	await _frames(340)
 	seq = ""
 	print("eclat_anim : images dans ", out)
 	quit(0)

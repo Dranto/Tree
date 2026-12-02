@@ -91,6 +91,8 @@ var minions: Array = []
 ## Il fixe la fin de l'intro (le premier temps de la première boucle) et des transitions (la fin du
 ## drop) ; le boss n'y frappe pas et n'y prend pas de dégâts.
 var sync = null
+## Vrai pendant la concentration qui précède la reprise sur le drop (moments.gd › boss_drop_gather).
+var _drop_gather := false
 ## Vrai tant que le boss attendait la musique au pas précédent (la reprise éclate à sa fin).
 var _music_wait := false
 ## Charge pendant l'attente de la musique (invocation, pont avant chaque phase) : 0 au début de
@@ -250,9 +252,10 @@ func _physics_process(delta: float) -> void:
 		else:
 			_region_sound("phase")
 		_eclat("phase")
-		main.fx.boss_phase(position, radius)
-		if sync != null:
-			sync.phase(phase)
+		# Un drop suit (morceau du boss) : le grand moment se concentre pendant sa fin et éclate sur le
+		# premier temps de la reprise (_follow_music, _music_resume) ; ici, seulement l'arrêt et l'onde.
+		var drop: float = sync.phase(phase) if sync != null else 0.0
+		main.fx.boss_phase(position, radius, drop <= 0.0)
 	_projectiles_step(delta)
 	minions = minions.filter(func(e): return is_instance_valid(e) and not e.dead and not e.is_queued_for_deletion())
 	var p = main.player
@@ -284,6 +287,11 @@ func _follow_music(delta := 0.0) -> void:
 		_music_resume()
 	if waiting:
 		_charge_step(delta)
+		# Fin de l'attente : tout se concentre vers le boss jusqu'au premier temps de la reprise.
+		var m = main.get("moments")
+		var left: float = sync.left()
+		if m != null and not _drop_gather and left > 0.05 and left <= m.feel("boss_impact", "boss_drop_gather", 1.1):
+			_drop_gather = m.boss_drop_gather(self, left)
 	_music_wait = waiting
 
 
@@ -402,9 +410,9 @@ func _music_resume() -> void:
 	var col := _charge_color()
 	main.fx.shake(1.0)
 	main.fx.screen_flash(Color(1.0, 0.97, 0.9), 0.75, 0.45)
+	_drop_gather = false
 	if main.get("moments") != null:
-		main.moments.impact_frame(1.0, [self], "encre")
-		main.moments.zoom_pulse(1.0, 0.7)
+		main.moments.boss_drop(self)
 	main.screen_fx.glow(col, 0.6, 0.9)
 	if Settings.reduce_effects:
 		return

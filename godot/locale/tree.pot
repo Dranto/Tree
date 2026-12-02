@@ -8761,7 +8761,7 @@ msgstr ""
 #. scripts/attack.gd:1283
 #. scripts/attack.gd:1444
 #. scripts/skill_tree.gd:1051
-#. scripts/tree_ui.gd:1088
+#. scripts/tree_ui.gd:1112
 msgid "%s : %s"
 msgstr ""
 
@@ -8865,11 +8865,11 @@ msgstr ""
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr ""
 
-#. scripts/boss_base.gd:630
+#. scripts/boss_base.gd:638
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:755
+#. scripts/boss_base.gd:763
 msgid "Entravée"
 msgstr ""
 
@@ -8949,9 +8949,9 @@ msgstr ""
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:93
-#. scripts/tree_ui.gd:2220
-#. scripts/tree_ui.gd:2239
-#. scripts/tree_ui.gd:2267
+#. scripts/tree_ui.gd:2314
+#. scripts/tree_ui.gd:2333
+#. scripts/tree_ui.gd:2361
 msgid "Arbre de vie"
 msgstr ""
 
@@ -9131,11 +9131,11 @@ msgstr ""
 msgid "Phase 3 sur 3"
 msgstr ""
 
-#. scripts/fx.gd:312
+#. scripts/fx.gd:344
 msgid "Sève −%d"
 msgstr ""
 
-#. scripts/fx.gd:314
+#. scripts/fx.gd:346
 msgid "étourdi"
 msgstr ""
 
@@ -9233,7 +9233,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1426
+#. scripts/main.gd:1442
 msgid "%s vaincu"
 msgstr ""
 
@@ -10382,102 +10382,102 @@ msgstr ""
 msgid "frontière %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:1037
+#. scripts/tree_ui.gd:1061
 msgid "Choisis comment « %s » se transforme. Le choix tient tant que ce nœud reste appris."
 msgstr ""
 
-#. scripts/tree_ui.gd:1039
+#. scripts/tree_ui.gd:1063
 msgid "Choisis un bonus. Tu pourras en changer quand tu veux, sans rien dépenser."
 msgstr ""
 
-#. scripts/tree_ui.gd:1049
+#. scripts/tree_ui.gd:1073
 msgid "   (choix actuel)"
 msgstr ""
 
-#. scripts/tree_ui.gd:1067
+#. scripts/tree_ui.gd:1091
 msgid "Fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:1067
+#. scripts/tree_ui.gd:1091
 msgid "Plus tard"
 msgstr ""
 
-#. scripts/tree_ui.gd:2222
-#. scripts/tree_ui.gd:2268
+#. scripts/tree_ui.gd:2316
+#. scripts/tree_ui.gd:2362
 msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2224
-#. scripts/tree_ui.gd:2270
+#. scripts/tree_ui.gd:2318
+#. scripts/tree_ui.gd:2364
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr ""
 
-#. scripts/tree_ui.gd:2246
+#. scripts/tree_ui.gd:2340
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:2303
+#. scripts/tree_ui.gd:2397
 msgid " · frontière %s et %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2305
+#. scripts/tree_ui.gd:2399
 msgid " · %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2317
+#. scripts/tree_ui.gd:2411
 msgid "Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."
 msgstr ""
 
-#. scripts/tree_ui.gd:2334
+#. scripts/tree_ui.gd:2428
 msgid "Transforme « %s » : un seul choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2336
+#. scripts/tree_ui.gd:2430
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr ""
 
-#. scripts/tree_ui.gd:2339
+#. scripts/tree_ui.gd:2433
 msgid "› %s : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2340
+#. scripts/tree_ui.gd:2434
 msgid "  (choisi)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2342
+#. scripts/tree_ui.gd:2436
 msgid "Clic pour faire ton choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2344
+#. scripts/tree_ui.gd:2438
 msgid "Clic pour changer de bonus"
 msgstr ""
 
-#. scripts/tree_ui.gd:2350
+#. scripts/tree_ui.gd:2444
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2352
+#. scripts/tree_ui.gd:2446
 msgid "Grappe complète : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2372
+#. scripts/tree_ui.gd:2466
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2374
+#. scripts/tree_ui.gd:2468
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2380
+#. scripts/tree_ui.gd:2474
 msgid "Ce nœud apporte :"
 msgstr ""
 
-#. scripts/tree_ui.gd:2416
+#. scripts/tree_ui.gd:2510
 msgid "%s : résumé"
 msgstr ""
 
-#. scripts/tree_ui.gd:2417
-#. scripts/tree_ui.gd:2420
+#. scripts/tree_ui.gd:2511
+#. scripts/tree_ui.gd:2514
 msgid "%s : détails"
 msgstr ""
 
@@ -10485,11 +10485,11 @@ msgstr ""
 msgid "Origine"
 msgstr ""
 
-#. scripts/tree_ui.gd:956
+#. scripts/tree_ui.gd:980
 msgid "Une mutation est définitive : oublie ce nœud (clic droit) pour en choisir une autre."
 msgstr ""
 
-#. scripts/tree_ui.gd:966
+#. scripts/tree_ui.gd:990
 msgid "Ce chemin passe par « %s ». %s"
 msgstr ""
 
@@ -10557,31 +10557,31 @@ msgstr ""
 msgid "M ou Échap : fermer"
 msgstr ""
 
-#. scripts/world_preload.gd:103
+#. scripts/world_preload.gd:104
 msgid "Les Flétris"
 msgstr ""
 
-#. scripts/world_preload.gd:104
+#. scripts/world_preload.gd:105
 msgid "Le décor"
 msgstr ""
 
-#. scripts/world_preload.gd:105
+#. scripts/world_preload.gd:106
 msgid "Les lieux"
 msgstr ""
 
-#. scripts/world_preload.gd:106
+#. scripts/world_preload.gd:107
 msgid "La faune"
 msgstr ""
 
-#. scripts/world_preload.gd:107
+#. scripts/world_preload.gd:108
 msgid "Le bord du monde"
 msgstr ""
 
-#. scripts/world_preload.gd:108
+#. scripts/world_preload.gd:109
 msgid "La musique"
 msgstr ""
 
-#. scripts/world_preload.gd:109
+#. scripts/world_preload.gd:110
 msgid "Les couleurs"
 msgstr ""
 

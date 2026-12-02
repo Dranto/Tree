@@ -19,6 +19,12 @@
 ## Photosensibilité (WCAG 2.3.1) : jamais plus de impact_frame › max_per_second éclairs par seconde ;
 ## au-delà, l'impact frame perd son alternance, puis n'est plus qu'un contour.
 ##
+## Boss (phase, mort) : la concentration (boss_moment) précède l'impact frame : le ralenti s'enfonce,
+## l'écran se referme vers le boss en couleur de région, des traits d'encre sont aspirés vers lui ;
+## puis l'impact frame éclate, tenue plus longtemps, et retombe en fondu (rayons et onde qui
+## s'éloignent, silhouettes qui reprennent leurs couleurs). Les critiques lourds n'ont plus d'impact
+## frame : un trait d'encre discret (fx.gd › ink_mark). Dosage : feel.json › boss_impact.
+##
 ## Impact frame : pendant 2 ou 3 images affichées (en temps réel, pas en temps de jeu), un fond uni
 ## couvre le monde (au-dessus du sol, des décors et des effets, sous le HUD) et les cibles passent
 ## devant, en silhouette d'une seule couleur (shaders/silhouette.gdshader appliqué à leur propre
@@ -59,10 +65,15 @@ var _mat: ShaderMaterial
 ## Même rôle pour les images cuites (atlas prémultiplié).
 var _ghost_sprites: Node2D
 var _mat_sprite: ShaderMaterial
+## Concentration d'un grand moment de boss avant l'impact frame (vide si aucune) :
+## {key, t, dur, pos, node, force, region, burst (Callable(pos)), streaks: [{a, o, v, w}]}.
+var _gather := {}
+## Nombre de concentrations lancées (tests).
+var gathers := 0
+## Instant (horloge réelle) du dernier drop qui a éclaté.
+var _last_drop := -10.0
 ## Instants (secondes réelles) des éclairs de la dernière seconde.
 var _flashes: Array = []
-## Délai des impact frames de critique lourd (secondes réelles).
-var _crit_cd := 0.0
 ## Chance de critique du dernier coup du joueur (posée par main.player_hit_enemy).
 var crit_chance := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -169,11 +180,29 @@ func _paper_view(cam: Camera2D) -> void:
 
 
 var _paper_seen := Vector4.ZERO
+var _trait_seen := Vector2(-1.0, -1.0)
+
+
+## Trait vivant (shaders/trait_vivant.gdshaderinc) : amplitude et numéro du tirage du tremblement du
+## héros et des boss, réglés par data/feel.json › trait_vivant. Coupé si les effets sont réduits ;
+## en pause, le tirage ne change plus (_clock avance quand même : il est figé ici).
+func _trait_vivant() -> void:
+	if main == null:
+		return
+	var amp := 0.0 if Settings.reduce_effects else feel("trait_vivant", "amplitude", 0.0)
+	var step := _trait_seen.y
+	if not get_tree().paused:
+		step = floorf(_clock * feel("trait_vivant", "cadence", 8.0))
+	var v := Vector2(amp, fmod(step, 997.0))
+	if v != _trait_seen:
+		_trait_seen = v
+		RenderingServer.global_shader_parameter_set("trait_vivant", v)
 
 
 func _exit_tree() -> void:
 	if main != null:
 		paper(false)
+		RenderingServer.global_shader_parameter_set("trait_vivant", Vector2.ZERO)
 	_end_frame()
 	if not _slow.is_empty():
 		_slow = {}
@@ -205,7 +234,10 @@ func _benchmark() -> bool:
 ## couleurs ; vide, celle où se trouve la première cible). Vrai si elle est lancée.
 ## hold (> 0) : chaque variante tient « hold » secondes réelles (le dernier coup du boss final), au
 ## lieu de deux ou trois images.
-func impact_frame(force: float, cibles: Array = [], style := "encre", region_id := "", hold := 0.0) -> bool:
+## opts (grands moments de boss) : frames (nombre d'images), per (durée de chacune), alternate (vrai :
+## alternance avec la variante inverse, même en « region »), release (secondes réelles de fondu
+## après la dernière image, avec rayons et onde qui s'éloignent du point d'impact).
+func impact_frame(force: float, cibles: Array = [], style := "encre", region_id := "", hold := 0.0, opts := {}) -> bool:
 	if not style in STYLES or _benchmark() or not is_inside_tree():
 		return false
 	if not _frame.is_empty() and force <= float(_frame["force"]):
@@ -216,14 +248,14 @@ func impact_frame(force: float, cibles: Array = [], style := "encre", region_id 
 	var seq: Array = ["A"]
 	var strong := force >= feel("impact_frame", "strong", 0.8)
 	var frames := int(feel("impact_frame", "frames_strong" if strong else "frames", 3.0 if strong else 2.0))
-	frames = clampi(frames, 1, 4)
+	frames = clampi(int(opts.get("frames", frames)), 1, 5)
 	if not outline:
 		# Photosensibilité : chaque passage d'un fond à l'autre est un éclair.
 		var room := _flash_room()
 		if room <= 0:
 			outline = true
 		else:
-			var alternate := strong and style == "encre" and room >= 2 and frames >= 3
+			var alternate: bool = strong and (style == "encre" or bool(opts.get("alternate", false))) and room >= 2 and frames >= 3
 			seq = []
 			for i in (2 if hold > 0.0 else frames):
 				seq.append("B" if alternate and i % 2 == 1 else "A")
@@ -238,8 +270,8 @@ func impact_frame(force: float, cibles: Array = [], style := "encre", region_id 
 		region_id = _region_of(at)
 	_frame = {"force": force, "style": style, "seq": seq, "i": 0, "t": 0.0,
 		"min_time": feel("impact_frame", "min_time", 0.03), "region": region_id, "outline": outline, "pos": at,
-		"fresh": true, "hold": hold,
-		"per": feel("impact_frame", "frame_time_strong" if strong else "frame_time", 0.09 if strong else 0.06)}
+		"fresh": true, "hold": hold, "age": 0.0, "release": float(opts.get("release", 0.0)), "rel_t": -1.0,
+		"per": float(opts.get("per", feel("impact_frame", "frame_time_strong" if strong else "frame_time", 0.09 if strong else 0.06)))}
 	_collect(cibles, at, outline)
 	if outline:
 		outline_frames += 1
@@ -420,6 +452,10 @@ func _step_frame(real: float) -> void:
 	if _frame["fresh"]:
 		_frame["fresh"] = false
 		return
+	_frame["age"] += real
+	if float(_frame["rel_t"]) >= 0.0:
+		_step_release(real)
+		return
 	_frame["t"] += real
 	# Chaque image dure « per » secondes réelles : « hold » (dernier coup), sinon frame_time
 	# (frame_time_strong pour les coups très forts). Trop brèves, elles faisaient un simple flash.
@@ -428,13 +464,39 @@ func _step_frame(real: float) -> void:
 		per = float(_frame.get("per", 0.06))
 	var at := int(float(_frame["t"]) / maxf(per, 0.001))
 	if at >= _frame["seq"].size():
-		_end_frame()
+		if float(_frame["release"]) > 0.0 and not _frame["outline"]:
+			_frame["rel_t"] = 0.0
+			_step_release(0.0)
+		else:
+			_end_frame()
 	elif at != int(_frame["i"]):
 		_frame["i"] = at
 		_apply_variant()
 
 
+## Fondu de l'impact frame d'un boss : le fond pâlit et les silhouettes reprennent leurs couleurs,
+## en douceur (pas d'éclair : rien ne passe d'un coup d'une couleur à l'autre).
+func _step_release(real: float) -> void:
+	_frame["rel_t"] += real
+	var u := clampf(float(_frame["rel_t"]) / maxf(float(_frame["release"]), 0.001), 0.0, 1.0)
+	if u >= 1.0:
+		_end_frame()
+		return
+	var k := clampf(Settings.flash_strength(), 0.0, 1.0) * (1.0 - smoothstep(0.0, 1.0, u))
+	var seq: Array = _frame["seq"]
+	var cols := colors(_frame["style"], seq[seq.size() - 1], _frame["region"])
+	shown_back = Color(cols[0], k)
+	shown_sil = cols[1]
+	for m in [_mat, _mat_sprite]:
+		m.set_shader_parameter("amount", k)
+	queue_redraw()
+	_ghost_node.queue_redraw()
+	_ghost_sprites.queue_redraw()
+
+
 func _draw() -> void:
+	if not _gather.is_empty():
+		_draw_gather()
 	if _frame.is_empty():
 		return
 	if _frame["outline"]:
@@ -454,6 +516,8 @@ func _draw() -> void:
 	var rect: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 	draw_rect(rect.grow(64.0), shown_back)
 	_draw_rays(rect)
+	if float(_frame.get("release", 0.0)) > 0.0:
+		_draw_burst(rect)
 
 
 ## Traits de vitesse : des coins fins qui partent du point d'impact vers les bords, à la couleur
@@ -468,12 +532,21 @@ func _draw_rays(rect: Rect2) -> void:
 	var far := rect.size.length()
 	var inner := feel("impact_frame", "rays_inner", 110.0)
 	var col := Color(shown_sil, shown_back.a * 0.9)
+	# Explosion d'un boss : les rayons jaillissent du point d'impact, puis s'en éloignent pendant le fondu.
+	var reach := 1.0
+	if float(_frame.get("release", 0.0)) > 0.0:
+		var age := float(_frame.get("age", 0.0))
+		reach = Anim.ease_out(clampf(age / feel("boss_impact", "rays_out", 0.16), 0.0, 1.0))
+		inner += far * 0.45 * Anim.ease_out(clampf(float(_frame["rel_t"]) / maxf(float(_frame["release"]), 0.001), 0.0, 1.0))
 	for i in n:
 		var a := TAU * (i + rng.randf_range(-0.35, 0.35)) / n
 		var d := Vector2.from_angle(a)
 		var w := rng.randf_range(0.006, 0.02) * far
 		var r0 := inner * rng.randf_range(0.9, 1.8)
-		draw_colored_polygon(PackedVector2Array([at + d * r0, at + d * far + d.orthogonal() * w, at + d * far - d.orthogonal() * w]), col)
+		var r1 := lerpf(r0, far, reach)
+		if r1 - r0 < 4.0:
+			continue
+		draw_colored_polygon(PackedVector2Array([at + d * r0, at + d * r1 + d.orthogonal() * w * reach, at + d * r1 - d.orthogonal() * w * reach]), col)
 
 
 func _draw_ghosts() -> void:
@@ -582,12 +655,13 @@ func camera_kick(direction: Vector2, force: float) -> void:
 
 ## Zoom bref vers l'impact (force de 0 à 1) puis retour doux, en « duree » secondes réelles.
 ## Le zoom ne fait que rapprocher : rien de plus que d'habitude n'entre à l'écran.
-func zoom_pulse(force: float, duree: float) -> void:
+## rise : part de la durée passée à zoomer (lente montée pendant la concentration d'un boss).
+func zoom_pulse(force: float, duree: float, rise := 0.18) -> void:
 	if Settings.shake_strength() <= 0.0 or duree <= 0.0 or _benchmark():
 		return
 	if not _zoom.is_empty() and force <= float(_zoom["force"]) * _envelope(_zoom, 0.25):
 		return
-	_zoom = {"t": 0.0, "dur": duree, "force": clampf(force, 0.0, 1.0)}
+	_zoom = {"t": 0.0, "dur": duree, "force": clampf(force, 0.0, 1.0), "rise": clampf(rise, 0.05, 0.9)}
 	_cam_dirty = true
 
 
@@ -614,7 +688,7 @@ func zoom_now() -> float:
 	var base := zoom_base * frame_zoom * Settings.camera_zoom_scale()
 	if _zoom.is_empty():
 		return base
-	return base + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, 0.18)
+	return base + float(_zoom["force"]) * feel("camera", "zoom_max", 0.12) * Settings.shake_strength() * _envelope(_zoom, float(_zoom.get("rise", 0.18)))
 
 
 ## Cadrage voulu maintenant : « large » si une arène, un siège ou la finale doit tenir à l'écran,
@@ -735,13 +809,14 @@ func _process(delta: float) -> void:
 	# Temps réel : delta est ralenti avec le jeu (comme dans fx.gd), et suit --fixed-fps.
 	var real := clampf(delta / maxf(Engine.time_scale, 0.01), 0.0, 0.1)
 	_clock += real
-	_crit_cd -= real
+	_trait_vivant()
 	if get_tree().paused:
 		# Menu ouvert : rien ne bouge et le jeu ne reste pas ralenti derrière le menu.
 		_end_frame()
 		if Engine.time_scale != 1.0:
 			Engine.time_scale = 1.0
 		return
+	_step_gather(real)
 	_step_frame(real)
 	_step_slow(real)
 	_step_camera(real)
@@ -751,24 +826,9 @@ func _process(delta: float) -> void:
 # Accroches (fx.gd, heart.gd, main.elite_killed)
 # =============================================================================================
 
-## Critique lourd (fx.impact) : impact frame « encre », à-coup de la caméra dans le sens du coup.
+## Critique lourd (fx.impact) : plus d'impact frame (réservées aux boss, elles noyaient l'écran) ;
+## fx.gd dessine un trait d'encre discret sur la cible, ici un petit à-coup dans le sens du coup.
 func on_crit_heavy(pos: Vector2) -> void:
-	if _crit_cd > 0.0:
-		return
-	# Pas systématique : plus on a de chances de critique, plus l'impact frame est rare
-	# (probabilité inversement proportionnelle : crit_ref / chance), contre le flood visuel.
-	var ref := feel("impact_frame", "crit_ref", 0.25)
-	if crit_chance > ref and _roll() > ref / crit_chance:
-		return
-	var target: Array = []
-	if main != null and main.has_method("enemies_near"):
-		var near: Array = main.enemies_near(pos, 24.0, true)
-		if not near.is_empty():
-			target = [near[0]]
-	if target.is_empty():
-		target = [{"pos": pos, "r": 16.0, "kind": ""}]
-	if impact_frame(feel("impact_frame", "crit_heavy", 0.55), target, "encre"):
-		_crit_cd = feel("impact_frame", "crit_cooldown", 0.6)
 	if main != null and main.player != null:
 		camera_kick(pos - main.player.position, feel("camera", "crit_heavy_kick", 0.5))
 
@@ -797,24 +857,246 @@ func _boss() -> Node2D:
 	return b if b != null and is_instance_valid(b) else null
 
 
-## Changement de phase d'un boss (fx.boss_phase) : impact frame aux couleurs de la région,
-## cadrage sur le boss, zoom et ralenti.
-func on_boss_phase(pos: Vector2) -> void:
-	var b := _boss()
-	impact_frame(feel("impact_frame", "boss_phase", 0.9), [b] if b != null else [{"pos": pos, "r": 40.0, "kind": ""}], "region")
-	Rumble.play("boss_phase")
-	_big_moment("boss_phase", pos)
+## Changement de phase d'un boss (fx.boss_phase) : concentration vers le boss, puis impact frame
+## aux couleurs de la région qui éclate et retombe en fondu ; cadrage, zoom et ralenti.
+## burst (Callable(pos)) : l'onde et la secousse de fx.gd, lancées avec l'explosion. Vrai si le
+## moment s'en charge (sinon fx.gd les lance tout de suite).
+func on_boss_phase(pos: Vector2, burst := Callable()) -> bool:
+	return boss_moment("boss_phase", _boss(), pos, burst)
 
 
-## Mort d'un boss (fx.boss_kill) : la plus forte impact frame, long ralenti.
-func on_boss_kill(pos: Vector2) -> void:
+## Mort d'un boss (fx.boss_kill) : la plus longue concentration, puis la plus forte impact frame,
+## en alternance, qui retombe lentement ; long ralenti. Le boss final a son propre dernier coup.
+func on_boss_kill(pos: Vector2, burst := Callable()) -> bool:
 	var b := _boss()
 	if b != null and b.get("grand_finale") == true:
 		_final_blow(b, pos)
+		return false
+	return boss_moment("boss_kill", b, pos, burst)
+
+
+## Grand moment de boss (key : « boss_phase » ou « boss_kill », réglages feel.json › boss_impact) :
+##   1. concentration (gather s réelles) : le ralenti s'enfonce, la caméra glisse et zoome vers le
+##      boss, l'écran se referme sur lui dans la couleur complémentaire de la région, des traits
+##      d'encre sont aspirés vers lui de plus en plus vite ;
+##   2. explosion : impact frame « region » tenue frames × per s, rayons qui jaillissent, onde ;
+##   3. fondu (release s) : rayons et onde s'éloignent, le fond pâlit, les silhouettes reprennent
+##      leurs couleurs.
+## Sans éclairs (option à 0, effets réduits) : pas de concentration, l'impact frame est un contour.
+## opts : gather (durée imposée de la concentration, ex. le temps qui reste avant le drop), style
+## (« region » par défaut, « encre » pour le drop), manual (vrai : la concentration attend
+## explode_now(), au plus gather + manual_margin s ; le drop la fait éclater sur le premier temps).
+func boss_moment(key: String, b: Node2D, pos: Vector2, burst := Callable(), opts := {}) -> bool:
+	if _benchmark() or not is_inside_tree():
+		return false
+	var force := feel("impact_frame", key, 1.0)
+	if not _gather.is_empty() and force <= float(_gather["force"]):
+		# Un moment plus faible pendant la concentration d'un plus fort : son onde part quand même.
+		if burst.is_valid():
+			burst.call(pos)
+		return true
+	var gather := float(opts.get("gather", feel("boss_impact", key + "_gather", 0.6)))
+	var manual := bool(opts.get("manual", false))
+	if Settings.flash_strength() <= 0.0:
+		manual = false
+		gather = 0.0
+	var region := _region_of(pos)
+	var streaks: Array = []
+	for i in int(feel("boss_impact", "streaks", 22.0)):
+		streaks.append({"a": TAU * (i + _roll() * 0.8) / feel("boss_impact", "streaks", 22.0), "o": _roll(),
+			"v": 1.2 + _roll() * 1.3, "w": 0.6 + _roll() * 0.9})
+	_gather = {"key": key, "t": 0.0, "dur": gather, "pos": pos, "node": b, "force": force, "region": region,
+		"burst": burst, "streaks": streaks, "style": str(opts.get("style", "region")), "manual": manual,
+		"limit": gather + feel("boss_impact", "manual_margin", 0.6)}
+	gathers += 1
+	var total := gather + feel("boss_impact", key + "_after", 1.0)
+	# Ralenti, cadrage et zoom couvrent les deux temps : ils montent pendant la concentration.
+	# Le drop : pas de ralenti (l'attente suit la grille du morceau, et sans son le temps du jeu la
+	# compte : un ralenti la décalerait) ; le combat reprend en mesure, à pleine vitesse.
+	var slow_dur := 0.0 if key == "boss_drop" else feel("slowmo", key, 1.0)
+	if slow_dur > 0.0:
+		slowmo(slow_dur, feel("slowmo", key + "_speed", 0.4), feel("slowmo", key + "_speed", 0.4))
+	var rise := clampf(gather / maxf(total, 0.01), 0.1, 0.8)
+	focus(pos, maxf(total, feel("camera", key + "_focus", 1.0)), rise)
+	zoom_pulse(feel("camera", key + "_zoom", 0.5), maxf(total, feel("camera", key + "_zoom_time", 0.8)), rise)
+	if gather <= 0.0:
+		_explode()
+	else:
+		queue_redraw()
+	return true
+
+
+func in_gather() -> bool:
+	return not _gather.is_empty()
+
+
+func _gather_pos() -> Vector2:
+	var n = _gather.get("node")
+	if n != null and is_instance_valid(n) and n is Node2D:
+		_gather["pos"] = n.global_position
+	return _gather["pos"]
+
+
+func _step_gather(real: float) -> void:
+	if _gather.is_empty() or frozen:
 		return
-	impact_frame(feel("impact_frame", "boss_kill", 1.0), [b] if b != null else [{"pos": pos, "r": 40.0, "kind": ""}], "region")
-	Rumble.play("boss_kill")
-	_big_moment("boss_kill", pos)
+	_gather["t"] += real
+	_gather_pos()
+	# L'image tremble de plus en plus fort pendant la concentration (dosé par l'option des secousses).
+	if main != null and main.get("fx") != null:
+		var u := clampf(float(_gather["t"]) / maxf(float(_gather["dur"]), 0.001), 0.0, 1.0)
+		main.fx.shake(feel("boss_impact", "gather_tremble", 0.5) * u * u * real * 4.0)
+	var end := float(_gather["limit"]) if _gather.get("manual", false) else float(_gather["dur"])
+	if float(_gather["t"]) >= end:
+		_explode()
+	else:
+		queue_redraw()
+
+
+## Le combat reprend sur le premier temps (BossBase._music_resume) : la concentration du drop éclate
+## maintenant ; sans concentration en cours (son coupé, drop trop court), l'impact frame éclate tout
+## de suite. Rien si ce drop vient d'éclater.
+func boss_drop(b: Node2D) -> void:
+	if not _gather.is_empty() and _gather["key"] == "boss_drop":
+		_explode()
+		return
+	if _clock - _last_drop < 0.8:
+		return
+	boss_moment("boss_drop", b, b.global_position if b != null else Vector2.ZERO, Callable(), {"gather": 0.0, "style": "encre"})
+
+
+## Début de la concentration du drop, « left » s avant la reprise (BossBase._follow_music).
+func boss_drop_gather(b: Node2D, left: float) -> bool:
+	return boss_moment("boss_drop", b, b.global_position, Callable(), {"gather": left, "style": "encre", "manual": true})
+
+
+## Explose la concentration en cours, s'il y en a une.
+func explode_now() -> void:
+	if not _gather.is_empty():
+		_explode()
+
+
+## Fin de la concentration : l'impact frame éclate, avec l'onde et la secousse de fx.gd.
+func _explode() -> void:
+	var g := _gather
+	_gather = {}
+	var key: String = g["key"]
+	var pos := _gather_pos_of(g)
+	var b = g.get("node")
+	var cibles: Array = [b] if b != null and is_instance_valid(b) else [{"pos": pos, "r": 40.0, "kind": ""}]
+	if key == "boss_drop":
+		_last_drop = _clock
+	impact_frame(float(g["force"]), cibles, str(g.get("style", "region")), str(g["region"]), 0.0, {
+		"frames": int(feel("boss_impact", key + "_frames", 3.0)),
+		"per": feel("boss_impact", key + "_per", 0.12),
+		"alternate": feel("boss_impact", key + "_alternate", 0.0) > 0.0,
+		"release": feel("boss_impact", key + "_release", 0.5)})
+	var burst: Callable = g["burst"]
+	if burst.is_valid():
+		burst.call(pos)
+	if key == "boss_phase" or key == "boss_drop":
+		Rumble.play("boss_phase")
+	else:
+		Rumble.play("boss_kill")
+	if main != null and main.player != null:
+		camera_kick(pos - main.player.position, 1.0)
+	queue_redraw()
+
+
+func _gather_pos_of(g: Dictionary) -> Vector2:
+	var n = g.get("node")
+	if n != null and is_instance_valid(n) and n is Node2D:
+		return n.global_position
+	return g["pos"]
+
+
+## Concentration : l'écran se referme vers le boss (anneau de la couleur du fond de l'impact frame
+## qui se resserre), traits d'encre aspirés vers lui, cercles qui se contractent, point qui s'allume.
+## Tout monte en continu (aucun éclair) ; dosé par l'option des éclairs.
+func _draw_gather() -> void:
+	var k := clampf(Settings.flash_strength(), 0.0, 1.0)
+	if k <= 0.0:
+		return
+	var u := clampf(float(_gather["t"]) / maxf(float(_gather["dur"]), 0.001), 0.0, 1.0)
+	var e := u * u
+	var at: Vector2 = _gather["pos"]
+	var cols := colors("region", "A", str(_gather["region"]))
+	var back: Color = cols[0]
+	var sil: Color = cols[1]
+	if _gather.get("style", "region") == "encre":
+		# Drop : l'encre se referme sur le boss, les traits aspirés sont du papier.
+		cols = colors("encre", "B", "")
+		back = cols[0]
+		sil = cols[1]
+	var vp := get_viewport()
+	var rect: Rect2 = vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	var far := 0.0
+	for c in [rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]:
+		far = maxf(far, at.distance_to(c))
+	far += 40.0
+	var core := feel("boss_impact", "gather_core", 170.0)
+	# L'écran se referme : anneau du bord jusqu'à un rayon qui se resserre, bord intérieur adouci.
+	var inner := lerpf(far, core, Anim.ease_out(u))
+	var dark := feel("boss_impact", "gather_veil", 0.78) * e * k
+	if far - inner > 1.0:
+		draw_arc(at, (far + inner) * 0.5, 0.0, TAU, 72, Color(back, dark), far - inner, true)
+		for j in 3:
+			var soft := 26.0 * (j + 1)
+			draw_arc(at, inner - soft * 0.5, 0.0, TAU, 72, Color(back, dark * (0.55 - 0.17 * j)), soft, true)
+	# Traits aspirés : chacun file du bord vers le boss, de plus en plus vite, de plus en plus long.
+	var t := float(_gather["t"])
+	for s in _gather["streaks"]:
+		var d := Vector2.from_angle(float(s["a"]))
+		var ph := fposmod(float(s["o"]) + t * float(s["v"]) * (0.8 + 2.2 * u), 1.0)
+		var head := lerpf(far, core * 0.35, ph * ph)
+		var length := (40.0 + 260.0 * e) * float(s["w"])
+		var tail := minf(head + length, far)
+		var w := (1.5 + 4.5 * e) * float(s["w"])
+		var a := (0.25 + 0.75 * u) * k * smoothstep(0.0, 0.15, ph) * (1.0 - smoothstep(0.85, 1.0, ph))
+		if tail - head < 2.0 or a <= 0.01:
+			continue
+		var side := d.orthogonal()
+		draw_colored_polygon(PackedVector2Array([at + d * head, at + d * tail + side * w, at + d * tail - side * w]), Color(sil, a))
+	# Cercles qui se contractent vers le point d'impact, de plus en plus serrés.
+	for j in 3:
+		var c := fposmod(t * (1.4 + 2.6 * u) + j / 3.0, 1.0)
+		var r := lerpf(core * 1.6, 6.0, c * c)
+		draw_arc(at, r, 0.0, TAU, 48, Color(sil, 0.7 * k * u * (1.0 - c)), 2.0 + 3.0 * e, true)
+	# Le point d'impact se charge.
+	draw_circle(at, 3.0 + 14.0 * e, Color(sil, 0.85 * k * u))
+
+
+## Explosion d'un boss : une onde de la couleur des silhouettes part du point d'impact et s'éloigne,
+## puis une seconde, plus fine (l'impact se propage au lieu de s'éteindre net).
+func _draw_burst(rect: Rect2) -> void:
+	var at: Vector2 = _frame["pos"]
+	var age := float(_frame.get("age", 0.0))
+	var span := float(_frame["seq"].size()) * float(_frame["per"]) + float(_frame["release"])
+	var far := rect.size.length() * 0.6
+	var k := clampf(Settings.flash_strength(), 0.0, 1.0)
+	var waves := int(feel("boss_impact", "waves", 3.0))
+	for j in waves:
+		var u := clampf((age - 0.22 * j) / maxf(span * (0.7 + 0.15 * j), 0.01), 0.0, 1.0)
+		if u <= 0.0 or u >= 1.0:
+			continue
+		var r := far * Anim.ease_out(u)
+		var col := Color(shown_sil, (1.0 - u) * k * (0.95 - 0.25 * j))
+		draw_arc(at, r, 0.0, TAU, 96, col, (34.0 - 9.0 * j) * (1.0 - u) + 2.0, true)
+	# Éclaboussure d'encre : des taches projetées du point d'impact, qui ralentissent et pâlissent.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4421 + impact_frames
+	var fly := Anim.ease_out(clampf(age / maxf(span * 0.6, 0.01), 0.0, 1.0))
+	var fade := 1.0 - smoothstep(0.55, 1.0, clampf(age / maxf(span, 0.01), 0.0, 1.0))
+	for i in int(feel("boss_impact", "blots", 16.0)):
+		var d := Vector2.from_angle(rng.randf() * TAU)
+		var dist := rng.randf_range(0.25, 0.85) * far * fly
+		var size := rng.randf_range(10.0, 34.0) * (0.6 + 0.4 * fly)
+		var c := at + d * dist
+		var col := Color(shown_sil, 0.9 * k * fade)
+		draw_circle(c, size, col)
+		# Coulure : deux gouttes derrière la tache, vers le point d'impact.
+		draw_circle(c - d * size * 1.5, size * 0.45, col)
+		draw_circle(c - d * size * 2.4, size * 0.25, col)
 
 
 ## Cœur purifié (heart.gd › purify) : impact frame aux couleurs de la région du Cœur, ralenti.
@@ -848,6 +1130,7 @@ func _final_blow(b: Node2D, pos: Vector2) -> void:
 
 ## Arrête tout moment en cours (impact frame, ralenti, caméra, distorsion) : tests visuels.
 func stop_all() -> void:
+	_gather = {}
 	_end_frame()
 	_slow = {}
 	_zoom = {}

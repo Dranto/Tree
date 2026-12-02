@@ -68,7 +68,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `fletri_art.gd` [~600 l.] < RefCounted : Dessin des Flétris selon la charte graphique (docs/charte-graphique.md, § 4) : une silhouette par sorte, anguleuse et cassée, en volume, contour clair, fentes d'écorce…
 - `flora.gd` [~900 l.] < Node2D : Décor : arbres morts qui reverdissent quand la vie revient, et fleurs qui éclosent.
 - `flow.gd` < Node : Enchaînement des écrans : titre, nouvelle partie, reprise, retour au titre.
-- `fx.gd` < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
+- `fx.gd` [~600 l.] < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
 - `game.gd` [~900 l.] < Node : État global : arbre de vie, niveau, expérience et statistiques du personnage.
 - `gen_sounds.gd` < SceneTree : Génère tous les sons du jeu : bruitages (godot/assets/sounds/), musique en couches (godot/assets/music/) et nappes d'ambiance (godot/assets/ambience/).
 - `graft_pickup.gd` < Node2D : Greffe tombée au sol (autel, boss, secret, élite) : ramassée au contact, elle entre dans l'inventaire (Game.give_graft).
@@ -89,7 +89,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `lost_sap.gd` < Node2D : Sève perdue : l'expérience non dépensée laissée au sol là où le Porte-Graine est tombé.
 - `main.gd` [~2100 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
 - `marsh_puddles.gd` < Node2D : Flaques de vase toxique du marais de Spore (répandues par le Traîne-vase, enemy_behaviors/puddler.gd).
-- `moments.gd` [~900 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
+- `moments.gd` [~1100 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
 - `move_marker.gd` < Node2D : Repère au sol de la destination du mode « moba » (clic droit) : dessiné sous les acteurs.
 - `music.gd` < Node : Musique dynamique en couches et ambiance sonore.
 - `music_synth.gd` [~1100 l.] < RefCounted : Musique et ambiances synthétisées par le code (appelées par synth.gd, enregistrées par gen_sounds.gd).
@@ -137,14 +137,14 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `synth_dsp.gd` < RefCounted : Briques de synthèse partagées par les bruitages (synth.gd) et la musique (music_synth.gd) : oscillateurs sans repliement, filtre d'état variable, réverbération,…
 - `target_marker.gd` < Node2D : Lisibilité de l'attaque automatique, dessinée au sol sous les acteurs
 - `title.gd` < Control : Écran titre, direction « Herbier » : une planche botanique gravée (papier brun, filets et vrilles d'or, arbre de vie dessiné au trait qui bruisse doucement).
-- `tree_art.gd` [~900 l.] < RefCounted : Dessin de l'Arbre de vie, dans la charte du jeu (Art, Anim) : fond, médaillons des nœuds, liens feuillus, icônes des nœuds et petites animations (sève, éclosion,…
+- `tree_art.gd` [~1100 l.] < RefCounted : Dessin de l'Arbre de vie, dans la charte du jeu (Art, Anim) : fond, médaillons des nœuds, liens feuillus, icônes des nœuds et petites animations (sève, éclosion,…
 - `tree_builds.gd` < PanelContainer : Builds enregistrés, sur l'écran de l'Arbre de vie (en haut à droite, à la place du résumé) : un panneau, pas un écran.
 - `tree_grafts.gd` [~700 l.] < PanelContainer : Couronne de greffes, sur l'écran de l'Arbre de vie (en bas à gauche) : indépendante des nœuds.
 - `tree_legend.gd` < Control : Légende des formes de nœuds de l'Arbre de vie (jalon 14.5 L) : un petit cartouche d'herbier en bas à droite de l'écran de l'arbre.
 - `tree_pad.gd` < Control : Arbre de vie à la manette (jalon 11) : enfant de tree_ui.gd, actif quand la dernière entrée vient d'une manette (Settings.pad_active()).
 - `tree_panels.gd` [~800 l.] < Control : Outils de l'écran de l'Arbre de vie : recherche, chemin au survol, aperçu des statistiques, résumé du build, mode plan et annulation.
 - `tree_planner.gd` < RefCounted : Outils de planification de l'Arbre de vie : logique pure, sans dessin.
-- `tree_ui.gd` [~2500 l.] < Control : Écran de l'Arbre de vie : déplacement, zoom, apprentissage et oubli des nœuds.
+- `tree_ui.gd` [~2600 l.] < Control : Écran de l'Arbre de vie : déplacement, zoom, apprentissage et oubli des nœuds.
 - `tutorial_glyphs.gd` < Control : Tutoriel discret (jalon 11) : le terrain apprend chaque geste, et un glyphe de touche apparaît au bon moment puis s'efface dès que le geste est réussi.
 - `ui_audit.gd` < Node : Registre d'audit de l'interface (tests visuels).
 - `ui_theme.gd` < RefCounted : Thème commun de l'interface, direction « Herbier » (jalon 10) : une planche botanique gravée.
