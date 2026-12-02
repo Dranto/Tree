@@ -8867,11 +8867,11 @@ msgstr "Phase 2 of 3: the buds burst open"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 of 3: the brambles close in"
 
-#. scripts/boss_base.gd:666
+#. scripts/boss_base.gd:669
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:794
+#. scripts/boss_base.gd:797
 msgid "Entravée"
 msgstr "Snared"
 
@@ -9137,6 +9137,10 @@ msgstr "Enraged!"
 msgid "Sous terre"
 msgstr "Underground"
 
+#. scripts/etage_arene.gd:211
+msgid "Phase %d sur %d"
+msgstr "Phase %d of %d"
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr "Phase 2 of 3"
@@ -9255,7 +9259,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/main.gd:1454
+#. scripts/main.gd:1456
 msgid "%s vaincu"
 msgstr "%s defeated"
 
