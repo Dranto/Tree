@@ -21,6 +21,9 @@ func run(runner) -> void:
 	Game.flags[Etages.WELL_OPEN] = true
 	var em = main.etage_map
 	em.go_to(3)
+	# Les gardiens de la nappe (V3) dorment dans leur chambre : endormis, ils font partie du décor.
+	for a in em.arenas:
+		a.keep_asleep = true
 	main.screen_fx.fade(Color(0, 0, 0), 0.0, 0.0, 0.01)
 	await r._frames(4)
 	var law = Maree.law()
