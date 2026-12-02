@@ -484,6 +484,10 @@ func mouse_move(keys: Vector2, delta: float) -> Vector2:
 			if d <= ARRIVE:
 				clear_destination()
 				return Vector2.ZERO
+			# Étage II : les portes de racines fermées se contournent (etage_murs.gd › steer).
+			if Murs.active():
+				off = Murs.steer(global_position, dest) - global_position
+				d = maxf(off.length(), 0.001)
 			# Dernier pas raccourci pour s'arrêter pile sur la destination.
 			var step_len: float = maxf(Game.stats["move_speed"] * delta, 0.001)
 			return off / d * minf(1.0, d / step_len)

@@ -15,7 +15,7 @@ Chercher d'abord dans l'index, puis ouvrir la partie utile (`grep -n`, puis `sed
 | Sujet | Où |
 | --- | --- |
 | Boucle de jeu, monde, assemblage | `scripts/main.gd` (gros), `player.gd`, `game.gd` (état, drapeaux) |
-| Autoloads | `Game`, `Cycles` (New Game+), `Etages` (descente), `SaveGame`, `Settings`, `Flow` (menus), `Sfx`, `Music`, `Objectives`, `UiAudit`, `SteamBridge`, `Rumble` (`godot/project.godot`) |
+| Autoloads | `Game`, `Cycles` (New Game+), `Etages` (descente), `Murs` (loi de l'étage II), `SaveGame`, `Settings`, `Flow` (menus), `Sfx`, `Music`, `Objectives`, `UiAudit`, `SteamBridge`, `Rumble` (`godot/project.godot`) |
 | Arbre de vie | `skill_tree.gd` (forme), `content.gd` + `effects.gd` + `effect_actions.gd` (effets), `tree_ui.gd` (écran, gros), `tree_planner.gd`, `data/tree.json`, `data/branches/`, `data/borders/` |
 | Attaque et compétences | `attack.gd` + `data/attack.json`, `skills/<id>.gd` (classe `Skill`), `data/skills.json`, `skill_fx.gd` |
 | Ennemis | `enemy.gd`, `enemy_behaviors/<nom>.gd`, `data/enemies.json`, dessin `enemy_art/`, `creature_art/` |
@@ -24,7 +24,7 @@ Chercher d'abord dans l'index, puis ouvrir la partie utile (`grep -n`, puis `sed
 | Charte graphique | `art.gd`, `anim.gd`, intention `docs/charte-graphique.md` (toute couleur ou durée vient de là) |
 | Son | `sfx.gd`, `music.gd`, `synth.gd`, `music_synth.gd`, `harmony.gd` (gamme de la zone), `data/audio.json`, morceaux faits main `assets/music/hand/` |
 | Sauvegarde | `save_game.gd` (versionnée, nœuds par `uid`), `cycles.gd` |
-| Descente (jalon 15) | `etages.gd` (autoload `Etages`, `data/etages.json`), `etage_map.gd` (carte d'étage, puits), `etage_decor.gd` + `world_art/etage_paint.gd` (décor des chambres), `etage_nuit.gd` (loi « nuit », classe `Nuit`), `data/README.md` › Étages ; gardiens : `vraie_forme.gd` (`VraieForme`, 5 phases sur la musique), `boss_part.gd`, `boss_<id>.gd` |
+| Descente (jalon 15) | `etages.gd` (autoload `Etages`, `data/etages.json`), `etage_map.gd` (carte d'étage, puits), `etage_decor.gd` + `world_art/etage_paint.gd` (décor des chambres), lois `etage_nuit.gd` (« nuit », classe `Nuit`, I) et `etage_murs.gd` (autoload `Murs`, II) + détails `etage_galeries.gd`, `data/README.md` › Étages ; gardiens : `etage_arene.gd`, `vraie_forme.gd` (`VraieForme`, 5 phases sur la musique), `boss_part.gd`, `boss_<id>.gd` |
 | Textes | `locale/*.po`, `tools/i18n.sh` ; aucun texte en dur hors traduction |
 | Perf | `docs/performances.md` (40 Ko, lire par section), `tools/bench.sh`, `tools/perf-profile.sh` |
 | CI | `docs/ci.md`, `.github/workflows/` |
