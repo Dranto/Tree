@@ -7362,6 +7362,30 @@ msgstr "Les mains en cercle"
 msgid "Les épaules affleurent"
 msgstr "Les épaules affleurent"
 
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › nom
+msgid "La Racine de la Flétrissure"
+msgstr "La Racine de la Flétrissure"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nappe monte"
+msgstr "La nappe monte"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nuit de l'humus"
+msgstr "La nuit de l'humus"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Le pivot s'éveille"
+msgstr "Le pivot s'éveille"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les galeries se ferment"
+msgstr "Les galeries se ferment"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les six bras"
+msgstr "Les six bras"
+
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
 msgid "La Flétrissure"

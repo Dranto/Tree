@@ -7362,6 +7362,30 @@ msgstr "Hands in a circle"
 msgid "Les épaules affleurent"
 msgstr "The shoulders surface"
 
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › nom
+msgid "La Racine de la Flétrissure"
+msgstr "The Root of the Blight"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nappe monte"
+msgstr "The water table rises"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nuit de l'humus"
+msgstr "The humus night"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Le pivot s'éveille"
+msgstr "The taproot wakes"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les galeries se ferment"
+msgstr "The galleries close"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les six bras"
+msgstr "The six arms"
+
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
 msgid "La Flétrissure"
