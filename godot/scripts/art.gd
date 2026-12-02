@@ -752,7 +752,7 @@ static func motif(ci: CanvasItem, element: String, rect: Rect2, t := 0.0) -> voi
 
 ## Marque d'état autour d'un acteur de rayon r : le motif de l'élément, animé par t.
 ## Pour les Flétris saignants, enracinés, empoisonnés, enflammés ; pour le héros sous un effet.
-static func status(ci: CanvasItem, element: String, pos: Vector2, r: float, t := 0.0) -> void:
+static func status(ci, element: String, pos: Vector2, r: float, t := 0.0) -> void:
 	var e: Dictionary = ELEMENTS[element]
 	match element:
 		"saignement":
@@ -841,7 +841,7 @@ const SMALL_POLY := 1.0
 
 
 ## Une pointe d'épine : base large, pointe dans la direction d.
-static func _thorn(ci: CanvasItem, base: Vector2, d: Vector2, len: float, col: Color) -> void:
+static func _thorn(ci, base: Vector2, d: Vector2, len: float, col: Color) -> void:
 	var n := Vector2(-d.y, d.x)
 	var pts := PackedVector2Array([base + n * len * 0.28, base + d * len, base - n * len * 0.28])
 	if len < SMALL_POLY and Geometry2D.triangulate_polygon(pts).is_empty():
@@ -850,7 +850,7 @@ static func _thorn(ci: CanvasItem, base: Vector2, d: Vector2, len: float, col: C
 
 
 ## Une goutte : rond en bas, pointe en haut.
-static func _drop(ci: CanvasItem, p: Vector2, s: float, col: Color) -> void:
+static func _drop(ci, p: Vector2, s: float, col: Color) -> void:
 	ci.draw_circle(p, s, col)
 	var pts := PackedVector2Array([p + Vector2(-s * 0.92, -s * 0.3), p + Vector2(0, -s * 2.1), p + Vector2(s * 0.92, -s * 0.3)])
 	if s < SMALL_POLY and Geometry2D.triangulate_polygon(pts).is_empty():
@@ -876,7 +876,7 @@ static func _gust(ci: CanvasItem, p: Vector2, len: float, col: Color, width: flo
 
 
 ## Une braise : losange.
-static func _ember(ci: CanvasItem, p: Vector2, s: float, col: Color) -> void:
+static func _ember(ci, p: Vector2, s: float, col: Color) -> void:
 	ci.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -s * 1.4), p + Vector2(s, 0), p + Vector2(0, s * 1.1), p + Vector2(-s, 0)]), col)
 
 
