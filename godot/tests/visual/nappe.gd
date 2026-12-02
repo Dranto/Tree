@@ -43,6 +43,9 @@ func run(runner) -> void:
 	var mid: Vector2 = em.ORIGIN.lerp(em.room("spore")["pos"], 0.5)
 	await _shot("nappe_couloir", law, 1.0, mid, [])
 	# Épreuve de la remontée de sève (etage_remontee.gd) : la goutte qui attend sur la grande île du départ.
+	var trial = em.trial
+	if trial != null and trial.state == "portee":
+		trial._lose(main.player.position, false)
 	await _shot("remontee_depart", law, 0.9, island + Vector2(-150, 110), [])
 
 
