@@ -114,6 +114,7 @@ func resume() -> void:
 	else:
 		built = 0
 		_free_arenas()
+		Murs.detach()
 		if decor != null:
 			decor.clear()
 		_set_law("")
@@ -163,6 +164,9 @@ func build(n: int) -> void:
 	for r in rooms:
 		extent = maxf(extent, (r["pos"] - ORIGIN).length() + r["r"])
 	extent += 200.0
+	# Loi de l'étage II (murs en mesure) : portes de racines dans les couloirs (etage_murs.gd) ; avant le
+	# décor commun, dont la cuisson appelle extra_paint.
+	Murs.attach(self, n)
 	if decor != null:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
@@ -222,6 +226,13 @@ func arena_of(id: String):
 	return null
 
 
+## Crochet du décor commun (etage_decor._paint_over), pendant la cuisson de chaque carreau : les détails
+## propres à la loi de l'étage (galeries : etage_galeries.paint_extra).
+func extra_paint(ci: CanvasItem, rect: Rect2, _g: Dictionary) -> void:
+	if Murs.active() and Murs.art != null and is_instance_valid(Murs.art):
+		Murs.art.paint_extra(ci, rect)
+
+
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
 func room(id: String) -> Dictionary:
 	for r in rooms:
@@ -249,7 +260,13 @@ func _inside(pos: Vector2, r: float) -> bool:
 
 ## Ramène une position (acteur de rayon r) dans les salles et couloirs de l'étage.
 func keep_inside(pos: Vector2, r := 0.0) -> Vector2:
-	if built <= 0 or _inside(pos, r):
+	if built <= 0:
+		return pos
+	return Murs.keep_out(_keep_in(pos, r), r)
+
+
+func _keep_in(pos: Vector2, r: float) -> Vector2:
+	if _inside(pos, r):
 		return pos
 	var best := ORIGIN
 	var best_d := INF
@@ -419,6 +436,7 @@ func go_to(n: int) -> void:
 	else:
 		built = 0
 		_free_arenas()
+		Murs.detach()
 		if decor != null:
 			decor.clear()
 		_set_law("")
