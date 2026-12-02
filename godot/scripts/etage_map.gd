@@ -118,6 +118,7 @@ func resume() -> void:
 			decor.clear()
 		_set_law("")
 		_free_arenas()
+		_mount_law(0)
 	queue_redraw()
 
 
@@ -171,6 +172,7 @@ func build(n: int) -> void:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
 	_build_arenas(n)
+	_mount_law(n)
 	queue_redraw()
 
 
@@ -231,6 +233,26 @@ func arena_of(id: String):
 		if is_instance_valid(a) and a.guardian == id:
 			return a
 	return null
+## Loi de l'étage (data/etages.json › loi), montée en enfant de la carte : « maree » (etage_maree.gd).
+## (La nuit, plein écran, se monte sur main : _set_law.)
+var law: Node = null
+
+
+func _mount_law(n: int) -> void:
+	var loi := str(Etages.value("loi", "", n)) if n > 0 else ""
+	if law != null and is_instance_valid(law):
+		if law.get_meta("loi", "") == loi and law.get_meta("etage", 0) == n:
+			return
+		law.queue_free()
+		remove_child(law)
+	law = null
+	match loi:
+		"maree":
+			law = Maree.new(self)
+	if law != null:
+		law.set_meta("loi", loi)
+		law.set_meta("etage", n)
+		add_child(law)
 
 
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
@@ -440,6 +462,7 @@ func go_to(n: int) -> void:
 			decor.clear()
 		_set_law("")
 		_free_arenas()
+		_mount_law(0)
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")

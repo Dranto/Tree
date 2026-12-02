@@ -24,7 +24,7 @@ Chercher d'abord dans l'index, puis ouvrir la partie utile (`grep -n`, puis `sed
 | Charte graphique | `art.gd`, `anim.gd`, intention `docs/charte-graphique.md` (toute couleur ou durée vient de là) |
 | Son | `sfx.gd`, `music.gd`, `synth.gd`, `music_synth.gd`, `harmony.gd` (gamme de la zone), `data/audio.json`, morceaux faits main `assets/music/hand/` |
 | Sauvegarde | `save_game.gd` (versionnée, nœuds par `uid`), `cycles.gd` |
-| Descente (jalon 15) | `etages.gd` (autoload `Etages`, `data/etages.json`), `etage_map.gd` (carte d'étage, puits), `etage_decor.gd` + `world_art/etage_paint.gd` (décor des chambres), lois `etage_nuit.gd` (« nuit », classe `Nuit`, I) et `etage_murs.gd` (autoload `Murs`, II) + détails `etage_galeries.gd`, `data/README.md` › Étages |
+| Descente (jalon 15) | `etages.gd` (autoload `Etages`, `data/etages.json`), `etage_map.gd` (carte d'étage, puits, lois), `etage_decor.gd` + `world_art/etage_paint.gd` (décor des chambres), lois `etage_nuit.gd` (« nuit », classe `Nuit`, I), `etage_murs.gd` (autoload `Murs`, II) + détails `etage_galeries.gd`, `etage_maree.gd` (« maree », classe `Maree`, III) + décor `etage_nappe.gd`, `data/README.md` › Étages |
 | Textes | `locale/*.po`, `tools/i18n.sh` ; aucun texte en dur hors traduction |
 | Perf | `docs/performances.md` (40 Ko, lire par section), `tools/bench.sh`, `tools/perf-profile.sh` |
 | CI | `docs/ci.md`, `.github/workflows/` |
