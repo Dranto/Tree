@@ -538,6 +538,7 @@ func _push_uniforms() -> void:
 	for i in range(ripples.size(), RIPPLES):
 		arr[i] = Vector4(0.0, 0.0, 99.0, 0.0)
 	_mat.set_shader_parameter("ripples", arr)
+	_mat.set_shader_parameter("ripple_count", ripples.size())
 	if map != null and map.main != null and map.main.player != null:
 		var p: Vector2 = map.main.player.position
 		_mat.set_shader_parameter("hero", Vector3(p.x, p.y, 1.0 if flooded(p) else 0.0))

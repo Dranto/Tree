@@ -18,6 +18,7 @@ uniform float water_h = 0.1;
 uniform float high_h = 0.8;
 uniform float tide = 0.0;
 uniform vec4 ripples[10];
+uniform int ripple_count = 0;
 uniform vec3 hero;
 uniform vec2 shaft;
 uniform vec4 c_deep : source_color;
@@ -34,20 +35,10 @@ void vertex() {
 	vworld = cycle_tint_world(VERTEX, MODEL_MATRIX);
 }
 
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = p - i;
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	float a = herbier_hash(i);
-	float b = herbier_hash(i + vec2(1.0, 0.0));
-	float c = herbier_hash(i + vec2(0.0, 1.0));
-	float d = herbier_hash(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-// Trait d'environ w pixels d'écran sur la courbe où v = 0 (v varie doucement).
-float iso(float v, float w) {
-	float e = abs(v) / max(fwidth(v), 1e-5);
+// Trait d'environ w pixels d'écran sur la courbe où v = 0 ; fw : variation de v d'un pixel à l'autre
+// (calculée une fois par pixel : les dérivées coûtent en rendu logiciel).
+float iso(float v, float fw, float w) {
+	float e = abs(v) / max(fw, 1e-5);
 	return 1.0 - smoothstep(w * 0.5, w * 0.5 + 1.0, e);
 }
 
@@ -55,9 +46,11 @@ void fragment() {
 	vec2 w = vworld;
 	float t = TIME * (reduced > 0.5 ? 0.4 : 1.0);
 	float h = texture(relief, (w - relief_rect.xy) / relief_rect.zw).r;
-	// Bord un peu tremblé, à la main (fixe : il ne bouge pas avec l'eau).
-	h += (vn(w / 19.0) - 0.5) * 0.018;
+	// Bord un peu tremblé, à la main (fixe : il ne bouge pas avec l'eau). Des sinus plutôt qu'un bruit :
+	// la passe couvre l'écran, chaque calcul compte en rendu logiciel.
+	h += (sin(w.x * 0.21 + sin(w.y * 0.13) * 2.0) + sin(w.y * 0.17 + w.x * 0.05)) * 0.0045;
 	float d = water_h - h;
+	float fh = fwidth(h);
 	vec4 col = vec4(0.0);
 	if (d > 0.0) {
 		float deep = smoothstep(0.0, 0.42, d);
@@ -65,12 +58,12 @@ void fragment() {
 		float a = mix(0.42, 0.86, deep);
 		// Isobathes : le lit gravé sous l'eau, plus pâle au fond.
 		float band = fract(h / 0.065);
-		float lines = iso(band - 0.5, 1.0) * 0.32 * (1.0 - deep * 0.6) * smoothstep(0.0, 0.04, d);
+		float lines = iso(band - 0.5, fh / 0.065, 1.0) * 0.32 * (1.0 - deep * 0.6) * smoothstep(0.0, 0.04, d);
 		c = mix(c, c_ink.rgb, lines);
 		// Reflets étirés qui glissent lentement.
-		float s = vn(vec2(w.x / 120.0 + t * 0.05, w.y / 11.0 - t * 0.02));
-		float s2 = vn(vec2(w.x / 47.0 - t * 0.09, w.y / 7.0));
-		float glint = smoothstep(0.72, 0.9, s) * smoothstep(0.35, 0.75, s2);
+		float s = sin(w.y * 0.5 + sin(w.x * 0.013 + t * 0.25) * 3.0 + sin(w.x * 0.031) * 1.5);
+		float s2 = sin(w.x * 0.045 - t * 0.6 + sin(w.y * 0.09) * 2.0);
+		float glint = smoothstep(0.86, 0.99, s) * smoothstep(0.1, 0.8, s2);
 		c = mix(c, c_glint.rgb, glint * 0.38);
 		// La lumière du puits sur l'eau.
 		float sh = 1.0 - smoothstep(60.0, 520.0, length((w - shaft) * vec2(1.0, 1.35)));
@@ -87,7 +80,7 @@ void fragment() {
 		}
 		// Rides : gouttes, pas, coups.
 		float rip = 0.0;
-		for (int i = 0; i < 10; i++) {
+		for (int i = 0; i < ripple_count; i++) {
 			vec4 r = ripples[i];
 			if (r.z > 2.2) {
 				continue;
@@ -112,15 +105,15 @@ void fragment() {
 		c = mix(c, c_glint.rgb, clamp(rip, 0.0, 1.0) * 0.75);
 		a = max(a, clamp(rip, 0.0, 1.0) * 0.7);
 		// Écume : liseré clair juste dedans la ligne d'eau.
-		float foam = iso(d - 0.022, 1.6) * (0.55 + 0.45 * vn(w / 9.0 + t * 0.3));
+		float foam = iso(d - 0.022, fh, 1.6) * (0.6 + 0.4 * sin(w.x * 0.3 + w.y * 0.2 + t));
 		c = mix(c, c_glint.rgb, foam * 0.6);
 		col = vec4(c, a);
 	} else if (h < high_h) {
 		// Lit à découvert : vase mouillée (plus sombre près de l'eau), rides de sable gravées.
 		float near = 1.0 - smoothstep(0.0, 0.16, -d);
 		float wet = 0.22 + 0.3 * near;
-		float rid = sin((w.x * 0.45 + w.y) / 6.0 + vn(w / 70.0) * 9.0);
-		float sand = iso(rid, 1.0) * 0.22 * (1.0 - near * 0.5);
+		float rid = sin((w.x * 0.45 + w.y) / 6.0 + sin(w.x * 0.017) * 3.0 + sin(w.y * 0.021) * 3.0);
+		float sand = iso(rid, fwidth(w.x) * 0.2, 1.0) * 0.22 * (1.0 - near * 0.5);
 		vec3 c = mix(c_wet.rgb, c_ink.rgb, sand);
 		col = vec4(c, max(wet, sand));
 		// Flaques qui brillent dans les creux.
@@ -128,10 +121,10 @@ void fragment() {
 		col.rgb = mix(col.rgb, c_glint.rgb, pool * 0.12);
 	}
 	// La laisse de haute mer : un trait pointillé d'encre, à sec seulement.
-	float mark = iso(h - high_h, 1.2) * step(0.45, fract((w.x * 0.7 + w.y) / 16.0)) * step(d, 0.0);
+	float mark = iso(h - high_h, fh, 1.2) * step(0.45, fract((w.x * 0.7 + w.y) / 16.0)) * step(d, 0.0);
 	col = mix(col, vec4(c_ink.rgb, 0.55), mark * 0.6);
 	// La ligne d'eau : trait d'encre.
-	float edge = iso(d, 2.0);
+	float edge = iso(d, fh, 2.0);
 	col = mix(col, vec4(c_ink.rgb, 0.9), edge * step(h, high_h + 0.05) * 0.85);
 	col.rgb = herbier_rgb(cycle_tint_core(col.rgb, w), w);
 	COLOR = col;

@@ -27,8 +27,8 @@ func run(runner) -> void:
 	if law == null:
 		push_error("VISUEL nappe : pas de marée à l'étage III")
 		return
-	for i in 120:
-		if law.baked():
+	for i in 240:
+		if law.baked() and law.get_children().all(func(c): return not c.has_method("baked") or c.baked()):
 			break
 		await r._frames(1)
 	var seve: Dictionary = em.room("seve")

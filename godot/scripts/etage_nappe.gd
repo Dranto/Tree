@@ -24,6 +24,8 @@ const MOTES := 14
 var law
 var under := true
 var _chunks := {}
+## Morceaux cuits : alpha prémultiplié (rendu d'un SubViewport transparent).
+var _premul := CanvasItemMaterial.new()
 var _life: Node2D
 var _fish: Array = []
 var _motes: Array = []
@@ -36,7 +38,14 @@ func _ready() -> void:
 	if law == null:
 		return
 	_rng.seed = 11 if under else 23
+	_premul.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	_build()
+	if DisplayServer.get_name() == "headless":
+		for n in _chunks.values():
+			n.material = null
+	else:
+		_baking = true
+		_bake_all.call_deferred()
 	_life = Node2D.new()
 	_life.draw.connect(_draw_life)
 	add_child(_life)
@@ -51,16 +60,90 @@ func _stone() -> Dictionary:
 	return {"ombre": _pal("roche"), "clair": _pal("roche_clair"), "reflet": _pal("pale")}
 
 
+## Étendue d'un objet au-delà de son point (px) : il est dessiné dans chaque morceau qu'il touche.
+func _extent(item: Dictionary) -> float:
+	match str(item["f"]):
+		"ilot":
+			return item["s"]["r"] + 70.0
+		"racine":
+			return item["s"]["a"].distance_to(item["s"]["b"]) * 0.5 + item["s"]["w"] + 45.0
+		"region":
+			return item["s"]["r"] + 140.0
+		"arbre_noye":
+			return item["h"] + 50.0
+		"pendante":
+			return item["from"].distance_to(item["to"]) + 40.0
+		"paroi":
+			return item["r"] + 12.0
+		"vieille_racine":
+			return item["l"] * 0.5 + 30.0
+		"colonne":
+			return item["r"] * 4.0
+	return 45.0
+
+
 func _add(pos: Vector2, item: Dictionary) -> void:
-	var key := Vector2i((pos / CHUNK).floor())
-	if not _chunks.has(key):
-		var n := Node2D.new()
-		n.set_meta("items", [])
-		n.draw.connect(_draw_chunk.bind(n))
-		add_child(n)
-		_chunks[key] = n
 	item["at"] = pos
-	(_chunks[key].get_meta("items") as Array).append(item)
+	var e := _extent(item)
+	var lo := Vector2i(((pos - Vector2.ONE * e) / CHUNK).floor())
+	var hi := Vector2i(((pos + Vector2.ONE * e) / CHUNK).floor())
+	for x in range(lo.x, hi.x + 1):
+		for y in range(lo.y, hi.y + 1):
+			var key := Vector2i(x, y)
+			if not _chunks.has(key):
+				var n := Node2D.new()
+				n.set_meta("items", [])
+				n.set_meta("origin", Vector2(key) * CHUNK)
+				n.draw.connect(_draw_chunk.bind(n))
+				n.material = _premul
+				add_child(n)
+				_chunks[key] = n
+			(_chunks[key].get_meta("items") as Array).append(item)
+
+
+# --- Cuisson : chaque morceau rendu une fois dans une texture (le rendu logiciel ne tient pas des
+# milliers de petites formes à chaque image) ---
+
+## Morceaux restant à cuire ; vrai quand tout est cuit (ou sans rendu : dessin direct).
+var _to_bake: Array = []
+var _baking := false
+
+
+func baked() -> bool:
+	return not _baking and _to_bake.is_empty()
+
+
+func _bake_all() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_to_bake = _chunks.keys()
+	while not _to_bake.is_empty():
+		var batch: Array = []
+		for i in mini(6, _to_bake.size()):
+			var key: Vector2i = _to_bake.pop_back()
+			var vp := SubViewport.new()
+			vp.size = Vector2i(int(CHUNK), int(CHUNK))
+			vp.transparent_bg = true
+			vp.disable_3d = true
+			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+			var d := Node2D.new()
+			var n: Node2D = _chunks[key]
+			d.position = -n.get_meta("origin")
+			d.draw.connect(_draw_items.bind(d, n.get_meta("items")))
+			vp.add_child(d)
+			add_child(vp)
+			batch.append([n, vp])
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		for b in batch:
+			var img: Image = b[1].get_texture().get_image()
+			b[0].set_meta("tex", ImageTexture.create_from_image(img))
+			b[0].set_meta("items", [])
+			b[0].queue_redraw()
+			b[1].queue_free()
+	_baking = false
 
 
 # --- Placement (reproductible) ---
@@ -121,6 +204,12 @@ func _build() -> void:
 				var p := _free_spot(map, rm["pos"], rm["r"] - 50.0, rng)
 				if p != Vector2.INF:
 					_add(p, {"f": "colonne", "r": rng.randf_range(14.0, 22.0), "seed": rng.randf() * 10.0})
+			# Arbres noyés : troncs pâles morts dans l'eau, branches nues (les grands arbres de la surface,
+			# descendus avec la terre).
+			for i in 2:
+				var p := _free_spot(map, rm["pos"], rm["r"] - 70.0, rng)
+				if p != Vector2.INF:
+					_add(p, {"f": "arbre_noye", "h": rng.randf_range(70.0, 110.0), "seed": rng.randi()})
 
 
 ## Point du sol marchable, hors des îlots et racines (ou Vector2.INF après quelques essais).
@@ -205,7 +294,7 @@ func _scatter_bed(map) -> void:
 	for rm in map.rooms:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(["nappe_lit", str(rm["id"])])
-		var n := 46 if rm["kind"] == "chambre" else 30
+		var n := 120 if rm["kind"] == "chambre" else 60
 		for i in n:
 			var p: Vector2 = rm["pos"] + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * (rm["r"] - 10.0)
 			_bed_item(p, rng)
@@ -214,7 +303,7 @@ func _scatter_bed(map) -> void:
 		rng.seed = hash(["nappe_lit_couloir", int(co["a"].x), int(co["b"].y)])
 		var len: float = co["a"].distance_to(co["b"])
 		var side: Vector2 = (co["b"] - co["a"]).normalized().orthogonal()
-		for i in int(len / 45.0):
+		for i in int(len / 22.0):
 			var p: Vector2 = co["a"].lerp(co["b"], rng.randf()) + side * rng.randf_range(-0.45, 0.45) * co["w"]
 			_bed_item(p, rng)
 
@@ -223,6 +312,13 @@ func _bed_item(p: Vector2, rng: RandomNumberGenerator) -> void:
 	if law.ground(p) > 0.6:
 		return
 	var roll := rng.randf()
+	if roll < 0.12:
+		_add(p, {"f": "fente", "l": rng.randf_range(16.0, 36.0), "a": rng.randf() * TAU, "seed": rng.randf() * 10.0})
+		return
+	if roll < 0.2:
+		_add(p, {"f": "feuille", "a": rng.randf() * TAU, "s": rng.randf_range(3.5, 6.0), "k": rng.randf()})
+		return
+	roll = rng.randf()
 	if roll < 0.42:
 		_add(p, {"f": "galet", "r": rng.randf_range(3.0, 8.0), "seed": rng.randf() * 10.0})
 	elif roll < 0.6:
@@ -236,8 +332,28 @@ func _bed_item(p: Vector2, rng: RandomNumberGenerator) -> void:
 # --- Dessin fixe ---
 
 func _draw_chunk(n: Node2D) -> void:
-	for it in n.get_meta("items"):
+	if n.has_meta("tex"):
+		n.draw_texture(n.get_meta("tex"), n.get_meta("origin"))
+	elif not _baking:
+		_draw_items(n, n.get_meta("items"))
+
+
+## Dessin direct des objets (dans la cuisson, ou sans rendu).
+func _draw_items(n: CanvasItem, items: Array) -> void:
+	for it in items:
 		match str(it["f"]):
+			"fente":
+				var d3 := Vector2.from_angle(it["a"])
+				var q1: Vector2 = it["at"]
+				var pts3 := PackedVector2Array([q1 - d3 * it["l"] * 0.5, q1 + d3.rotated(0.5) * it["l"] * 0.1, q1 + d3 * it["l"] * 0.5])
+				O.brush(n, pts3, 1.3, Color(_pal("trait"), 0.4), 0.6, 0.6)
+				O.brush(n, PackedVector2Array([pts3[1], pts3[1] + d3.rotated(1.2) * it["l"] * 0.3]), 1.0, Color(_pal("trait"), 0.3), 0.2, 1.0)
+			"feuille":
+				var col: Color = _pal("racine_clair").lerp(_pal("mousse"), it["k"]).darkened(0.25)
+				var d4 := Vector2.from_angle(it["a"])
+				var q2: Vector2 = it["at"]
+				O.poly(n, PackedVector2Array([q2 - d4 * it["s"], q2 + d4.orthogonal() * it["s"] * 0.45, q2 + d4 * it["s"], q2 - d4.orthogonal() * it["s"] * 0.45]), col)
+				n.draw_line(q2 - d4 * it["s"], q2 + d4 * it["s"], Color(_pal("trait"), 0.4), 0.8, true)
 			"galet":
 				O.pebble(n, it["at"], it["r"], _stone(), it["seed"])
 			"coquille":
@@ -282,6 +398,8 @@ func _draw_chunk(n: Node2D) -> void:
 			"pierre":
 				O.cast_shadow(n, it["at"], it["r"] * 2.0, it["r"] * 0.8, 0.28)
 				O.part(n, O.blob(it["at"], it["r"], it["r"] * 0.7, it["seed"], 0.2, 16), _stone(), 1.2)
+			"arbre_noye":
+				_drowned_tree(n, it["at"], it["h"], it["seed"])
 			"colonne":
 				_column(n, it["at"], it["r"], it["seed"])
 			"region":
@@ -562,6 +680,38 @@ func _glow_caps(ci: CanvasItem, p: Vector2, n: int, seed: int) -> void:
 		var cap := Ink.oval(q + Vector2(0, -s * 1.7), s * 1.1, s * 0.6, 14)
 		O.part(ci, cap, {"ombre": glow.darkened(0.25), "clair": glow, "reflet": Color.WHITE}, 0.9)
 		ci.draw_circle(q + Vector2(0, -s * 1.7), s * 0.35, Color(Color.WHITE, 0.6))
+
+
+## Arbre noyé : un tronc mort blanchi, penché, branches nues qui se tordent vers le haut du puits.
+func _drowned_tree(ci: CanvasItem, p: Vector2, h: float, seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var bark := {"ombre": _pal("pale").darkened(0.55), "clair": _pal("pale").darkened(0.3), "reflet": _pal("pale")}
+	var lean := rng.randf_range(-0.25, 0.25)
+	var top := p + Vector2(lean * h, -h)
+	var w := h * 0.09
+	O.cast_shadow(ci, p, w * 3.0, h, 0.32)
+	var trunk := PackedVector2Array([p + Vector2(-w * 1.4, 0), p.lerp(top, 0.5) + Vector2(-w * 0.8, 0), top + Vector2(-w * 0.4, 0),
+		top + Vector2(w * 0.4, 0), p.lerp(top, 0.5) + Vector2(w * 0.9, 0), p + Vector2(w * 1.5, 0), p + Vector2(0, w * 0.5)])
+	O.part(ci, trunk, bark, 1.6, 1.0, 0.3)
+	for k in 3:
+		ci.draw_line(p.lerp(top, 0.15 + 0.25 * k) + Vector2(-w * 0.4, 0), p.lerp(top, 0.25 + 0.25 * k) + Vector2(-w * 0.2, 0), Color(_pal("trait"), 0.5), 1.0, true)
+	for k in 5:
+		var at := p.lerp(top, rng.randf_range(0.45, 1.0))
+		var dir := Vector2.from_angle(-PI * 0.5 + rng.randf_range(-1.2, 1.2))
+		var len := h * rng.randf_range(0.25, 0.5)
+		var tip := at + dir * len
+		var pts := O.curve(at, at.lerp(tip, 0.5) + dir.orthogonal() * len * 0.2 * (1 if k % 2 == 0 else -1), tip, 6)
+		O.brush(ci, pts, w * 0.9 + 2.0, _pal("trait"), 0.0, 1.0)
+		O.brush(ci, pts, w * 0.9, _pal("pale").darkened(0.35), 0.0, 1.0)
+		var tw := tip + dir.rotated(0.7) * len * 0.35
+		O.brush(ci, PackedVector2Array([tip.lerp(at, 0.3), tw]), 1.4, _pal("pale").darkened(0.4), 0.0, 1.0)
+	# Rides figées au pied.
+	for k in 2:
+		ci.draw_arc(p + Vector2(0, 2), w * (2.2 + 1.2 * k), PI * 0.05, PI * 0.95, 14, Color(_pal("eau_reflet"), 0.3 - 0.1 * k), 1.2, true)
+	# Lichen pâle et un champignon lumineux sur le tronc.
+	ci.draw_circle(p.lerp(top, 0.35) + Vector2(w * 0.5, 0), w * 0.35, Color(_pal("mousse_clair"), 0.55))
+	ci.draw_circle(p.lerp(top, 0.6) + Vector2(-w * 0.6, 0), 2.2, Color(_pal("lueur"), 0.8))
 
 
 ## Colonne de roche (stalagmite) qui sort de l'eau : cône à facettes, cernes au pied.
