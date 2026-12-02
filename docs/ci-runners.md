@@ -16,8 +16,15 @@ Variables) :
 | absente | machines de GitHub (`ubuntu-24.04`), comme avant |
 | `["self-hosted","ci"]` | nos runners (étiquette `ci`) |
 
-Revenir en arrière = supprimer la variable. Les deux jobs « steam windows » restent sur une machine
-Windows de GitHub, et `gpu-rendus.yml` garde son propre choix de machine.
+Revenir en arrière = supprimer la variable.
+
+Les **tests visuels** ont leur propre variable, `CI_VISUAL_RUNS_ON` (même valeur) : le rendu logiciel
+diffère un peu d'un processeur à l'autre, donc les références ne valent que pour une sorte de machine.
+Ne la poser qu'en même temps que la fusion des références prises sur nos runners
+(`tools/refs-from-ci.sh --in-ci` lancé avec la variable posée sur une branche, puis `--pull`).
+Le 3/12, poser les deux ensemble avec seulement 4 runners a fait attendre les PR plus de 30 minutes.
+
+Les deux jobs « steam windows » restent sur une machine Windows de GitHub, et `gpu-rendus.yml` garde son propre choix de machine.
 
 ## Installer une machine (≈ 15 minutes)
 
