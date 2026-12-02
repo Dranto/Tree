@@ -145,6 +145,51 @@ static func boss_hp_factor(region_id: String) -> float:
 	return float(h.get(region_id, 1.0)) if h is Dictionary else 1.0
 
 
+## Verrou de phase des boss (data/difficulty.json › bosses › phase_lock, retour du 2e testeur) : un coup
+## ne fait pas passer deux phases d'un coup, et chaque phase dure au moins min_time secondes de combat.
+## Coupé (main.gd) pour les tests automatiques et les bancs, qui achèvent les boss d'un coup ; les
+## robots d'aventure et de zone le rallument (ils jouent les combats pour de vrai).
+static var phase_lock_off := false
+
+
+static func phase_lock_on() -> bool:
+	if phase_lock_off:
+		return false
+	var pl = _section("bosses").get("phase_lock", {})
+	return pl is Dictionary and bool(pl.get("enabled", false))
+
+
+static func phase_lock_min_time() -> float:
+	var pl = _section("bosses").get("phase_lock", {})
+	return float(pl.get("min_time", 0.0)) if pl is Dictionary else 0.0
+
+
+## Boss selon la puissance (data/difficulty.json › bosses › power, retour du 2e testeur : un héros
+## monté haut faisait fondre les boss, dont la vie ne suivait le niveau qu'en ligne droite). Au-delà de
+## « free » points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts
+## × (1 + damage_quad × surplus²), plafonnés à max_hp / max_damage. 1 hors du jeu ou désactivé.
+static func boss_power_hp(points := -1) -> float:
+	return _boss_power("hp_quad", "max_hp", points)
+
+
+static func boss_power_damage(points := -1) -> float:
+	return _boss_power("damage_quad", "max_damage", points)
+
+
+static func _boss_power(quad_key: String, max_key: String, points: int) -> float:
+	var pw = _section("bosses").get("power", {})
+	if not (pw is Dictionary) or not bool(pw.get("enabled", false)):
+		return 1.0
+	if points < 0:
+		var tree := Engine.get_main_loop() as SceneTree
+		var game = tree.root.get_node_or_null("Game") if tree != null else null  # i18n: non
+		if game == null:
+			return 1.0
+		points = int(game.total_points())
+	var over := maxf(float(points) - float(pw.get("free", 12.0)), 0.0)
+	return minf(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)))
+
+
 ## Esquive en mesure pendant les boss (data/difficulty.json › esquive_mesure).
 static func beat_dodge() -> Dictionary:
 	return _section("esquive_mesure")

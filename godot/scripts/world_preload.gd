@@ -32,8 +32,9 @@ const LoadingScreen = preload("res://scripts/loading_screen.gd")
 ## Budgets mémoire relevés pendant une partie préparée (octets) : tout le monde y tient (mesures du
 ## 27/11 à ×3 : Flétris ~190 Mo avec les élites des sortes régionales, ~210 Mo après une partie, décor ~107 Mo, lieux ~62 Mo, faune ~30 Mo).
 const BUDGETS := {"sprites": 256 * 1024 * 1024, "decor": 160 * 1024 * 1024, "lieux": 96 * 1024 * 1024}
-## Au plus ce temps par étape (une étape bloquée ne retient pas la partie).
-const STEP_MAX_MSEC := 30000
+## Au plus ce temps par étape (une étape bloquée ne retient pas la partie). tests/preparation_test.gd
+## le relève : sur une machine de CI chargée, une étape peut dépasser 30 s sans être bloquée.
+static var step_max_msec := 30000
 ## Temps minimal à l'écran : pas de clignement quand tout vient du cache.
 const MIN_SHOW_MSEC := 400
 
@@ -149,7 +150,7 @@ static func _raise_budgets() -> void:
 
 
 func _expired(t0: int) -> bool:
-	return Time.get_ticks_msec() - t0 > STEP_MAX_MSEC
+	return Time.get_ticks_msec() - t0 > step_max_msec
 
 
 # --- Étapes ---

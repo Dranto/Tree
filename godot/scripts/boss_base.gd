@@ -81,6 +81,9 @@ var damage_scale := 1.0
 var phase := 1
 ## Dernière phase vue : un changement joue le son « phase » de la région.
 var _last_phase := 1
+## Secondes de combat dans la phase en cours (hors intro, transitions et attente de la musique) :
+## le verrou de phase (Difficulty.phase_lock) s'en sert pour que chaque phase dure au moins min_time.
+var phase_time := 0.0
 var t := 0.0
 var intro := 1.4
 var transition := 0.0
@@ -91,6 +94,8 @@ var minions: Array = []
 ## Il fixe la fin de l'intro (le premier temps de la première boucle) et des transitions (la fin du
 ## drop) ; le boss n'y frappe pas et n'y prend pas de dégâts.
 var sync = null
+## Vrai pendant la concentration qui précède la reprise sur le drop (moments.gd › boss_drop_gather).
+var _drop_gather := false
 ## Vrai tant que le boss attendait la musique au pas précédent (la reprise éclate à sa fin).
 var _music_wait := false
 ## Charge pendant l'attente de la musique (invocation, pont avant chaque phase) : 0 au début de
@@ -176,9 +181,10 @@ func _ready() -> void:
 	anchor = position
 	# Le choix de difficulté des options (Facile / Normal / Difficile) vaut aussi pour les boss.
 	# Souffle (assist.gd) : un boss qui a déjà battu le joueur revient un peu fatigué.
-	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult() * Assist.boss_hp_mult(arena)
+	# Puissance du héros (points d'arbre gagnés) : la vie et les dégâts montent plus vite après « free ».
+	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult() * Assist.boss_hp_mult(arena) * Difficulty.boss_power_hp()
 	hp = max_hp
-	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena)
+	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena) * Difficulty.boss_power_damage()
 	xp_value = 40.0 + 12.0 * Game.level
 	marks = Layer.new()
 	marks.boss = self
@@ -220,11 +226,33 @@ func redraw() -> void:
 	overlay.queue_redraw()
 
 
+## Phase voulue pour cette part de vie. Avec le verrou de phase (retour du 2e testeur : un build fort
+## sautait les phases 2 et 3 sans voir leurs attaques), une phase à la fois, et pas avant que la phase
+## en cours ait duré min_time secondes de combat.
 func phase_for(ratio: float) -> int:
+	var wanted := phase_limits.size() + 1
 	for i in phase_limits.size():
 		if ratio > float(phase_limits[i]):
-			return i + 1
-	return phase_limits.size() + 1
+			wanted = i + 1
+			break
+	if wanted > phase and Difficulty.phase_lock_on():
+		if phase_time < Difficulty.phase_lock_min_time():
+			return phase
+		return phase + 1
+	return wanted
+
+
+## Vie sous laquelle un coup ne fait pas descendre le boss (verrou de phase) : juste sous le seuil de la
+## phase suivante tant qu'il n'y est pas passé (le surplus est perdu), et en dernière phase, 1 point de
+## vie tant qu'elle n'a pas duré min_time. -1 : pas de plancher.
+func phase_floor() -> float:
+	if not Difficulty.phase_lock_on():
+		return -1.0
+	if phase <= phase_limits.size():
+		return max_hp * (float(phase_limits[phase - 1]) - 0.0005)
+	if phase_time < Difficulty.phase_lock_min_time():
+		return 1.0
+	return -1.0
 
 
 func _physics_process(delta: float) -> void:
@@ -245,14 +273,16 @@ func _physics_process(delta: float) -> void:
 		return
 	if phase != _last_phase:
 		_last_phase = phase
+		phase_time = 0.0
 		if is_exalted_phase():
 			_exalt_announce()
 		else:
 			_region_sound("phase")
 		_eclat("phase")
-		main.fx.boss_phase(position, radius)
-		if sync != null:
-			sync.phase(phase)
+		# Un drop suit (morceau du boss) : le grand moment se concentre pendant sa fin et éclate sur le
+		# premier temps de la reprise (_follow_music, _music_resume) ; ici, seulement l'arrêt et l'onde.
+		var drop: float = sync.phase(phase) if sync != null else 0.0
+		main.fx.boss_phase(position, radius, drop <= 0.0)
 	_projectiles_step(delta)
 	minions = minions.filter(func(e): return is_instance_valid(e) and not e.dead and not e.is_queued_for_deletion())
 	var p = main.player
@@ -266,6 +296,7 @@ func _physics_process(delta: float) -> void:
 	if transition > 0.0:
 		transition -= delta
 		return
+	phase_time += delta
 	_fight_step(delta)
 
 
@@ -284,6 +315,11 @@ func _follow_music(delta := 0.0) -> void:
 		_music_resume()
 	if waiting:
 		_charge_step(delta)
+		# Fin de l'attente : tout se concentre vers le boss jusqu'au premier temps de la reprise.
+		var m = main.get("moments")
+		var left: float = sync.left()
+		if m != null and not _drop_gather and left > 0.05 and left <= m.feel("boss_impact", "boss_drop_gather", 1.1):
+			_drop_gather = m.boss_drop_gather(self, left)
 	_music_wait = waiting
 
 
@@ -402,9 +438,9 @@ func _music_resume() -> void:
 	var col := _charge_color()
 	main.fx.shake(1.0)
 	main.fx.screen_flash(Color(1.0, 0.97, 0.9), 0.75, 0.45)
+	_drop_gather = false
 	if main.get("moments") != null:
-		main.moments.impact_frame(1.0, [self], "encre")
-		main.moments.zoom_pulse(1.0, 0.7)
+		main.moments.boss_drop(self)
 	main.screen_fx.glow(col, 0.6, 0.9)
 	if Settings.reduce_effects:
 		return
@@ -716,6 +752,9 @@ static func draw_victory(a: Node2D) -> void:
 func take_damage(amount: float, crit: bool, dot := false) -> void:
 	if dead or music_waiting():
 		return
+	var floor_hp := phase_floor()
+	if floor_hp >= 0.0 and hp - amount < floor_hp:
+		amount = maxf(0.0, hp - floor_hp)
 	hp -= amount
 	if not dot:
 		hit_flash = 0.08

@@ -133,11 +133,22 @@ func _run() -> void:
 	check(is_equal_approx(float(game.flags.get("seve_perdue", 0.0)), xp), "elle est gardée dans les drapeaux de la partie")
 	check(main.hud.death_screen.is_showing(), "l'écran de mort s'affiche")
 	var icons := _death_icons()
-	check(icons == ["seve", "arbre"] and roundi(float(main.hud.death_screen.info.get("dropped", 0.0))) == roundi(xp), "ses lignes : sève au sol, arbre intact (%s)" % [icons])
+	var expected := ["seve", "points", "arbre"] if points > 0 else ["seve", "arbre"]
+	check(icons == expected and roundi(float(main.hud.death_screen.info.get("dropped", 0.0))) == roundi(xp), "ses lignes : sève au sol, points en attente s'il en reste, arbre intact (%s)" % [icons])
 	var said := _death_text()
 	check(Loc.t("Tombé") in said and (Loc.t("%s sève t'attend là où tu es tombé.") % roundi(xp)) in said, "elle dit en clair qu'il est tombé et où attend sa sève")
 	check(Loc.t("Reprends-la avant de retomber, sinon tu risques de la perdre.") in said and Loc.t("Ton arbre, tes greffes et tes points sont gardés.") in said, "qu'il faut la reprendre avant de retomber, et que l'arbre est gardé")
 	var screen = main.hud.death_screen
+	# Points d'arbre pas encore placés (retour du 2e testeur, mort contre la Mère-Ronce avec 5 points) :
+	# l'étiquette les rappelle, avec la touche de l'Arbre.
+	var info_now: Dictionary = screen.info
+	screen.show_death({"dropped": 0.0, "points": 5})
+	check(screen.icon_list() == ["points", "arbre"], "5 points en attente : une ligne les rappelle (%s)" % [screen.icon_list()])
+	var said_pts := _death_text()
+	check((Loc.t("%s points d'arbre attendent d'être placés.") % 5) in said_pts and (Loc.t("Ouvre l'Arbre de vie (%s) avant de repartir.") % screen.tree_key()) in said_pts, "elle dit combien et comment ouvrir l'Arbre")
+	screen.show_death({"dropped": 0.0, "points": 0})
+	check(not ("points" in screen.icon_list()), "sans point en attente, pas de ligne")
+	screen.show_death(info_now)
 	main.player.position += Vector2(200, 0)
 	await _steps(10)
 	check(screen.is_showing() and screen.time_left > screen.FADE_OUT, "un pas tout de suite ne la fait pas partir avant de l'avoir lue")

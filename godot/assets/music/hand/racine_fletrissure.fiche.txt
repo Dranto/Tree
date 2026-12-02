@@ -1,0 +1,18 @@
+# Fiche PROVISOIRE de racine_fletrissure (jalon 15, tâche M) : variation « sous terre » générée par
+# tools/musiques-descente.py d'après breakcore.mp3, même tonalité (ré dorien). Antoine la remplacera par son morceau
+# (tools/boss-track.sh <fichier> <fiche> racine_fletrissure). Phases 4 et 5 = sections ajoutées après la fin du morceau.
+bpm: 180
+mesure: 4/4
+debut: 0
+intro: 9-16
+boucle_1: 17-32
+drop_1: 45-48
+boucle_2: 49-72
+drop_2: 77-80
+boucle_3: 81-120
+drop_3: 77-80
+boucle_4: 122-161
+drop_4: 77-80
+boucle_5: 163-202
+fin: 203-210
+fin_fondu: 2

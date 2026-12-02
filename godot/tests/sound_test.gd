@@ -95,7 +95,8 @@ func _run() -> void:
 	var seen_fp: Array = []
 	for id in styles:
 		var layers := RegionAudio.music_layers(styles[id])
-		if id != "generique":
+		# « layers » : une musique qui n'écrit que certaines couches (le générique, les étages de la descente).
+		if not styles[id].has("layers"):
 			check(layers.size() == 5, "%s : cinq couches (exploration sombre et lumineuse, combat, Cœur, boss)" % (id if id != "" else "monde"))
 		for layer in layers:
 			var path := RegionAudio.music_path(id, layer)
