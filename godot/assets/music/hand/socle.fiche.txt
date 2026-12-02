@@ -1,0 +1,19 @@
+# Fiche PROVISOIRE de socle (jalon 15, tâche M) : variation « sous terre » générée par
+# tools/musiques-descente.py d'après ancien-theme.mid (Antoine), même tonalité (do eolien). Antoine la remplacera par son morceau
+# (tools/boss-track.sh <fichier> <fiche> socle). Phases 4 et 5 = sections ajoutées après la fin du morceau.
+bpm: 165
+mesure: 4/4
+debut: 0
+approche: 1-8
+approche_boucle: 9-16
+intro: 16
+boucle_1: 17-32
+drop_1: 97-98
+boucle_2: 33-48
+drop_2: 97-98
+boucle_3: 49-64
+drop_3: 97-98
+boucle_4: 65-80
+drop_4: 97-98
+boucle_5: 81-96
+fin: 99-102
