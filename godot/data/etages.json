@@ -57,9 +57,25 @@
 		"4": {
 			"palette": "fond",
 			"carte": {
-				"rayon_anneau": 0.0,
-				"rayon_puits": 620.0,
-				"couloirs": ""
+				"rayon_anneau": 1080.0,
+				"rayon_puits": 420.0,
+				"largeur_couloir": 240.0,
+				"couloirs": "rayons"
+			},
+			"chambres": [
+				{"id": "racine", "angle": -90.0, "rayon": 640.0}
+			],
+			"gardiens": ["racine"],
+			"gardiens_cfg": {
+				"racine": {
+					"script": "res://scripts/vraie_forme_racine.gd",
+					"nom": "La Racine de la Flétrissure",
+					"chambre": "racine",
+					"couleur": "#e8743b",
+					"phases": ["Le pivot s'éveille", "La nuit de l'humus", "Les galeries se ferment", "La nappe monte", "Les six bras"],
+					"musique": "racine_fletrissure",
+					"points": 3
+				}
 			}
 		}
 	}
