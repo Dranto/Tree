@@ -280,8 +280,9 @@ func _run() -> void:
 	# Phase 3 : la forêt se referme ; des Mandragores.
 	boss.hp = boss.max_hp * 0.25
 	check(await _until(func(): return boss.phase == 3), "sous 33 % de vie : phase 3")
-	await _steps(120)
-	check(arena.radius < arena.max_radius, "la forêt se referme : l'arène se resserre")
+	# Le grand moment de la phase (moments.gd : concentration, explosion, fondu) ralentit le jeu
+	# quelques secondes réelles : attendre le resserrement au lieu de compter un nombre d'images fixe.
+	check(await _until(func(): return arena.radius < arena.max_radius, 600), "la forêt se referme : l'arène se resserre")
 	boss.gap = 1.0e9
 	boss._begin("racines")
 	check(boss.lines.size() == 5, "cinq couloirs de racines en phase 3")

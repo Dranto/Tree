@@ -7,12 +7,12 @@
     "per_heart": 0.25,
     "max": 6.0,
     "points": {
-      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Désactivée (enabled false) : la menace suit le niveau. Activée, elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max. Réglage à faire à l'équilibrage final.",
+      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Désactivée (enabled false) : la menace suit le niveau. Activée, elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max (9 → 12 le 02/12, retour du 2e testeur : en fin d'aventure les Flétris ne suivaient plus). Réglage à faire à l'équilibrage final.",
       "enabled": true,
       "per_point": 0.1,
       "free": 12,
       "quad": 0.004,
-      "max": 9.0
+      "max": 12.0
     }
   },
   "scaling": {
@@ -50,7 +50,21 @@
   },
   "bosses": {
     "_doc": "Multiplicateur de la vie des six boss régionaux (jalon 10 C), par région. La finale a le sien (boss_finale.gd). Se cumule avec le mode Facile / Normal / Difficile.",
-    "hp": {"ronce": 2.4, "spore": 2.2, "vent": 1.3, "seve": 2.4, "aube": 1.9, "racine": 1.8}
+    "hp": {"ronce": 2.4, "spore": 2.6, "vent": 1.3, "seve": 2.4, "aube": 1.9, "racine": 1.8},
+    "phase_lock": {
+      "_doc": "Verrou de phase (retour du 2e testeur, 02/12 : un build fort sautait les phases 2 et 3). Un coup ne fait jamais passer le seuil de la phase suivante avant que le boss y soit entré (le surplus est perdu) ; chaque phase, la dernière comprise, dure au moins min_time secondes de combat (hors intro, transitions et attente de la musique). boss_base.gd › phase_for, phase_floor.",
+      "enabled": true,
+      "min_time": 8.0
+    },
+    "power": {
+      "_doc": "Boss selon la puissance (retour du 2e testeur, 02/12 : arrivé haut, le héros faisait fondre les boss). Au-delà de free points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts × (1 + damage_quad × surplus²), plafonnés à max_hp et max_damage. Repères : 22 points → vie ×1,15 ; 30 → ×1,49 ; 40 → ×2,18. Spore : vie 2,2 → 2,6 le même jour (région trop vite finie). À régler à la mesure.",
+      "enabled": true,
+      "free": 12,
+      "hp_quad": 0.0015,
+      "damage_quad": 0.0005,
+      "max_hp": 2.5,
+      "max_damage": 1.5
+    }
   },
   "esquive_mesure": {
     "_doc": "Esquive en mesure (jalon Vitrine E, scripts/player.gd › _dash_on_beat) : pendant un combat de boss, une esquive lancée sur un temps du morceau (à « window » secondes près, avant ou après le temps, scripts/beat_pulse.gd › on_beat) fait jaillir un éclat d'encre, sonne une note dans la gamme du morceau (son « esquive_mesure », accordé par harmony.gd) et garde le héros intouchable « invuln_bonus » secondes de plus que l'esquive normale. Aucun bonus de dégâts. enabled false : coupée. Valeurs prudentes, à régler à l'équilibrage final.",

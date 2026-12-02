@@ -163,8 +163,10 @@ func _run() -> void:
 		print("Cycle exalté")
 		var at: float = boss.phase_limits[boss.phase_limits.size() - 1]
 		check(boss.phase_limits.size() == 3, "cycle %d : une phase exaltée de plus (sous %d %% de vie)" % [root.get_node("Cycles").current(), roundi(at * 100.0)])
-		boss.hp = minf(boss.hp, boss.max_hp * (at + 0.02))
+		# Sous le seuil sans compter sur le coup : un boss qui pare ou réduit les dégâts (vu en CI le
+		# 2/12 : Aube et Saule restés à 22,4 % pour un seuil de 22 %) ne passerait jamais en phase exaltée.
 		boss.take_damage(boss.max_hp * 0.03, false)
+		boss.hp = minf(boss.hp, boss.max_hp * (at - 0.01))
 		# Les coups automatiques du héros ne doivent pas l'achever pendant qu'on regarde ; le héros tient
 		# aussi, intouchable (la batterie d'un boss sur son morceau frappe sans cesse, et le Saule qui
 		# le touche boit : il remonterait au-dessus de sa phase exaltée).
@@ -173,6 +175,8 @@ func _run() -> void:
 			main.player.invuln = maxf(main.player.invuln, 0.5)
 			if is_instance_valid(boss):
 				boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
+				if boss.phase < 4:
+					boss.hp = minf(boss.hp, boss.max_hp * (at - 0.01))
 		_place(arena.center + Vector2(0, arena.radius * 0.6))
 		var reached: bool = await _until(func(): keep.call(); return boss.phase == 4, 2400)
 		if not reached and is_instance_valid(boss):
@@ -207,13 +211,25 @@ func _run() -> void:
 	var points: int = game.points
 	# Avec son morceau (la Mère-Ronce), elle charge jusqu'au drop, invulnérable.
 	await _until(func(): return not boss.music_waiting(), 300)
+	# Verrou de phase (coupé pour les tests, rallumé ici) : un coup énorme s'arrête au seuil de la phase 2,
+	# et la phase suivante attend que la phase en cours ait duré min_time secondes de combat.
+	var D = main.Difficulty
+	D.phase_lock_off = false
+	boss.phase_time = 0.0
+	boss.take_damage(boss.max_hp + 1.0, false)
+	var lim: float = float(boss.phase_limits[0])
+	check(not boss.dead and boss.hp / boss.max_hp < lim and boss.hp / boss.max_hp > lim - 0.01, "verrou : un coup énorme s'arrête juste sous le seuil de la phase 2 (%.3f)" % (boss.hp / boss.max_hp))
+	check(boss.phase_for(boss.hp / boss.max_hp) == 1, "verrou : pas de phase 2 avant min_time secondes de combat")
+	boss.phase_time = D.phase_lock_min_time()
+	check(boss.phase_for(0.0) == 2, "verrou : ensuite une phase à la fois")
+	D.phase_lock_off = true
 	boss.take_damage(boss.max_hp + 1.0, false)
 	check(boss.dead and game.flags.get(arena.region + "_boss_vaincu", false) == true, "boss vaincu : drapeau posé")
 	check(game.points == points + 2, "2 points d'arbre gagnés")
 	check(arena.state == "vaincue" and not main.spawn_paused, "l'arène refleurit, les naissances reprennent")
 	# La durée de la mort varie selon le boss (1,6 s pour la Mère-Ronce, 2 s pour le Harfang…).
 	var boss_ref: WeakRef = weakref(boss)   # une capture libérée par le boss lui-même ferait une erreur au dernier appel
-	await _until(func(): return boss_ref.get_ref() == null, 300)
+	await _until(func(): return boss_ref.get_ref() == null, 900)
 	check(not is_instance_valid(boss) and not (boss in main.enemies), "la Mère-Ronce a disparu")
 
 	print("Sauvegarde")

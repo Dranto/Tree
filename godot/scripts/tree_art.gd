@@ -21,6 +21,11 @@ const ICON_OF_ACTION := {"explode": "cendre", "spread_poison": "poison", "surviv
 
 ## Nombre de points des cercles des médaillons (assez pour rester ronds au zoom maximal).
 const CIRCLE_PTS := 28
+## Arbre en planche botanique (graphismes, piste 10, variante « gravure riche ») : 2 = écorce gravée
+## et feuillage sur le bois, 1 = écorce gravée seule, 0 = dessin d'avant (comparaisons).
+static var botanique := 2
+## Lumière de la planche : elle vient d'en haut à gauche ; les ombres portées partent dans ce sens.
+const LIGHT_SHADOW := Vector2(0.6, 0.8)
 
 ## Durée de l'ouverture de l'arbre (onde de sève depuis la graine) et du rebond au survol.
 const INTRO_DUR := 0.75
@@ -245,6 +250,18 @@ static func silhouette(c: CanvasItem, extent: float, colors: Array, sap: Array, 
 	flush(c, under)
 	flush(c, body)
 	flush(c, light)
+	if botanique > 0:
+		for bi in count:
+			var col2: Color = colors[bi]
+			var a2 := (bi + 0.5) * sector - PI / 2.0
+			var line2 := _limb_line(a2, 0.0, 0.93 * extent, bi, extent)
+			var wood := Color(col2.lerp(limb_bark(col2), 0.35), 0.35)
+			engrave_limb(c, line2, 0.13 * extent, 0.01 * extent, z, botanique, wood)
+			for j in 4:
+				var k2: float = [0.26, 0.4, 0.54, 0.68][j]
+				var side2 := 1.0 if (j + bi) % 2 == 0 else -1.0
+				var twig2 := _limb_line(a2 + side2 * (0.45 - 0.05 * j), 0.0, (0.36 - 0.045 * j) * extent, bi * 7 + j, extent, _at(line2, k2))
+				engrave_limb(c, twig2, lerpf(0.13 * extent, 0.01 * extent, k2) * 0.6, 0.005 * extent, z, botanique, wood)
 	# Le tronc vu d'en haut : un disque d'écorce, ses cernes, puis la sève qui en part.
 	var rt := 0.075 * extent
 	var trunk := limb_bark(Color("b08a5c"))
@@ -254,6 +271,22 @@ static func silhouette(c: CanvasItem, extent: float, colors: Array, sap: Array, 
 		var rr := rt * (0.3 + 0.17 * i)
 		c.draw_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(trunk.lightened(0.3), 0.4), maxf(1.0, 2.0 / z))
 	c.draw_arc(Vector2.ZERO, rt * 0.96, PI * 1.05, PI * 1.7, 24, Color(trunk.lightened(0.45), 0.6), maxf(1.5, 3.0 / z))
+	if botanique > 0:
+		# Tronc gravé : cernes serrés et ondulés, fentes rayonnantes du bois coupé.
+		var ink := Color(Art.c("contour"), 0.5)
+		for i in 9:
+			var rr2 := rt * (0.12 + 0.098 * i)
+			var ring := PackedVector2Array()
+			for s in 49:
+				var a3 := TAU * s / 48.0
+				ring.append(Vector2.from_angle(a3) * rr2 * (1.0 + 0.04 * sin(a3 * 3.0 + i) + 0.02 * sin(a3 * 7.0 - i)))
+			c.draw_polyline(ring, ink, maxf(0.8, 1.2 / z))
+		var cracks := PackedVector2Array()
+		for i in 7:
+			var a4 := TAU * i / 7.0 + 0.4
+			cracks.append(Vector2.from_angle(a4) * rt * 0.2)
+			cracks.append(Vector2.from_angle(a4 + 0.05) * rt * 0.95)
+		c.draw_multiline(cracks, Color(Art.c("contour"), 0.65), maxf(1.0, 1.6 / z))
 	flush(c, sapb)
 	for tip in tips:
 		c.draw_circle(tip[0], tip[1] * 2.2, Color(tip[2], 0.25))
@@ -527,6 +560,8 @@ static func medallion(c: CanvasItem, shape: PackedVector2Array, p: Vector2, r: f
 			c.draw_colored_polygon(shape, fill)
 		c.draw_polyline(closed, Art.c("contour"), ring_w + 2.4 * w)
 		c.draw_polyline(closed, ring, ring_w)
+	if botanique > 0 and r / maxf(w, 0.001) >= 9.0:
+		seal(c, p, r, st, col, w, detail)
 	if not detail:
 		return
 	if st != "owned":
@@ -552,8 +587,14 @@ static func _center(pts: PackedVector2Array) -> Vector2:
 	return cen / pts.size()
 
 
-## Petit nœud : une perle. Pleine et bombée une fois apprise.
-static func pearl(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool) -> void:
+## Petit nœud : une perle, pleine et bombée une fois apprise ; un bourgeon en planche botanique.
+static func pearl(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool, dir := Vector2.ZERO) -> void:
+	if botanique > 0:
+		# Planche botanique : un bourgeon tourné vers l'extérieur de l'arbre (dir), ou vers le haut hors de l'arbre.
+		if dir == Vector2.ZERO:
+			dir = p.normalized() if p.length() > 1.0 else Vector2.UP
+		bud(c, p, r, st, col, w, detail, dir)
+		return
 	match st:
 		"owned":
 			c.draw_circle(p, r * 1.8, Color(col, 0.16))
@@ -862,3 +903,192 @@ static func ash_fall(c: CanvasItem, p: Vector2, r: float, k: float, key: int, w:
 	# Une lueur de sève monte du nœud libéré.
 	var glow := sin(minf(k, 1.0) * PI)
 	c.draw_arc(p, r * (1.1 + 0.5 * k), 0.0, TAU, 32, Color(Art.ec("seve", "clair"), 0.45 * glow), maxf(2.0, 2.5 * w))
+
+
+# --- Arbre en planche botanique (piste 10) ---
+
+## Écorce gravée d'une branche : hachures en travers du côté de l'ombre, deux fils de bois le long.
+static func engrave_limb(c: CanvasItem, line: PackedVector2Array, w0: float, w1: float, z: float, v: int, ink := Color(0, 0, 0, 0)) -> void:
+	if ink.a <= 0.0:
+		ink = Color(Art.c("contour"), 0.42)
+	var px := 1.0 / z
+	var gap := maxf((5.0 if v > 1 else 7.0) * px, 2.5)
+	var hatch := PackedVector2Array()
+	var n := line.size()
+	var length := 0.0
+	for i in n - 1:
+		length += line[i].distance_to(line[i + 1])
+	var count := int(length / gap)
+	for s in count:
+		var k := float(s) / maxf(count, 1)
+		var q := _at(line, k)
+		var t := (_at(line, minf(k + 0.01, 1.0)) - _at(line, maxf(k - 0.01, 0.0))).normalized()
+		var o := t.orthogonal()
+		var wk := lerpf(w0, w1, k) * 0.5
+		if wk < 1.5 * px:
+			break
+		hatch.append(q + o * wk * 0.15)
+		hatch.append(q + o * wk * 0.92 + t * wk * 0.25)
+	if hatch.size() >= 2:
+		c.draw_multiline(hatch, ink, maxf(0.7 * px, 0.6))
+	# Fils du bois : deux traits fins qui suivent la branche.
+	for d in [-0.45, 0.1]:
+		var grain := _offset(line, w0 * d * 0.5, w1 * d * 0.5)
+		c.draw_polyline(grain, Color(ink, ink.a * 0.7), maxf(0.8 * px, 0.6))
+
+
+## Feuillage des six maîtresses branches, dans la couche fixe (à la résolution de l'écran : le fond
+## cuit est trop grossier pour des feuilles). Seules les touffes dans area sont dessinées.
+static func limbs_foliage(c: CanvasItem, extent: float, colors: Array, z: float, area: Rect2) -> void:
+	var count := colors.size()
+	var sector := TAU / count
+	for bi in count:
+		var a := (bi + 0.5) * sector - PI / 2.0
+		foliage(c, _limb_line(a, 0.0, 0.93 * extent, bi, extent), 0.13 * extent, colors[bi], z, bi, area)
+
+
+## Vue d'ensemble (lot C) : chaque maîtresse branche porte quelques houppiers, des masses de feuillage
+## gravées à la teinte de sa région (contour festonné, ombre hachurée du côté opposé à la lumière, en
+## haut à gauche). mass (0..1) : 1 en vue d'ensemble, s'efface en zoomant, quand les feuilles prennent le relais.
+static func crowns(c: CanvasItem, extent: float, colors: Array, z: float, area: Rect2, mass: float) -> void:
+	if mass <= 0.0:
+		return
+	var count := colors.size()
+	var sector := TAU / count
+	var px := 1.0 / z
+	var light := -LIGHT_SHADOW
+	for bi in count:
+		var a := (bi + 0.5) * sector - PI / 2.0
+		var col: Color = colors[bi]
+		# Une couronne par région : des masses réparties dans le secteur, plus grosses vers le milieu.
+		for s in 11:
+			var h := sin(s * 91.7 + bi * 37.1) * 43758.5453
+			h -= floorf(h)
+			var h2 := sin(s * 17.3 + bi * 11.9) * 24634.6345
+			h2 -= floorf(h2)
+			var k := 0.32 + 0.6 * float(s) / 10.0
+			var big := extent * lerpf(0.13, 0.09, k) * (0.8 + 0.4 * h)
+			var spread := (h2 - 0.5) * sector * lerpf(0.35, 0.7, k)
+			var p := Vector2.from_angle(a + spread) * extent * k
+			if not area.grow(big * 1.3).has_point(p):
+				continue
+			var outline := PackedVector2Array()
+			var inner := PackedVector2Array()
+			var ph := h * TAU
+			for i in 29:
+				var th := TAU * i / 28.0
+				var rr := big * (0.82 + 0.18 * absf(sin(3.5 * th + ph)))
+				outline.append(p + Vector2.from_angle(th) * rr)
+				# Ombre : la même masse, plus petite et poussée à l'opposé de la lumière.
+				inner.append(p - light * big * 0.22 + Vector2.from_angle(th) * rr * 0.7)
+			outline.remove_at(28)
+			inner.remove_at(28)
+			c.draw_colored_polygon(outline, Color(col.darkened(0.4), 0.2 * mass))
+			c.draw_colored_polygon(inner, Color(col.darkened(0.7), 0.16 * mass))
+			outline.append(outline[0])
+			c.draw_polyline(outline, Color(col.darkened(0.15), 0.42 * mass), maxf(1.2 * px, 0.8))
+			# Reflet : un arc clair du côté de la lumière.
+			var la := light.angle()
+			c.draw_arc(p, big * 0.72, la - 0.7, la + 0.7, 10, Color(col.lightened(0.35), 0.3 * mass), maxf(1.4 * px, 0.8))
+
+
+## Nœud majeur en relief (vue d'ensemble) : ombre portée à l'opposé de la lumière, puis reflet après le
+## médaillon (relief_light).
+static func relief_shadow(c: CanvasItem, shape: PackedVector2Array, p: Vector2, r: float) -> void:
+	var off := LIGHT_SHADOW * r * 0.3
+	var col := Color(0.0, 0.0, 0.0, 0.35)
+	if shape.is_empty():
+		c.draw_circle(p + off, r * 1.08, col)
+		return
+	var moved := PackedVector2Array()
+	for q in shape:
+		moved.append(p + (q - p) * 1.08 + off)
+	c.draw_colored_polygon(moved, col)
+
+
+static func relief_light(c: CanvasItem, p: Vector2, r: float, w: float) -> void:
+	var la := (-LIGHT_SHADOW).angle()
+	c.draw_arc(p, r * 0.74, la - 0.75, la + 0.75, 12, Color(1.0, 1.0, 1.0, 0.32), maxf(r * 0.12, 1.2 * w))
+
+
+## Feuillage sur une maîtresse branche : touffes de feuilles teintées, de part et d'autre, avec leur
+## pétiole gravé ; plus fines vers le bout de la branche.
+static func foliage(c: CanvasItem, line: PackedVector2Array, w0: float, col: Color, z: float, key: int, area: Rect2) -> void:
+	var leaf := col.darkened(0.5)
+	var vein := Color(col.darkened(0.75), 0.7)
+	var count := 56
+	for s in count:
+		var k := 0.14 + 0.84 * s / float(count)
+		var q := _at(line, k)
+		var t := (_at(line, minf(k + 0.01, 1.0)) - _at(line, k - 0.01)).normalized()
+		var h := sin(s * 12.9898 + key * 78.233) * 43758.5453
+		h -= floorf(h)
+		var side := 1.0 if (s + key) % 2 == 0 else -1.0
+		var size := w0 * lerpf(0.32, 0.12, k) * (0.75 + 0.5 * h)
+		var a := t.angle() + side * (0.7 + 0.6 * h)
+		var base := q + t.orthogonal() * side * w0 * lerpf(0.45, 0.08, k) * (0.4 + 0.6 * h)
+		if not area.grow(size * 2.2).has_point(base):
+			continue
+		var d := Vector2.from_angle(a)
+		Art._leaf(c, base + d * size, size, a, Color(leaf.lerp(col, 0.25 * h), 0.6))
+		# Nervure et deux nervures secondaires, comme sur une planche gravée.
+		c.draw_line(base, base + d * size * 1.9, vein, maxf(0.8 / z, 0.6))
+		for f in [0.7, 1.2]:
+			var m: Vector2 = base + d * size * f
+			c.draw_line(m, m + d.rotated(side * 0.7) * size * 0.3, Color(vein, 0.45), maxf(0.6 / z, 0.5))
+
+
+## Petit nœud en bourgeon (dir : vers l'extérieur de l'arbre). Fermé tant qu'il n'est pas appris,
+## entrouvert quand il est disponible, ouvert en deux feuilles une fois appris.
+static func bud(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool, dir: Vector2) -> void:
+	var o := dir.orthogonal()
+	match st:
+		"owned":
+			c.draw_circle(p, r * 1.8, Color(col, 0.14))
+			var a := dir.angle()
+			Art._leaf(c, p + Vector2.from_angle(a - 0.55) * r * 0.95, r * 0.95, a - 0.55, col.darkened(0.15))
+			Art._leaf(c, p + Vector2.from_angle(a + 0.55) * r * 0.95, r * 0.95, a + 0.55, col)
+			if detail:
+				for sgn in [-1.0, 1.0]:
+					var aa: float = a + sgn * 0.55
+					c.draw_line(p, p + Vector2.from_angle(aa) * r * 1.7, Color(Art.c("contour"), 0.55), maxf(0.8, w))
+			c.draw_circle(p, r * 0.38, col.lerp(Color.WHITE, 0.45))
+		"available":
+			c.draw_circle(p, r, col.darkened(0.72))
+			c.draw_arc(p, r, 0.0, TAU, 20, Color(col, 0.85), maxf(2.0, 1.2 * w))
+			_bud_shape(c, p, r * 0.8, dir, o, col.darkened(0.1), 0.42, w)
+		_:
+			c.draw_circle(p, r, col.darkened(0.86).lerp(Color(0.1, 0.1, 0.1), 0.35))
+			c.draw_arc(p, r, 0.0, TAU, 16, Color(col, 0.2), maxf(2.0, 1.2 * w))
+			_bud_shape(c, p, r * 0.75, dir, o, Color(col.darkened(0.55), 0.85), 0.3, w)
+
+
+static func _bud_shape(c: CanvasItem, p: Vector2, r: float, dir: Vector2, o: Vector2, col: Color, wide: float, w: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 13:
+		var k := float(i) / 12.0
+		var a := k * TAU
+		var along := cos(a)
+		var across := sin(a) * wide * (1.0 - 0.55 * maxf(along, 0.0))
+		pts.append(p + dir * along * r + o * across * r)
+	c.draw_colored_polygon(pts, col)
+	c.draw_line(p - dir * r * 0.9, p + dir * r * 0.95, Color(Art.c("contour"), 0.5), maxf(0.6, w * 0.8))
+
+
+## Sceau gravé d'un médaillon : hachures dans le bas à droite, comme l'ombre d'une gravure ; en
+## gravure riche, une couronne de pétales autour des nœuds appris.
+static func seal(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool) -> void:
+	var hatch := PackedVector2Array()
+	var d := Vector2(0.7071, -0.7071)
+	var o := Vector2(0.7071, 0.7071)
+	for i in 5:
+		var off := r * (0.12 + 0.13 * i) * 0.8
+		var half := sqrt(maxf(0.0, (r * 0.72) * (r * 0.72) - off * off))
+		var m := p + o * off
+		hatch.append(m - d * half)
+		hatch.append(m + d * half)
+	c.draw_multiline(hatch, Color(0, 0, 0, 0.32 if st == "owned" else 0.4), maxf(0.8, w))
+	if botanique > 1 and st == "owned":
+		for i in 8:
+			var a := TAU * i / 8.0 + 0.2
+			Art._leaf(c, p + Vector2.from_angle(a) * r * 1.32, r * 0.24, a, Color(col.lerp(Color.WHITE, 0.25), 0.75))

@@ -77,6 +77,8 @@ func _new_main(resume := "") -> void:
 	main.zone_bot = bot
 	main.resume_from = resume
 	root.add_child(main)
+	# Le robot joue les combats de boss pour de vrai : verrou de phase actif comme en jeu.
+	main.Difficulty.phase_lock_off = false
 	await _frames(3)
 
 
