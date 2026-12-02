@@ -275,6 +275,22 @@ var _closing: TextureRect = null
 var test_marks := {}
 ## Rendu sans mélange pour poser l'image opaque de la couche fixe (moins coûteux en rendu logiciel).
 static var _opaque_mat: ShaderMaterial = null
+var _backdrop_mat: ShaderMaterial = null
+## Pose du fond cuit : quatre lectures filtrées autour du point (soft en texels), pour fondre les
+## marches d'escalier quand le fond est agrandi ; soft = 0 hors du zoom proche (une seule lecture utile).
+const BACKDROP_SOFT := """shader_type canvas_item;
+render_mode blend_disabled;
+uniform float soft = 0.0;
+varying vec4 vcol;
+void vertex() {
+	vcol = COLOR;
+}
+void fragment() {
+	vec2 d = TEXTURE_PIXEL_SIZE * soft;
+	COLOR = vcol * 0.25 * (texture(TEXTURE, UV + vec2(-d.x, -d.y)) + texture(TEXTURE, UV + vec2(d.x, -d.y))
+		+ texture(TEXTURE, UV + vec2(-d.x, d.y)) + texture(TEXTURE, UV + d));
+}
+"""
 
 
 class Layer extends Node2D:
@@ -341,7 +357,15 @@ func _ready() -> void:
 	_backdrop_quad.ui = self
 	_backdrop_quad.kind = "quad"
 	_backdrop_quad.z_index = -1
-	_backdrop_quad.material = _opaque_mat
+	# Le fond est cuit à BACKDROP_PX : de près, un texel couvre plusieurs pixels et les bords crénelés de
+	# la cuisson deviennent des marches d'escalier. Filtré et adouci d'un texel quand il est agrandi
+	# (BACKDROP_SOFT), le bord des régions reste doux. Sans mélange : l'image est opaque.
+	var soft_sh := Shader.new()
+	soft_sh.code = BACKDROP_SOFT
+	_backdrop_mat = ShaderMaterial.new()
+	_backdrop_mat.shader = soft_sh
+	_backdrop_quad.material = _backdrop_mat
+	_backdrop_quad.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_static.add_child(_backdrop_quad)
 	_backdrop_vp = SubViewport.new()
 	_backdrop_vp.disable_3d = true
@@ -1739,6 +1763,9 @@ func _draw_backdrop_quad(c: CanvasItem) -> void:
 			Rect2(cut.end.x, cut.position.y, area.end.x - cut.end.x, cut.size.y)]:
 		if r.size.x > 0.0 and r.size.y > 0.0:
 			c.draw_rect(r, BG)
+	# Pixels d'écran par texel du fond : au-delà de 1,5, on adoucit (jusqu'à un texel et demi vers 4).
+	var mag := c.get_global_transform().get_scale().x * 2.0 * br / BACKDROP_PX
+	_backdrop_mat.set_shader_parameter("soft", clampf((mag - 1.5) / 2.5, 0.0, 1.0) * 1.5)
 	c.draw_texture_rect(_backdrop_vp.get_texture(), sq, false)
 
 
