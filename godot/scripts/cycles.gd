@@ -166,6 +166,9 @@ func advance_state() -> int:
 		forced = n
 	Game.flags = kept_flags(Game.flags)
 	Game.flags[WAVE_FLAG] = n
+	# La descente recommence à la surface (jalon 15) : un cycle = la surface puis la descente.
+	Game.etage = 0
+	Game.etage_max = 0
 	Game.at_sanctuary = false
 	Game.recompute()
 	Game.tree_changed.emit()

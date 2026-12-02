@@ -95,6 +95,10 @@ func fruit_target():
 		return null
 	if not f.ripe() or float(f.grown) < 1.0:
 		return null
+	# Fruit au fond (jalon 15) : à la surface, la veine mène au puits.
+	var em = main.get("etage_map")
+	if em != null and em.built <= 0 and Etages.ending_at_fond():
+		return em.WELL
 	return (f as Node2D).position
 
 

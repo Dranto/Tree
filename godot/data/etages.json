@@ -1,0 +1,66 @@
+{
+	"_doc": "Descente sous les racines (jalon 15, « Le puits ») : un bloc par étage (1 L'humus, 2 Les galeries, 3 La nappe, 4 le fond). Lu par scripts/etages.gd (autoload Etages) : Etages.value(clé, défaut) lit l'étage en cours, puis « defaut ». Format dans data/README.md › Étages.",
+	"actif": true,
+	"defaut": {
+		"loi": "",
+		"palette": "gris",
+		"musique": "finale",
+		"carte": {
+			"rayon_anneau": 1150.0,
+			"rayon_chambre": 340.0,
+			"rayon_puits": 280.0,
+			"largeur_couloir": 190.0,
+			"couloirs": "anneau+rayons"
+		},
+		"chambres": [],
+		"gardiens": [],
+		"epreuve": "",
+		"ennemis": {}
+	},
+	"etages": {
+		"1": {
+			"loi": "nuit",
+			"palette": "humus",
+			"chambres": [
+				{"id": "ronce", "region": "ronce"},
+				{"id": "racine", "region": "racine"},
+				{"id": "spore", "region": "spore"},
+				{"id": "seve", "region": "seve"},
+				{"id": "vent", "region": "vent"},
+				{"id": "aube", "region": "aube"}
+			]
+		},
+		"2": {
+			"loi": "murs",
+			"palette": "galeries",
+			"chambres": [
+				{"id": "ronce", "region": "ronce"},
+				{"id": "racine", "region": "racine"},
+				{"id": "spore", "region": "spore"},
+				{"id": "seve", "region": "seve"},
+				{"id": "vent", "region": "vent"},
+				{"id": "aube", "region": "aube"}
+			]
+		},
+		"3": {
+			"loi": "maree",
+			"palette": "nappe",
+			"chambres": [
+				{"id": "ronce", "region": "ronce"},
+				{"id": "racine", "region": "racine"},
+				{"id": "spore", "region": "spore"},
+				{"id": "seve", "region": "seve"},
+				{"id": "vent", "region": "vent"},
+				{"id": "aube", "region": "aube"}
+			]
+		},
+		"4": {
+			"palette": "fond",
+			"carte": {
+				"rayon_anneau": 0.0,
+				"rayon_puits": 620.0,
+				"couloirs": ""
+			}
+		}
+	}
+}

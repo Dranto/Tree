@@ -16,6 +16,8 @@
 #   tools/aventure.sh --ordre=ronce,vent,spore --autotest=aventure:epines   # ordre et build de départ
 #   tools/aventure.sh --demo --niveau-max=22   # la démo (Ronce seule, jusqu'au sceau de la graine) ; le
 #                                              # build Épines atteint son premier nœud clé au niveau 22
+#   tools/aventure.sh --etage=1             # la descente seule (jalon 15) : partie neuve posée à l'étage 1,
+#                                           # puis chaque faille jusqu'au fond et la fin de l'aventure
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SEEDS=${SEEDS:-"1"}

@@ -558,6 +558,24 @@ const AIR_ETAT := {
 	"fletri": {"vignette": 0.55, "haut": 0.04, "bas": 0.20, "rayons": 0.0},
 	"ravive": {"vignette": 0.30, "haut": 0.10, "bas": 0.10, "rayons": 0.025},
 }
+## Étages de la descente (jalon 15, data/etages.json › palette) : terre (la masse hors des salles), sol
+## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). Palettes d'attente
+## du socle : la planche des étages (jalon 15 D) donnera les vraies.
+const ETAGES := {
+	"gris": {"terre": Color("141210"), "sol": Color("3a3632"), "trait": Color("0b0a09"), "lueur": Color("e6dfcc")},
+	"humus": {"terre": Color("110c08"), "sol": Color("3b3026"), "trait": Color("0a0705"), "lueur": Color("f0dfb4")},
+	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
+	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2")},
+	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0")},
+}
+
+
+## Couleur d'un étage : etc("humus", "sol") ; une palette inconnue prend « gris ».
+static func etc(palette: String, cle: String) -> Color:
+	var p: Dictionary = ETAGES.get(palette, ETAGES["gris"])
+	return p.get(cle, ETAGES["gris"].get(cle, Color.MAGENTA))
+
+
 ## Lumière commune du monde (comme Ink.LIGHT) : elle vient d'en haut à gauche ; les ombres portées partent
 ## à l'opposé, vers le bas à droite (même direction que world_art/outils.gd › SHADOW_DIR).
 const LUMIERE_DIR := Vector2(-0.55, -0.83)

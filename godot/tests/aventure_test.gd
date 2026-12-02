@@ -26,6 +26,10 @@
 ## la finale au cycle 2 (boss exaltés), avec les mêmes détections de blocage. Pour fabriquer cette
 ## sauvegarde : tools/aventure.sh --sauver-fin='user://tests/fin_v{v}.json' (un passage du cycle 1 ; {v} =
 ## variante, {s} = graine).
+##
+## La descente (jalon 15) : la finale vaincue, le robot attend que le puits s'ouvre, descend, passe chaque
+## étage par sa faille jusqu'au fond (une reprise à chaque étage), puis la fin se joue au fond.
+## « --etage=N » : la descente seule, d'une partie neuve posée à l'étage N (sans jouer la surface).
 extends SceneTree
 
 
@@ -91,6 +95,12 @@ var stopping := false
 var save_end_to := ""
 ## « --cycle=N » (N ≥ 2) : le cycle joué ; « --depuis=<chemin> » : la sauvegarde de fin du cycle 1.
 var cycle_n := 1
+## « --etage=N » (N ≥ 1, jalon 15) : la descente seule, d'une partie neuve posée à l'étage N (Etages.forced)
+## jusqu'au fond et à la fin de l'aventure, sans jouer la surface.
+var etage_n := 0
+var etages
+## La descente a été jouée (du puits de la surface ou de l'étage imposé jusqu'au fond).
+var _descente_done := false
 var from_path := ""
 var cycles
 var _next_data: Dictionary = {}
@@ -157,6 +167,8 @@ func _args() -> void:
 			from_path = a.trim_prefix("--depuis=")
 		elif a.begins_with("--sauver-fin="):
 			save_end_to = a.trim_prefix("--sauver-fin=")
+		elif a.begins_with("--etage="):
+			etage_n = int(a.trim_prefix("--etage="))
 
 
 ## Régions jouées : l'ordre demandé (ou ORDER), complété par les autres régions du monde.
@@ -240,9 +252,16 @@ func _run() -> void:
 			return
 	else:
 		await _new_main()
+	etages = root.get_node("Etages")
+	if etage_n > 0:
+		# Descente seule : pas de région à jouer.
+		idx = order.size()
+		stop_after = "étage %d" % etage_n
+		_begin_finale()
 	obj.completed.connect(_on_completed)
 	print("AVENTURE graine %d : %s, régions %s" % [seed_n, "cycle %d" % game.cycle if cycle_n >= 2 else "nouvelle partie", " > ".join(order)])
-	_start_region()
+	if etage_n <= 0:
+		_start_region()
 
 	while true:
 		await physics_frame
@@ -262,6 +281,10 @@ func _run() -> void:
 			var why := pending_reload
 			pending_reload = ""
 			await _reload(why)
+		if _descente_due():
+			if not await _descente():
+				break
+			continue
 		if idx >= order.size():
 			if _finale_over():
 				break
@@ -562,16 +585,68 @@ func _finale_over() -> bool:
 		return true
 	if _finale_done:
 		return true
-	if game.flags.get("finale_vaincue", false):
-		# Fin et générique dans le monde : le jeu les lance seul ; le robot les passe (voir _epilogue).
+	if game.flags.get("finale_vaincue", false) or etage_n > 0:
+		# Fin et générique dans le monde (au fond depuis le jalon 15) : le jeu les lance seul ; le robot
+		# les passe (voir _epilogue).
 		var epi = main.quest_ui.get("world_ending")
-		if epi == null or (not epi.active and t - _finale_start > 1.0 and game.flags.get("finale_vaincue", false) and _epilogue_seen):
+		if epi == null or (not epi.active and t - _finale_start > 1.0 and _epilogue_seen):
 			_finale_done = true
 			return true
 	return false
 
 
 var _epilogue_seen := false
+
+
+# --- La descente (jalon 15) ---
+
+## La descente est à jouer : la Flétrissure de surface vaincue (ou un étage imposé), la fin pas vue.
+func _descente_due() -> bool:
+	if _descente_done or etages == null or not etages.active():
+		return false
+	if game.flags.get("fin_aventure_vue", false):
+		return false
+	return etage_n > 0 or game.flags.get("finale_vaincue", false)
+
+
+## Du puits de la surface jusqu'au fond, un étage après l'autre (le puits, puis la faille de chaque
+## étage), avec une reprise de la sauvegarde à chaque étage. La fin se joue ensuite au fond (_epilogue).
+## Faux (et BLOCAGE) si un passage ne se fait pas.
+func _descente() -> bool:
+	_descente_done = true
+	print("AVENTURE %4d s  descente : depuis l'étage %d" % [int(t), game.etage])
+	if game.etage == 0:
+		# Le puits s'ouvre seul après la finale (remontée de sous la graine comprise).
+		for i in 60 * 20:
+			if game.flags.get(etages.WELL_OPEN, false) and main.etage_map.open_k >= 1.0:
+				break
+			await _frames(1)
+		check(game.flags.get(etages.WELL_OPEN, false), "descente : le sol s'est ouvert sous la graine")
+		check(not main.quest_ui.world_ending.active and not game.flags.get("fin_aventure_vue", false), "descente : pas de générique à la surface")
+	var guard := 0
+	while game.etage < etages.FOND and guard < etages.LAST + 2:
+		guard += 1
+		var em = main.etage_map
+		var from: int = game.etage
+		if from > 0 and not em.rift_open():
+			_block("étage %d : la faille vers l'étage suivant ne s'ouvre pas (à faire : %s)" % [from, str(etages.requirements(from))])
+			return false
+		var at: Vector2 = em.WELL if from == 0 else em.rift_point()
+		bot.hold = true
+		for i in 60 * 5:
+			main.player.position = at
+			await _frames(1)
+			if game.etage != from:
+				break
+		bot.hold = false
+		if game.etage != from + 1:
+			_block("étage %d : le passage vers l'étage %d ne se fait pas (étage %d)" % [from, from + 1, game.etage])
+			return false
+		check(main.in_etage() and main.etage_map.built == game.etage, "étage %d : la carte est montée, le héros dedans" % game.etage)
+		print("AVENTURE %4d s  étage %d (plus profond : %d)" % [int(t), game.etage, game.etage_max])
+		await _reload("à l'étage %d" % game.etage)
+		check(game.etage == from + 1 and main.in_etage(), "étage %d : la reprise y ramène le héros" % game.etage)
+	return game.etage == etages.FOND
 
 
 func _finale_blocked() -> bool:
@@ -804,6 +879,9 @@ func _final() -> void:
 			check(game.flags.get("finale_vaincue", false), "finale vaincue")
 			check(_epilogue_seen, "fin et générique joués dans le monde")
 		check(reloads >= order.size() * 3, "au moins %d reprises (%d)" % [order.size() * 3, reloads])
+	if blocks.is_empty() and etages != null and etages.active() and (etage_n > 0 or (stop_after == "" and not Demo.active())):
+		check(game.etage_max == etages.FOND, "descente jusqu'au fond (plus profond : %d)" % game.etage_max)
+		check(_epilogue_seen and game.flags.get("fin_au_fond", false), "la fin de l'aventure s'est jouée au fond")
 	print("=== AVENTURE : résumé (graine %d) ===" % seed_n)
 	for r in order:
 		if not report.has(r):

@@ -14,6 +14,8 @@ signal build_switched(index: int)
 ## Un nouveau cycle du New Game+ commence (jalon 14) : le joueur a touché le fruit de la graine.
 ## Émis une fois la scène de jeu rechargée et prête, Game.cycle déjà au nouveau numéro (voir cycles.gd).
 signal cycle_started(cycle: int)
+## Le héros arrive à un étage de la descente (jalon 15 ; 0 = surface, 1-3 = étages, 4 = le fond).
+signal etage_entered(etage: int)
 
 const SkillTree = preload("res://scripts/skill_tree.gd")
 const Content = preload("res://scripts/content.gd")
@@ -62,6 +64,10 @@ var cycle := 1
 ## cycle à l'autre alors que les drapeaux qui l'ont ouverte (Cœurs, boss, finale) sont remis à zéro.
 ## Sauvegardé depuis la version 9.
 var crown_kept := 0
+## Descente sous les racines (jalon 15, autoload Etages) : étage où se tient le héros (0 = surface,
+## 1-3 = étages, 4 = le fond) et le plus profond atteint dans ce cycle. Sauvegardés (version 10).
+var etage := 0
+var etage_max := 0
 ## Points d'arbre gagnés depuis le début de la partie (en réserve + nœuds appris, hors la graine).
 func total_points() -> int:
 	return points + allocated.size() - 1
@@ -139,6 +145,8 @@ func reset() -> void:
 	replay = false
 	cycle = 1
 	crown_kept = 0
+	etage = 0
+	etage_max = 0
 	recompute()
 	tree_changed.emit()
 

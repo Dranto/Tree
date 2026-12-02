@@ -9,6 +9,7 @@ const TREE_TO_WORLD := 2.1
 const Ground = preload("res://scripts/ground.gd")
 const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
+const EtageMap = preload("res://scripts/etage_map.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
@@ -132,6 +133,8 @@ var all_hearts: Array = []
 var finale
 ## Fruit de la graine du New Game+ (cycle_fruit.gd), après la fin de l'aventure.
 var cycle_fruit
+## Descente sous les racines (jalon 15, etage_map.gd) : carte de l'étage en cours et puits de la surface.
+var etage_map
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
@@ -419,6 +422,11 @@ func _ready() -> void:
 	move_child(finale, actors_layer.get_index())
 	if focus_region() == "finale":
 		arena = finale
+	# La descente (jalon 15) : la carte des étages, hors du carré du monde, et le puits de la surface.
+	etage_map = EtageMap.new()
+	etage_map.main = self
+	add_child(etage_map)
+	move_child(etage_map, actors_layer.get_index())
 	_place_sanctuaries()
 	_place_replay_stones()
 	_place_steles()
@@ -460,6 +468,8 @@ func _ready() -> void:
 			hud.banner(Loc.t("Sauvegarde illisible (%s) : nouvelle partie.") % SaveGame.last_error)
 	if not loaded:
 		Game.reset()
+		# « -- --etage=N » : la partie commence à cet étage (SaveGame.apply le fait après un chargement).
+		etage_map.resume()
 	else:
 		player.reset_physics_interpolation()
 		cam.reset_smoothing()
@@ -612,11 +622,14 @@ func _physics_process(delta: float) -> void:
 	# La musique suit la vie du sol sous le joueur ; sous la graine, celle de la finale
 	# (data/audio.json › regions › finale, la musique du monde tant qu'elle n'est pas écrite).
 	var under := underground()
-	if under:
-		Music.set_mood(finale.music_life(), "finale")
-	elif quest_ui != null and quest_ui.world_ending.active:
-		# La fin jouée dans le monde : la musique du générique (data/audio.json › regions › generique).
+	if quest_ui != null and quest_ui.world_ending.active and not (finale != null and finale.holds(player.position)):
+		# La fin jouée dans le monde (ou au fond) : la musique du générique (data/audio.json › regions › generique).
 		Music.set_mood(1.0, "generique")
+	elif in_etage():
+		# Étages : la musique de l'étage (data/etages.json › musique ; la finale en attendant).
+		Music.set_mood(0.3, str(Etages.value("musique", "finale")))
+	elif under:
+		Music.set_mood(finale.music_life(), "finale")
 	else:
 		Music.set_mood(ground.life_at(player.position), Regions.region_at(player.position))
 	# Présence enrichie Steam : la région du héros (sans effet sans Steam).
@@ -885,15 +898,24 @@ func active_arena():
 	return null
 
 
-## Vrai quand le joueur est sous la graine (arène de la finale, hors du carré du monde).
+## Vrai quand le joueur est sous la graine (arène de la finale ou étage de la descente, hors du carré
+## du monde).
 func underground() -> bool:
-	return finale != null and player != null and finale.holds(player.position)
+	return player != null and ((finale != null and finale.holds(player.position)) or in_etage())
 
 
-## Borne une position au monde carré (± world_half) ; sous la graine, l'arène de la finale la tient.
+## Vrai quand le joueur est dans un étage de la descente (etage_map.gd).
+func in_etage() -> bool:
+	return etage_map != null and player != null and etage_map.holds(player.position)
+
+
+## Borne une position au monde carré (± world_half) ; sous la graine, l'arène de la finale la tient ;
+## dans un étage, ses salles et couloirs.
 func clamp_to_world(pos: Vector2) -> Vector2:
 	if finale != null and finale.holds(pos):
 		return pos
+	if etage_map != null and etage_map.holds(pos):
+		return etage_map.keep_inside(pos, player.radius if player != null else 0.0)
 	if demo_wall != null:
 		pos = Demo.keep_inside(pos, player.radius if player != null else 0.0)
 	return pos.clamp(Vector2(-world_half, -world_half), Vector2(world_half, world_half))
@@ -901,6 +923,8 @@ func clamp_to_world(pos: Vector2) -> Vector2:
 
 ## Position à montrer sur la carte du monde : sous la graine, la brèche à son pied.
 func map_position(pos: Vector2) -> Vector2:
+	if etage_map != null and etage_map.holds(pos):
+		return etage_map.WELL
 	return finale.descent_point() if finale != null and finale.holds(pos) else pos
 
 
