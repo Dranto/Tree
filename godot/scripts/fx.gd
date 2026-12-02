@@ -524,9 +524,15 @@ func _physics_process(delta: float) -> void:
 			if not e.dead:
 				# Un Flétri dissous par le nuage meurt en fumée (enemy_remains.gd).
 				hit_branch = "spore"
-				e.take_damage(c["dps"] * delta, false, true)
+				# Un boss respire moins le nuage (data/skills.json › cloud › boss_factor, 02/12).
+				var bf: float = _cloud_boss_factor() if e.get("behavior") == "boss" else 1.0
+				e.take_damage(c["dps"] * bf * delta, false, true)
 				hit_branch = ""
 				e.apply_poison(c["dps"] * 0.3, 1.0)
+
+
+static func _cloud_boss_factor() -> float:
+	return float(Content.skills().get("cloud", {}).get("boss_factor", 1.0))
 
 
 func _draw() -> void:

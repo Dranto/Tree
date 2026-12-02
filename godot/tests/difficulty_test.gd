@@ -144,6 +144,18 @@ func _run() -> void:
 	check(pl.stagger == 0.0 and pl.heal_block == 0.0 and is_equal_approx(game.xp, 40.0), "une petite brûlure n'étourdit pas et ne coûte pas de sève")
 	pl.invuln = 1.0e9
 	check(Difficulty.boss_hp_factor("ronce") > 1.0 and Difficulty.boss_hp_factor("inconnue") == 1.0, "les boss régionaux ont plus de vie, une région inconnue × 1")
+	print("Boss selon la puissance")
+	check(Difficulty.boss_power_hp(12) == 1.0 and Difficulty.boss_power_damage(5) == 1.0, "jusqu'à 12 points gagnés, ni vie ni dégâts en plus")
+	check(is_equal_approx(Difficulty.boss_power_hp(22), 1.15) and Difficulty.boss_power_hp(40) > 2.0, "vie ×1,15 à 22 points, plus de ×2 à 40 (%.2f)" % Difficulty.boss_power_hp(40))
+	check(Difficulty.boss_power_hp(200) == 2.5 and Difficulty.boss_power_damage(200) == 1.5, "plafonds : vie ×2,5, dégâts ×1,5")
+	check(Difficulty.boss_power_damage(40) < Difficulty.boss_power_hp(40), "les dégâts montent moins vite que la vie")
+	print("Verrou de phase")
+	var lock_off: bool = Difficulty.phase_lock_off
+	Difficulty.phase_lock_off = false
+	check(Difficulty.phase_lock_on() and Difficulty.phase_lock_min_time() > 0.0, "actif en jeu, avec une durée minimale par phase")
+	Difficulty.phase_lock_off = true
+	check(not Difficulty.phase_lock_on(), "coupé pour les tests automatiques")
+	Difficulty.phase_lock_off = lock_off
 	game.level = 20
 
 	print("Choix de difficulté")
