@@ -107,7 +107,9 @@ static func colors(m: String) -> Array:
 func setup(a) -> void:
 	arena = a
 	main = a.main
-	mat = material_of(str(a.region))
+	# Une arène peut imposer sa matière (etage_arene.gd : celle de sa chambre).
+	var forced = a.get("eclat_material")
+	mat = str(forced) if forced is String and forced != "" else material_of(str(a.region))
 	rng.seed = 4242 + str(a.region).hash() % 1000
 	arena.add_child(self)
 	over = Over.new()
