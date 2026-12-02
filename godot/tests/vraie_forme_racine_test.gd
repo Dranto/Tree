@@ -111,6 +111,8 @@ func _run() -> void:
 			on.sort()
 			want.sort()
 			check(on == want, "phase %d : lois %s" % [ph, Boss.fond_law_for(ph)])
+			if "nuit" in want:
+				check(load("res://scripts/etage_nuit.gd").active(), "phase %d : la nuit tombe sur le fond" % ph)
 		await _play_phase(boss, ph, weights)
 	for ph in weights:
 		if weights.has(ph - 1):
@@ -121,6 +123,8 @@ func _run() -> void:
 	await _steps(3)
 	check(boss.dead and arena.state == "vaincue", "vaincue")
 	check(laws == null or laws.on.is_empty(), "les lois des étages partent avec elle")
+	await _steps(2)
+	check(not load("res://scripts/etage_nuit.gd").active(), "la nuit se lève")
 	check(bool(game.flags.get(etages.flag(4, "racine"), false)) and etages.done(4), "etage4_racine : le fond est fait")
 	await _steps(3)
 	check(bool(game.flags.get(etages.FOND_WON, false)), "fond_vaincu : la vraie fin est due")
