@@ -48,6 +48,7 @@ func _run() -> void:
 	await _announce(m)
 	await _push(m)
 	await _steer(m)
+	_holds(m)
 	m.queue_free()
 	await _frames(2)
 	game.reset()
@@ -200,3 +201,36 @@ func _elsewhere() -> void:
 	m.queue_free()
 	await _frames(2)
 	game.reset()
+
+
+func _holds(m) -> void:
+	print("Portes tenues par un gardien, passages d'une chambre")
+	var map = m.etage_map
+	var ps: Array = murs.passages("puits")
+	check(ps.size() == 6, "le puits a six passages (%d)" % ps.size())
+	var ch: Array = murs.passages(map.rooms[1]["id"])
+	check(ch.size() == 3, "une chambre a trois passages (%d)" % ch.size())
+	# Fermer tous les rayons : le dernier est refusé tant que l'anneau ne relie pas tout.
+	murs.release_all()
+	var ok := true
+	for p in ps:
+		murs.hold(p["index"], true, 4)
+	ok = murs.connected(murs.closed)
+	check(ok, "les portes tenues fermées gardent la carte reliée")
+	var shut := 0
+	for p in ps:
+		shut += 1 if murs.closed[p["index"]] else 0
+	check(shut >= 1 and shut <= 5, "fermetures tenues prises tant que la carte reste reliée (%d/6)" % shut)
+	murs.release_all()
+	var i: int = ps[0]["index"]
+	murs.hold(i, false, 2)
+	var m0: int = murs.measure
+	var open_ok := true
+	for k in 2:
+		murs.measure = -1
+		murs.beats = float((m0 + k) * murs.temps) + 0.1
+		murs.advance(0.0)
+		open_ok = open_ok and not murs.closed[i]
+	check(open_ok, "une porte tenue ouverte le reste deux mesures")
+	murs.release_all()
+	check(murs.holds.is_empty(), "release_all relâche tout")

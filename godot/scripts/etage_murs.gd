@@ -12,7 +12,8 @@
 ## qui se ferme sur un acteur le pousse du côté le plus proche, sans dégâts (keep_out).
 ##
 ## API (pour les Flétris d'étage, les épreuves, les vraies formes) : active(), open(i), blocked(a, b),
-## path(from, to), steer(from, to), keep_out(pos, r), warning(i), signal changed(measure).
+## path(from, to), steer(from, to), keep_out(pos, r), warning(i), signal changed(measure) ; pour les
+## gardiens : hold(i, fermée, mesures), release_all(), passages(id de salle).
 ## Hors de l'étage II, tout est ouvert : open() vrai, blocked() faux, path() = [to].
 ## Réglages : data/etages.json › "2" › murs (temps, annonce, fermes, haies, graine).
 extends Node
@@ -102,6 +103,7 @@ func attach(m, n: int) -> void:
 
 func detach() -> void:
 	_solids_ok = false
+	holds.clear()
 	if art != null and is_instance_valid(art):
 		art.free_all()
 	art = null
@@ -227,6 +229,77 @@ func connected(shut: Array) -> bool:
 	return seen.size() >= count
 
 
+# --- Prises des gardiens (vague 2 : Rhizome, Harfang terré…) ---
+
+## Portes tenues : indice → [fermée (bool), dernière mesure tenue]. Le tirage de chaque mesure passe
+## après ; une porte tenue fermée ne l'est que si la carte reste connexe (sinon elle reste ouverte).
+var holds := {}
+
+
+## Tient la porte i fermée (shut) ou ouverte pendant « mesures » mesures, dès maintenant. Faux si la
+## fermeture couperait la carte (refusée). mesures <= 0 : relâche la porte.
+func hold(i: int, shut: bool, mesures: int) -> bool:
+	if not active() or i < 0 or i >= gates.size():
+		return false
+	if mesures <= 0:
+		holds.erase(i)
+	else:
+		holds[i] = [shut, maxi(measure, 0) + mesures - 1]
+	closed = _with_holds(state_at(measure)[0], measure)
+	next_closed = _with_holds(state_at(measure + 1)[0], measure + 1)
+	_solids_ok = false
+	changed.emit(measure)
+	return mesures <= 0 or not shut or closed[i]
+
+
+## Relâche toutes les portes tenues (fin d'un combat).
+func release_all() -> void:
+	holds.clear()
+	if active():
+		closed = state_at(measure)[0]
+		next_closed = state_at(measure + 1)[0]
+		_solids_ok = false
+		changed.emit(measure)
+
+
+func _with_holds(shut: Array, m: int) -> Array:
+	if holds.is_empty():
+		return shut
+	var out := shut.duplicate()
+	# Ouvertures d'abord (elles ne coupent rien), puis fermetures si la carte reste reliée.
+	for i in holds:
+		if m <= int(holds[i][1]) and not bool(holds[i][0]):
+			out[i] = false
+	for i in holds:
+		if m <= int(holds[i][1]) and bool(holds[i][0]) and not out[i]:
+			out[i] = true
+			if not connected(out):
+				out[i] = false
+	return out
+
+
+## Passages d'une salle (id de etage_map.rooms, "puits" compris) : [{index, centre (milieu de la
+## porte), a, b (segment en travers du couloir), vers (id de la salle d'en face), ouvert}].
+func passages(room_id: String) -> Array:
+	var out: Array = []
+	if not active():
+		return out
+	for i in gates.size():
+		var e: Array = ends[i]
+		var here := -1
+		for side in 2:
+			if e[side] >= 0 and map.rooms[e[side]]["id"] == room_id:
+				here = side
+		if here < 0:
+			continue
+		var g: Dictionary = gates[i]
+		var other: int = e[1 - here]
+		var half: float = g["w"] * 0.5
+		out.append({"index": i, "centre": g["mid"], "a": g["mid"] - g["across"] * half, "b": g["mid"] + g["across"] * half,
+			"vers": map.rooms[other]["id"] if other >= 0 else "", "ouvert": open(i)})
+	return out
+
+
 # --- Pas de jeu ---
 
 func _physics_process(delta: float) -> void:
@@ -269,10 +342,10 @@ func _step_state(force: bool) -> void:
 		var first := measure < 0 or force
 		measure = m
 		var s := state_at(m)
-		closed = s[0]
+		closed = _with_holds(s[0], m)
 		hedge_up = s[1]
 		var nx := state_at(m + 1)
-		next_closed = nx[0]
+		next_closed = _with_holds(nx[0], m + 1)
 		next_hedge_up = nx[1]
 		if first:
 			k_gate.resize(gates.size())
