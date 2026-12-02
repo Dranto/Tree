@@ -9123,6 +9123,10 @@ msgstr ""
 msgid "Sous terre"
 msgstr ""
 
+#. scripts/etage_arene.gd:195
+msgid "Phase %d sur %d"
+msgstr ""
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr ""
@@ -9233,7 +9237,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1430
+#. scripts/main.gd:1432
 msgid "%s vaincu"
 msgstr ""
 

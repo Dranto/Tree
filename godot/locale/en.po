@@ -9125,6 +9125,10 @@ msgstr "Enraged!"
 msgid "Sous terre"
 msgstr "Underground"
 
+#. scripts/etage_arene.gd:195
+msgid "Phase %d sur %d"
+msgstr "Phase %d of %d"
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr "Phase 2 of 3"
@@ -9243,7 +9247,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/main.gd:1430
+#. scripts/main.gd:1432
 msgid "%s vaincu"
 msgstr "%s defeated"
 
@@ -9325,7 +9329,7 @@ msgstr "High contrast"
 
 #. scripts/options_panel.gd:168
 msgid "Nuit plus claire (étages de la descente)"
-msgstr "Brighter night (underground floors)"
+msgstr ""
 
 #. scripts/options_panel.gd:172
 msgid "Taille du texte"
