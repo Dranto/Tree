@@ -31,12 +31,20 @@ jobs:
     name: build (${{ matrix.variant }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      steam: ${{ steps.steam.outputs.steam }}
     strategy:
       fail-fast: false
       matrix:
         variant: [jeu, demo]
     env:
       SUFFIX: ${{ matrix.variant == 'demo' && '-demo' || '' }}
+      # Builds gardés 14 jours sur develop, 5 jours sur une PR (≈ 11 Go de builds par jour le 2/12 ;
+      # le stockage des artefacts est facturé en dépôt privé).
+      RETENTION: ${{ github.event_name == 'pull_request' && 5 || 14 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +60,20 @@ jobs:
 
       - name: Poser GodotSteam
         run: tools/steam-fetch.sh
+
+      # La PR touche-t-elle à GodotSteam ou à l'export Windows ? (décide du job steam-windows)
+      - name: Fichiers Steam changés
+        id: steam
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100" --paginate --jq '.[].filename')
+          if grep -Eq '^(tools/steam-fetch\.sh|tools/export\.sh|godot/scripts/steam_bridge\.gd|godot/data/steam\.json|godot/export_presets\.cfg|godot/project\.godot|\.github/workflows/build\.yml)$' <<<"$files"; then
+            echo "steam=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "steam=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Exporter (Windows)
         run: tools/export.sh "windows$SUFFIX"
@@ -71,6 +93,7 @@ jobs:
           name: arborescence-windows${{ env.SUFFIX }}
           # L'exécutable et, à côté, GodotSteam et steam_api64.dll.
           path: build/windows${{ env.SUFFIX }}/
+          retention-days: ${{ env.RETENTION }}
           if-no-files-found: error
 
       - name: Publier le build Linux
@@ -80,6 +103,7 @@ jobs:
           path: |
             build/linux${{ env.SUFFIX }}/
             !build/linux${{ env.SUFFIX }}/smoke.log
+          retention-days: ${{ env.RETENTION }}
           if-no-files-found: error
 
       - name: Publier le journal du robot
@@ -88,12 +112,16 @@ jobs:
         with:
           name: journal-linux${{ env.SUFFIX }}
           path: build/linux${{ env.SUFFIX }}/smoke.log
+          retention-days: ${{ env.RETENTION }}
           if-no-files-found: ignore
 
   # Le build Windows exporté charge GodotSteam (bibliothèque et steam_api64.dll à côté de l'exe).
   steam-windows:
     name: steam windows (${{ matrix.variant }})
     needs: build
+    # Machine Windows de GitHub (facturée en dépôt privé, chaque job compte au moins une minute) :
+    # sur develop, à la main, ou sur une PR qui touche à GodotSteam (étiquette « steam » pour forcer).
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'steam') || needs.build.outputs.steam == 'true'
     runs-on: windows-latest
     timeout-minutes: 10
     strategy:

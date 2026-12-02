@@ -64,4 +64,5 @@ jobs:
           path: |
             godot/tests/unit-out/*.log
             godot/tests/unit-out/resume.md
+          retention-days: 5
           if-no-files-found: ignore
