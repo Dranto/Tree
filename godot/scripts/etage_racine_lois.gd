@@ -10,8 +10,13 @@
 ##   - murs : comme les portes des galeries (etage_murs.gd), des haies de racines partent du mur de
 ##     l'arène vers le pivot, sans jamais l'atteindre, et changent toutes les deux mesures de son
 ##     morceau ; elles frémissent deux temps avant, poussent en un demi-temps, repoussent le héros sans
-##     le blesser. Trois haies levées sur six en phase 3, deux en phase 5.
+##     le blesser. Trois haies levées sur six en phase 3, deux en phase 5 ;
+##   - maree : la loi de la nappe (Maree, etage_maree.gd) montée sur la carte du fond le temps de la
+##     phase : l'eau monte et descend sur la musique, îlots et racines affleurent, l'eau ralentit tout
+##     le monde (réglages : etages.json › "4" › maree).
 extends Node
+
+const MAREE_PATH := "res://scripts/etage_maree.gd"
 
 const NuitRef = preload("res://scripts/etage_nuit.gd")
 const RacineArt = preload("res://scripts/boss_art/racine_fletrissure.gd")
@@ -37,6 +42,8 @@ var walls_k: PackedFloat32Array = PackedFloat32Array()
 var walls_at := -1
 var walls_node: Node2D = null
 var walls_phase := 0
+## Marée montée par le combat (null : aucune).
+var maree: Node = null
 
 
 func set_phase(n: int) -> void:
@@ -58,6 +65,11 @@ func clear() -> void:
 func _on(law: String, n: int) -> void:
 	on.append(law)
 	match law:
+		"maree":
+			var map = boss.main.etage_map
+			if ResourceLoader.exists(MAREE_PATH) and map != null:
+				maree = load(MAREE_PATH).new(map)
+				map.add_child(maree)
 		"murs":
 			_walls_on(n)
 		"nuit":
@@ -70,6 +82,10 @@ func _on(law: String, n: int) -> void:
 func _off(law: String) -> void:
 	on.erase(law)
 	match law:
+		"maree":
+			if maree != null and is_instance_valid(maree):
+				maree.queue_free()
+			maree = null
 		"murs":
 			if walls_node != null and is_instance_valid(walls_node):
 				walls_node.queue_free()
