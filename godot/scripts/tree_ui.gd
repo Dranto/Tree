@@ -1189,9 +1189,32 @@ func _draw_world(c: CanvasItem) -> void:
 	# Marges : brume, cernes, radicelles et spores au-delà de l'arbre (seulement si l'écran y atteint).
 	TreeArt.margin(c, _extent(), _branch_colors(), area, z)
 
+	# Feuillage des maîtresses branches, sous le réseau (piste 10, gravure riche).
+	if TreeArt.botanique > 1:
+		TreeArt.limbs_foliage(c, _extent(), _branch_colors(), z, keep)
 	var batches := _link_batches(level, z)
 	TreeArt.flush(c, batches[0])
 	TreeArt.flush(c, batches[1])
+	if TreeArt.botanique > 0 and level != LOD_OVERVIEW:
+		# Planche botanique : écorce gravée sur les liens du squelette qui portent du bois, feuilles sur les plus gros.
+		var is_tree: PackedByteArray = _skel["tree"]
+		var weight: PackedFloat32Array = _skel["weight"]
+		for i in tree.edges.size():
+			if is_tree[i] != 1 or weight[i] < 2.0:
+				continue
+			var pts: PackedVector2Array = _curves[i]
+			if not (keep.has_point(pts[0]) or keep.has_point(pts[CURVE_SEGS])):
+				continue
+			var e: Vector2i = tree.edges[i]
+			var line := pts if int(_skel["outer"][i]) == e.y else pts.duplicate()
+			if int(_skel["outer"][i]) != e.y:
+				line.reverse()
+			var lw := TreeArt.limb_width(weight[i])
+			var lit: bool = _states[e.x] == "owned" and _states[e.y] == "owned"
+			var ink := Color(Art.c("contour"), 0.45) if lit else Color(_edge_color(e).lightened(0.15), 0.3)
+			TreeArt.engrave_limb(c, line, lw, TreeArt.limb_width(maxf(1.0, weight[i] - 1.0)) * 0.85, z, TreeArt.botanique, ink)
+			if TreeArt.botanique > 1 and weight[i] >= 4.0:
+				TreeArt.link_leaves(c, pts, _edge_color(e).darkened(0.35), clampf(lw * 0.7, 5.0, 9.0), i)
 	if level == LOD_CLOSE:
 		for entry in _sap:
 			var i: int = entry[0]

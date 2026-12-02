@@ -21,6 +21,9 @@ const ICON_OF_ACTION := {"explode": "cendre", "spread_poison": "poison", "surviv
 
 ## Nombre de points des cercles des médaillons (assez pour rester ronds au zoom maximal).
 const CIRCLE_PTS := 28
+## Arbre en planche botanique (graphismes, piste 10, variante « gravure riche ») : 2 = écorce gravée
+## et feuillage sur le bois, 1 = écorce gravée seule, 0 = dessin d'avant (comparaisons).
+static var botanique := 2
 
 ## Durée de l'ouverture de l'arbre (onde de sève depuis la graine) et du rebond au survol.
 const INTRO_DUR := 0.75
@@ -245,6 +248,18 @@ static func silhouette(c: CanvasItem, extent: float, colors: Array, sap: Array, 
 	flush(c, under)
 	flush(c, body)
 	flush(c, light)
+	if botanique > 0:
+		for bi in count:
+			var col2: Color = colors[bi]
+			var a2 := (bi + 0.5) * sector - PI / 2.0
+			var line2 := _limb_line(a2, 0.0, 0.93 * extent, bi, extent)
+			var wood := Color(col2.lerp(limb_bark(col2), 0.35), 0.35)
+			engrave_limb(c, line2, 0.13 * extent, 0.01 * extent, z, botanique, wood)
+			for j in 4:
+				var k2: float = [0.26, 0.4, 0.54, 0.68][j]
+				var side2 := 1.0 if (j + bi) % 2 == 0 else -1.0
+				var twig2 := _limb_line(a2 + side2 * (0.45 - 0.05 * j), 0.0, (0.36 - 0.045 * j) * extent, bi * 7 + j, extent, _at(line2, k2))
+				engrave_limb(c, twig2, lerpf(0.13 * extent, 0.01 * extent, k2) * 0.6, 0.005 * extent, z, botanique, wood)
 	# Le tronc vu d'en haut : un disque d'écorce, ses cernes, puis la sève qui en part.
 	var rt := 0.075 * extent
 	var trunk := limb_bark(Color("b08a5c"))
@@ -254,6 +269,22 @@ static func silhouette(c: CanvasItem, extent: float, colors: Array, sap: Array, 
 		var rr := rt * (0.3 + 0.17 * i)
 		c.draw_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(trunk.lightened(0.3), 0.4), maxf(1.0, 2.0 / z))
 	c.draw_arc(Vector2.ZERO, rt * 0.96, PI * 1.05, PI * 1.7, 24, Color(trunk.lightened(0.45), 0.6), maxf(1.5, 3.0 / z))
+	if botanique > 0:
+		# Tronc gravé : cernes serrés et ondulés, fentes rayonnantes du bois coupé.
+		var ink := Color(Art.c("contour"), 0.5)
+		for i in 9:
+			var rr2 := rt * (0.12 + 0.098 * i)
+			var ring := PackedVector2Array()
+			for s in 49:
+				var a3 := TAU * s / 48.0
+				ring.append(Vector2.from_angle(a3) * rr2 * (1.0 + 0.04 * sin(a3 * 3.0 + i) + 0.02 * sin(a3 * 7.0 - i)))
+			c.draw_polyline(ring, ink, maxf(0.8, 1.2 / z))
+		var cracks := PackedVector2Array()
+		for i in 7:
+			var a4 := TAU * i / 7.0 + 0.4
+			cracks.append(Vector2.from_angle(a4) * rt * 0.2)
+			cracks.append(Vector2.from_angle(a4 + 0.05) * rt * 0.95)
+		c.draw_multiline(cracks, Color(Art.c("contour"), 0.65), maxf(1.0, 1.6 / z))
 	flush(c, sapb)
 	for tip in tips:
 		c.draw_circle(tip[0], tip[1] * 2.2, Color(tip[2], 0.25))
@@ -862,3 +893,72 @@ static func ash_fall(c: CanvasItem, p: Vector2, r: float, k: float, key: int, w:
 	# Une lueur de sève monte du nœud libéré.
 	var glow := sin(minf(k, 1.0) * PI)
 	c.draw_arc(p, r * (1.1 + 0.5 * k), 0.0, TAU, 32, Color(Art.ec("seve", "clair"), 0.45 * glow), maxf(2.0, 2.5 * w))
+
+
+# --- Arbre en planche botanique (piste 10) ---
+
+## Écorce gravée d'une branche : hachures en travers du côté de l'ombre, deux fils de bois le long.
+static func engrave_limb(c: CanvasItem, line: PackedVector2Array, w0: float, w1: float, z: float, v: int, ink := Color(0, 0, 0, 0)) -> void:
+	if ink.a <= 0.0:
+		ink = Color(Art.c("contour"), 0.42)
+	var px := 1.0 / z
+	var gap := maxf((5.0 if v > 1 else 7.0) * px, 2.5)
+	var hatch := PackedVector2Array()
+	var n := line.size()
+	var length := 0.0
+	for i in n - 1:
+		length += line[i].distance_to(line[i + 1])
+	var count := int(length / gap)
+	for s in count:
+		var k := float(s) / maxf(count, 1)
+		var q := _at(line, k)
+		var t := (_at(line, minf(k + 0.01, 1.0)) - _at(line, maxf(k - 0.01, 0.0))).normalized()
+		var o := t.orthogonal()
+		var wk := lerpf(w0, w1, k) * 0.5
+		if wk < 1.5 * px:
+			break
+		hatch.append(q + o * wk * 0.15)
+		hatch.append(q + o * wk * 0.92 + t * wk * 0.25)
+	if hatch.size() >= 2:
+		c.draw_multiline(hatch, ink, maxf(0.7 * px, 0.6))
+	# Fils du bois : deux traits fins qui suivent la branche.
+	for d in [-0.45, 0.1]:
+		var grain := _offset(line, w0 * d * 0.5, w1 * d * 0.5)
+		c.draw_polyline(grain, Color(ink, ink.a * 0.7), maxf(0.8 * px, 0.6))
+
+
+## Feuillage des six maîtresses branches, dans la couche fixe (à la résolution de l'écran : le fond
+## cuit est trop grossier pour des feuilles). Seules les touffes dans area sont dessinées.
+static func limbs_foliage(c: CanvasItem, extent: float, colors: Array, z: float, area: Rect2) -> void:
+	var count := colors.size()
+	var sector := TAU / count
+	for bi in count:
+		var a := (bi + 0.5) * sector - PI / 2.0
+		foliage(c, _limb_line(a, 0.0, 0.93 * extent, bi, extent), 0.13 * extent, colors[bi], z, bi, area)
+
+
+## Feuillage sur une maîtresse branche : touffes de feuilles teintées, de part et d'autre, avec leur
+## pétiole gravé ; plus fines vers le bout de la branche.
+static func foliage(c: CanvasItem, line: PackedVector2Array, w0: float, col: Color, z: float, key: int, area: Rect2) -> void:
+	var leaf := col.darkened(0.5)
+	var vein := Color(col.darkened(0.75), 0.7)
+	var count := 56
+	for s in count:
+		var k := 0.14 + 0.84 * s / float(count)
+		var q := _at(line, k)
+		var t := (_at(line, minf(k + 0.01, 1.0)) - _at(line, k - 0.01)).normalized()
+		var h := sin(s * 12.9898 + key * 78.233) * 43758.5453
+		h -= floorf(h)
+		var side := 1.0 if (s + key) % 2 == 0 else -1.0
+		var size := w0 * lerpf(0.32, 0.12, k) * (0.75 + 0.5 * h)
+		var a := t.angle() + side * (0.7 + 0.6 * h)
+		var base := q + t.orthogonal() * side * w0 * lerpf(0.45, 0.08, k) * (0.4 + 0.6 * h)
+		if not area.grow(size * 2.2).has_point(base):
+			continue
+		var d := Vector2.from_angle(a)
+		Art._leaf(c, base + d * size, size, a, Color(leaf.lerp(col, 0.25 * h), 0.6))
+		# Nervure et deux nervures secondaires, comme sur une planche gravée.
+		c.draw_line(base, base + d * size * 1.9, vein, maxf(0.8 / z, 0.6))
+		for f in [0.7, 1.2]:
+			var m: Vector2 = base + d * size * f
+			c.draw_line(m, m + d.rotated(side * 0.7) * size * 0.3, Color(vein, 0.45), maxf(0.6 / z, 0.5))
