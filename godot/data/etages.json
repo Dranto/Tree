@@ -15,12 +15,20 @@
 		"chambres": [],
 		"gardiens": [],
 		"epreuve": "",
-		"ennemis": {}
+		"ennemis": {
+			"_doc": "Ennemis d'étage (scripts/etage_foes.gd) : peuplement de chaque chambre à l'arrivée, puis apparitions hors de l'écran. menace = max(plancher, facteur × menace au fond d'une région). sortes : poids par chambre (id de région), sinon ceux de regions/<id>.json › spawn. lumieres (nuit) et eau (maree) : effets de loi.",
+			"actif": true, "peuplement": 2, "par_chambre": 4, "plafond": 16, "intervalle": 2.4, "salve": 1,
+			"distance": [720, 1700], "part_region": 0.85, "menace_plancher": 1.5, "menace_facteur": 1.2,
+			"sortes": {},
+			"lumieres": {"luciole_rayon": 170, "luciole_pas": 0.2, "sporule_rayon": 230, "sporule_duree": 1.6},
+			"eau": {"sangsue_vitesse": 0.7, "trainee_basse": 1.6, "trainee_haute": 0.5}
+		}
 	},
 	"etages": {
 		"1": {
 			"loi": "nuit",
 			"palette": "humus",
+			"ennemis": {"menace_plancher": 1.5, "menace_facteur": 1.2, "plafond": 14},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -33,6 +41,7 @@
 		"2": {
 			"loi": "murs",
 			"palette": "galeries",
+			"ennemis": {"menace_plancher": 1.9, "menace_facteur": 1.4, "plafond": 18},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -45,6 +54,7 @@
 		"3": {
 			"loi": "maree",
 			"palette": "nappe",
+			"ennemis": {"menace_plancher": 2.3, "menace_facteur": 1.6, "plafond": 22},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -56,6 +66,7 @@
 		},
 		"4": {
 			"palette": "fond",
+			"ennemis": {"menace_plancher": 2.7, "menace_facteur": 1.8, "plafond": 16},
 			"carte": {
 				"rayon_anneau": 0.0,
 				"rayon_puits": 620.0,

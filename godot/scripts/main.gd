@@ -10,6 +10,7 @@ const Ground = preload("res://scripts/ground.gd")
 const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
 const EtageMap = preload("res://scripts/etage_map.gd")
+const EtageFoes = preload("res://scripts/etage_foes.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
@@ -136,6 +137,8 @@ var finale
 var cycle_fruit
 ## Descente sous les racines (jalon 15, etage_map.gd) : carte de l'étage en cours et puits de la surface.
 var etage_map
+## Ennemis d'étage : peuplement, apparitions et effet de la loi (etage_foes.gd).
+var etage_foes
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
@@ -431,6 +434,8 @@ func _ready() -> void:
 	if focus_region() == "finale":
 		arena = finale
 	# La descente (jalon 15) : la carte des étages, hors du carré du monde, et le puits de la surface.
+	etage_foes = EtageFoes.new(self)
+	Game.etage_entered.connect(func(_n): etage_foes.reset())
 	etage_map = EtageMap.new()
 	etage_map.main = self
 	add_child(etage_map)
@@ -717,6 +722,10 @@ func _physics_process(delta: float) -> void:
 
 	# Apparitions : plus nombreuses et plus serrées au fond du roncier, calmes près de la graine.
 	# Elles suivent le niveau et la zone, jamais le temps passé (data/difficulty.json).
+	if in_etage():
+		# Sous terre : les chambres de l'étage ont leurs habitants (data/etages.json › ennemis).
+		etage_foes.step(delta)
+		return
 	var depth := _region_depth(player.position)
 	spawn_timer -= delta * Difficulty.spawn_speedup(depth)
 	# Rien ne naît pendant un combat de boss, ni sous la graine.
@@ -1050,6 +1059,9 @@ func hearts_purified() -> int:
 
 
 func _spawn_enemy() -> void:
+	if in_etage():
+		etage_foes.spawn_one(false)
+		return
 	var pos := Vector2.ZERO
 	# Démo : un endroit derrière la ronce est ramené contre la haie, ce qui peut tomber tout près du
 	# héros (vu à 94 px, jalon 13 A). Faute d'endroit libre, on garde le plus éloigné du héros.
