@@ -11,6 +11,7 @@
 extends Control
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
+const Controls = preload("res://scripts/controls_text.gd")
 
 ## Durée maximale de l'étiquette (s), dont FADE_OUT de fondu à la fin.
 const DURATION := 8.0
@@ -65,7 +66,8 @@ func _ready() -> void:
 	_panel.hide()
 
 
-## Affiche l'écran. info : {"place", "dropped", "lost", "reset", "where"} (voir main.player_died).
+## Affiche l'écran. info : {"place", "dropped", "lost", "reset", "where", "points"} (voir
+## main.player_died ; « points » : points d'arbre pas encore dépensés).
 func show_death(i: Dictionary) -> void:
 	info = i
 	time_left = DURATION
@@ -77,7 +79,8 @@ func show_death(i: Dictionary) -> void:
 
 
 ## Lignes de l'étiquette sous le titre, de haut en bas (voir _build) : sève au sol à reprendre,
-## sève d'une chute précédente perdue, siège ou boss à reprendre, Arbre intact.
+## sève d'une chute précédente perdue, siège ou boss à reprendre, points d'arbre en attente (retour du
+## 2e testeur : il était tombé contre la Mère-Ronce avec 5 points à placer), Arbre intact.
 func icon_list() -> Array:
 	var out: Array = []
 	if roundi(float(info.get("dropped", 0.0))) > 0:
@@ -86,6 +89,8 @@ func icon_list() -> Array:
 		out.append("seve_perdue")
 	if str(info.get("reset", "")) in ["coeur", "boss"]:
 		out.append("reprise")
+	if int(info.get("points", 0)) > 0:
+		out.append("points")
 	out.append("arbre")
 	return out
 
@@ -111,9 +116,22 @@ func row_texts(kind: String) -> Array:
 			if str(info.get("reset", "")) == "boss":
 				return [Loc.t("Le gardien se rendort : le combat recommence."), ""]
 			return [Loc.t("Le siège du Cœur recommence."), ""]
+		"points":
+			var gold := UiTheme.GOLD.to_html(false)
+			var k := "[color=#%s]%d[/color]" % [gold, int(info.get("points", 0))] # i18n: non
+			var line: String = Loc.t("Un point d'arbre attend d'être placé.") if int(info.get("points", 0)) == 1 \
+				else Loc.t("%s points d'arbre attendent d'être placés.") % k
+			return [line, Loc.t("Ouvre l'Arbre de vie (%s) avant de repartir.") % tree_key()]
 		"arbre":
 			return [Loc.t("Ton arbre, tes greffes et tes points sont gardés."), ""]
 	return ["", ""]
+
+
+## Nom de la touche (ou du bouton de manette) qui ouvre l'Arbre de vie.
+static func tree_key() -> String:
+	if Settings.pad_active():
+		return Settings.pad_name_of(Settings.pad_code("toggle_tree"))
+	return Controls.action_label("toggle_tree", true)
 
 
 func _build() -> void:
@@ -176,7 +194,7 @@ func _row(kind: String) -> Control:
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size = Vector2(TEXT_WIDTH, 0)
 		note.add_theme_font_size_override("font_size", UiTheme.fs(17))
-		note.add_theme_color_override("font_color", UiTheme.RED)
+		note.add_theme_color_override("font_color", UiTheme.INK if kind == "points" else UiTheme.RED)
 		v.add_child(note)
 	return h
 
@@ -194,6 +212,11 @@ func _draw_icon(c: Control, kind: String) -> void:
 			c.draw_arc(p, 10.0, 0.4, TAU - 0.4, 24, UiTheme.RED, 2.2, true)
 			var tip := p + Vector2.from_angle(0.4) * 10.0
 			c.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2, -7), tip + Vector2(6, 2), tip + Vector2(-5, 4)]), UiTheme.RED)
+		"points":
+			# Une graine dorée qui pousse : un point d'arbre à placer.
+			c.draw_circle(p + Vector2(0, 3), 7.0, Color(UiTheme.GOLD, 0.9))
+			c.draw_line(p + Vector2(0, -4), p + Vector2(0, -11), UiTheme.GOLD, 2.0, true)
+			UiTheme.draw_leaf(c, p + Vector2(0, -9), -0.6, 10.0, 4.0, UiTheme.GOLD, Color(UiTheme.GOLD, 0.35), 1.2)
 		"arbre":
 			# Une feuille saine : l'Arbre de vie est intact.
 			UiTheme.draw_leaf(c, p + Vector2(-9, 7), -0.7, 24.0, 8.0, UiTheme.LEAF, Color(UiTheme.LEAF, 0.35), 1.4)

@@ -77,7 +77,8 @@ var world_fx
 var screen_fx
 ## Moments forts : impact frames, caméra, ralenti (moments.gd).
 var moments
-## Signatures visuelles des attaques du héros (skill_fx.gd).
+## Signatures visuelles des attaques du héros (skill_fx.gd). Moitié du dessus : au-dessus des acteurs,
+## sous les projectiles (les menaces restent devant).
 var skill_fx: SkillFx
 ## Attaque de base : signatures (fouet, fourche, ricochet…) et zones au sol (ronces vives, traînée),
 ## voir attack_fx.gd. C'est le nœud du dessus ; son jumeau du sol est sous les acteurs.
@@ -250,6 +251,10 @@ func _ready() -> void:
 	# Souffle (difficulté dynamique, assist.gd) : jamais pour les robots ni les bancs, dont les
 	# mesures doivent rester comparables.
 	Assist.disabled = autotest or build_bot != null or benchmark
+	# Verrou de phase des boss : coupé pour les tests (lancés par « -s », ils achèvent un boss d'un coup)
+	# et les bancs ; les robots d'aventure et de zone le rallument.
+	var args := OS.get_cmdline_args()
+	Difficulty.phase_lock_off = autotest or benchmark or "-s" in args or "--script" in args
 	Assist.reset()
 	if autotest:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://autotest"))
@@ -284,7 +289,8 @@ func _ready() -> void:
 	DecorBake.install(flora)
 	orbs_layer = Node2D.new()
 	add_child(orbs_layer)
-	# Signatures des attaques du héros : une moitié sous les acteurs, l'autre au-dessus des projectiles.
+	# Signatures des attaques du héros : une moitié sous les acteurs, l'autre au-dessus des acteurs mais sous
+	# les projectiles.
 	var sfx_pair := SkillFx.make_pair()
 	add_child(sfx_pair[0])
 	skill_fx = sfx_pair[1]
@@ -311,9 +317,11 @@ func _ready() -> void:
 	player.position = bench_origin
 	actors_layer.add_child(player)
 	projectiles_layer = Node2D.new()
-	add_child(projectiles_layer)
 	add_child(skill_fx)
 	add_child(attack_fx)
+	# Les menaces devant les effets du héros (retour du 2e testeur) : projectiles et annonces des
+	# boss (boss_base.gd › overlay) passent au-dessus des signatures de compétences et d'attaques.
+	add_child(projectiles_layer)
 	fx = Fx.new()
 	fx.main = self
 	add_child(fx)
@@ -1477,7 +1485,7 @@ func player_died() -> void:
 	# Où attend la sève montrée par l'écran : là où il est tombé, devant l'arène, ou la flaque d'avant.
 	var where := "ancienne" if keep_old else ("arene" if reset == "boss" else "chute")
 	hud.show_death({"place": spot.place if spot != null else "de la Graine", # i18n: non (lieu jamais affiché)
-		 "dropped": dropped, "lost": lost, "reset": reset, "where": where})
+		 "dropped": dropped, "lost": lost, "reset": reset, "where": where, "points": Game.points})
 	# Les annonces de l'endroit où il est tombé n'ont plus lieu d'être.
 	hud.drop_combat_banners()
 	request_autosave()

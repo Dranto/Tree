@@ -41,6 +41,9 @@ var _last_ready := -10.0
 var _clock := 0.0
 ## Budget d'éclats de l'image en cours (data/feel.json › skills › max_particles).
 static var _parts := 0
+## Nuages de spores visibles en même temps (compté à chaque dessin) : leurs voiles ne s'additionnent
+## pas, chacun s'éclaircit de 1/√n (retour du 2e testeur, le poison masquait l'écran).
+static var _clouds := 1
 
 
 ## Crée le nœud du dessus et son jumeau du sol (à ajouter sous les acteurs).
@@ -109,6 +112,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_parts = 0
+	_clouds = 0
+	for e in effects:
+		if e["id"] == "cloud":
+			_clouds += 1
+	_clouds = maxi(_clouds, 1)
 	for e in effects:
 		draw_effect(self, e, sol)
 
@@ -717,8 +725,17 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 	if pop_k < 1.0 and not on_ground:
 		Encre.cercle(ci, p, r * (0.2 + 0.9 * Anim.ease_out(pop_k)), Color(clair, 0.9 * (1.0 - pop_k)), 4.0 * (1.0 - pop_k) + 1.0)
 	if on_ground:
-		# Tache de sol rongé, et le bord de la zone qui fait mal en coups de pinceau interrompus.
-		Encre.nuee(ci, p, r * appear + 1.0, Color(sombre, 0.26 * a), 9, 0.7, t * 0.3, false)
+		# Lisibilité (retour du 2e testeur) : tout le lavis est au sol, sous les Flétris, leurs annonces
+		# d'attaque et leurs projectiles. Le voile s'éclaircit quand le nuage grandit (cloud_veil_r) et
+		# quand plusieurs nuages se recouvrent ; le bord, lui, reste net : on voit où ça ronge.
+		var v := veil(r) / sqrt(float(_clouds))
+		var cr := r * 0.98 * appear * (1.0 + 0.35 * end_k)
+		Encre.nuee(ci, p, r * appear + 1.0, Color(sombre, 0.22 * a * v), 9, 0.7, t * 0.3, false)
+		Encre.nuee(ci, p, cr, Color(col, 0.2 * a * v), 7, t * 0.25, t)
+		for i in 2:
+			var ang := t * (0.4 if i == 0 else -0.3) + i * PI
+			Encre.nuee(ci, p + Vector2.from_angle(ang) * cr * 0.28, cr * 0.42, Color(sombre, 0.16 * a * v), 5, t * 0.5 + i * 2.0, t, false)
+		Encre.nuee(ci, p + Vector2(-cr, -cr) * 0.22, cr * 0.38, Color(clair, 0.1 * a * v), 4, 1.3 - t * 0.3, t, false)
 		var segs := 12
 		for i in segs:
 			var a0 := i * TAU / segs + t * 0.25
@@ -731,15 +748,7 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 				wd.append((Art.TRAIT_FIN + 1.6) * sin(PI * clampf(u, 0.08, 0.92)))
 			Encre.ruban(ci, arc, wd, Color(clair, 0.6 * a))
 		return
-	# Le nuage : un seul lavis à volutes qui respire, deux poches de pigment plus dense qui tournent
-	# dedans, et un reflet clair vers la lumière (haut gauche).
-	var cr := r * 0.98 * appear * (1.0 + 0.35 * end_k)
-	Encre.nuee(ci, p, cr, Color(col, 0.2 * a), 7, t * 0.25, t)
-	for i in 2:
-		var ang := t * (0.4 if i == 0 else -0.3) + i * PI
-		Encre.nuee(ci, p + Vector2.from_angle(ang) * cr * 0.28, cr * 0.42, Color(sombre, 0.16 * a), 5, t * 0.5 + i * 2.0, t, false)
-	Encre.nuee(ci, p + Vector2(-cr, -cr) * 0.22, cr * 0.38, Color(clair, 0.1 * a), 4, 1.3 - t * 0.3, t, false)
-	# Bulles qui montent et éclatent (le motif du poison).
+	# Au-dessus des acteurs : seulement les bulles qui montent et éclatent (le motif du poison), fines.
 	for i in 10:
 		var bk := fposmod(t * 0.55 + i * 0.137, 1.0)
 		var ang := i * 2.39996
@@ -751,6 +760,13 @@ static func _cloud(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> 
 			# Éclatement : quatre petits points.
 			for j in 4:
 				Encre.disque(ci, q + Vector2.from_angle(j * PI / 2.0) * br * 1.4, 1.2, Color(clair, 0.7 * a))
+
+
+## Opacité du voile d'un nuage de rayon r : 1 jusqu'à cloud_veil_r px (data/feel.json › skills),
+## puis cloud_veil_r / r, jamais sous cloud_veil_min. Un grand nuage devient un voile léger et un bord net.
+static func veil(r: float) -> float:
+	var r0 := feel("cloud_veil_r", 150.0)
+	return clampf(r0 / maxf(r, 1.0), feel("cloud_veil_min", 0.35), 1.0)
 
 
 ## Floraison : une grande fleur de sève s'ouvre autour du héros (anticipation), l'onde de vie

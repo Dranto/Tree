@@ -8867,11 +8867,11 @@ msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:638
+#. scripts/boss_base.gd:666
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:763
+#. scripts/boss_base.gd:794
 msgid "Entravée"
 msgstr "Entravée"
 
@@ -9043,43 +9043,55 @@ msgstr "Clic droit : marcher jusqu'au point   ·   %s   ·   %s : esquive"
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr "%s : se déplacer   ·   %s   ·   %s : esquive"
 
-#. scripts/death_screen.gd:102
+#. scripts/death_screen.gd:107
 msgid "%s sève t'attend devant l'arène."
 msgstr "%s sève t'attend devant l'arène."
 
-#. scripts/death_screen.gd:104
+#. scripts/death_screen.gd:109
 msgid "%s sève t'attend toujours au sol."
 msgstr "%s sève t'attend toujours au sol."
 
-#. scripts/death_screen.gd:106
+#. scripts/death_screen.gd:111
 msgid "%s sève t'attend là où tu es tombé."
 msgstr "%s sève t'attend là où tu es tombé."
 
-#. scripts/death_screen.gd:107
+#. scripts/death_screen.gd:112
 msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
 msgstr "Reprends-la avant de retomber, sinon tu risques de la perdre."
 
-#. scripts/death_screen.gd:109
+#. scripts/death_screen.gd:114
 msgid "%s sève d'une chute précédente est perdue."
 msgstr "%s sève d'une chute précédente est perdue."
 
-#. scripts/death_screen.gd:112
+#. scripts/death_screen.gd:117
 msgid "Le gardien se rendort : le combat recommence."
 msgstr "Le gardien se rendort : le combat recommence."
 
-#. scripts/death_screen.gd:113
+#. scripts/death_screen.gd:118
 msgid "Le siège du Cœur recommence."
 msgstr "Le siège du Cœur recommence."
 
-#. scripts/death_screen.gd:115
+#. scripts/death_screen.gd:122
+msgid "Un point d'arbre attend d'être placé."
+msgstr "Un point d'arbre attend d'être placé."
+
+#. scripts/death_screen.gd:123
+msgid "%s points d'arbre attendent d'être placés."
+msgstr "%s points d'arbre attendent d'être placés."
+
+#. scripts/death_screen.gd:124
+msgid "Ouvre l'Arbre de vie (%s) avant de repartir."
+msgstr "Ouvre l'Arbre de vie (%s) avant de repartir."
+
+#. scripts/death_screen.gd:126
 msgid "Ton arbre, tes greffes et tes points sont gardés."
 msgstr "Ton arbre, tes greffes et tes points sont gardés."
 
-#. scripts/death_screen.gd:124
+#. scripts/death_screen.gd:142
 msgid "Tombé"
 msgstr "Tombé"
 
-#. scripts/death_screen.gd:131
+#. scripts/death_screen.gd:149
 msgid "Tu renais au sanctuaire."
 msgstr "Tu renais au sanctuaire."
 
@@ -9243,17 +9255,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1402
+#. scripts/main.gd:1406
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:459
+#. scripts/main.gd:463
 #. scripts/save_game.gd:150
 #. scripts/save_game.gd:211
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:460
+#. scripts/main.gd:464
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
