@@ -491,12 +491,14 @@ func _ready() -> void:
 	# De même, le calque des états des Flétris est redessiné 24 fois par seconde au plus (enemy.gd).
 	Enemy.over_period = 0.0
 	QuestUi.WorldEnding.settled_period = 0.0
+	catch_up_light = false
 	if get_tree().current_scene == self and (not autotest or benchmark):
 		# Compteur de performance (F3, ou « -- --compteur ») : mesure sur une vraie machine.
 		add_child(PerfOverlay.new())
 		QuestUi.WorldEnding.settled_period = 1.0 / 12.0
 		ground.tile_budget = ground.TILE_BUDGET
 		Enemy.over_period = 1.0 / 24.0
+		catch_up_light = true
 	if benchmark and bench_scene == "coeur":
 		_bench_coeur_begin()
 	if benchmark:
@@ -614,6 +616,13 @@ func _sprites_step() -> void:
 ## Logique de jeu à pas fixe (60 pas par seconde, quelle que soit la machine).
 ## Le joueur, les Flétris, les graines, les essences et les nuages avancent aussi dans
 ## leur _physics_process ; l'affichage est interpolé entre deux pas (project.godot).
+## Dernière image où la séparation et les buissons ont été faits (voir _physics_process).
+var _world_frame := -1
+## Vrai en jeu et au banc (posé dans _ready) ; faux dans les tests et les captures : séparation et
+## buissons à chaque pas, comme avant, pour que les parties rejouées restent identiques.
+static var catch_up_light := false
+
+
 func _physics_process(delta: float) -> void:
 	_death_fx_step()
 	elapsed += delta
@@ -681,8 +690,15 @@ func _physics_process(delta: float) -> void:
 		while bench_scene == "" and enemies.size() < BENCH_ENEMIES:
 			_spawn_enemy()
 	_rebuild_grid()
-	_separate()
-	_push_out_of_bushes()
+	# Image en retard (plusieurs pas de jeu dans la même image, fin de partie sur un PC modeste) : la
+	# séparation des Flétris et la sortie des buissons ne se font qu'au premier pas de l'image. Ces
+	# deux passes coûtaient ~0,7 ms par pas, et chaque pas de plus rendait l'image suivante plus
+	# lente encore (docs/performances.md, jalon perf lot 2). À un pas par image, rien ne change.
+	var frame := Engine.get_process_frames()
+	if frame != _world_frame or not catch_up_light:
+		_world_frame = frame
+		_separate()
+		_push_out_of_bushes()
 	_watch_region_state()
 	_sync_lost_sap()
 
