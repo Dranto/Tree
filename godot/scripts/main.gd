@@ -483,12 +483,14 @@ func _ready() -> void:
 	# De même, le calque des états des Flétris est redessiné 24 fois par seconde au plus (enemy.gd).
 	Enemy.over_period = 0.0
 	QuestUi.WorldEnding.settled_period = 0.0
+	catch_up_light = false
 	if get_tree().current_scene == self and (not autotest or benchmark):
 		# Compteur de performance (F3, ou « -- --compteur ») : mesure sur une vraie machine.
 		add_child(PerfOverlay.new())
 		QuestUi.WorldEnding.settled_period = 1.0 / 12.0
 		ground.tile_budget = ground.TILE_BUDGET
 		Enemy.over_period = 1.0 / 24.0
+		catch_up_light = true
 	if benchmark and bench_scene == "coeur":
 		_bench_coeur_begin()
 	if benchmark:
@@ -608,8 +610,9 @@ func _sprites_step() -> void:
 ## leur _physics_process ; l'affichage est interpolé entre deux pas (project.godot).
 ## Dernière image où la séparation et les buissons ont été faits (voir _physics_process).
 var _world_frame := -1
-## Faux : séparation et buissons à chaque pas, comme avant (tests qui le demandent).
-static var catch_up_light := true
+## Vrai en jeu et au banc (posé dans _ready) ; faux dans les tests et les captures : séparation et
+## buissons à chaque pas, comme avant, pour que les parties rejouées restent identiques.
+static var catch_up_light := false
 
 
 func _physics_process(delta: float) -> void:
