@@ -2,7 +2,7 @@
 ## jalon 15) : une chrysalide de verre plantée dans la soie, qui éclot. Dedans, la nymphe dorée, repliée ;
 ## au geste la coque se fend et les ailes froissées s'ouvrent en renvoyant la lumière en rayons ;
 ## en phase 5 elle plane au-dessus de la coque vide, quatre ailes de verre ocellées de braise.
-## Pose (o) : t, pose (0 repos, 1 geste, 2 phase 5), flip.
+## Pose (o) : t, pose (0 repos, 1 geste, 2 phase 5), flip ; layer « live » : rien (boss_nymphe.gd cuit tout).
 extends RefCounted
 
 const Ink = preload("res://scripts/creature_art/ink.gd")
@@ -20,6 +20,9 @@ static func gold() -> Dictionary:
 
 
 static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
+	# En jeu (boss_nymphe.gd) tout est cuit : rien dans la couche « live ».
+	if o.get("layer", "all") == "live":
+		return
 	var t: float = o.get("t", 0.0)
 	var pose: int = o.get("pose", 0)
 	var xf := Ink.frame(feet, h, o.get("flip", false))

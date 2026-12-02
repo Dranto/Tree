@@ -7255,6 +7255,65 @@ msgstr "Thorn Shooter"
 msgid "Traîne-vase"
 msgstr "Mudcrawler"
 
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › nom
+msgid "Le Mycélium"
+msgstr "The Mycelium"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. data/regions/aube.json › aube › boss › phases
+#. data/regions/aube.json › aube › boss › phases_exaltees
+#. data/regions/racine.json › racine › boss › phases
+#. data/regions/racine.json › racine › boss › phases_exaltees
+#. … et 8 autres
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1}"
+msgstr "Phase {0} of {1}"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la terre crève"
+msgstr "Phase {0} of {1}: the earth bursts"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : le réseau s'emballe"
+msgstr "Phase {0} of {1}: the network races"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les mains de fils"
+msgstr "Phase {0} of {1}: hands of thread"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : tout le réseau s'allume"
+msgstr "Phase {0} of {1}: the whole network lights up"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › nom
+msgid "La Nymphe"
+msgstr "The Nymph"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : elle éteint le masque"
+msgstr "Phase {0} of {1}: she snuffs out the mask"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : l'éclosion"
+msgstr "Phase {0} of {1}: the hatching"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la coque se fend"
+msgstr "Phase {0} of {1}: the shell cracks"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les ailes de verre"
+msgstr "Phase {0} of {1}: wings of glass"
+
 #. data/etages.json › etages › 3 › gardiens_cfg › buveur › nom
 msgid "Le Buveur de nappe"
 msgstr "The Water-Table Drinker"
@@ -8089,17 +8148,6 @@ msgstr "Altar of the Glimmer"
 #. data/regions/aube.json › aube › boss › name
 msgid "La Phalène de verre"
 msgstr "The Glass Moth"
-
-#. data/regions/aube.json › aube › boss › phases
-#. data/regions/aube.json › aube › boss › phases_exaltees
-#. data/regions/racine.json › racine › boss › phases
-#. data/regions/racine.json › racine › boss › phases_exaltees
-#. data/regions/ronce.json › ronce › boss › phases
-#. data/regions/ronce.json › ronce › boss › phases_exaltees
-#. … et 6 autres
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Phase {0} sur {1}"
-msgstr "Phase {0} of {1}"
 
 #. data/regions/aube.json › aube › boss › phases
 #. data/regions/aube.json › aube › boss › phases_exaltees

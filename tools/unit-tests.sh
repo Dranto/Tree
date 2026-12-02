@@ -65,6 +65,8 @@ TESTS=(
   "etage_nuit|--headless --fixed-fps 60|"
   "etage_maree|--headless --fixed-fps 60|"
   "etage_arene|--headless --fixed-fps 60|"
+  "vraie_forme_mycelium|--headless --fixed-fps 60|"
+  "vraie_forme_nymphe|--headless --fixed-fps 60|"
   "vraie_forme_buveur|--headless --fixed-fps 60|"
   "vraie_forme_socle|--headless --fixed-fps 60|"
   "vraie_forme_racine|--headless --fixed-fps 60|"

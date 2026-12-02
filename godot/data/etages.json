@@ -19,6 +19,7 @@
 	},
 	"etages": {
 		"1": {
+			"gardiens": ["mycelium", "nymphe"],
 			"loi": "nuit",
 			"palette": "humus",
 			"chambres": [
@@ -28,7 +29,13 @@
 				{"id": "seve", "region": "seve"},
 				{"id": "vent", "region": "vent"},
 				{"id": "aube", "region": "aube"}
-			]
+			],
+			"gardiens_cfg": {
+				"mycelium": {"script": "res://scripts/boss_mycelium.gd", "nom": "Le Mycélium", "chambre": "spore", "couleur": "#7c4aa6", "couleur_vie": "#e9e1d0",
+					"phases": ["Phase 1 sur 5", "Phase 2 sur 5 : les mains de fils", "Phase 3 sur 5 : la terre crève", "Phase 4 sur 5 : le réseau s'emballe", "Phase 5 sur 5 : tout le réseau s'allume"]},
+				"nymphe": {"script": "res://scripts/boss_nymphe.gd", "nom": "La Nymphe", "chambre": "aube", "couleur": "#f2c449", "couleur_vie": "#bfe6f2",
+					"phases": ["Phase 1 sur 5", "Phase 2 sur 5 : la coque se fend", "Phase 3 sur 5 : l'éclosion", "Phase 4 sur 5 : les ailes de verre", "Phase 5 sur 5 : elle éteint le masque"]}
+			}
 		},
 		"2": {
 			"loi": "murs",
