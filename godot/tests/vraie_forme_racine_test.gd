@@ -113,6 +113,21 @@ func _run() -> void:
 			check(on == want, "phase %d : lois %s" % [ph, Boss.fond_law_for(ph)])
 			if "nuit" in want:
 				check(load("res://scripts/etage_nuit.gd").active(), "phase %d : la nuit tombe sur le fond" % ph)
+			if "murs" in want:
+				await _steps(40)
+				var up: int = boss.laws.walls_up.count(true)
+				check(up == (2 if ph >= 5 else 3), "phase %d : %d haies de racines levées" % [ph, up])
+				var lifted := 0
+				for i in boss.laws.walls_k.size():
+					if boss.laws.walls_k[i] >= 1.0:
+						lifted = i
+						break
+				var sg: Dictionary = boss.laws.wall_seg(lifted)
+				main.player.position = sg["a"].lerp(sg["b"], 0.5)
+				await _steps(2)
+				var q := Geometry2D.get_closest_point_to_segment(main.player.position, sg["a"], sg["b"])
+				check(main.player.position.distance_to(q) >= boss.laws.WALLS["half"], "phase %d : une haie repousse le héros" % ph)
+				main.player.position = arena.center + Vector2(0, arena.max_radius * 0.5)
 		await _play_phase(boss, ph, weights)
 	for ph in weights:
 		if weights.has(ph - 1):
