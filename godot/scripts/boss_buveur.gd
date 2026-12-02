@@ -679,7 +679,7 @@ func draw_marks(c: CanvasItem) -> void:
 			var f := clampf(-d["fuse"] / 0.25, 0.0, 1.0)
 			Art.telegraph(c, {"type": "cercle", "centre": d["pos"], "rayon": DROP["radius"]}, 1.0, f, t)
 		else:
-			Art.telegraph(c, {"type": "cercle", "centre": d["pos"], "rayon": DROP["radius"]}, 1.0 - d["fuse"] / d["total"], -1.0, t)
+			Art.telegraph(c, {"type": "cercle", "centre": d["pos"], "rayon": DROP["radius"]}, maxf(0.08, 1.0 - d["fuse"] / d["total"]), -1.0, t)
 	for cr in open_cracks:
 		var u: float = cr["age"] / CRACK["linger"]
 		_draw_crack(c, cr["a"], cr["b"], 1.0 - u)
@@ -768,14 +768,16 @@ func _draw_vine(c: CanvasItem, from: Vector2, to: Vector2, a: float) -> void:
 ## Endormi (avant le combat) : le saule au repos, au centre de sa chambre.
 static func draw_sleeper(a: Node2D) -> void:
 	var at: Vector2 = a.center + Vector2(0, 30 - a.radius * BACK)
-	var cache = a.get_meta("buveur_dort", null)
+	var cache = a.get_meta("buveur_dort") if a.has_meta("buveur_dort") else null
 	if cache == null and not BodyCache.headless():
 		cache = BodyCache.new(a, Rect2(Vector2(-1.75, -1.95) * ART_H, Vector2(3.5, 2.6) * ART_H), func(ci, p): Art_.draw(ci, Vector2.ZERO, ART_H, p))
 		a.set_meta("buveur_dort", cache)
-	var pose := {"t": 0.0, "pose": 0}
-	if cache != null:
-		cache.paint(a, Art_, ART_H, at, pose, Transform2D.IDENTITY)
-	else:
+	var pose := {"t": 0.0, "pose": 0, "layer": "body"}
+	# Endormi, rien ne bouge : le corps cuit seul, sans couche en direct.
+	var tex: Texture2D = cache.texture("dort", pose) if cache != null else null
+	if tex != null:
+		cache.draw(a, at, tex)
+	elif cache == null:
 		a.draw_set_transform_matrix(Transform2D(0.0, at))
 		Art_.draw(a, Vector2.ZERO, ART_H, pose)
 		a.draw_set_transform_matrix(Transform2D.IDENTITY)

@@ -702,7 +702,7 @@ func draw_marks(c: CanvasItem) -> void:
 		if d.get("done", false):
 			Art.telegraph(c, {"type": "cercle", "centre": d["pos"], "rayon": PEBBLE["radius"]}, 1.0, clampf(-d["fuse"] / 0.25, 0.0, 1.0), t)
 		else:
-			Art.telegraph(c, {"type": "cercle", "centre": d["pos"], "rayon": PEBBLE["radius"]}, 1.0 - d["fuse"] / d["total"], -1.0, t)
+			Art.telegraph(c, {"type": "cercle", "centre": d["pos"], "rayon": PEBBLE["radius"]}, maxf(0.08, 1.0 - d["fuse"] / d["total"]), -1.0, t)
 	for r in open_rifts:
 		_draw_rift(c, r["a"], r["b"], 1.0 - r["age"] / RIFT["linger"])
 	if strike_flash < 0.0:
@@ -759,14 +759,16 @@ func draw_overlay(c: CanvasItem) -> void:
 ## Endormi : le visage aux yeux clos, les mains à plat (planche, pose repos), au fond de la chambre.
 static func draw_sleeper(a: Node2D) -> void:
 	var at: Vector2 = a.center + Vector2(0, -a.radius * FACE_BACK + 110.0 * 0.4)
-	var cache = a.get_meta("socle_dort", null)
+	var cache = a.get_meta("socle_dort") if a.has_meta("socle_dort") else null
 	if cache == null and not BodyCache.headless():
 		cache = BodyCache.new(a, Rect2(Vector2(-1.75, -1.3) * ART_H, Vector2(3.5, 1.6) * ART_H), func(ci, p): Art_.draw(ci, Vector2.ZERO, ART_H, p))
 		a.set_meta("socle_dort", cache)
-	var pose := {"t": 0.0, "pose": 0}
-	if cache != null:
-		cache.paint(a, Art_, ART_H, at, pose, Transform2D.IDENTITY)
-	else:
+	var pose := {"t": 0.0, "pose": 0, "layer": "body"}
+	# Endormi, rien ne bouge : le corps cuit seul, sans couche en direct.
+	var tex: Texture2D = cache.texture("dort", pose) if cache != null else null
+	if tex != null:
+		cache.draw(a, at, tex)
+	elif cache == null:
 		a.draw_set_transform_matrix(Transform2D(0.0, at))
 		Art_.draw(a, Vector2.ZERO, ART_H, pose)
 		a.draw_set_transform_matrix(Transform2D.IDENTITY)
