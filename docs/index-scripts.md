@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-621 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+634 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -63,6 +63,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `enemy_thorn.gd` < Node2D : Épine tirée par un Tireur d'épines (ou une élite épineuse), ou boule de cendre crachée par un Cracheur de cendre (look = "cendre") : vole en ligne droite et blesse le…
 - `etage_arene.gd` < boss_arena.gd : Arène d'un gardien de la descente (jalon 15, vague 2) : le combat d'une vraie forme (BossBase) dans une chambre d'un étage, décrit par etages.json › gardiens_cfg.
 - `etage_map.gd` < Node2D : Carte des étages de la descente et puits (jalon 15 « Le puits », main.etage_map) : la carte compacte de l'étage en cours (six chambres en anneau autour du puits…
+- `etage_racine_lois.gd` < Node : Lois des étages mêlées au fond pendant le combat de la Racine de la Flétrissure (jalon 15 V4) : nuit, murs, marée, une par phase.
 - `etages.gd` < Node : Étages de la descente sous les racines (autoload « Etages », jalon 15 « Le puits ») : lecture de data/etages.json, déblocage des étages et vraie fin au fond.
 - `final_blow.gd` < CanvasLayer : Le dernier coup du boss final (moments.gd › on_boss_kill, boss marqué grand_finale) : tout l'affichage se distord, HUD compris.
 - `finale_arena.gd` [~900 l.] < boss_arena.gd : Arène de la finale (main.finale), sous la graine.
@@ -153,6 +154,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `vent.gd` `Vent` < RefCounted : Outils communs de la branche Vent (compétences tornade, ruée, appel d'air ; formes « lame » et « bourrasque » de l'attaque de base) : pousser et aspirer les ennemis.
 - `vent_feather.gd` < Node2D : Plume de cendre crachée par un Planeur de cendre (région de Vent) : vole en ligne droite (les rafales la dévient, wind.gd) et blesse le Porte-Graine.
 - `vent_fx.gd` `VentFx` < RefCounted : Dessins de la branche Vent, selon la charte (élément « vent » : couleur #a4bcd4, motif « rafales ») : lame de vent (projectile), signatures des compétences (tornade,…
+- `vraie_forme_racine.gd` [~1100 l.] < BossBase : La Racine de la Flétrissure, gardienne du fond de la descente (jalon 15 V4) : six bras aux gestes des vraies formes, cinq phases sur son morceau.
 - `wind.gd` < Node2D : Rafales de vent d'une région (« wind » dans data/regions/<id>.json : les hauts plateaux de Vent).
 - `wishlist.gd` < RefCounted : Liste de souhaits de la démo (jalon Vitrine, lot V4) : en démo seulement, un bouton qui ouvre la page Steam du jeu complet : à l'écran titre, au menu pause, et dans le…
 - `wishlist_card.gd` < Control : Carte « Liste de souhaits » dans le monde (jalon Vitrine, lot V4), en démo seulement : un petit cadre Herbier en bas de l'écran, sans pause ni texte à lire de plus que…
@@ -174,6 +176,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `finale.gd` [~1100 l.] < RefCounted : La Flétrissure (boss final), « Bestiaire d'herbier » (refonte des personnages, B4) : la Flétrissure pure, de la même cendre, de la même braise et du même bois brûlé que…
 - `finale_choreo.gd` < RefCounted : Chorégraphie des attaques de la Flétrissure (dessin seul : aucune collision, aucun chiffre de jeu).
 - `live_bake.gd` < RefCounted : Cuisson « vivante » d'un grand dessin de boss (refonte des personnages, B4) : le dessin du code est rendu dans un SubViewport transparent, à la demande (au plus `rate`…
+- `racine_fletrissure.gd` < RefCounted : Dessin en jeu de la Racine de la Flétrissure (boss du fond, jalon 15 V4), découpé en morceaux cuits à part.
 
 ## godot/scripts/creature_art/
 
@@ -206,6 +209,17 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/scripts/creature_art/commun/vie/
 
 - `gueri.gd` < RefCounted : Formes guéries des Flétris communs (tâche F) : ce que la Flétrissure avait pris.
+
+## godot/scripts/creature_art/descente/
+
+- `_buveur.gd` < RefCounted : Le Buveur de nappe (vraie forme du Saule exsangue, gardien de l'étage III « La nappe », planche D du jalon 15) : le Saule descendu jusqu'à l'eau.
+- `_harfang_terre.gd` < RefCounted : Le Harfang terré (vraie forme du Harfang de cendre, gardien de l'étage II « Les galeries », planche D du jalon 15) : la chouette tombée dans la terre, trapue, les ailes…
+- `_mycelium.gd` < RefCounted : Le Mycélium (vraie forme de l'Amanite-Mère, gardien de l'étage I « L'humus », planche D du jalon 15) : l'arène est son corps.
+- `_nymphe.gd` < RefCounted : La Nymphe (vraie forme de la Phalène de verre, gardienne de l'étage I « L'humus », planche D du jalon 15) : une chrysalide de verre plantée dans la soie, qui éclot.
+- `_racine_fletrissure.gd` < RefCounted : La Racine de la Flétrissure (le fond de la descente, planche D du jalon 15) : la racine pivot de la Flétrissure, qui descend du plafond de la grotte et plonge dans le…
+- `_rhizome.gd` < RefCounted : Le Rhizome (vraie forme de la Mère-Ronce, gardien de l'étage II « Les galeries », planche D du jalon 15) : un corps de ronce sans fin qui perce les murs d'argile.
+- `_socle.gd` < RefCounted : Le Socle (vraie forme de l'Ancien pétrifié, gardien de l'étage III « La nappe », planche D du jalon 15) : la roche-mère elle-même.
+- `outils.gd` < RefCounted : Outils de dessin des vraies formes de la descente (jalon 15, planche D) : palettes d'étage, fils de mycélium, éclats de verre, anneaux de corps, roche, racines qui…
 
 ## godot/scripts/creature_art/heros/
 
@@ -529,6 +543,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `vent_musique_test.gd` < SceneTree : Le Harfang de cendre sur son morceau (harfang.wav d'Antoine, assets/music/hand/vent.json) : - le morceau est complet : approche, intro d'une mesure (la coupure), trois…
 - `vent_test.gd` < SceneTree : Test de la branche Vent : compétences (tornade, ruée, appel d'air), formes de l'attaque (lames de vent, bourrasque), modificateurs (élan, repousse), actions (rafale,…
 - `vivant_film.gd` < SceneTree : Film du monde vivant (refonte du monde, vague 1 V) : scènes jouées image par image pour les GIF avant/après (tools/vivant-film.sh).
+- `vraie_forme_racine_test.gd` < SceneTree : Test de la Racine de la Flétrissure (jalon 15 V4, vraie_forme_racine.gd) : sa chambre au fond, réveil, cinq phases sur son morceau, chaque attaque jouée, lois mêlées,…
 - `world_edge_test.gd` < SceneTree : Test du bord du monde (refonte du monde, vague 3 K) : champ de distance au bord (coins arrondis, ligne qui ondule : pas de coupure droite), régions du bord (celle du…
 - `world_fx_test.gd` < SceneTree : Test d'« un monde qui réagit » (jalon Éclat, tâche F, scripts/world_fx.gd) : réglages de data/feel.json › world, herbe et fleurs qui se couchent puis se relèvent (seuls…
 - `world_life_test.gd` < SceneTree : Test du monde vivant (refonte du monde, vague 1 V, scripts/world_life.gd) : réglages de data/feel.json › world › life et couleurs d'Art.MONDE › vivant, atlas cuit de la…
@@ -606,6 +621,10 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `gif.gd` < SceneTree : Images du GIF « marche, annonce, attaque, coup reçu » des Flétris de Vent (R3) : avant (en haut) et après (en bas), sur le sol des plateaux, à ×2 la taille à l'écran en…
 - `planche.gd` < SceneTree : Planche avant / après des Flétris de Vent (refonte des personnages, vague 1, R3) : pour chaque sorte, en grand et à la taille réelle sur le sol des plateaux,…
 - `scene.gd` < Node : Scène de combat avant / après des Flétris de Vent (refonte des personnages, R3) : la vraie partie, sur les plateaux, le héros et huit Flétris figés (Piqueurs,…
+
+## godot/tests/descente/
+
+- `racine_vues.gd` < SceneTree : Vues de la Racine de la Flétrissure (jalon 15 V4) : le vrai jeu au fond, la Racine endormie, chacune de ses attaques annoncée phase par phase, sa mort, pour les…
 
 ## godot/tests/paysages/
 
