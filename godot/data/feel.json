@@ -57,7 +57,9 @@
 		"boss_flash": 0.4
 	},
 	"skills": {
-		"_doc": "Compétences et esquive à l'œil (scripts/skill_fx.gd, jalon Éclat D) : purement visuel, ni dégâts, ni recharges, ni portées. Durées en secondes. « Réduire les effets » divise les quantités (images, feuilles, éclats) par trois.",
+		"_doc": "Compétences et esquive à l'œil (scripts/skill_fx.gd, jalon Éclat D) : purement visuel, ni dégâts, ni recharges, ni portées. Durées en secondes. « Réduire les effets » divise les quantités (images, feuilles, éclats) par trois. Nuage de spores (retour du 2e testeur) : son voile est au sol, d'opacité 1 jusqu'à cloud_veil_r px de rayon puis cloud_veil_r / rayon, au moins cloud_veil_min.",
+		"cloud_veil_r": 150.0,
+		"cloud_veil_min": 0.35,
 		"durations": {
 			"_doc": "Durée de la signature de certaines compétences (l'effet en jeu, lui, a lieu au lancer).",
 			"fouet": 0.44,
