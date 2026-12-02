@@ -700,6 +700,10 @@ func _physics_process(delta: float) -> void:
 			player.position = bench_origin + side * (absf(u - 1800.0) - 900.0)
 		if bench_scene == "zones":
 			player.position = _bench_zones_pos()
+		elif bench_scene.begins_with("etage") and etage_map.built > 0:
+			# Tour de l'anneau des chambres d'étage (40 s le tour), tenu dans les salles et couloirs.
+			var ring: float = float(Etages.value("carte", {}).get("rayon_anneau", 1150.0))
+			player.position = clamp_to_world(etage_map.ORIGIN + Vector2.from_angle(bench_clock * TAU / 40.0) * ring)
 		while bench_scene == "" and enemies.size() < BENCH_ENEMIES:
 			_spawn_enemy()
 	_rebuild_grid()
@@ -1893,6 +1897,8 @@ func _finish_benchmark() -> void:
 	match bench_scene:
 		"coeur":
 			_bp("BENCHMARK vague du Cœur, %.0f s, %d images (siège : %s)" % [bench_clock - BENCH_WARMUP, n, heart.state])
+		var sc when sc.begins_with("etage"):
+			_bp("BENCHMARK étage %d, tour de l'anneau, %.0f s, %d images" % [etage_map.built, bench_clock - BENCH_WARMUP, n])
 		"zones":
 			_bp("BENCHMARK tour des régions, %.0f s, %d images, %d à-coups de plus de %.0f ms" % [bench_clock - BENCH_WARMUP, n, bench_hitches.size(), HITCH_MS])
 		"boss":
@@ -1991,6 +1997,10 @@ func _benchmark_setup() -> void:
 			# Durées par défaut : le siège dure 30 s, puis la purification ; le boss, 60 s de combat.
 			bench_time = 36.0 if bench_scene == "coeur" else 60.0
 			autotest_boss = bench_scene == "boss"
+			# « etage2 » : l'étage II de la descente, le héros fait le tour de l'anneau (sans Flétris).
+			if bench_scene.begins_with("etage"):
+				Etages.forced = clampi(int(bench_scene.substr(5)), 1, Etages.LAST)
+				bench_time = 30.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bench-time="):
 			bench_time = maxf(1.0, float(a.substr(13)))

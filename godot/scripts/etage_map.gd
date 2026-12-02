@@ -58,6 +58,9 @@ var corridors: Array = []
 ## Rayon (depuis ORIGIN) qui contient toute la carte, marge comprise.
 var extent := 0.0
 var palette := "gris"
+## Un décor d'étage (enfant dessiné derrière la carte, show_behind_parent) peint lui-même la terre et le
+## sol (etage_galeries.gd) : la carte ne dessine plus que la lumière, la faille et les contacts.
+var ground_cover := false
 
 ## Contact en cours (0 → HOLD) et lieu tenu ("puits", "lumiere", "faille", "").
 var hold := 0.0
@@ -97,6 +100,7 @@ func resume() -> void:
 		_place_player(landing())
 	else:
 		built = 0
+		Murs.detach()
 	queue_redraw()
 
 
@@ -143,6 +147,8 @@ func build(n: int) -> void:
 	for r in rooms:
 		extent = maxf(extent, (r["pos"] - ORIGIN).length() + r["r"])
 	extent += 200.0
+	# Loi de l'étage II (murs en mesure) : portes de racines dans les couloirs (etage_murs.gd).
+	Murs.attach(self, n)
 	queue_redraw()
 
 
@@ -173,7 +179,13 @@ func _inside(pos: Vector2, r: float) -> bool:
 
 ## Ramène une position (acteur de rayon r) dans les salles et couloirs de l'étage.
 func keep_inside(pos: Vector2, r := 0.0) -> Vector2:
-	if built <= 0 or _inside(pos, r):
+	if built <= 0:
+		return pos
+	return Murs.keep_out(_keep_in(pos, r), r)
+
+
+func _keep_in(pos: Vector2, r: float) -> Vector2:
+	if _inside(pos, r):
 		return pos
 	var best := ORIGIN
 	var best_d := INF
@@ -342,6 +354,7 @@ func go_to(n: int) -> void:
 		at = landing()
 	else:
 		built = 0
+		Murs.detach()
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")
@@ -404,18 +417,8 @@ func _draw_floor() -> void:
 	var ink := Art.etc(palette, "trait")
 	var lueur := Art.etc(palette, "lueur")
 	var half := extent + 2400.0
-	draw_rect(Rect2(ORIGIN - Vector2.ONE * half, Vector2.ONE * half * 2.0), terre)
-	# Bords à l'encre (un peu plus larges), puis le sol par-dessus.
-	for co in corridors:
-		draw_line(co["a"], co["b"], ink, co["w"] + Art.TRAIT_FORT * 2.0)
-	for rm in rooms:
-		draw_circle(rm["pos"], rm["r"] + Art.TRAIT_FORT, ink)
-	for co in corridors:
-		draw_line(co["a"], co["b"], sol, co["w"])
-		draw_circle(co["a"], co["w"] * 0.5, sol)
-		draw_circle(co["b"], co["w"] * 0.5, sol)
-	for rm in rooms:
-		draw_circle(rm["pos"], rm["r"], sol.lightened(0.04) if rm["kind"] == "chambre" else sol)
+	if not ground_cover:
+		_draw_ground(terre, sol, ink, half)
 	# La lumière qui tombe du puits.
 	var pulse := 0.5 + 0.5 * sin(t * 1.6)
 	draw_colored_polygon(Art.ellipse(shaft_point(), SHAFT_RADIUS * 1.6, SHAFT_RADIUS * 1.1, 28), Color(lueur, 0.10 + 0.05 * pulse))
@@ -428,6 +431,22 @@ func _draw_floor() -> void:
 		draw_colored_polygon(pts, terre)
 		Art.outline(self, pts, ink, Art.TRAIT)
 		_draw_hold(rp, RIFT_RADIUS * 1.3, "faille")
+
+
+## Terre, salles et couloirs en aplats (sans décor d'étage qui les dessine lui-même : ground_cover).
+func _draw_ground(terre: Color, sol: Color, ink: Color, half: float) -> void:
+	draw_rect(Rect2(ORIGIN - Vector2.ONE * half, Vector2.ONE * half * 2.0), terre)
+	# Bords à l'encre (un peu plus larges), puis le sol par-dessus.
+	for co in corridors:
+		draw_line(co["a"], co["b"], ink, co["w"] + Art.TRAIT_FORT * 2.0)
+	for rm in rooms:
+		draw_circle(rm["pos"], rm["r"] + Art.TRAIT_FORT, ink)
+	for co in corridors:
+		draw_line(co["a"], co["b"], sol, co["w"])
+		draw_circle(co["a"], co["w"] * 0.5, sol)
+		draw_circle(co["b"], co["w"] * 0.5, sol)
+	for rm in rooms:
+		draw_circle(rm["pos"], rm["r"], sol.lightened(0.04) if rm["kind"] == "chambre" else sol)
 
 
 func _draw_hold(at: Vector2, r: float, spot: String) -> void:

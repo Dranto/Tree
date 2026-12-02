@@ -127,6 +127,13 @@ const SOUNDS := {
 		{"inst": "drum", "f0": 70.0, "f1": 40.0, "dur": 0.5, "vol": 0.7},
 		{"wave": "grain", "dur": 0.55, "delay": 0.05, "att": 0.1, "density": 70.0, "grain": 0.03, "cut": [300.0, 900.0], "res": 0.75, "vol": 0.55},
 		{"inst": "pluck", "f0": 73.4, "notes": [7, 3, 0], "step": 0.08, "dur": 0.5, "tone": 0.2, "vol": 0.45}]},
+	# Murs des galeries (étage II, etage_murs.gd) : deux temps avant la mesure, les racines frémissent
+	# dans l'argile (grincement de bois, terre qui s'émiette), une note grave de violoncelle (dans la gamme).
+	"murs_ferment": {"peak": 0.55, "verb": 0.35, "room": 0.7, "layers": [
+		{"wave": "grain", "dur": 1.1, "att": 0.25, "density": 55.0, "grain": 0.03, "cut": [260.0, 820.0], "res": 0.8, "vol": 0.6, "decay": 1.2},
+		{"wave": NOISE, "dur": 1.2, "att": 0.4, "filter": "lp", "cut": [140.0, 360.0], "vol": 0.55, "decay": 1.0},
+		{"wave": "grain", "dur": 0.6, "delay": 0.5, "att": 0.01, "density": 160.0, "grain": 0.008, "cut": [1500.0, 700.0], "res": 0.4, "vol": 0.3, "decay": 2.0},
+		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 1.3, "att": 0.35, "cut": 700.0, "vol": 0.28}]},
 	# Volée d'épines : une salve d'épines qui sifflent en partant, l'arc de ronce qui vibre.
 	"volee": {"peak": 0.5, "verb": 0.1, "room": 0.35, "layers": [
 		{"inst": "pluck", "f0": 110.0, "dur": 0.4, "tone": 0.45, "damp": 0.48, "vol": 0.55},
