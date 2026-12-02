@@ -32,8 +32,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Quatre parts jouées en parallèle (tools/visual-tests.sh, SHARD=k/4) : environ 3 minutes de
-  # scénarios chacune (6 minutes 30 avec deux parts, 26/11), loin du plafond de 10 minutes.
+  # Cinq parts jouées en parallèle (tools/visual-tests.sh, SHARD=k/5). Avec quatre, les parts
+  # approchaient le plafond de 10 minutes (604 s le 2/12, avec les étages de la descente).
   # Le job « rapport » réunit ensuite les captures dans un seul rapport.
   visual:
     runs-on: ubuntu-24.04
@@ -41,14 +41,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/godot
 
-      - name: Comparer les captures (part ${{ matrix.shard }} sur 4)
-        run: SHARD=${{ matrix.shard }}/4 tools/visual-tests.sh
+      - name: Comparer les captures (part ${{ matrix.shard }} sur 5)
+        run: SHARD=${{ matrix.shard }}/5 tools/visual-tests.sh
 
       - name: Résumé du job
         if: always()

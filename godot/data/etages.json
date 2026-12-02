@@ -46,6 +46,7 @@
 		"3": {
 			"loi": "maree",
 			"palette": "nappe",
+			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},

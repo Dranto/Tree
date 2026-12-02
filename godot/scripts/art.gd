@@ -569,7 +569,8 @@ const ETAGES := {
 		"croute": Color("2e2925"), "strate_haut": Color("3a3430"), "strate_bas": Color("1e1a18"), "fissure": Color("0e0c0b"),
 		"dessus": Color("191613"), "racine": Color("3b302a"), "racine_ombre": Color("1f1915"), "racine_reflet": Color("6b5c50"),
 		"fil": Color("d8d2c6"), "chair": Color("cfc6b6"), "chair_ombre": Color("7d7468"), "chapeau": Color("8a8078"),
-		"chapeau_ombre": Color("4a433e"), "champi_lueur": Color("bfe8f0"), "nuit": Color("050404"), "yeux": Color("f2a24a")},
+		"chapeau_ombre": Color("4a433e"), "champi_lueur": Color("bfe8f0"), "nuit": Color("050404"), "yeux": Color("f2a24a"),
+		"eau": Color("3d4446"), "eau_fond": Color("1a1e20"), "eau_reflet": Color("c9ccc6"), "vase": Color("23211e")},
 	# L'humus (planche D, palette d'attente) : terre noire, racines de la graine, fils blancs, chapeaux violets et
 	# pâles, lueur bleutée des champignons ; yeux des Flétris en braise.
 	"humus": {"terre": Color("110c08"), "sol": Color("3b3026"), "trait": Color("0a0705"), "lueur": Color("f0dfb4"),
@@ -578,7 +579,12 @@ const ETAGES := {
 		"fil": Color("f2eee4"), "chair": Color("e9e1d0"), "chair_ombre": Color("8d8273"), "chapeau": Color("7c4aa6"),
 		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a")},
 	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
-	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2")},
+	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
+		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
+		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines.
+		"eau": Color("3f6a70"), "eau_fond": Color("0f262d"), "eau_reflet": Color("d6f1f0"), "vase": Color("1d2a2b"),
+		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
+		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
 	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0")},
 }
 
