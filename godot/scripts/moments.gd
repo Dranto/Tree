@@ -180,11 +180,29 @@ func _paper_view(cam: Camera2D) -> void:
 
 
 var _paper_seen := Vector4.ZERO
+var _trait_seen := Vector2(-1.0, -1.0)
+
+
+## Trait vivant (shaders/trait_vivant.gdshaderinc) : amplitude et numéro du tirage du tremblement du
+## héros et des boss, réglés par data/feel.json › trait_vivant. Coupé si les effets sont réduits ;
+## en pause, le tirage ne change plus (_clock avance quand même : il est figé ici).
+func _trait_vivant() -> void:
+	if main == null:
+		return
+	var amp := 0.0 if Settings.reduce_effects else feel("trait_vivant", "amplitude", 0.0)
+	var step := _trait_seen.y
+	if not get_tree().paused:
+		step = floorf(_clock * feel("trait_vivant", "cadence", 8.0))
+	var v := Vector2(amp, fmod(step, 997.0))
+	if v != _trait_seen:
+		_trait_seen = v
+		RenderingServer.global_shader_parameter_set("trait_vivant", v)
 
 
 func _exit_tree() -> void:
 	if main != null:
 		paper(false)
+		RenderingServer.global_shader_parameter_set("trait_vivant", Vector2.ZERO)
 	_end_frame()
 	if not _slow.is_empty():
 		_slow = {}
@@ -791,6 +809,7 @@ func _process(delta: float) -> void:
 	# Temps réel : delta est ralenti avec le jeu (comme dans fx.gd), et suit --fixed-fps.
 	var real := clampf(delta / maxf(Engine.time_scale, 0.01), 0.0, 0.1)
 	_clock += real
+	_trait_vivant()
 	if get_tree().paused:
 		# Menu ouvert : rien ne bouge et le jeu ne reste pas ralenti derrière le menu.
 		_end_frame()
