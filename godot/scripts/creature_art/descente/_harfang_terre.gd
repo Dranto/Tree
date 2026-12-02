@@ -18,12 +18,13 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var xf := Ink.frame(feet, h, o.get("flip", false))
 	var plume := D.pal(2, "plume")
 	var cendre := D.c(2, "cendre")
-	# Terrier : cratère d'argile, mottes.
-	Ink.ground_shadow(ci, xf, Vector2(4, 0), 62.0)
-	Ink.part(ci, xf, Ink.lumpy(Vector2(0, 2), 70.0, 22.0, 30, 0.12, 9.0), D.pal(2, "argile"), 2.2, 1.0, 0.0)
-	Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 0), 52.0, 14.0, 26, 0.08, 7.0), D.c(2, "tache"))
-	for k in 7:
-		D.rock(ci, xf, Vector2(-64 + k * 21.0, 12.0 + 4.0 * sin(k * 2.0)), 6.0, 4.0, k * 0.9, D.pal(2, "argile"), 1.4)
+	# Terrier : cratère d'argile, mottes (pas en vol : « terrier » faux).
+	if o.get("terrier", true):
+		Ink.ground_shadow(ci, xf, Vector2(4, 0), 62.0)
+		Ink.part(ci, xf, Ink.lumpy(Vector2(0, 2), 70.0, 22.0, 30, 0.12, 9.0), D.pal(2, "argile"), 2.2, 1.0, 0.0)
+		Ink.flat(ci, xf, Ink.lumpy(Vector2(0, 0), 52.0, 14.0, 26, 0.08, 7.0), D.c(2, "tache"))
+		for k in 7:
+			D.rock(ci, xf, Vector2(-64 + k * 21.0, 12.0 + 4.0 * sin(k * 2.0)), 6.0, 4.0, k * 0.9, D.pal(2, "argile"), 1.4)
 	var rise := [0.0, 10.0, 16.0][pose] as float
 	var bx := Transform2D(0.0, Vector2(0, -rise))
 	# Ailes brûlées derrière le corps : tiges noires, lambeaux de plume, braise au bout.

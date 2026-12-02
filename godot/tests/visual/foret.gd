@@ -77,6 +77,9 @@ func run(runner) -> void:
 	arena._start_fight()
 	arena.gap_open = 0.0
 	var boss = arena.boss
+	# Captures du combat lui-même : sans l'attente calée sur son morceau (charge, drops ; boss_sync.gd).
+	if boss.sync != null:
+		boss.sync.stop()
 	boss.frozen = true
 	boss.intro = 0.0
 	boss.t = 0.7

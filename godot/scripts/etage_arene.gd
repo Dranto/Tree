@@ -40,6 +40,8 @@ var glow := Color.WHITE
 var props: Node2D
 ## Fermeture du mur de racines (0 ouvert → 1 fermé).
 var close_k := 0.0
+## Trajet en cours (travel) : le mur est ouvert, le combat attend que le héros entre dans la nouvelle arène.
+var travelling := false
 ## Matière dessinée par boss_eclat.gd (mur, onde, phases, mort), voir _place.
 var eclat_material := ""
 ## Gardien endormi ou vaincu, rien qui bouge au bord : dessin rafraîchi à SLEEP_HZ seulement
@@ -140,6 +142,14 @@ func relocate(at: Vector2, r := -1.0) -> void:
 	queue_redraw()
 
 
+## Le combat change de salle (Rhizome, Harfang en phase 5) : le mur s'ouvre, l'arène prend son nouveau
+## centre ; elle se referme quand le héros y est entré (à moins de rayon − 60 px). Le boss lit
+## « travelling » pour attendre.
+func travel(at: Vector2, r := -1.0) -> void:
+	relocate(at, r)
+	travelling = true
+
+
 ## Vrai : le gardien reste endormi quoi qu'il arrive (scénarios du banc visuel qui traversent sa chambre).
 var keep_asleep := false
 
@@ -194,7 +204,12 @@ func _physics_process(delta: float) -> void:
 			if not is_instance_valid(boss) or boss.is_queued_for_deletion():
 				_fight_lost()
 				return
-			close_k = minf(1.0, close_k + delta / 0.6)
+			if travelling:
+				close_k = maxf(0.0, close_k - delta / 0.5)
+				if d < radius - 60.0:
+					travelling = false
+			else:
+				close_k = minf(1.0, close_k + delta / 0.6)
 			_shrink_step(delta)
 			# Le mur de racines tient le héros (sans dégâts : la loi des galeries ne blesse pas non plus).
 			var limit: float = radius - p.radius - 10.0
@@ -219,12 +234,15 @@ func update_bar() -> void:
 
 func _start_fight() -> void:
 	close_k = 0.0
+	travelling = false
 	super._start_fight()
 	started.emit(boss)
 
 
 func _fight_lost() -> void:
 	super._fight_lost()
+	travelling = false
+	_place()
 	_clear_props()
 	reset.emit(false)
 
@@ -232,6 +250,7 @@ func _fight_lost() -> void:
 ## Appelé par le boss à sa mort : drapeau d'étage, points, greffe, sauvegarde.
 func boss_defeated() -> void:
 	state = "vaincue"
+	travelling = false
 	if sync != null:
 		sync.stop()
 		sync = null
