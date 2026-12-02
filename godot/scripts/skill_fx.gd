@@ -837,7 +837,7 @@ static func _chute(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var u := (k - fall) / (1.0 - fall)
 	# Silhouette qui s'efface.
 	# Elle finit en point : rien à dessiner une fois réduite à rien (triangulation impossible).
-	if u < 0.98:
+	if 16.0 * (1.0 - u) > 1.5:
 		Encre.forme(ci, Art.ellipse(p + Vector2(0, 4), 16.0 * (1.0 - u), 9.0 * (1.0 - u), 16), Color(Art.c("decor"), 0.7 * (1.0 - u)))
 	for i in 10:
 		var la := -PI / 2.0 + (i - 4.5) * 0.35
