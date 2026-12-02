@@ -897,6 +897,8 @@ func active_arena():
 			return a
 	if finale != null and finale.in_combat():
 		return finale
+	if etage_map != null and etage_map.built > 0:
+		return etage_map.active_arena()
 	return null
 
 
@@ -1616,6 +1618,9 @@ func current_sanctuary():
 
 ## Point de renaissance : centre du sanctuaire courant (la graine sans sanctuaire).
 func respawn_point() -> Vector2:
+	# Dans un étage, on renaît au pied de son puits (le gardien se rendort, etage_arene.gd).
+	if in_etage():
+		return etage_map.landing()
 	var s = current_sanctuary()
 	return s.position if s != null else Vector2.ZERO
 

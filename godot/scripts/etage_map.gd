@@ -21,6 +21,7 @@ extends Node2D
 const Regions = preload("res://scripts/regions.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
 const EtageDecor = preload("res://scripts/etage_decor.gd")
+const EtageArene = preload("res://scripts/etage_arene.gd")
 
 ## Centre des étages : hors du monde, au nord (le creux de la finale est au sud), assez loin pour que
 ## l'écran le plus large ne voie jamais le bord du monde.
@@ -56,6 +57,8 @@ var built := 0
 ## Formes marchables : disques {id, region, pos, r, kind ("puits" | "chambre")} et couloirs {a, b, w}.
 var rooms: Array = []
 var corridors: Array = []
+## Arènes des gardiens de l'étage monté (etage_arene.gd, une par id de gardiens_cfg).
+var arenas: Array = []
 ## Rayon (depuis ORIGIN) qui contient toute la carte, marge comprise.
 var extent := 0.0
 var palette := "gris"
@@ -113,6 +116,7 @@ func resume() -> void:
 		if decor != null:
 			decor.clear()
 		_set_law("")
+		_free_arenas()
 	queue_redraw()
 
 
@@ -162,6 +166,7 @@ func build(n: int) -> void:
 	if decor != null:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
+	_build_arenas(n)
 	queue_redraw()
 
 
@@ -175,6 +180,46 @@ func _set_law(loi: String) -> void:
 	elif nuit != null:
 		nuit.queue_free()
 		nuit = null
+
+
+## Arènes des gardiens de l'étage n (etages.json › gardiens_cfg), sous les personnages comme celles
+## des régions. Celles de l'étage d'avant partent.
+func _build_arenas(n: int) -> void:
+	_free_arenas()
+	if main == null or main.get("hud") == null:
+		return
+	for id in EtageArene.guardians_of(n):
+		var a = EtageArene.new()
+		a.main = main
+		a.etage = n
+		a.guardian = str(id)
+		arenas.append(a)
+		main.add_child(a)
+		if main.get("actors_layer") != null:
+			main.move_child(a, main.actors_layer.get_index())
+
+
+func _free_arenas() -> void:
+	for a in arenas:
+		if is_instance_valid(a):
+			a.queue_free()
+	arenas = []
+
+
+## Arène d'étage où un combat a lieu, ou null (main.active_arena).
+func active_arena():
+	for a in arenas:
+		if is_instance_valid(a) and a.in_combat():
+			return a
+	return null
+
+
+## Arène du gardien « id » de l'étage monté, ou null.
+func arena_of(id: String):
+	for a in arenas:
+		if is_instance_valid(a) and a.guardian == id:
+			return a
+	return null
 
 
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
@@ -376,6 +421,7 @@ func go_to(n: int) -> void:
 		if decor != null:
 			decor.clear()
 		_set_law("")
+		_free_arenas()
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")
