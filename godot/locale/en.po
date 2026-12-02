@@ -10571,31 +10571,31 @@ msgstr "LEGEND"
 msgid "M ou Échap : fermer"
 msgstr "M or Esc: close"
 
-#. scripts/world_preload.gd:103
+#. scripts/world_preload.gd:104
 msgid "Les Flétris"
 msgstr "The Witherlings"
 
-#. scripts/world_preload.gd:104
+#. scripts/world_preload.gd:105
 msgid "Le décor"
 msgstr "The scenery"
 
-#. scripts/world_preload.gd:105
+#. scripts/world_preload.gd:106
 msgid "Les lieux"
 msgstr "The landmarks"
 
-#. scripts/world_preload.gd:106
+#. scripts/world_preload.gd:107
 msgid "La faune"
 msgstr "The wildlife"
 
-#. scripts/world_preload.gd:107
+#. scripts/world_preload.gd:108
 msgid "Le bord du monde"
 msgstr "The edge of the world"
 
-#. scripts/world_preload.gd:108
+#. scripts/world_preload.gd:109
 msgid "La musique"
 msgstr "The music"
 
-#. scripts/world_preload.gd:109
+#. scripts/world_preload.gd:110
 msgid "Les couleurs"
 msgstr "The colours"
 
