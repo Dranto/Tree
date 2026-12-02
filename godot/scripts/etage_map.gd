@@ -113,11 +113,11 @@ func resume() -> void:
 		_place_player(landing())
 	else:
 		built = 0
-		_free_arenas()
 		Murs.detach()
 		if decor != null:
 			decor.clear()
 		_set_law("")
+		_free_arenas()
 	queue_redraw()
 
 
@@ -186,6 +186,13 @@ func _set_law(loi: String) -> void:
 		nuit = null
 
 
+## Crochet du décor commun (etage_decor._paint_over), pendant la cuisson de chaque carreau : les détails
+## propres à la loi de l'étage (galeries : etage_galeries.paint_extra).
+func extra_paint(ci: CanvasItem, rect: Rect2, _g: Dictionary) -> void:
+	if Murs.active() and Murs.art != null and is_instance_valid(Murs.art):
+		Murs.art.paint_extra(ci, rect)
+
+
 ## Arènes des gardiens de l'étage n (etages.json › gardiens_cfg), sous les personnages comme celles
 ## des régions. Celles de l'étage d'avant partent.
 func _build_arenas(n: int) -> void:
@@ -224,13 +231,6 @@ func arena_of(id: String):
 		if is_instance_valid(a) and a.guardian == id:
 			return a
 	return null
-
-
-## Crochet du décor commun (etage_decor._paint_over), pendant la cuisson de chaque carreau : les détails
-## propres à la loi de l'étage (galeries : etage_galeries.paint_extra).
-func extra_paint(ci: CanvasItem, rect: Rect2, _g: Dictionary) -> void:
-	if Murs.active() and Murs.art != null and is_instance_valid(Murs.art):
-		Murs.art.paint_extra(ci, rect)
 
 
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
@@ -435,11 +435,11 @@ func go_to(n: int) -> void:
 		at = landing()
 	else:
 		built = 0
-		_free_arenas()
 		Murs.detach()
 		if decor != null:
 			decor.clear()
 		_set_law("")
+		_free_arenas()
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")
