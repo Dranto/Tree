@@ -63,7 +63,7 @@ func _resolve() -> bool:
 		return false
 	var cfg: Dictionary = Etages.value("remontee", {}, 3)
 	tide_min = float(cfg.get("maree_min", DEFAULT_TIDE))
-	var ids: Array = [str(cfg.get("depart", "seve"))]
+	var ids: Array = [str(cfg.get("depart", "vent"))]
 	for e in cfg.get("etapes", ["puits"]):
 		ids.append(str(e))
 	halts = []

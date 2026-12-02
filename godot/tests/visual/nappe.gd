@@ -21,6 +21,9 @@ func run(runner) -> void:
 	Game.flags[Etages.WELL_OPEN] = true
 	var em = main.etage_map
 	em.go_to(3)
+	# Les gardiens de la nappe (V3) dorment dans leur chambre : endormis, ils font partie du décor.
+	for a in em.arenas:
+		a.keep_asleep = true
 	main.screen_fx.fade(Color(0, 0, 0), 0.0, 0.0, 0.01)
 	await r._frames(4)
 	var law = Maree.law()
@@ -46,7 +49,8 @@ func run(runner) -> void:
 	var trial = em.trial
 	if trial != null and trial.state == "portee":
 		trial._lose(main.player.position, false)
-	await _shot("remontee_depart", law, 0.9, island + Vector2(-150, 110), [])
+	var depart := _main_island(law, "vent")
+	await _shot("remontee_depart", law, 0.9, depart + Vector2(-150, 110), [])
 
 
 func _main_island(law, room: String) -> Vector2:

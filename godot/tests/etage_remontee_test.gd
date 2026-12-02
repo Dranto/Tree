@@ -49,9 +49,10 @@ func _run() -> void:
 	var em = m.etage_map
 	var tr = em.trial
 	var law = Maree.law()
-	check(etages.requirements(3) == ["remontee"], "l'étage III demande l'épreuve")
+	check(etages.requirements(3).has("remontee"), "l'étage III demande l'épreuve")
 	check(tr != null and is_instance_valid(tr) and tr.ready_ok and tr.halts.size() == 2, "épreuve montée : départ et puits")
 	check(not etages.done(3) and not em.rift_open(), "l'étage n'est pas fait, la faille est fermée")
+	check(str(tr.halts[0]) == str(Maree.law().shapes.filter(func(s): return s.get("main", false) and s["room"] == "vent")[0]["pos"]), "la goutte attend sur la grande île du vent (chambre sans gardien)")
 	if tr != null and law != null:
 		await _play(m, em, tr, law)
 	m.queue_free()
@@ -66,7 +67,9 @@ func _run() -> void:
 	m.etage_map.go_to(3)
 	await _frames(3)
 	check(m.etage_map.trial == null, "drapeau posé : l'épreuve n'est plus montée")
-	check(etages.done(3) and m.etage_map.rift_open(), "étage fait : la faille est ouverte")
+	for g in etages.value("gardiens", [], 3):
+		game.flags[etages.flag(3, str(g))] = true
+	check(etages.done(3) and m.etage_map.rift_open(), "épreuve et gardiens faits : la faille est ouverte")
 	m.queue_free()
 	await _frames(2)
 	game.reset()
@@ -75,7 +78,7 @@ func _run() -> void:
 
 
 func _wet_point(em, law) -> Vector2:
-	var c: Vector2 = em.room("seve")["pos"]
+	var c: Vector2 = em.room("vent")["pos"]
 	for i in 400:
 		var p: Vector2 = c + Vector2.from_angle(i * 2.4) * (60.0 + (i % 11) * 22.0)
 		if em.keep_inside(p, 0.0) == p and Maree.flooded(p) and Maree.depth(p) > 0.1:
@@ -96,7 +99,7 @@ func _play(m, em, tr, law) -> void:
 	check(tr.state == "portee", "la goutte est prise en la touchant")
 	print("Dans l'eau")
 	var wet := _wet_point(em, law)
-	check(wet != Vector2.INF, "un point noyé existe dans la chambre de départ")
+	check(wet != Vector2.INF, "un point noyé existe dans la chambre de départ (vent)")
 	p.position = wet
 	for i in 20:
 		p.dash_time = 0.2
@@ -143,6 +146,9 @@ func _play(m, em, tr, law) -> void:
 	check(tr.state == "versee", "marée haute : la goutte est versée")
 	await _frames(120)
 	check(bool(game.flags.get(etages.flag(3, "remontee"), false)), "drapeau etage3_remontee posé")
-	check(etages.done(3) and em.rift_open(), "étage fait, faille ouverte")
+	check(not etages.done(3) or etages.requirements(3).size() == 1, "l'épreuve ne suffit pas quand l'étage a des gardiens")
+	for g in etages.value("gardiens", [], 3):
+		game.flags[etages.flag(3, str(g))] = true
+	check(etages.done(3) and em.rift_open(), "épreuve et gardiens faits : étage fait, faille ouverte")
 	await _frames(2)
 	check(em.trial == null or not is_instance_valid(em.trial) or em.trial.is_queued_for_deletion(), "l'épreuve se démonte")
