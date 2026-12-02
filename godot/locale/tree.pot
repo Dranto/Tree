@@ -8865,11 +8865,11 @@ msgstr ""
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr ""
 
-#. scripts/boss_base.gd:630
+#. scripts/boss_base.gd:638
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:755
+#. scripts/boss_base.gd:763
 msgid "Entravée"
 msgstr ""
 
@@ -9131,11 +9131,11 @@ msgstr ""
 msgid "Phase 3 sur 3"
 msgstr ""
 
-#. scripts/fx.gd:312
+#. scripts/fx.gd:344
 msgid "Sève −%d"
 msgstr ""
 
-#. scripts/fx.gd:314
+#. scripts/fx.gd:346
 msgid "étourdi"
 msgstr ""
 

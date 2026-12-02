@@ -134,6 +134,9 @@ func _run() -> void:
 		check(stone.visible, "la pierre reste utilisable")
 
 		print("Rejeu perdu")
+		# Le grand moment de la mort du boss (moments.gd : concentration, explosion, fondu) ralentit le
+		# jeu quelques secondes réelles : le laisser finir avant de compter le temps de la pierre.
+		await _until(func(): return not main.moments.in_slowmo() and not main.moments.in_gather() and not main.moments.in_impact_frame(), 900)
 		main.player.position = stone.position
 		main.player.hp = 1.0e6
 		_quiet()
