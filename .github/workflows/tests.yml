@@ -40,6 +40,10 @@ jobs:
         if: matrix.shard == 1
         run: tools/i18n.sh --check
 
+      - name: Index des scripts à jour (docs/index-scripts.md, tools/index-scripts.py)
+        if: matrix.shard == 1
+        run: python3 tools/index-scripts.py --check
+
       - name: Anglais complet (100 %, gabarits identiques)
         if: matrix.shard == 1
         run: tools/i18n.sh --complete en
