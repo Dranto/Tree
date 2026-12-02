@@ -484,6 +484,10 @@ func mouse_move(keys: Vector2, delta: float) -> Vector2:
 			if d <= ARRIVE:
 				clear_destination()
 				return Vector2.ZERO
+			# Étage II : les portes de racines fermées se contournent (etage_murs.gd › steer).
+			if Murs.active():
+				off = Murs.steer(global_position, dest) - global_position
+				d = maxf(off.length(), 0.001)
 			# Dernier pas raccourci pour s'arrêter pile sur la destination.
 			var step_len: float = maxf(Game.stats["move_speed"] * delta, 0.001)
 			return off / d * minf(1.0, d / step_len)
@@ -720,6 +724,8 @@ func cast(id: String, s: Dictionary) -> void:
 	var obj = skill_object(id)
 	if obj != null:
 		obj.cast(self, s)
+	# Loi « nuit » (etage_nuit.gd) : une compétence éclaire un instant.
+	Nuit.add_light(position, Nuit.SKILL_LIGHT[0], Nuit.SKILL_LIGHT[1])
 	# Son choisi par les données (skills.json › « sound »), pour les compétences dont le script n'en joue pas.
 	var snd := str(skill(id).get("sound", ""))
 	if snd != "":
