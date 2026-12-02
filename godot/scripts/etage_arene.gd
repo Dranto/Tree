@@ -150,8 +150,14 @@ func travel(at: Vector2, r := -1.0) -> void:
 	travelling = true
 
 
+## Vrai : le gardien reste endormi quoi qu'il arrive (scénarios du banc visuel qui traversent sa chambre).
+var keep_asleep := false
+
+
 ## Le gardien peut s'éveiller : pas encore vaincu, et ceux de « apres » le sont.
 func ready_to_wake() -> bool:
+	if keep_asleep:
+		return false
 	# Banc d'étage (main.gd, SCENE=etage<n>) : le tour de l'anneau traverse les chambres ; les
 	# gardiens y dorment pour mesurer l'étage seul (le combat a son banc, SCENE=boss).
 	if main.get("benchmark") and str(main.get("bench_scene")).begins_with("etage"):

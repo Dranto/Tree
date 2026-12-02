@@ -7255,20 +7255,68 @@ msgstr "Thorn Shooter"
 msgid "Traîne-vase"
 msgstr "Mudcrawler"
 
-#. data/etages.json › etages › 2 › gardiens_cfg › harfang › nom
-msgid "Le Harfang terré"
-msgstr "The Burrowed Harfang"
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › nom
+msgid "Le Mycélium"
+msgstr "The Mycelium"
 
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
 #. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
 #. data/etages.json › etages › 2 › gardiens_cfg › rhizome › phases
 #. data/regions/aube.json › aube › boss › phases
 #. data/regions/aube.json › aube › boss › phases_exaltees
-#. data/regions/racine.json › racine › boss › phases
-#. data/regions/racine.json › racine › boss › phases_exaltees
-#. … et 8 autres
+#. … et 10 autres
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1}"
 msgstr "Phase {0} of {1}"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la terre crève"
+msgstr "Phase {0} of {1}: the earth bursts"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : le réseau s'emballe"
+msgstr "Phase {0} of {1}: the network races"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les mains de fils"
+msgstr "Phase {0} of {1}: hands of thread"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : tout le réseau s'allume"
+msgstr "Phase {0} of {1}: the whole network lights up"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › nom
+msgid "La Nymphe"
+msgstr "The Nymph"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : elle éteint le masque"
+msgstr "Phase {0} of {1}: she snuffs out the mask"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : l'éclosion"
+msgstr "Phase {0} of {1}: the hatching"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la coque se fend"
+msgstr "Phase {0} of {1}: the shell cracks"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les ailes de verre"
+msgstr "Phase {0} of {1}: wings of glass"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › nom
+msgid "Le Harfang terré"
+msgstr "The Burrowed Harfang"
 
 #. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
@@ -7313,6 +7361,78 @@ msgstr "Phase {0} of {1}: it coils"
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1} : le cœur à découvert"
 msgstr "Phase {0} of {1}: the heart laid bare"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › nom
+msgid "Le Buveur de nappe"
+msgstr "The Water-Table Drinker"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Deux vagues"
+msgstr "Two waves"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Il boit la nappe"
+msgstr "It drinks the water table"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "La liane-sangsue"
+msgstr "The leech vine"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Le saule se gorge"
+msgstr "The willow gorges itself"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Tout est bu"
+msgstr "All is drunk"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › nom
+msgid "Le Socle"
+msgstr "The Bedrock"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Il se lève"
+msgstr "It rises"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La dalle se soulève"
+msgstr "The slab heaves"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La roche dort"
+msgstr "The rock sleeps"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les mains en cercle"
+msgstr "Hands in a circle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les épaules affleurent"
+msgstr "The shoulders surface"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › nom
+msgid "La Racine de la Flétrissure"
+msgstr "The Root of the Blight"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nappe monte"
+msgstr "The water table rises"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nuit de l'humus"
+msgstr "The humus night"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Le pivot s'éveille"
+msgstr "The taproot wakes"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les galeries se ferment"
+msgstr "The galleries close"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les six bras"
+msgstr "The six arms"
 
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
@@ -9185,7 +9305,7 @@ msgstr "Enraged!"
 msgid "Sous terre"
 msgstr "Underground"
 
-#. scripts/etage_arene.gd:226
+#. scripts/etage_arene.gd:232
 msgid "Phase %d sur %d"
 msgstr "Phase %d of %d"
 

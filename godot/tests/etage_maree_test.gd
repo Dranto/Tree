@@ -49,6 +49,10 @@ func _run() -> void:
 	m.spawn_paused = true
 	var em = m.etage_map
 	var law = Maree.law()
+	# Les gardiens de la nappe (vague 2 V3) dorment dans leurs chambres : l'essai dans l'eau ne doit pas
+	# en réveiller un (il tiendrait la marée) ; la marée suit ici la musique seule.
+	for a in em.arenas:
+		a.state = "vaincue"
 	check(em.built == 3 and law != null and em.law == law, "étage III : la loi de la marée est montée")
 	if law != null:
 		check(law.baked(), "relief cuit (texture de l'eau)")

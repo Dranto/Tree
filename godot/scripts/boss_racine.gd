@@ -24,12 +24,24 @@
 ## plaques, le bois vivant apparaît dessous ; à sa place, une clairière moussue et un jeune chêne
 ## (draw_victory).
 ##
+## Au rythme de son morceau (racine.wav d'Antoine, 170 BPM, do mineur ; assets/music/hand/racine.json) :
+## la nappe monte sous la musique du monde à l'approche de la clairière, il s'arrache à la roche
+## pendant la montée d'avant le drop et frappe sur le drop. Chaque phase a sa partie du morceau (A, puis
+## B, plus lourde, puis A et B d'affilée après la montée) et joue une partition (SCORE, boss_score.gd) :
+## des phrases de quatre mesures, chaque geste s'annonce en deux à quatre temps et frappe sur son temps ;
+## les pas de la foulée tombent tous les STRIDE_BEATS temps. Par-dessus, la batterie elle-même attaque
+## (DRUMS_POWER) : ses grosses caisses font courir des ondes de choc dans la roche (à brèches, ou une
+## secousse courte), ses caisses claires des éclats de pierre en spirale, ses charlestons des échardes
+## de bois en jet tournant et ses caisses douces des gravillons qui tombent de sa cime autour du
+## joueur. Chaque phase en joue plus, jusqu'à la phase exaltée. Sans morceau, l'ordre de PHASES.
+##
 ## Le socle (vie, phases, états, mort, interface d'ennemi) est dans boss_base.gd.
 extends BossBase
 
 const Ancien = preload("res://scripts/creature_art/racine/_ancien.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
 const BossBake = preload("res://scripts/boss_bake.gd")
+const BossScore = preload("res://scripts/boss_score.gd")
 
 const PHASE_LIMITS := [0.66, 0.33]
 ## Vie : base + par niveau du joueur (réglée au robot : --autotest=boss au niveau 20).
@@ -58,6 +70,72 @@ const PHASE_PAUSE := 1.4
 ## Durée de l'éclair d'une frappe (s).
 const FLASH := 0.35
 
+# --- Partition sur son morceau (boss_score.gd ; boss_sync.gd : horloge audio, ou temps du jeu sans son) ---
+# Une phrase = quatre mesures (16 temps), une attaque par mesure environ, sur la caisse claire (le
+# deuxième temps de la mesure) ou la grosse caisse ; « coups » : [temps de la phrase, attaque] ;
+# l'annonce part ANNOUNCE_BEATS temps avant. « ondes » : mesures de la phrase où les grosses caisses
+# lancent de vraies ondes de choc (sinon celles de DRUMS_POWER) ; « deluge » : toute la batterie.
+# Entre deux coups, au moins l'annonce du second ; la foulée (pas tous les STRIDE_BEATS temps) finit
+# plus de deux temps avant le coup suivant (sinon il serait sauté : tests).
+const SCORE := {
+	# Partie A (17-24) : racines, éboulis, pieu.
+	1: {"loop": "boucle_1", "phrases": [
+		{"coups": [[1, "racines"], [5, "eboulis"], [9, "pieu"], [13, "racines"]]},
+		{"coups": [[1, "eboulis"], [5, "pieu"], [9, "racines"], [14, "pieu"]]},
+	]},
+	# Partie B (33-40, plus lourde) : la cime tombe, la roche s'ouvre.
+	2: {"loop": "boucle_2", "phrases": [
+		{"coups": [[1, "eboulis"], [5, "invocation"], [9, "chute"], [14, "pieu"]]},
+		{"coups": [[1, "racines"], [5, "chute"], [10, "pieu"], [13, "racines"]], "ondes": [0, 2]},
+	]},
+	# A puis B (17-48) : plus serré, cinq gestes dans la seconde phrase.
+	3: {"loop": "boucle_3", "phrases": [
+		{"coups": [[1, "racines"], [5, "chute"], [9, "eboulis"], [14, "pieu"]]},
+		{"coups": [[1, "invocation"], [4, "pieu"], [7, "racines"], [10, "eboulis"], [14, "pieu"]], "ondes": [0, 2]},
+	]},
+	# Phase exaltée (33-48) : la foulée, et la dernière phrase lâche toute la batterie.
+	4: {"loop": "boucle_4", "phrases": [
+		{"coups": [[1, "foulee"], [11, "pieu"], [14, "eboulis"]]},
+		{"coups": [[1, "racines"], [5, "chute"], [9, "pieu"], [13, "eboulis"]]},
+		{"coups": [[1, "foulee"], [11, "racines"], [14, "pieu"]]},
+		{"coups": [[1, "pieu"], [4, "racines"], [7, "eboulis"], [11, "chute"]], "deluge": true},
+	]},
+}
+## Ce que la batterie déclenche, phase par phase (boss_score.gd) : grosses caisses → ondes de choc dans
+## la roche (« ondes » : mesures où elles courent jusqu'au mur ; ailleurs une secousse qui s'éteint à
+## « pulse » px), caisses claires → éclats de pierre en spirale (« roll » bras, sur les doubles croches
+## multiples de « roll_grid »), charlestons → échardes de bois en jet tournant (« spark »), caisses
+## douces → gravillons qui tombent autour du joueur (« prick ») : les percussions discrètes attaquent
+## dès la phase 1.
+const DRUMS_POWER := {
+	1: {"ondes": [], "pulse": 200.0, "roll": 1, "roll_grid": 4, "spark": 1, "spark_grid": 4, "prick": 1},
+	2: {"ondes": [0], "pulse": 240.0, "roll": 2, "roll_grid": 4, "spark": 1, "spark_grid": 2, "prick": 1},
+	3: {"ondes": [0], "pulse": 280.0, "roll": 2, "roll_grid": 2, "spark": 2, "spark_grid": 2, "prick": 2},
+	4: {"ondes": [0, 1, 2, 3], "pulse": 320.0, "roll": 3, "roll_grid": 1, "spark": 2, "spark_grid": 1, "prick": 2},
+}
+## Annonce (en temps) de chaque attaque de la partition ; annonce des coups de batterie qui en ont une.
+const ANNOUNCE_BEATS := {"racines": 3, "eboulis": 3, "pieu": 2, "chute": 4, "invocation": 3, "foulee": 3}
+const DRUM_LEAD := {"onde": 2.0, "pouls": 1.0, "piqure": 2.0}
+## Sur la partition : un pas de la foulée tous les deux temps.
+const STRIDE_BEATS := 2.0
+## Sur la partition, il frappe plus souvent qu'au gré des pauses : chaque coup blesse moins.
+const SCORE_DAMAGE := 0.6
+## Coups de batterie quand le morceau n'en donne pas (une phrase de quatre mesures, doubles croches).
+const DRUMS := {"kick": [[0], [0, 6, 15], [0], [0, 6, 15]], "kick_doux": [[], [], [8], [10]], "caisse": [[4, 12], [4, 12], [4, 12], [4, 12, 14]],
+	"charleston": [[0, 4, 8, 9, 12, 13, 14], [4, 8, 9, 12, 13, 14], [4, 6, 8, 9, 12, 13, 14], [0, 4, 8, 9, 12, 13, 14]], "caisse_douce": [[0, 10, 13], [12, 13], [10, 12], [10, 13]]}
+## Onde de choc (grosses caisses) : vitesse, épaisseur, brèches (nombre, ouverture en radians, pas de
+## côté une onde sur deux), dégâts, au plus.
+const DRUM_WAVE := {"speed": 400.0, "width": 22.0, "gaps": 3, "gap": 1.0, "step": 0.3, "damage": 6.0, "max": 8}
+## Secousse (autres grosses caisses) : épaisseur, dégâts.
+const PULSE := {"width": 12.0, "damage": 2.0}
+## Éclats de pierre en spirale (caisses claires) : pas de la spirale (radians par coup), vitesse, rayon,
+## dégâts.
+const SHARD := {"spin": 0.55, "speed": 260.0, "radius": 7.0, "damage": 4.0}
+## Échardes de bois en jet (charlestons) : pas du jet, vitesse, rayon, dégâts.
+const SPLINTER := {"step": 0.42, "speed": 240.0, "radius": 4.0, "damage": 1.5}
+## Gravillons (caisses douces) : rayon, dégâts, distance au joueur, au plus, durée de l'éclat.
+const PRICK := {"radius": 28.0, "damage": 3.0, "near": 50.0, "far": 110.0, "max": 12, "burst": 0.3}
+
 ## Attaque en cours ("" pendant la pause), son étape ("annonce" ou "frappe") et le temps restant.
 var attack := ""
 var stage := ""
@@ -84,6 +162,24 @@ var steps_left := 0
 ## L'enracinement (compétence de Racine) ne le tient pas.
 var no_root := true
 
+## Partition (boss_score.gd) ; temps du morceau où tombe la frappe annoncée (-1 : sans grille).
+var score
+var _strike_beat := -1.0
+## Frappes de la partition (temps du morceau où chacune a touché), lues par les tests.
+var strikes: Array = []
+## Ondes de choc de la batterie : {"r", "fuse", "total", "gaps", "hit", "reach", "small", "born"}.
+var waves: Array = []
+var _wave_count := 0
+var _roll_spin := 0.0
+var _spark_angle := 0.0
+## Éclats de pierre et échardes en vol : {"pos", "vel", "r", "dmg", "splinter"}.
+var shards: Array = []
+## Gravillons des caisses douces : {"pos", "fuse", "total", "burst"}.
+var pricks: Array = []
+var _prick_rng := RandomNumberGenerator.new()
+## La cime s'allume sur une grosse caisse (0 → 1), -1 : rien.
+var drum_flash := -1.0
+
 
 func _setup() -> void:
 	body_radius = 78.0
@@ -97,6 +193,40 @@ func _setup() -> void:
 	contact_damage = 17.0
 	phase_limits = PHASE_LIMITS
 	color = Color("3c3830")
+	score = BossScore.new(self, SCORE, DRUMS_POWER, ANNOUNCE_BEATS, DRUM_LEAD, DRUMS)
+	_prick_rng.seed = 4127
+
+
+## Ce qu'il charge pendant la montée d'avant le drop : la braise sous la pierre.
+func _charge_color() -> Color:
+	return Art.bc("braise")
+
+
+## Le drop : il s'arrache à la roche, des éclats de pierre volent tout autour.
+func _music_resume() -> void:
+	super._music_resume()
+	if Settings.reduce_effects:
+		return
+	var rock := _stone()
+	for i in 24:
+		var dir := Vector2.from_angle(TAU * i / 24.0 + 0.11)
+		main.fx.mote(anchor + dir * radius * 0.6, dir * 560.0, 0.6, 4.5, Color(rock if i % 2 else Art.bc("braise"), 0.95))
+
+
+## Il suit le morceau même ralenti : la musique ne ralentit pas (boss_score.gd saute un coup sur deux).
+func on_music_grid() -> bool:
+	return sync != null and sync.running and sync.stage == ""
+
+
+## Vrai pendant une attaque de la partition (sa frappe est calée sur un temps).
+func _scored() -> bool:
+	return _strike_beat >= 0.0 and on_music_grid()
+
+
+## Une frappe de la partition touche : son temps est noté (tests).
+func _log_strike() -> void:
+	if _scored():
+		strikes.append(beats_now())
 
 
 func _projectiles_step(delta: float) -> void:
@@ -105,14 +235,32 @@ func _projectiles_step(delta: float) -> void:
 		if strike_flash > FLASH:
 			strike_flash = -1.0
 			flash_kind = ""
+	_update_waves(delta)
+	_update_shards(delta)
+	_update_pricks(delta)
+	if drum_flash >= 0.0:
+		drum_flash += delta * 4.0
+		if drum_flash > 1.0:
+			drum_flash = -1.0
 
 
 func _fight_step(delta: float) -> void:
 	var cad := cadence()
+	var scored: bool = score.ready()
+	if scored:
+		score.drums_step(_drum)
 	if attack == "":
 		var wanted := phase_for(hp / max_hp)
 		if wanted > phase:
 			_enter_phase(wanted)
+			return
+		if scored:
+			var nxt: Dictionary = score.step(_swap)
+			if nxt.has("wait"):
+				gap = nxt["wait"]
+			elif nxt.has("kind"):
+				_begin(nxt["kind"], nxt["at"])
+				cycle += 1
 			return
 		gap -= delta * cad
 		if gap <= 0.0:
@@ -120,15 +268,21 @@ func _fight_step(delta: float) -> void:
 			_begin(order[cycle % order.size()])
 			cycle += 1
 	else:
-		timer -= delta * cad
+		if _scored():
+			timer = (_strike_beat - beats_now()) * beat_len()
+		else:
+			timer -= delta * cad
 		_announce_step()
 		if timer <= 0.0:
 			_strike()
 
 
-## Coup porté au joueur ; « pierce » : part de son armure ignorée (le pieu).
-func _hurt_player(amount: float, pierce := 0.0) -> void:
+## Coup porté au joueur ; « pierce » : part de son armure ignorée (le pieu). Sur la partition, les
+## attaques blessent à SCORE_DAMAGE (« exact » : dégâts déjà réglés pour la batterie).
+func _hurt_player(amount: float, pierce := 0.0, exact := false) -> void:
 	var p = main.player
+	if not exact and score.phase == phase and on_music_grid():
+		amount *= SCORE_DAMAGE
 	armor_pierce = pierce
 	p.take_hit(amount, self)
 	armor_pierce = 0.0
@@ -136,7 +290,14 @@ func _hurt_player(amount: float, pierce := 0.0) -> void:
 
 # --- Attaques ---
 
-func _begin(kind: String) -> void:
+## Partition : une attaque impossible devient une autre (Termites ou Scarabées tous sortis → éboulis).
+func _swap(kind: String) -> String:
+	if kind == "invocation" and minions.size() >= SUMMON["max_alive"]:
+		return "eboulis"
+	return kind
+
+
+func _begin(kind: String, strike_at := -1.0) -> void:
 	var cfg: Dictionary = PHASES[phase]
 	if kind == "invocation" and minions.size() >= SUMMON["max_alive"]:
 		kind = "eboulis"
@@ -168,7 +329,7 @@ func _begin(kind: String) -> void:
 			exalted_attacks += 1
 			steps_left = int(cfg.get("steps", STRIDE["steps"]))
 			# Chaque pied tombe sur un temps de la musique.
-			_set_timer(loop_snap(STRIDE["annonce"]))
+			_set_timer(STRIDE["annonce"] if strike_at >= 0.0 else loop_snap(STRIDE["annonce"]))
 			circles = [_in_arena(main.player.position, STRIDE["radius"] * 0.4)]
 		"invocation":
 			_set_timer(SUMMON["annonce"])
@@ -177,6 +338,11 @@ func _begin(kind: String) -> void:
 			for i in n:
 				var a := aim.angle() + PI + (i - (n - 1) / 2.0) * 0.8
 				buds.append(_in_arena(anchor + Vector2.from_angle(a) * 180.0, 40.0))
+	_strike_beat = -1.0
+	if strike_at >= 0.0 and on_music_grid():
+		# Partition : la frappe tombe sur son temps.
+		_strike_beat = strike_at
+		_set_timer(maxf(0.0, (_strike_beat - beats_now()) * beat_len()))
 
 
 func _set_timer(v: float) -> void:
@@ -222,6 +388,7 @@ func _strike() -> void:
 	if attack == "foulee":
 		_stride_step(p, hit_r)
 		return
+	_log_strike()
 	flash_kind = attack
 	flash_aim = aim
 	flash_lines = lines.duplicate()
@@ -269,6 +436,9 @@ func _strike() -> void:
 ## Un pas de la foulée : le pied tombe dans le cercle ; s'il en reste, le suivant se marque sous le
 ## joueur (là où il est allé), et tombe sur le temps suivant.
 func _stride_step(p, hit_r: float) -> void:
+	# Le premier pas seul compte comme frappe de la partition (les suivants : STRIDE_BEATS plus tard).
+	if steps_left == int(PHASES[phase].get("steps", STRIDE["steps"])):
+		_log_strike()
 	var c: Vector2 = circles[0]
 	if p.position.distance_to(c) < STRIDE["radius"] + hit_r:
 		_hurt_player(STRIDE["damage"] * damage_scale)
@@ -280,7 +450,12 @@ func _stride_step(p, hit_r: float) -> void:
 	steps_left -= 1
 	if steps_left > 0:
 		circles = [_in_arena(p.position, STRIDE["radius"] * 0.4)]
-		_set_timer(loop_snap(STRIDE["next"]))
+		if _scored():
+			# Partition : le pas suivant tombe STRIDE_BEATS temps plus tard.
+			_strike_beat += STRIDE_BEATS
+			_set_timer(maxf(0.0, (_strike_beat - beats_now()) * beat_len()))
+		else:
+			_set_timer(loop_snap(STRIDE["next"]))
 		return
 	_end_attack()
 
@@ -301,10 +476,161 @@ func _end_attack() -> void:
 	circles = []
 	steps_left = 0
 	gap = PHASES[phase]["gap"]
+	_strike_beat = -1.0
+
+
+# --- Batterie (avec son morceau, boss_score.gd) ---
+
+## Un coup de batterie dont l'annonce part : « fuse » s avant le coup.
+func _drum(kind: String, fuse: float, flood: bool) -> void:
+	var pw: Dictionary = DRUMS_POWER[phase]
+	match kind:
+		"onde":
+			_launch_wave(fuse, flood)
+		"pouls":
+			_launch_wave(fuse, false, true)
+		"roulement":
+			_shards(maxi(int(pw["roll"]), 4 if flood else 0))
+		"aiguille":
+			_splinters(int(pw["spark"]) + (1 if flood else 0))
+		"piqure":
+			_prick(fuse, maxi(int(pw["prick"]), 1))
+
+
+## Une onde de choc qui partira dans « fuse » s, sur la grosse caisse ; « small » : une secousse courte.
+func _launch_wave(fuse: float, flood: bool, small := false) -> void:
+	if waves.size() >= DRUM_WAVE["max"]:
+		return
+	var to: Vector2 = main.player.position - anchor
+	var base := to.angle() if to.length() > 1.0 else PI / 2.0
+	if small:
+		base = _roll_spin + float(_wave_count) * 0.9
+	elif _wave_count % 2 == 1:
+		# Une onde sur deux s'ouvre devant le joueur ; l'autre juste à côté : un pas de côté sur le temps.
+		base += (DRUM_WAVE["gap"] * 0.5 + DRUM_WAVE["step"]) * (1.0 if _wave_count % 4 == 1 else -1.0)
+	if flood:
+		base += 0.35 * sin(float(_wave_count))
+	var gaps: Array = []
+	for i in DRUM_WAVE["gaps"]:
+		gaps.append(base + TAU * i / DRUM_WAVE["gaps"])
+	var reach := float(DRUMS_POWER[phase]["pulse"]) if small else INF
+	waves.append({"r": radius * 0.9, "fuse": maxf(0.0, fuse), "total": maxf(0.05, fuse), "gaps": gaps, "hit": false, "reach": reach, "small": small, "born": -1.0})
+	if not small:
+		_wave_count += 1
+
+
+## Une caisse claire : des éclats de pierre, un par bras, la spirale tourne d'un pas.
+func _shards(arms: int) -> void:
+	if arms <= 0:
+		return
+	_roll_spin += SHARD["spin"]
+	var to: Vector2 = main.player.position - anchor
+	var base := (to.angle() if to.length() > 1.0 else 0.0) + _roll_spin
+	for i in arms:
+		var dir := Vector2.from_angle(base + TAU * i / arms)
+		shards.append({"pos": anchor + dir * radius * 0.8, "vel": dir * SHARD["speed"], "r": SHARD["radius"], "dmg": SHARD["damage"], "splinter": false})
+
+
+## Un charleston : une écharde de bois par jet, le jet tourne d'un pas à chaque coup.
+func _splinters(n: int) -> void:
+	_spark_angle += SPLINTER["step"]
+	for i in n:
+		var dir := Vector2.from_angle(_spark_angle + TAU * i / n)
+		shards.append({"pos": anchor + dir * radius * 0.75, "vel": dir * SPLINTER["speed"], "r": SPLINTER["radius"], "dmg": SPLINTER["damage"], "splinter": true})
+
+
+## Une caisse douce : des gravillons se marquent autour du joueur et tombent de sa cime « fuse » s plus tard.
+func _prick(fuse: float, n := 1) -> void:
+	var p: Vector2 = main.player.position
+	var a0 := _prick_rng.randf() * TAU
+	for i in n:
+		if pricks.size() >= PRICK["max"]:
+			return
+		var at := p + Vector2.from_angle(a0 + TAU * i / n) * _prick_rng.randf_range(PRICK["near"], PRICK["far"])
+		pricks.append({"pos": _in_arena(at, PRICK["radius"]), "fuse": maxf(0.05, fuse), "total": maxf(0.05, fuse), "burst": -1.0})
+
+
+func _update_shards(delta: float) -> void:
+	if shards.is_empty():
+		return
+	var p = main.player
+	var limit: float = arena.radius + 40.0
+	var kept: Array = []
+	for f in shards:
+		f["pos"] += f["vel"] * delta
+		var pos: Vector2 = f["pos"]
+		if pos.distance_to(p.position) < float(f["r"]) + p.radius and p.invuln <= 0.0:
+			_hurt_player(float(f["dmg"]) * damage_scale, 0.0, true)
+			continue
+		if pos.distance_squared_to(arena.center) < limit * limit:
+			kept.append(f)
+	shards = kept
+
+
+func _update_pricks(delta: float) -> void:
+	if pricks.is_empty():
+		return
+	var p = main.player
+	var kept: Array = []
+	for r in pricks:
+		if r["burst"] < 0.0:
+			r["fuse"] -= delta
+			if r["fuse"] <= 0.0:
+				r["burst"] = 0.0
+				if p.position.distance_to(r["pos"]) < PRICK["radius"] + p.radius * 0.5 and p.invuln <= 0.0:
+					_hurt_player(PRICK["damage"] * damage_scale, 0.0, true)
+		else:
+			r["burst"] += delta
+		if r["burst"] < PRICK["burst"]:
+			kept.append(r)
+	pricks = kept
+
+
+func _in_wave_gap(wv: Dictionary, pos: Vector2, margin: float) -> bool:
+	var to := pos - anchor
+	var d := maxf(to.length(), 1.0)
+	for g in wv["gaps"]:
+		if absf(angle_difference(float(g), to.angle())) < DRUM_WAVE["gap"] * 0.5 - margin / d:
+			return true
+	return false
+
+
+func _update_waves(delta: float) -> void:
+	if waves.is_empty():
+		return
+	var p = main.player
+	var limit: float = arena.radius + anchor.distance_to(arena.center) + DRUM_WAVE["width"]
+	var kept: Array = []
+	for wv in waves:
+		if wv["fuse"] > 0.0:
+			wv["fuse"] -= delta
+			if wv["fuse"] <= 0.0:
+				drum_flash = 0.0
+				wv["born"] = t
+				if not wv["small"]:
+					main.fx.shake(1.5)
+					if not Settings.reduce_effects:
+						main.fx.ring(anchor, radius * 0.5, radius * 1.8, 0.25, Color(Art.bc("braise"), 0.7), 5.0)
+			kept.append(wv)
+			continue
+		var small: bool = wv["small"]
+		var r0: float = wv["r"]
+		var r1: float = r0 + DRUM_WAVE["speed"] * delta
+		wv["r"] = r1
+		var d: float = p.position.distance_to(anchor)
+		var half: float = (PULSE["width"] if small else DRUM_WAVE["width"]) * 0.5 + p.radius * 0.6
+		if not wv["hit"] and d > r0 - half and d < r1 + half and r0 < float(wv["reach"]) and not _in_wave_gap(wv, p.position, p.radius * 0.5):
+			if p.invuln <= 0.0:
+				wv["hit"] = true
+				_hurt_player((PULSE["damage"] if small else DRUM_WAVE["damage"]) * damage_scale, 0.0, true)
+		if r1 < minf(limit, float(wv["reach"]) + 40.0):
+			kept.append(wv)
+	waves = kept
 
 
 func _enter_phase(n: int) -> void:
 	phase = n
+	score.reset()
 	transition = PHASE_PAUSE
 	cycle = 0
 	gap = 0.3
@@ -318,6 +644,21 @@ func _enter_phase(n: int) -> void:
 ## Temps avant qu'une attaque annoncée touche ce point (INF si rien ne le menace).
 func danger_time(pos: Vector2, margin := 26.0) -> float:
 	var best := INF
+	for f in shards:
+		var v: Vector2 = f["vel"]
+		var u := clampf((pos - f["pos"]).dot(v) / v.length_squared(), 0.0, 1.5)
+		if (f["pos"] + v * u).distance_to(pos) < float(f["r"]) + margin:
+			best = minf(best, u)
+	for r in pricks:
+		if r["burst"] < 0.0 and pos.distance_to(r["pos"]) < PRICK["radius"] + margin:
+			best = minf(best, maxf(0.0, r["fuse"]))
+	for wv in waves:
+		var dw := pos.distance_to(anchor)
+		if dw > float(wv["reach"]) + margin:
+			continue
+		var ahead: float = dw - float(wv["r"])
+		if ahead > -DRUM_WAVE["width"] - margin and not _in_wave_gap(wv, pos, margin):
+			best = minf(best, maxf(0.0, wv["fuse"]) + maxf(0.0, ahead - margin) / DRUM_WAVE["speed"])
 	match attack:
 		"racines":
 			for d in lines:
@@ -359,6 +700,9 @@ func _clear_attacks() -> void:
 	buds = []
 	steps_left = 0
 	strike_flash = -1.0
+	waves = []
+	shards = []
+	pricks = []
 
 
 ## Le robot tourne autour de lui à distance moyenne : les couloirs s'écartent avec la distance.
@@ -456,8 +800,10 @@ func _draw() -> void:
 		return
 	_draw_part(atlas, "corps", "p%d" % ph, fposmod(t / Ancien.LOOP, 1.0), xf, {"phase": ph, "t": fposmod(t, Ancien.LOOP)})
 	_arm(ux, 1.0, raise, attack == "pieu")
-	# Yeux de braise, plus vifs pendant une annonce.
+	# Yeux de braise, plus vifs pendant une annonce et sur chaque grosse caisse.
 	var ann := 1.0 if stage == "annonce" else 0.0
+	if drum_flash >= 0.0:
+		ann = maxf(ann, 1.0 - drum_flash)
 	for i in Ancien.EYES.size():
 		var e: Array = Ancien.EYES[i]
 		var hit := 1.0 if hit_flash > 0.0 else 0.0
@@ -556,6 +902,13 @@ func draw_marks(c: CanvasItem) -> void:
 			for bud in buds:
 				c.draw_arc(bud, 30.0 - 12.0 * k, 0.0, TAU, 24, Color(col, 0.35 + 0.5 * k), Art.TRAIT, true)
 				Art.volume_circle(c, bud, 6.0 + 8.0 * k, Art.ec("racine", "sombre").lerp(Art.c("ennemi"), k), 0.7)
+	_draw_waves(c)
+	for r in pricks:
+		if r["burst"] < 0.0:
+			var kp := 1.0 - clampf(r["fuse"] / maxf(float(r["total"]), 0.01), 0.0, 1.0)
+			Art.telegraph(c, {"type": "cercle", "centre": r["pos"], "rayon": PRICK["radius"]}, kp, -1.0, t)
+			# L'ombre du gravillon qui tombe.
+			c.draw_colored_polygon(Art.ellipse(r["pos"], PRICK["radius"] * 0.4 * kp + 1.0, PRICK["radius"] * 0.22 * kp + 1.0, 10), Color(Art.c("ombre"), 0.5))
 	if strike_flash < 0.0:
 		return
 	var f := strike_flash / FLASH
@@ -598,9 +951,87 @@ func draw_marks(c: CanvasItem) -> void:
 				Art.volume(c, Art.ellipse(p, 54.0, 34.0, 14), rock.lightened(0.05), 0.6)
 
 
-## Le pieu levé est dessiné par le corps ; rien au-dessus des personnages.
-func draw_overlay(_c: CanvasItem) -> void:
-	pass
+## Ondes de choc de la batterie : pendant l'annonce, l'onde se ramasse autour de lui en rouge ; partie,
+## un bourrelet de roche fendue de braise, bordé de rouge, où sautent des cailloux (les secousses : un
+## trait fin qui s'éteint vite), ouvert de ses brèches.
+func _draw_waves(c: CanvasItem) -> void:
+	if waves.is_empty():
+		return
+	var danger := Art.c("danger")
+	var rock := _stone()
+	var ember := Art.bc("braise")
+	var half: float = DRUM_WAVE["gap"] * 0.5
+	var far: float = arena.radius + anchor.distance_to(arena.center)
+	for wv in waves:
+		var gaps: Array = wv["gaps"].duplicate()
+		gaps.sort()
+		var fuse: float = wv["fuse"]
+		var k := 1.0 - clampf(fuse / float(wv["total"]), 0.0, 1.0) if fuse > 0.0 else 1.0
+		var small: bool = wv["small"]
+		var r: float = wv["r"] if fuse <= 0.0 else radius * (0.9 + 1.4 * (1.0 - k))
+		var reach: float = minf(far, float(wv["reach"]))
+		var w: float = PULSE["width"] if small else DRUM_WAVE["width"]
+		var fade := 1.0
+		if fuse <= 0.0:
+			fade = clampf((reach + w - r) / (40.0 if small else 80.0), 0.0, 1.0)
+		for i in gaps.size():
+			var a0: float = float(gaps[i]) + half
+			var a1: float = float(gaps[(i + 1) % gaps.size()]) - half
+			if a1 <= a0:
+				a1 += TAU
+			var segs := maxi(4, int((a1 - a0) * (6.0 if small else 12.0)))
+			if fuse > 0.0:
+				c.draw_arc(anchor, r, a0, a1, segs, Color(danger, 0.25 + 0.55 * k), Art.TRAIT * (1.0 + k), true)
+				continue
+			c.draw_arc(anchor, r, a0, a1, segs, Color(rock.darkened(0.15), 0.55 * fade), w, true)
+			c.draw_arc(anchor, r - w * 0.2, a0, a1, segs, Color(ember, 0.55 * fade), Art.TRAIT_FIN, true)
+			c.draw_arc(anchor, r + w * 0.5, a0, a1, segs, Color(danger, 0.8 * fade), Art.TRAIT_FIN, true)
+			if small:
+				continue
+			# Cailloux qui sautent sur la crête de l'onde.
+			var n := int((a1 - a0) * r / 38.0)
+			for j in n:
+				var a := lerpf(a0, a1, (j + 0.5) / float(n))
+				var q := anchor + Vector2.from_angle(a) * (r + w * 0.15 * sin(j * 2.1)) + Vector2(0, -4.0 - 3.0 * float(j % 3))
+				c.draw_circle(q, 3.0 + float(j % 3), Color(Art.bc("encre"), 0.8 * fade))
+				c.draw_circle(q + Vector2(-0.6, -0.6), 2.2 + float(j % 3), Color(rock.lightened(0.1), 0.95 * fade))
+
+
+## Éclats de pierre, échardes de bois et gravillons qui tombent, au-dessus des personnages, en
+## coordonnées monde (le pieu levé est dessiné par le corps).
+func draw_overlay(c: CanvasItem) -> void:
+	var rock := _stone()
+	for r in pricks:
+		if r["burst"] >= 0.0:
+			# Le gravillon touche le sol : une petite gerbe de poussière.
+			var kp := clampf(r["burst"] / PRICK["burst"], 0.0, 1.0)
+			var pos: Vector2 = r["pos"]
+			c.draw_arc(pos, PRICK["radius"] * (0.4 + 0.6 * kp), 0.0, TAU, 16, Color(Art.c("brume"), 0.8 * (1.0 - kp)), Art.TRAIT_FIN, true)
+			for j in 4:
+				var q := pos + Vector2.from_angle(TAU * j / 4.0 + 0.4) * PRICK["radius"] * 0.6 * kp + Vector2(0, -10.0 * kp * (1.0 - kp) * 4.0)
+				c.draw_circle(q, 2.6 * (1.0 - kp) + 0.8, rock)
+		else:
+			# Le gravillon en chute, au-dessus de son ombre.
+			var kf := 1.0 - clampf(r["fuse"] / maxf(float(r["total"]), 0.01), 0.0, 1.0)
+			if kf > 0.4:
+				var q: Vector2 = r["pos"] + Vector2(0, -240.0 * (1.0 - kf) / 0.6)
+				c.draw_circle(q, 6.0, Art.bc("encre"))
+				c.draw_circle(q + Vector2(-0.8, -0.8), 4.6, rock)
+	for f in shards:
+		var pos: Vector2 = f["pos"]
+		var dir: Vector2 = (f["vel"] as Vector2).normalized()
+		if f["splinter"]:
+			# Écharde de bois (charleston) : un trait fin, la pointe devant.
+			c.draw_line(pos - dir * 13.0, pos + dir * 6.0, Art.bc("encre"), 3.4, true)
+			c.draw_line(pos - dir * 11.0, pos + dir * 5.0, Art.bc("racine", "bois"), 1.8, true)
+			continue
+		# Éclat de pierre (caisse claire) : un petit polygone qui tourne, une veine de braise.
+		var sr: float = f["r"]
+		var rot := dir.rotated(t * 8.0)
+		var q := PackedVector2Array([pos + rot * sr * 1.4, pos + rot.orthogonal() * sr, pos - rot * sr * 1.1, pos - rot.orthogonal() * sr * 0.7])
+		c.draw_colored_polygon(q, rock)
+		Art.outline(c, q, Art.bc("encre"), 1.2)
+		c.draw_line(pos - rot * sr * 0.5, pos + rot * sr * 0.6, Art.bc("braise"), 1.2, true)
 
 
 ## L'Ancien endormi : la cime basse, les yeux clos ; arène ouverte, la braise couve sous ses arcades.
