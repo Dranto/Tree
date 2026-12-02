@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-631 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+641 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -24,7 +24,9 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `boss_body_cache.gd` < RefCounted : Cuisson du corps d'un boss redessiné (refonte des personnages, vague 2) : le dessin « Bestiaire d'herbier » d'un boss coûte plusieurs ms ; il est rendu une fois par…
 - `boss_eclat.gd` [~800 l.] < Node2D : Moments signatures des boss (jalon Éclat, tâche C) : l'arrivée, les changements de phase et la mort propres à chaque boss.
 - `boss_finale.gd` [~2200 l.] < BossBase : La Flétrissure, boss final de l'aventure (data/finale.json › boss), sous la graine : un cœur de cendre noué de racines, d'où sortent six bras.
+- `boss_harfang_terre.gd` < FormeGaleries : Le Harfang terré, vraie forme du Harfang de cendre, gardien de l'étage II « Les galeries » : il ne vole plus, il court et souffle sa cendre le long des couloirs ; en…
 - `boss_racine.gd` [~600 l.] < BossBase : L'Ancien pétrifié, boss de la région de Racine : le plus vieux chêne de la forêt, changé en pierre par la Flétrissure, qui s'arrache à la roche au milieu de sa clairière.
+- `boss_rhizome.gd` < FormeGaleries : Le Rhizome, vraie forme de la Mère-Ronce, gardien de l'étage II « Les galeries » : un corps de ronce sans fin qui perce la terre ; il ressort toujours par un autre trou…
 - `boss_ronce.gd` [~1300 l.] < BossBase : La Mère-Ronce, boss de la région de Ronce : une rose de cendre enracinée au centre de son arène.
 - `boss_score.gd` < RefCounted : Partition d'un boss sur son morceau fait à la main (boss_sync.gd) : ce qui frappe sur quel temps.
 - `boss_seve.gd` [~1000 l.] < BossBase : Le Saule exsangue, boss de la région de Sève : un saule pleureur flétri planté au milieu de son étang, qui boit la vie de la vallée.
@@ -73,6 +75,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `fletri_art.gd` [~600 l.] < RefCounted : Dessin des Flétris selon la charte graphique (docs/charte-graphique.md, § 4) : une silhouette par sorte, anguleuse et cassée, en volume, contour clair, fentes d'écorce…
 - `flora.gd` [~900 l.] < Node2D : Décor : arbres morts qui reverdissent quand la vie revient, et fleurs qui éclosent.
 - `flow.gd` < Node : Enchaînement des écrans : titre, nouvelle partie, reprise, retour au titre.
+- `forme_galeries.gd` `FormeGaleries` < BossBase : Socle des vraies formes de l'étage II (jalon 15, V2 : Rhizome, Harfang terré) : partition sur les temps, coups en trois temps, batterie qui attaque, zones annoncées et…
 - `fx.gd` [~700 l.] < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
 - `game.gd` [~900 l.] < Node : État global : arbre de vie, niveau, expérience et statistiques du personnage.
 - `gen_sounds.gd` < SceneTree : Génère tous les sons du jeu : bruitages (godot/assets/sounds/), musique en couches (godot/assets/music/) et nappes d'ambiance (godot/assets/ambience/).
@@ -210,6 +213,12 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/scripts/creature_art/commun/vie/
 
 - `gueri.gd` < RefCounted : Formes guéries des Flétris communs (tâche F) : ce que la Flétrissure avait pris.
+
+## godot/scripts/creature_art/descente/
+
+- `_harfang_terre.gd` < RefCounted : Le Harfang terré (vraie forme du Harfang de cendre, gardien de l'étage II « Les galeries », planche D du jalon 15) : la chouette tombée dans la terre, trapue, les ailes…
+- `_rhizome.gd` < RefCounted : Le Rhizome (vraie forme de la Mère-Ronce, gardien de l'étage II « Les galeries », planche D du jalon 15) : un corps de ronce sans fin qui perce les murs d'argile.
+- `outils.gd` < RefCounted : Outils de dessin des vraies formes de la descente (jalon 15, planche D) : palettes d'étage, fils de mycélium, éclats de verre, anneaux de corps, roche, racines qui…
 
 ## godot/scripts/creature_art/heros/
 
@@ -536,6 +545,8 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `vent_musique_test.gd` < SceneTree : Le Harfang de cendre sur son morceau (harfang.wav d'Antoine, assets/music/hand/vent.json) : - le morceau est complet : approche, intro d'une mesure (la coupure), trois…
 - `vent_test.gd` < SceneTree : Test de la branche Vent : compétences (tornade, ruée, appel d'air), formes de l'attaque (lames de vent, bourrasque), modificateurs (élan, repousse), actions (rafale,…
 - `vivant_film.gd` < SceneTree : Film du monde vivant (refonte du monde, vague 1 V) : scènes jouées image par image pour les GIF avant/après (tools/vivant-film.sh).
+- `vraie_forme_harfang_test.gd` < SceneTree : Test du Harfang terré (jalon 15 V2, boss_harfang_terre.gd) : réveil dans sa chambre de l'étage II, cinq phases atteintes, coups sur les temps, batterie qui joue, cendre…
+- `vraie_forme_rhizome_test.gd` < SceneTree : Test du Rhizome (jalon 15 V2, boss_rhizome.gd) : réveil dans sa chambre de l'étage II, cinq phases, coups sur les temps, batterie ; la règle : la tête ne ressort jamais…
 - `world_edge_test.gd` < SceneTree : Test du bord du monde (refonte du monde, vague 3 K) : champ de distance au bord (coins arrondis, ligne qui ondule : pas de coupure droite), régions du bord (celle du…
 - `world_fx_test.gd` < SceneTree : Test d'« un monde qui réagit » (jalon Éclat, tâche F, scripts/world_fx.gd) : réglages de data/feel.json › world, herbe et fleurs qui se couchent puis se relèvent (seuls…
 - `world_life_test.gd` < SceneTree : Test du monde vivant (refonte du monde, vague 1 V, scripts/world_life.gd) : réglages de data/feel.json › world › life et couleurs d'Art.MONDE › vivant, atlas cuit de la…
@@ -617,6 +628,8 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/tests/descente/
 
 - `galeries_vues.gd` < SceneTree : Vues de l'étage II « Les galeries » (jalon 15 G) : le vrai jeu à l'étage II, le héros posé dans le puits, un couloir, une chambre, une porte qui se ferme et une haie,…
+- `vraie_forme_cas.gd` < RefCounted : Banc commun des tests de vraies formes (jalon 15, vague 2) : monte l'étage, réveille le gardien, le mène par ses cinq phases (le héros intouchable, des coups…
+- `vraies_formes_vues.gd` < SceneTree : Vues des vraies formes de l'étage II (jalon 15 V2) : le Rhizome et le Harfang terré en vrai jeu, à quelques moments de chaque phase, pour les captures de la PR.
 
 ## godot/tests/paysages/
 

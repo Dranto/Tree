@@ -64,6 +64,8 @@ TESTS=(
   "etages|--headless --fixed-fps 60|"
   "etage_nuit|--headless --fixed-fps 60|"
   "etage_arene|--headless --fixed-fps 60|"
+  "vraie_forme_harfang|--headless --fixed-fps 60|"
+  "vraie_forme_rhizome|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"
