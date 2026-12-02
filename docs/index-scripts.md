@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-613 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+623 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -203,6 +203,17 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/scripts/creature_art/commun/vie/
 
 - `gueri.gd` < RefCounted : Formes guéries des Flétris communs (tâche F) : ce que la Flétrissure avait pris.
+
+## godot/scripts/creature_art/descente/
+
+- `_buveur.gd` < RefCounted : Le Buveur de nappe (vraie forme du Saule exsangue, gardien de l'étage III « La nappe », planche D du jalon 15) : le Saule descendu jusqu'à l'eau.
+- `_harfang_terre.gd` < RefCounted : Le Harfang terré (vraie forme du Harfang de cendre, gardien de l'étage II « Les galeries », planche D du jalon 15) : la chouette tombée dans la terre, trapue, les ailes…
+- `_mycelium.gd` < RefCounted : Le Mycélium (vraie forme de l'Amanite-Mère, gardien de l'étage I « L'humus », planche D du jalon 15) : l'arène est son corps.
+- `_nymphe.gd` < RefCounted : La Nymphe (vraie forme de la Phalène de verre, gardienne de l'étage I « L'humus », planche D du jalon 15) : une chrysalide de verre plantée dans la soie, qui éclot.
+- `_racine_fletrissure.gd` < RefCounted : La Racine de la Flétrissure (le fond de la descente, planche D du jalon 15) : la racine pivot de la Flétrissure, qui descend du plafond de la grotte et plonge dans le…
+- `_rhizome.gd` < RefCounted : Le Rhizome (vraie forme de la Mère-Ronce, gardien de l'étage II « Les galeries », planche D du jalon 15) : un corps de ronce sans fin qui perce les murs d'argile.
+- `_socle.gd` < RefCounted : Le Socle (vraie forme de l'Ancien pétrifié, gardien de l'étage III « La nappe », planche D du jalon 15) : la roche-mère elle-même.
+- `outils.gd` < RefCounted : Outils de dessin des vraies formes de la descente (jalon 15, planche D) : palettes d'étage, fils de mycélium, éclats de verre, anneaux de corps, roche, racines qui…
 
 ## godot/scripts/creature_art/heros/
 
@@ -568,6 +579,11 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `gif.gd` < SceneTree : Images du GIF « marche, annonce, attaque, coup reçu » (« Bestiaire d'herbier », vague 0) : les six Flétris communs, avant (en haut) et après (en bas), sur le sol de…
 - `planche.gd` < SceneTree : Planche avant / après des Flétris communs (refonte des personnages, R0) : pour chaque sorte, l'ancien dessin en grand, le nouveau en grand (repos, annonce ou frappe,…
 - `scene.gd` < Node : Scène de combat avant / après des Flétris communs (R0) : la vraie partie, en Ronce, le héros et huit Flétris communs figés.
+
+## godot/tests/bestiaire/descente/
+
+- `ambiances.gd` < SceneTree : Planche D du jalon 15 : une vignette d'ambiance par étage de la descente, à l'échelle du jeu, avec l'Esprit masqué : I l'humus dans le noir (la lumière du masque), II…
+- `planche.gd` < SceneTree : Planche D du jalon 15 (« La descente ») : les vraies formes des gardiens d'étage en trois poses (repos, geste, phase 5) sur le sol de leur étage, avec l'Esprit masqué à…
 
 ## godot/tests/bestiaire/ronce/
 
