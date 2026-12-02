@@ -78,7 +78,8 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publier les listes de la part
-        if: success() && !(github.event_name == 'workflow_dispatch' && inputs.references)
+        # always() && !failure() : réussie ou annulée (le rapport trouve alors au moins les listes).
+        if: always() && !failure() && !(github.event_name == 'workflow_dispatch' && inputs.references)
         uses: actions/upload-artifact@v4
         with:
           name: tests-visuels-part-${{ matrix.shard }}
@@ -107,6 +108,7 @@ jobs:
         run: |
           out=godot/tests/visual/out
           mkdir -p "$out"
+          shopt -s nullglob   # aucune part publiée (run annulé tôt) : rapport vide, pas d'erreur
           for d in parts/*/; do
             for f in results.txt audit.txt durees.txt; do
               [ -f "$d$f" ] && cat "$d$f" >> "$out/$f"
@@ -114,7 +116,7 @@ jobs:
             find "$d" -maxdepth 1 -name '*.png' -exec cp {} "$out/" \;
           done
           tools/visual-tests.sh --report || true
-          cat "$out/resume.md" >> "$GITHUB_STEP_SUMMARY"
+          [ -f "$out/resume.md" ] && cat "$out/resume.md" >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ needs.visual.result }}" != success ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then
             echo "Le rapport HTML complet est dans l'artefact « tests-visuels » (rapport.html)." >> "$GITHUB_STEP_SUMMARY"
           fi
