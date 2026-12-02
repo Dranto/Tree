@@ -611,6 +611,27 @@ func _descente_due() -> bool:
 	return etage_n > 0 or game.flags.get("finale_vaincue", false)
 
 
+## Épreuve de l'étage (jalon 15 P3, la remontée de sève) : le robot suit le chemin de la goutte (le
+## départ, les étapes, la faille) sur des points secs, puis attend la marée haute à la faille.
+func _epreuve(em) -> void:
+	var tr = em.trial
+	print("AVENTURE %4d s  épreuve de l'étage %d" % [int(t), game.etage])
+	bot.hold = true
+	var route: Array = tr.route()
+	for i in route.size():
+		var last: bool = i == route.size() - 1
+		# Le départ et les étapes : quelques images ; la faille : jusqu'à la marée haute (90 s).
+		for f in (60 * 90 if last else 8):
+			if not is_instance_valid(tr) or tr.is_queued_for_deletion():
+				break
+			main.player.position = route[i]
+			await _frames(1)
+	for f in 30:
+		await _frames(1)
+	bot.hold = false
+	check(not is_instance_valid(tr) and em.rift_open(), "épreuve : la goutte est versée, la faille s'ouvre")
+
+
 ## Du puits de la surface jusqu'au fond, un étage après l'autre (le puits, puis la faille de chaque
 ## étage), avec une reprise de la sauvegarde à chaque étage. La fin se joue ensuite au fond (_epilogue).
 ## Faux (et BLOCAGE) si un passage ne se fait pas.
@@ -630,6 +651,8 @@ func _descente() -> bool:
 		guard += 1
 		var em = main.etage_map
 		var from: int = game.etage
+		if from > 0 and not em.rift_open() and em.trial != null and is_instance_valid(em.trial):
+			await _epreuve(em)
 		if from > 0 and not em.rift_open():
 			_block("étage %d : la faille vers l'étage suivant ne s'ouvre pas (à faire : %s)" % [from, str(etages.requirements(from))])
 			return false

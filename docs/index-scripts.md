@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-635 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+637 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -69,6 +69,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `etage_murs.gd` [~600 l.] < Node : Loi des galeries (étage II, data/etages.json › loi "murs", autoload « Murs ») : des racines ferment et rouvrent les couloirs en mesure.
 - `etage_nappe.gd` [~800 l.] < Node2D : Décor de l'étage III « La nappe » (jalon 15, tâche T), autour de l'eau de la marée (etage_maree.gd) : deux couches, sous l'eau (under) et au-dessus (le reste).
 - `etage_nuit.gd` `Nuit` < CanvasLayer : Loi « nuit » de l'étage I, l'humus (jalon 15, tâche N) : le noir presque complet, ouvert par quelques sources de lumière, en une seule passe plein écran…
+- `etage_remontee.gd` < Node2D : Épreuve de l'étage III « La remontée de sève » (id « remontee ») : porter une goutte de sève d'îlot en îlot jusqu'à la faille à marée haute.
 - `etages.gd` < Node : Étages de la descente sous les racines (autoload « Etages », jalon 15 « Le puits ») : lecture de data/etages.json, déblocage des étages et vraie fin au fond.
 - `final_blow.gd` < CanvasLayer : Le dernier coup du boss final (moments.gd › on_boss_kill, boss marqué grand_finale) : tout l'affichage se distord, HUD compris.
 - `finale_arena.gd` [~900 l.] < boss_arena.gd : Arène de la finale (main.finale), sous la graine.
@@ -453,6 +454,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `etage_maree_test.gd` < SceneTree : Test de la marée de l'étage III « La nappe » (jalon 15 T, scripts/etage_maree.gd) : forme de la marée (basse, montée sur une phrase, haute, descente), loi montée avec…
 - `etage_murs_test.gd` < SceneTree : Test de la loi des galeries (étage II, scripts/etage_murs.gd, autoload « Murs ») : portes et haies tirées à chaque mesure, carte toujours connexe sur 200 mesures,…
 - `etage_nuit_test.gd` < SceneTree : Test de l'étage I, l'humus (jalon 15, tâche N) : la loi « nuit » (etage_nuit.gd, API Nuit.active, light_at, lit, add_light) avec ses sources (masque du héros, puits,…
+- `etage_remontee_test.gd` < SceneTree : Test de l'épreuve de la Remontée de sève (jalon 15 P3, scripts/etage_remontee.gd) : montée à l'étage III tant que son drapeau manque, étage pas fait avant, goutte prise…
 - `etages_test.gd` < SceneTree : Test du socle des étages (jalon 15 X, « Le puits ») : lecture de data/etages.json (Etages.value, fusion avec « defaut »), drapeaux et déblocage des étages, ouverture du…
 - `evenements_film.gd` < SceneTree : Film des événements du monde (refonte du monde, vague 2 E) : scènes jouées image par image pour les GIF avant/après (tools/evenements-film.sh).
 - `exalte_b1_test.gd` < SceneTree : Boss exaltés de Ronce, Spore et Vent (NG+, jalon 14 B1) : au cycle 2, la phase exaltée arrive en bas de la vie, l'attaque nouvelle y est annoncée puis frappe ; la…

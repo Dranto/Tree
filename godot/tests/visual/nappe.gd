@@ -1,6 +1,6 @@
 ## Scénario « nappe » du banc visuel (runner.gd) : l'étage III « La nappe » (jalon 15 T, etage_maree.gd,
 ## etage_nappe.gd) à marée haute, à mi-marée et à marée basse, dans une chambre, au pied du puits et
-## dans un couloir ; le héros dans l'eau (cernes) et sur un îlot. Marée et rides figées.
+## dans un couloir ; le héros dans l'eau (cernes) et sur un îlot ; la goutte de la remontée de sève. Marée et rides figées.
 extends RefCounted
 
 var r
@@ -42,6 +42,8 @@ func run(runner) -> void:
 	await _shot("nappe_puits", law, 0.7, em.landing(), [em.landing() + Vector2(260, 120)])
 	var mid: Vector2 = em.ORIGIN.lerp(em.room("spore")["pos"], 0.5)
 	await _shot("nappe_couloir", law, 1.0, mid, [])
+	# Épreuve de la remontée de sève (etage_remontee.gd) : la goutte qui attend sur la grande île du départ.
+	await _shot("remontee_depart", law, 0.9, island + Vector2(-150, 110), [])
 
 
 func _main_island(law, room: String) -> Vector2:
