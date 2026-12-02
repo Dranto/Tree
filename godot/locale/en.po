@@ -9141,53 +9141,53 @@ msgstr "Sap −%d"
 msgid "étourdi"
 msgstr "stunned"
 
-#. scripts/game.gd:333
-#. scripts/game.gd:380
+#. scripts/game.gd:341
+#. scripts/game.gd:388
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:650
+#. scripts/game.gd:658
 msgid "Dans le jeu complet."
 msgstr "In the full game."
 
-#. scripts/game.gd:662
+#. scripts/game.gd:670
 msgid "Couvert de cendre : %s"
 msgstr "Covered in ash: %s"
 
-#. scripts/game.gd:662
+#. scripts/game.gd:670
 msgid "un évènement du monde doit le libérer."
 msgstr "something in the world must free it."
 
-#. scripts/game.gd:671
+#. scripts/game.gd:679
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "You already carry a guardian's legacy: “%s”."
 
-#. scripts/game.gd:681
+#. scripts/game.gd:689
 msgid "Demande la compétence « %s »."
 msgstr "Requires the “%s” skill."
 
-#. scripts/game.gd:684
+#. scripts/game.gd:692
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible with “%s”."
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 msgid "Autel ravivé"
 msgstr "Altar revived"
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 msgid "Boss vaincu"
 msgstr "Boss defeated"
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 #. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr "Heart cleansed"
 
-#. scripts/game.gd:73
+#. scripts/game.gd:79
 msgid "Objectif accompli"
 msgstr "Goal reached"
 
-#. scripts/game.gd:73
+#. scripts/game.gd:79
 msgid "Secret découvert"
 msgstr "Secret found"
 
@@ -9243,17 +9243,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/main.gd:1402
+#. scripts/main.gd:1426
 msgid "%s vaincu"
 msgstr "%s defeated"
 
-#. scripts/main.gd:459
-#. scripts/save_game.gd:150
-#. scripts/save_game.gd:211
+#. scripts/main.gd:467
+#. scripts/save_game.gd:158
+#. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr "no save"
 
-#. scripts/main.gd:460
+#. scripts/main.gd:468
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Unreadable save (%s): new game."
 
@@ -9582,11 +9582,11 @@ msgstr "%s sanctuary"
 msgid "de la Graine"
 msgstr "of the Seed"
 
-#. scripts/save_game.gd:215
+#. scripts/save_game.gd:228
 msgid "fichier illisible ou d'un autre format"
 msgstr "unreadable file or unknown format"
 
-#. scripts/save_game.gd:219
+#. scripts/save_game.gd:232
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr "save made by a newer version of the game (format %d > %d)"
 
