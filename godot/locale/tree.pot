@@ -10557,31 +10557,31 @@ msgstr ""
 msgid "M ou Échap : fermer"
 msgstr ""
 
-#. scripts/world_preload.gd:103
+#. scripts/world_preload.gd:104
 msgid "Les Flétris"
 msgstr ""
 
-#. scripts/world_preload.gd:104
+#. scripts/world_preload.gd:105
 msgid "Le décor"
 msgstr ""
 
-#. scripts/world_preload.gd:105
+#. scripts/world_preload.gd:106
 msgid "Les lieux"
 msgstr ""
 
-#. scripts/world_preload.gd:106
+#. scripts/world_preload.gd:107
 msgid "La faune"
 msgstr ""
 
-#. scripts/world_preload.gd:107
+#. scripts/world_preload.gd:108
 msgid "Le bord du monde"
 msgstr ""
 
-#. scripts/world_preload.gd:108
+#. scripts/world_preload.gd:109
 msgid "La musique"
 msgstr ""
 
-#. scripts/world_preload.gd:109
+#. scripts/world_preload.gd:110
 msgid "Les couleurs"
 msgstr ""
 
