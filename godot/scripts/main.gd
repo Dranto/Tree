@@ -606,6 +606,12 @@ func _sprites_step() -> void:
 ## Logique de jeu à pas fixe (60 pas par seconde, quelle que soit la machine).
 ## Le joueur, les Flétris, les graines, les essences et les nuages avancent aussi dans
 ## leur _physics_process ; l'affichage est interpolé entre deux pas (project.godot).
+## Dernière image où la séparation et les buissons ont été faits (voir _physics_process).
+var _world_frame := -1
+## Faux : séparation et buissons à chaque pas, comme avant (tests qui le demandent).
+static var catch_up_light := true
+
+
 func _physics_process(delta: float) -> void:
 	_death_fx_step()
 	elapsed += delta
@@ -673,8 +679,15 @@ func _physics_process(delta: float) -> void:
 		while bench_scene == "" and enemies.size() < BENCH_ENEMIES:
 			_spawn_enemy()
 	_rebuild_grid()
-	_separate()
-	_push_out_of_bushes()
+	# Image en retard (plusieurs pas de jeu dans la même image, fin de partie sur un PC modeste) : la
+	# séparation des Flétris et la sortie des buissons ne se font qu'au premier pas de l'image. Ces
+	# deux passes coûtaient ~0,7 ms par pas, et chaque pas de plus rendait l'image suivante plus
+	# lente encore (docs/performances.md, jalon perf lot 2). À un pas par image, rien ne change.
+	var frame := Engine.get_process_frames()
+	if frame != _world_frame or not catch_up_light:
+		_world_frame = frame
+		_separate()
+		_push_out_of_bushes()
 	_watch_region_state()
 	_sync_lost_sap()
 
