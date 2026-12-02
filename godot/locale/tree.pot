@@ -9151,53 +9151,53 @@ msgstr ""
 msgid "étourdi"
 msgstr ""
 
-#. scripts/game.gd:333
-#. scripts/game.gd:380
+#. scripts/game.gd:341
+#. scripts/game.gd:388
 msgid "Build %d"
 msgstr ""
 
-#. scripts/game.gd:650
+#. scripts/game.gd:658
 msgid "Dans le jeu complet."
 msgstr ""
 
-#. scripts/game.gd:662
+#. scripts/game.gd:670
 msgid "Couvert de cendre : %s"
 msgstr ""
 
-#. scripts/game.gd:662
+#. scripts/game.gd:670
 msgid "un évènement du monde doit le libérer."
 msgstr ""
 
-#. scripts/game.gd:671
+#. scripts/game.gd:679
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr ""
 
-#. scripts/game.gd:681
+#. scripts/game.gd:689
 msgid "Demande la compétence « %s »."
 msgstr ""
 
-#. scripts/game.gd:684
+#. scripts/game.gd:692
 msgid "Incompatible avec « %s »."
 msgstr ""
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 msgid "Autel ravivé"
 msgstr ""
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 msgid "Boss vaincu"
 msgstr ""
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 #. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr ""
 
-#. scripts/game.gd:73
+#. scripts/game.gd:79
 msgid "Objectif accompli"
 msgstr ""
 
-#. scripts/game.gd:73
+#. scripts/game.gd:79
 msgid "Secret découvert"
 msgstr ""
 
@@ -9245,17 +9245,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1426
+#. scripts/main.gd:1450
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:467
-#. scripts/save_game.gd:150
-#. scripts/save_game.gd:211
+#. scripts/main.gd:475
+#. scripts/save_game.gd:158
+#. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:468
+#. scripts/main.gd:476
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
@@ -9584,11 +9584,11 @@ msgstr ""
 msgid "de la Graine"
 msgstr ""
 
-#. scripts/save_game.gd:215
+#. scripts/save_game.gd:228
 msgid "fichier illisible ou d'un autre format"
 msgstr ""
 
-#. scripts/save_game.gd:219
+#. scripts/save_game.gd:232
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr ""
 

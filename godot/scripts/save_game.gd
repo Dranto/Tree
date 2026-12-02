@@ -2,9 +2,10 @@
 ##
 ## Format : un fichier JSON lisible dans user://saves/, versionné.
 ## {
-##   "format": "seve-save", "version": 9, "saved_at": <unix>,
+##   "format": "seve-save", "version": 10, "saved_at": <unix>,
 ##   "game":  {"level", "xp", "points", "kills", "flags",
-##             "cycle", "crown_kept"},             # cycle du New Game+ et couronne gardée (version 9)
+##             "cycle", "crown_kept",              # cycle du New Game+ et couronne gardée (version 9)
+##             "etage", "etage_max"},              # étage de la descente et plus profond atteint (version 10)
 ##   "tree":  {"allocated": [uid, …],            # identifiants stables, pas des index
 ##             "choices": {uid: choix},          # maîtrises et mutations (depuis la version 2)
 ##             "crown": [greffe ou "", …],       # couronne de greffes, un élément par emplacement (version 7)
@@ -35,7 +36,7 @@ const Demo = preload("res://scripts/demo.gd")
 const Regions = preload("res://scripts/regions.gd")
 
 const FORMAT := "seve-save"
-const VERSION := 9
+const VERSION := 10
 const DEFAULT_PATH := "user://saves/partie.json"
 
 ## Dernière erreur de chargement, lisible (vide si tout va bien).
@@ -69,6 +70,8 @@ func peek(path := DEFAULT_PATH) -> Dictionary:
 		"cycle": maxi(1, int(g.get("cycle", 1))),
 		# L'aventure est finie (la Flétrissure vaincue sous la graine) : l'écran titre le dit.
 		"ended": bool(g.get("flags", {}).get("finale_vaincue", false)) if g.get("flags") is Dictionary else false,
+		# Étage de la descente où la partie reprend (0 = surface).
+		"etage": clampi(int(g.get("etage", 0)), 0, 4),
 	}
 
 
@@ -96,6 +99,8 @@ func capture(main) -> Dictionary:
 			"flags": Game.flags.duplicate(true),
 			"cycle": Game.cycle,
 			"crown_kept": Game.crown_kept,
+			"etage": Game.etage,
+			"etage_max": Game.etage_max,
 		},
 		"tree": {"allocated": Game.allocated_uids(), "choices": Game.choices.duplicate(), "crown": Game.crown.duplicate(), "inventory": Game.graft_inventory.duplicate(),
 			"builds": Game.builds.duplicate(true), "active_build": Game.active_build},
@@ -139,6 +144,9 @@ func _player_entry(main) -> Dictionary:
 		hp = Game.stats["max_hp"]
 	elif main.get("finale") != null and main.finale.holds(pos):
 		pos = main.finale.entrance()
+	elif main.get("etage_map") != null and main.etage_map.holds(pos):
+		# Dans un étage : il reprendra au puits de l'étage (etage_map.resume), toute la vie gardée.
+		pos = main.etage_map.landing()
 	return {"x": pos.x, "y": pos.y, "hp": hp}
 
 
@@ -169,6 +177,8 @@ func apply(data: Dictionary, main) -> void:
 	Game.flags = flags.duplicate(true) if flags is Dictionary else {}
 	Game.cycle = maxi(1, int(g.get("cycle", 1)))
 	Game.crown_kept = maxi(0, int(g.get("crown_kept", 0)))
+	Game.etage = clampi(int(g.get("etage", 0)), 0, Etages.LAST)
+	Game.etage_max = clampi(maxi(int(g.get("etage_max", 0)), Game.etage), 0, Etages.LAST)
 	# Héritages des gardiens déjà vaincus (partie d'avant les héritages) : le format ne change pas.
 	Heritage.sync(Game.flags, Game.cycle, Regions.ids())
 	var t: Dictionary = data.get("tree", {})
@@ -203,6 +213,9 @@ func apply(data: Dictionary, main) -> void:
 	if main.get("demo_wall") != null and not Demo.allowed(main.player.position, main.player.radius):
 		main.player.position = Vector2.ZERO
 	main.player.hp = clampf(float(p.get("hp", Game.stats["max_hp"])), 1.0, Game.stats["max_hp"])
+	# Descente (jalon 15) : sous la surface, la carte de l'étage se monte et le héros reprend au puits.
+	if main.get("etage_map") != null:
+		main.etage_map.resume()
 
 
 ## Lit, valide et migre un fichier. Renvoie {} en cas d'échec (last_error renseigné).
@@ -356,6 +369,14 @@ func _migrate(data: Dictionary) -> Dictionary:
 		data["game"]["cycle"] = 1
 		data["game"]["crown_kept"] = 0
 		data["version"] = 9
+	# Version 10 (jalon 15, la descente) : l'étage du héros et le plus profond atteint. Une partie
+	# d'avant reste à la surface.
+	if int(data["version"]) == 9:
+		if not data.get("game") is Dictionary:
+			data["game"] = {}
+		data["game"]["etage"] = 0
+		data["game"]["etage_max"] = 0
+		data["version"] = 10
 	return data
 
 

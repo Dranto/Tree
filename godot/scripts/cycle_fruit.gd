@@ -42,9 +42,16 @@ var picked := false
 
 
 func _ready() -> void:
-	position = SPOT
+	position = spot()
 	z_index = 0
 	grown = 1.0 if ripe() else 0.0
+
+
+## Place du fruit : au pied de la graine, ou au fond quand la fin s'y est jouée (jalon 15).
+func spot() -> Vector2:
+	if main != null and main.get("etage_map") != null and Etages.ending_at_fond():
+		return main.etage_map.ending_center() + SPOT
+	return SPOT
 
 
 ## Le fruit est là : l'aventure est finie et sa fin jouée, hors de la démo.
@@ -62,6 +69,7 @@ func ripe() -> bool:
 
 func _process(delta: float) -> void:
 	t += delta
+	position = spot()
 	var r := ripe()
 	var before := grown
 	grown = clampf(grown + (delta / GROW if r else -delta / 0.4), 0.0, 1.0)
