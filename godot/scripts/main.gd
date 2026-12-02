@@ -700,10 +700,8 @@ func _physics_process(delta: float) -> void:
 			player.position = bench_origin + side * (absf(u - 1800.0) - 900.0)
 		if bench_scene == "zones":
 			player.position = _bench_zones_pos()
-		elif bench_scene.begins_with("etage") and etage_map.built > 0:
-			# Tour de l'anneau des chambres d'étage (40 s le tour), tenu dans les salles et couloirs.
-			var ring: float = float(Etages.value("carte", {}).get("rayon_anneau", 1150.0))
-			player.position = clamp_to_world(etage_map.ORIGIN + Vector2.from_angle(bench_clock * TAU / 40.0) * ring)
+		if bench_scene.begins_with("etage") and in_etage():
+			_bench_etage_step()
 		while bench_scene == "" and enemies.size() < BENCH_ENEMIES:
 			_spawn_enemy()
 	_rebuild_grid()
@@ -1258,6 +1256,8 @@ func spawn_projectile(pos: Vector2, vel: Vector2, damage: float, pierce: int, si
 ## « branch » : branche de l'arbre d'où vient le coup (« ronce » pour les épines, la Couronne
 ## d'épines et les compétences de Ronce), pour les résistances des ennemis de région.
 func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void:
+	# Loi « nuit » (etage_nuit.gd) : un coup porté éclaire un instant.
+	Nuit.add_light(e.position, Nuit.HIT_LIGHT[0], Nuit.HIT_LIGHT[1])
 	var s: Dictionary = Game.stats
 	var dmg := base * branch_factor(e, branch)
 	# Un ennemi ébloui (Aube) est plus souvent frappé en critique.
@@ -1897,12 +1897,12 @@ func _finish_benchmark() -> void:
 	match bench_scene:
 		"coeur":
 			_bp("BENCHMARK vague du Cœur, %.0f s, %d images (siège : %s)" % [bench_clock - BENCH_WARMUP, n, heart.state])
-		var sc when sc.begins_with("etage"):
-			_bp("BENCHMARK étage %d, tour de l'anneau, %.0f s, %d images" % [etage_map.built, bench_clock - BENCH_WARMUP, n])
 		"zones":
 			_bp("BENCHMARK tour des régions, %.0f s, %d images, %d à-coups de plus de %.0f ms" % [bench_clock - BENCH_WARMUP, n, bench_hitches.size(), HITCH_MS])
 		"boss":
 			_bp("BENCHMARK combat du boss, %.0f s, %d images (arène : %s)" % [bench_clock - BENCH_WARMUP, n, arena.state])
+		var sc when sc.begins_with("etage"):
+			_bp("BENCHMARK étage %d (%s), %.0f s, %d images, %d Flétris, décor : %d carreaux (%.1f Mo), %d éléments" % [etage_map.built, str(Etages.value("loi", "")), bench_clock - BENCH_WARMUP, n, enemies.size(), etage_map.decor.tiles.size(), etage_map.decor.tile_bytes / 1048576.0, etage_map.decor.decor.size()])
 		_:
 			_bp("BENCHMARK %d Flétris, %.0f s, %d images" % [BENCH_ENEMIES, bench_time, n])
 	_bp("BENCHMARK temps par image : moyen %.2f ms (%.1f images/s), 99e centile %.2f ms, pire %.2f ms" % [avg, 1000.0 / maxf(avg, 0.001), p99, worst])
@@ -1960,6 +1960,26 @@ func _set_direct_to_screen(on: bool) -> void:
 
 
 
+## Banc d'un étage (« --bench-scene=etage1 », 2, 3 ; jalon 15) : le héros fait le tour de l'anneau des
+## chambres à vitesse constante (chambres et couloirs), BENCH_ETAGE_ENEMIES Flétris autour de lui (ceux de
+## la surface en attendant les ennemis d'étage), sous la loi de l'étage.
+const BENCH_ETAGE_ENEMIES := 30
+const BENCH_ETAGE_SPEED := 220.0
+
+
+func _bench_etage_step() -> void:
+	var c: Vector2 = etage_map.ORIGIN
+	var ring := float((Etages.value("carte", {}) as Dictionary).get("rayon_anneau", 1150.0))
+	var a := bench_clock * BENCH_ETAGE_SPEED / maxf(ring, 1.0) - PI * 0.5
+	player.position = etage_map.keep_inside(c + Vector2.from_angle(a) * ring, player.radius)
+	var kinds := [0, 1, 3, 9]
+	var i := 0
+	while enemies.size() < BENCH_ETAGE_ENEMIES and i < 8:
+		i += 1
+		var q: Vector2 = etage_map.keep_inside(player.position + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(260.0, 520.0), 20.0)
+		spawn_enemy_at(q, kinds[rng.randi() % kinds.size()])
+
+
 ## Bancs du boss et du Cœur : vrai quand les cuissons de l'approche sont finies (voir BENCH_PREP_MAX). Les
 ## autres bancs commencent tout de suite.
 ## Le Cœur : la préparation du monde du jeu (world_preload.gd : Flétris de la région, décor, fonds du bord),
@@ -1967,10 +1987,15 @@ func _set_direct_to_screen(on: bool) -> void:
 ## les cuisent ; le banc, qui pose le héros au Cœur dès la première image, mesurait ces cuissons (les 8
 ## premières secondes) et les Flétris cuits à froid au lieu du siège.
 func bench_prepared() -> bool:
-	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur" and resume_from == ""):
+	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur" and not bench_scene.begins_with("etage") and resume_from == ""):
 		return true
 	# La finale (finale_arena.gd) lance son combat tout de suite : le banc ne l'attend pas.
 	var busy := false
+	if bench_scene.begins_with("etage"):
+		# Étage : les carreaux du décor autour du héros et les atlas des régions des chambres.
+		busy = etage_map == null or etage_map.built <= 0 or not etage_map.decor.all_baked() or DecorBake.pending()
+		_bench_calm = 0 if busy else _bench_calm + 1
+		busy = _bench_calm < BENCH_PREP_CALM
 	if bench_scene == "coeur" or (bench_scene == "" and resume_from != ""):
 		# Le bord prépare une tuile par image : il est prêt quand rien n'a été mis en cuisson depuis
 		# BENCH_PREP_CALM images.
@@ -1980,6 +2005,8 @@ func bench_prepared() -> bool:
 			busy = (world_preload != null and not world_preload.done) or (world_edge != null and world_edge.pending() > 0) or DecorBake.pending()
 			_bench_calm = 0 if busy else _bench_calm + 1
 		busy = _bench_calm < BENCH_PREP_CALM
+	elif bench_scene.begins_with("etage"):
+		pass
 	elif arena != null and arena.has_method("bake_pending"):
 		busy = arena.bake_pending() or (world_edge != null and world_edge.pending() > 0) or DecorBake.pending()
 	if not busy or _bench_prep_frames >= BENCH_PREP_MAX:
@@ -1997,10 +2024,8 @@ func _benchmark_setup() -> void:
 			# Durées par défaut : le siège dure 30 s, puis la purification ; le boss, 60 s de combat.
 			bench_time = 36.0 if bench_scene == "coeur" else 60.0
 			autotest_boss = bench_scene == "boss"
-			# « etage2 » : l'étage II de la descente, le héros fait le tour de l'anneau (sans Flétris).
 			if bench_scene.begins_with("etage"):
 				Etages.forced = clampi(int(bench_scene.substr(5)), 1, Etages.LAST)
-				bench_time = 30.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bench-time="):
 			bench_time = maxf(1.0, float(a.substr(13)))

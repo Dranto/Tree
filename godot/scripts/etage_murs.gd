@@ -91,12 +91,9 @@ func attach(m, n: int) -> void:
 	_step_state(true)
 	if art != null and is_instance_valid(art):
 		art.free_all()
-	# Le décor des galeries peint la terre et le sol sous la carte (lumière et faille par-dessus) ; les
-	# portes passent au-dessus.
+	# Détails des galeries (cuits avec le décor commun, par etage_map.extra_paint) et portes de racines.
 	art = Galeries.new()
 	art.name = "Galeries" # i18n: non (nom de nœud)
-	art.show_behind_parent = true
-	map.ground_cover = true
 	map.add_child(art)
 	art.setup(map, self)
 
@@ -107,8 +104,6 @@ func detach() -> void:
 	if art != null and is_instance_valid(art):
 		art.free_all()
 	art = null
-	if map != null and is_instance_valid(map):
-		map.ground_cover = false
 	map = null
 	gates = []
 	hedges = []

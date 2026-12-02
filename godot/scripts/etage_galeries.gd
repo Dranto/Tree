@@ -1,13 +1,12 @@
-## Décor propre à l'étage II « Les galeries » (posé par etage_murs.gd sur la carte d'étage) : argile vue de trois quarts, parois à strates d'où pendent des racines, vers luisants, sol creusé de terriers, et les portes et haies de racines qui bougent en mesure.
+## Détails propres à l'étage II « Les galeries » (posés par etage_murs.gd sur la carte d'étage) : racines pendantes et vers luisants des parois, sol creusé de terriers, et les portes et haies de racines qui bougent en mesure.
 ##
-## Trois couches, de la plus basse à la plus haute :
-##   - le dessus de la masse d'argile autour des galeries (dégradé vers le noir loin des salles), une
-##     seule fois ;
-##   - le sol et la paroi nord de chaque salle et couloir (un nœud par pièce, dessiné une fois : la
-##     découpe par pièce laisse le moteur écarter ce qui est hors de l'écran) ;
-##   - les portes et les haies de racines (Murs), redessinées à chaque image quand le héros est là.
-## Couleurs : la palette d'étage (Art.ETAGES › galeries, palette d'attente que la planche D remplacera)
-## et le bois des racines du bestiaire (Art.bc("racine", …)). Hasard reproductible (graine par pièce).
+## Deux couches, par-dessus le décor commun des étages (etage_decor.gd : terre, parois à strates, sols) :
+##   - les détails fixes, cuits avec les carreaux du décor commun (crochet etage_map.extra_paint →
+##     paint_extra) ;
+##   - les portes et les haies de racines (Murs), un nœud par barrière, redessiné quand il bouge ; une
+##     barrière fermée au repos est une image cuite.
+## Couleurs : la palette d'étage (Art.ETAGES › galeries) et le bois des racines du bestiaire
+## (Art.bc("racine", …)). Hasard reproductible (graine par pièce).
 extends Node2D
 
 const W = preload("res://scripts/world_art/outils.gd")
@@ -35,26 +34,8 @@ func setup(m, law) -> void:
 	murs = law
 	z_index = 0
 	_shapes()
-	# Dessin direct (avant la cuisson, ou sans rendu) : le dessus, puis le sol et la paroi de chaque pièce.
-	_direct = Node2D.new()
-	_direct.name = "Direct" # i18n: non (nom de nœud)
-	add_child(_direct)
-	var top := Node2D.new()
-	top.name = "Dessus" # i18n: non (nom de nœud)
-	top.draw.connect(_draw_top.bind(top))
-	_direct.add_child(top)
-	for i in pieces.size():
-		var n := Node2D.new()
-		n.name = "Piece%d" % i # i18n: non (nom de nœud)
-		n.draw.connect(_draw_piece.bind(n, i))
-		_direct.add_child(n)
-	for i in pieces.size():
-		var n := Node2D.new()
-		n.name = "Paroi%d" % i # i18n: non (nom de nœud)
-		n.draw.connect(_draw_wall.bind(n, i))
-		_direct.add_child(n)
-	# Les portes passent au-dessus de la carte (lumière, faille) : un frère, pas un enfant ; un nœud par
-	# barrière (le moteur écarte celles hors de l'écran).
+	# Les portes passent au-dessus de la carte (décor, lumière, faille) : un frère, pas un enfant ; un nœud
+	# par barrière (le moteur écarte celles hors de l'écran).
 	_gates = Node2D.new()
 	_gates.name = "PortesDeRacines" # i18n: non (nom de nœud)
 	map.add_child(_gates)
@@ -66,92 +47,35 @@ func setup(m, law) -> void:
 		b.draw.connect(_draw_barrier.bind(b, i))
 		_gates.add_child(b)
 		_barriers.append(b)
-	_bake_all.call_deferred()
+	_bake_barriers.call_deferred()
 
 
-# --- Cuisson ---
+# --- Détails fixes (cuits avec le décor commun) ---
 
-## Le décor fixe (des milliers de formes : ~80 ms par image en rendu logiciel, en direct) est cuit en
-## carreaux opaques de TILE px (RGB, à l'échelle 1, suréchantillonnés SS fois), comme les abords du
-## creux de la finale (world_art/finale_creux.gd) ; les carreaux sans galerie restent un aplat de terre.
-## Pendant la cuisson (le fondu du passage), le dessin direct tient la place.
-const TILE := 512
 const SS := 2
-const TILES_PER_FRAME := 4
-var _direct: Node2D
-var tiles := {}
 var tile_bytes := 0
-var bake_usec := 0
-var baked := false
 
 
-## Carreaux (coins, px du monde) qui touchent une galerie ou son dégradé.
-func tile_keys() -> Array:
-	var out: Array = []
-	var half: float = map.extent + BAND
-	var o: Vector2 = map.ORIGIN
-	var i0 := floori((o.x - half) / TILE)
-	var i1 := floori((o.x + half) / TILE)
-	var j0 := floori((o.y - half) / TILE)
-	var j1 := floori((o.y + half) / TILE)
-	for j in range(j0, j1 + 1):
-		for i in range(i0, i1 + 1):
-			var r := Rect2(i * TILE, j * TILE, TILE, TILE)
-			if r.get_center().distance_to(o) < half + TILE * 0.71:
-				out.append(Vector2i(i, j))
-	return out
-
-
-func _bake_all() -> void:
-	LieuxBake.configure()
-	if not LieuxBake.enabled or not is_inside_tree() or DisplayServer.get_name() == "headless":
-		return
-	var t0 := Time.get_ticks_usec()
-	var keys := tile_keys()
-	var tree := get_tree()
-	var at := 0
-	while at < keys.size():
-		var vps: Array = []
-		var batch: Array = keys.slice(at, at + TILES_PER_FRAME)
-		at += batch.size()
-		for key in batch:
-			var rect := Rect2(key.x * TILE, key.y * TILE, TILE, TILE).grow(1.0)
-			var vp := SubViewport.new()
-			vp.size = Vector2i((rect.size * SS).ceil())
-			vp.transparent_bg = false
-			vp.disable_3d = true
-			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-			vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
-			var p := Painter.new()
-			p.xf = Transform2D(0.0, Vector2(SS, SS), 0.0, -rect.position * SS)
-			p.paint = _paint_tile.bind(rect)
-			vp.add_child(p)
-			tree.root.add_child(vp)
-			vps.append(vp)
-		await tree.process_frame
-		await RenderingServer.frame_post_draw
-		for k in batch.size():
-			var vt: ViewportTexture = vps[k].get_texture()
-			var img: Image = vt.get_image() if vt != null else null
-			vps[k].queue_free()
-			if not is_inside_tree():
-				return
-			if img == null or img.is_empty():
-				continue
-			img.convert(Image.FORMAT_RGB8)
-			img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_BILINEAR)
-			tiles[batch[k]] = ImageTexture.create_from_image(img)
-			tile_bytes += img.get_data_size()
-	if tiles.size() == keys.size():
-		baked = true
-		_direct.visible = false
-		queue_redraw()
-	await _bake_barriers()
-	bake_usec = Time.get_ticks_usec() - t0
+## Appelé par etage_map.extra_paint pendant la cuisson de chaque carreau du décor commun
+## (etage_decor.gd, qui peint déjà la terre, les parois à strates et les sols) : le grain de l'argile
+## autour des galeries, ce qui jonche le sol (racines affleurantes, fentes, turricules, terriers,
+## champignons pâles) et les racines pendantes et vers luisants des parois nord.
+func paint_extra(ci: CanvasItem, rect: Rect2) -> void:
+	_draw_top(ci, rect)
+	var keep := rect.grow(90.0)
+	for i in pieces.size():
+		if keep.intersects(pieces[i]["box"]):
+			_draw_piece(ci, i)
+	for i in pieces.size():
+		if keep.intersects(pieces[i]["box"].grow(FACE)):
+			_draw_wall(ci, i)
 
 
 ## Cuit chaque barrière fermée (moignons et palissade, sans annonce) : une image transparente.
 func _bake_barriers() -> void:
+	LieuxBake.configure()
+	if not LieuxBake.enabled or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
 	var tree := get_tree()
 	var P := _pal()
 	var count: int = murs.gates.size() + murs.hedges.size()
@@ -190,27 +114,6 @@ func _bake_barriers() -> void:
 		b.set_meta("sig", Vector2(-1, -1))
 
 
-func _paint_tile(ci: CanvasItem, rect: Rect2) -> void:
-	_draw_top(ci, rect)
-	var keep := rect.grow(90.0)
-	for i in pieces.size():
-		if keep.intersects(pieces[i]["box"]):
-			_draw_piece(ci, i)
-	for i in pieces.size():
-		if keep.intersects(pieces[i]["box"].grow(FACE)):
-			_draw_wall(ci, i)
-
-
-func _draw() -> void:
-	if not baked:
-		return
-	var P := _pal()
-	var half: float = map.extent + 2400.0
-	draw_rect(Rect2(map.ORIGIN - Vector2.ONE * half, Vector2.ONE * half * 2.0), P["terre"])
-	for key in tiles:
-		draw_texture_rect_region(tiles[key], Rect2(key.x * TILE, key.y * TILE, TILE, TILE), Rect2(1, 1, TILE, TILE))
-
-
 class Painter extends Node2D:
 	var paint: Callable
 	var xf := Transform2D.IDENTITY
@@ -224,7 +127,6 @@ class Painter extends Node2D:
 func free_all() -> void:
 	if _gates != null and is_instance_valid(_gates):
 		_gates.queue_free()
-	tiles.clear()
 	_barrier_tex.clear()
 	queue_free()
 
@@ -304,30 +206,9 @@ func _process(delta: float) -> void:
 
 # --- Dessus de la masse d'argile ---
 
-## clip : rectangle à dessiner (carreau de la cuisson) ; vide : tout.
+## Grain de l'argile autour des galeries. clip : rectangle à dessiner (carreau de la cuisson) ; vide : tout.
 func _draw_top(ci: CanvasItem, clip := Rect2()) -> void:
 	var P := _pal()
-	var half: float = map.extent + 2400.0
-	ci.draw_rect(Rect2(map.ORIGIN - Vector2.ONE * half, Vector2.ONE * half * 2.0) if not clip.has_area() else clip, P["terre"])
-	var keep := clip.grow(BAND + 80.0)
-	# Dégradé en marches ondulées : du noir de la terre au dessus d'argile près des galeries.
-	var steps := [[BAND, 0.22], [BAND * 0.8, 0.40], [BAND * 0.6, 0.58], [BAND * 0.42, 0.76], [BAND * 0.24, 0.9], [BAND * 0.1, 1.0]]
-	for st in steps:
-		var col: Color = P["terre"].lerp(P["dessus"], st[1])
-		for pc in pieces:
-			if clip.has_area() and not keep.intersects(pc["box"]):
-				continue
-			if pc["kind"] == "salle":
-				W.poly(ci, W.blob(pc["center"], pc["r"] + st[0], pc["r"] + st[0], float(pc["seed"]) + st[0], 0.04, 64), col)
-			else:
-				ci.draw_line(pc["a"], pc["b"], col, pc["w"] + st[0] * 2.0)
-	# Entre l'anneau et le puits, la masse est d'un seul tenant : dessus d'argile uni (pas de marches).
-	var ring := 0.0
-	for pc in pieces:
-		if pc["kind"] == "salle" and pc["center"] != map.ORIGIN:
-			ring = maxf(ring, pc["center"].distance_to(map.ORIGIN))
-	if ring > 0.0:
-		W.poly(ci, W.blob(map.ORIGIN, ring, ring, 3.0, 0.02, 96), P["dessus"])
 	# Grain de l'argile : taches, fentes, cailloux, radicelles, autour des galeries seulement.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2207
@@ -390,7 +271,6 @@ func _near_k(p: Vector2) -> float:
 func _draw_piece(ci: CanvasItem, i: int) -> void:
 	var P := _pal()
 	var pc: Dictionary = pieces[i]
-	W.poly(ci, pc["poly"], P["sol"])
 	if pc["kind"] == "couloir":
 		# Le sol du couloir mord sur les salles (pas de couture) ; ornières du passage.
 		var a: Vector2 = pc["a"]
@@ -406,13 +286,6 @@ func _draw_piece(ci: CanvasItem, i: int) -> void:
 	rng.seed = 7919 * (i + 1)
 	var area: float = PI * pc["r"] * pc["r"] if pc["kind"] == "salle" else pc["a"].distance_to(pc["b"]) * pc["w"]
 	var k := area / (PI * 340.0 * 340.0)
-	# Lavis : taches d'argile plus sombres et plus claires.
-	for j in int(8 * k) + 2:
-		var p := _inside_piece(pc, rng, 30.0)
-		W.poly(ci, W.blob(p, rng.randf_range(40, 110), rng.randf_range(20, 50), p.x * 0.01, 0.22, 24), Color(P["sol_ombre"], 0.28))
-	for j in int(5 * k) + 1:
-		var p := _inside_piece(pc, rng, 40.0)
-		W.poly(ci, W.blob(p, rng.randf_range(30, 70), rng.randf_range(14, 30), p.y * 0.01, 0.22, 20), Color(P["sol_clair"], 0.22))
 	# Traces de racines sous le sol : longues, fines, à demi enfouies.
 	for j in int(4 * k) + 1:
 		var p := _inside_piece(pc, rng, 60.0)
@@ -526,56 +399,7 @@ func _draw_wall(ci: CanvasItem, i: int) -> void:
 	var pc: Dictionary = pieces[i]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4241 * (i + 3)
-	# La paroi : la part de la pièce dont le point FACE plus haut n'est plus marchable.
-	var faces: Array = [pc["poly"]]
-	for other in pieces:
-		var sh: PackedVector2Array = Transform2D(0.0, Vector2(0, FACE)) * (other["poly"] as PackedVector2Array)
-		var next: Array = []
-		for f in faces:
-			for piece in Geometry2D.clip_polygons(f, sh):
-				if not Geometry2D.is_polygon_clockwise(piece):
-					next.append(piece)
-		faces = next
-	for f in faces:
-		if f.size() < 3:
-			continue
-		# Ombre au pied de la paroi, puis la paroi et ses strates.
-		W.poly(ci, Transform2D(0.0, Vector2(0, 9)) * f, Color(P["sol_ombre"].darkened(0.3), 0.55))
-		W.poly(ci, f, P["paroi"])
-		var box := _bbox(f)
-		var y := box.position.y + 10.0
-		var layer := 0
-		while y < box.end.y:
-			var line := PackedVector2Array()
-			var x := box.position.x - 4.0
-			while x <= box.end.x + 4.0:
-				line.append(Vector2(x, y + 2.5 * W.wave(x * 0.03, float(layer) + i)))
-				x += 14.0
-			for seg in Geometry2D.intersect_polyline_with_polygon(line, f):
-				if seg.size() >= 2:
-					W.brush(ci, seg, 2.0 if layer % 2 == 0 else 1.2, Color(P["paroi_ombre"], 0.7), 0.3, 0.3)
-			y += rng.randf_range(10.0, 17.0)
-			layer += 1
-		# Trous de termites et cailloux pris dans la paroi.
-		for s in int(box.size.x / 60.0) + 1:
-			var p := box.position + Vector2(rng.randf() * box.size.x, rng.randf() * box.size.y)
-			if Geometry2D.is_point_in_polygon(p, f):
-				if rng.randf() < 0.5:
-					W.poly(ci, W.blob(p, rng.randf_range(3, 6), rng.randf_range(2.5, 4), p.x, 0.15, 10), P["terre"])
-				else:
-					W.pebble(ci, p, rng.randf_range(3, 5), {"clair": P["dessus_clair"], "ombre": P["paroi_ombre"], "reflet": P["lueur"]}, p.y)
-	# Bord à l'encre : seulement là où la pièce ne s'ouvre pas sur une autre.
 	var rim := _rim(pc)
-	var run := PackedVector2Array()
-	for p in rim:
-		if _walk(p + (p - _rim_in(pc, p)).normalized() * 6.0, 0.0):
-			if run.size() >= 2:
-				ci.draw_polyline(run, P["trait"], Art.TRAIT_FORT)
-			run = PackedVector2Array()
-		else:
-			run.append(p)
-	if run.size() >= 2:
-		ci.draw_polyline(run, P["trait"], Art.TRAIT_FORT)
 	# Racines qui pendent du haut des parois nord, vers luisants accrochés à la paroi.
 	var lamp := 0
 	for j in range(0, rim.size(), 3):

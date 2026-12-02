@@ -62,6 +62,7 @@ TESTS=(
   "cycle_tint|--headless --fixed-fps 60|"
   "cycle_signs|--headless --fixed-fps 60|"
   "etages|--headless --fixed-fps 60|"
+  "etage_nuit|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"

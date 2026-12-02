@@ -38,6 +38,9 @@ var ground
 ## Calque trié en profondeur où ranger les arbres (par défaut : ce nœud).
 var trees_parent: Node2D
 var trees: Array = []    # nœuds DecorTree
+## Régions dont l'atlas cuit doit rester prêt hors de leur secteur (chambres d'un étage de la descente,
+## etage_decor.gd) : region -> true.
+var extra_regions := {}
 var flowers: Array = []  # {pos, color, size, petals, chunk}
 var chunks: Dictionary = {}  # Vector2i -> FlowerChunk
 var rng := RandomNumberGenerator.new()

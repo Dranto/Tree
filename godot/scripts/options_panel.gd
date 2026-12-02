@@ -25,6 +25,7 @@ var reduce_box: CheckBox
 var flash_slider: HSlider
 var hitstop_slider: HSlider
 var contrast_box: CheckBox
+var night_box: CheckBox
 var text_select: OptionButton
 var colorblind_select: OptionButton
 var access_hint: Label
@@ -163,6 +164,11 @@ func _ready() -> void:
 	contrast_box.button_pressed = Settings.high_contrast
 	contrast_box.toggled.connect(func(on): Settings.set_high_contrast(on); Settings.save_settings(); _update_access())
 	p_aff.add_child(contrast_box)
+	night_box = CheckBox.new()
+	night_box.text = "Nuit plus claire (étages de la descente)"
+	night_box.button_pressed = Settings.bright_night
+	night_box.toggled.connect(func(on): Settings.set_bright_night(on); Settings.save_settings())
+	p_aff.add_child(night_box)
 	text_select = _select_row(p_aff, Loc.key("Taille du texte"))
 	for n in Settings.TEXT_SCALE_NAMES:
 		text_select.add_item(n)

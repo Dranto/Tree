@@ -53,6 +53,11 @@ func _run() -> void:
 		quit(0)
 		return
 	var map = main.etage_map
+	# Le décor commun (et les détails des galeries) cuit ses carreaux à l'arrivée.
+	for i in 600:
+		if map.decor.all_baked():
+			break
+		await process_frame
 	murs.manual = true
 	murs.beats = 0.0
 	murs.measure = -1
