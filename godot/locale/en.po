@@ -8867,11 +8867,11 @@ msgstr "Phase 2 of 3: the buds burst open"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 of 3: the brambles close in"
 
-#. scripts/boss_base.gd:630
+#. scripts/boss_base.gd:638
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:755
+#. scripts/boss_base.gd:763
 msgid "Entravée"
 msgstr "Snared"
 
@@ -9133,11 +9133,11 @@ msgstr "Phase 2 of 3"
 msgid "Phase 3 sur 3"
 msgstr "Phase 3 of 3"
 
-#. scripts/fx.gd:312
+#. scripts/fx.gd:344
 msgid "Sève −%d"
 msgstr "Sap −%d"
 
-#. scripts/fx.gd:314
+#. scripts/fx.gd:346
 msgid "étourdi"
 msgstr "stunned"
 
