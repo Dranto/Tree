@@ -285,26 +285,9 @@ func _process(delta: float) -> void:
 
 
 ## Logique à pas fixe : comportement, contact avec le joueur, poison.
-## Étude du 2/12 : loin du héros (hors de l'écran), le Flétri ne réfléchit qu'un pas sur trois (pas
-## de jeu triple), si sim_lod (« -- --sim-lod ») et que le niveau de détail est d'au moins 1.
-static var sim_lod := "--sim-lod" in OS.get_cmdline_user_args()
-const SIM_FAR := 1400.0
-var _sim_acc := 0.0
-
-
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
-	if sim_lod and lod_level() >= 1:
-		if main.player.position.distance_squared_to(position) > SIM_FAR * SIM_FAR:
-			_sim_acc += delta
-			if (Engine.get_physics_frames() + index) % 3 != 0:
-				return
-			delta = _sim_acc
-			_sim_acc = 0.0
-		elif _sim_acc > 0.0:
-			delta += _sim_acc
-			_sim_acc = 0.0
 	hit_flash -= delta
 	var p = main.player
 	var to: Vector2 = p.position - position
@@ -1039,11 +1022,28 @@ func _mid() -> Vector2:
 	return Vector2(0, (_top_y() + Sprites.FEET * radius) * 0.5)
 
 
-## Niveau de détail des Flétris selon leur nombre (étude du 2/12, docs/performances.md) :
+## Niveau de détail des Flétris selon leur nombre (étude du 2/12, docs/performances.md, choix d'Antoine) :
 ## 0 : tout ; 1 : états en un seul appel de rendu par Flétri (sans lissage des traits), redessinés
 ## deux fois moins souvent, trois gouttes de saignement au plus ; 2 : un point de couleur par état
 ## au-dessus de la tête, et l'image du corps redessinée 12 fois par seconde. Posé par main.gd selon le
-## nombre de Flétris ; lod_force (« -- --lod=N ») le fixe pour les captures et les bancs.
+## nombre de Flétris, en jeu et au banc seulement (0 dans les tests et les captures) ; lod_force
+## (« -- --lod=N ») le fixe.
+const LOD_1 := 60
+const LOD_2 := 90
+## Écart avant de remonter d'un niveau (évite de basculer à chaque Flétri qui naît ou meurt).
+const LOD_HYST := 8
+
+
+static func lod_for(n: int, current: int) -> int:
+	var up := 2 if n > LOD_2 else (1 if n > LOD_1 else 0)
+	if up >= current:
+		return up
+	# Redescendre seulement nettement sous le seuil.
+	if current == 2 and n > LOD_2 - LOD_HYST:
+		return 2
+	if current >= 1 and n > LOD_1 - LOD_HYST:
+		return 1
+	return up
 static var lod := 0
 static var lod_force := _lod_arg()
 

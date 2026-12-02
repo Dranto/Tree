@@ -479,3 +479,22 @@ Ce qui reste (sonde des appels de rendu, jeu en pause) : Flétris ~330 appels, H
 premier plan ~110, pierres du sanctuaire ~100. Au profil : calque des états des Flétris (`Part._draw`,
 ~7 ms), effets des compétences et de l'attaque (~6 ms). Les gros gains restants changent l'image (états
 par shader, états redessinés moins souvent) : planche à montrer avant.
+
+## Niveau de détail des Flétris selon leur nombre (2/12)
+
+Étude et planche : https://claude.ai/artifact/1NZ4vhJo1BwJmcjUVZrHrA (choix d'Antoine : points validés).
+
+`enemy.gd › lod`, posé par `main._process` en jeu et au banc (`catch_up_light`), 0 dans les tests et les
+captures ; `-- --lod=N` le fixe.
+
+| Niveau | Quand | Ce qui change | Gain (banc fin de partie, conteneur) |
+| --- | --- | --- | --- |
+| 0 | jusqu'à 60 Flétris | rien | — |
+| 1 | plus de 60 | états en un seul appel de rendu par Flétri (`DrawBatch`, sans lissage des traits), redessinés 12 fois par seconde, trois gouttes de saignement au plus | −2 % |
+| 2 | plus de 90 | un point de la couleur de l'élément par état, au-dessus de la tête ; image du corps redessinée 12 fois par seconde (sauf élites) | ≈ −8 % ; niveau auto contre develop 1ba4396 : −5,1, −10,7, −12,1 % (≈ −9 %) |
+
+On redescend 8 Flétris sous le seuil (`LOD_HYST`). Essais sans gain : simulation d'un pas sur trois pour
+les Flétris loin du héros (peu sont si loin), option « réduire les effets ». Avec 60 Flétris au lieu de
+120, la fin de partie ne gagne que 14 % : les Flétris pèsent environ un quart de l'image ; le reste vient
+du héros de niveau 41 (attaques cumulées, échos, effets), du HUD et du monde. Prochaine étape : profil
+d'un build instrumenté sur une vraie machine.
