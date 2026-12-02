@@ -97,6 +97,7 @@ func resume() -> void:
 		_place_player(landing())
 	else:
 		built = 0
+		_mount_law(0)
 	queue_redraw()
 
 
@@ -143,7 +144,30 @@ func build(n: int) -> void:
 	for r in rooms:
 		extent = maxf(extent, (r["pos"] - ORIGIN).length() + r["r"])
 	extent += 200.0
+	_mount_law(n)
 	queue_redraw()
+
+
+## Loi de l'étage (data/etages.json › loi), montée en enfant de la carte : « maree » (etage_maree.gd).
+## Les autres lois (N, G) se montent ici de la même façon.
+var law: Node = null
+
+
+func _mount_law(n: int) -> void:
+	var loi := str(Etages.value("loi", "", n)) if n > 0 else ""
+	if law != null and is_instance_valid(law):
+		if law.get_meta("loi", "") == loi and law.get_meta("etage", 0) == n:
+			return
+		law.queue_free()
+		remove_child(law)
+	law = null
+	match loi:
+		"maree":
+			law = Maree.new(self)
+	if law != null:
+		law.set_meta("loi", loi)
+		law.set_meta("etage", n)
+		add_child(law)
 
 
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
@@ -342,6 +366,7 @@ func go_to(n: int) -> void:
 		at = landing()
 	else:
 		built = 0
+		_mount_law(0)
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")

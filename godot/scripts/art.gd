@@ -562,10 +562,16 @@ const AIR_ETAT := {
 ## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). Palettes d'attente
 ## du socle : la planche des étages (jalon 15 D) donnera les vraies.
 const ETAGES := {
-	"gris": {"terre": Color("141210"), "sol": Color("3a3632"), "trait": Color("0b0a09"), "lueur": Color("e6dfcc")},
+	"gris": {"terre": Color("141210"), "sol": Color("3a3632"), "trait": Color("0b0a09"), "lueur": Color("e6dfcc"),
+		"eau": Color("3d4446"), "eau_fond": Color("1a1e20"), "eau_reflet": Color("c9ccc6"), "vase": Color("23211e")},
 	"humus": {"terre": Color("110c08"), "sol": Color("3b3026"), "trait": Color("0a0705"), "lueur": Color("f0dfb4")},
 	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
-	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2")},
+	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
+		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
+		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines.
+		"eau": Color("3f6a70"), "eau_fond": Color("0f262d"), "eau_reflet": Color("d6f1f0"), "vase": Color("1d2a2b"),
+		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
+		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
 	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0")},
 }
 

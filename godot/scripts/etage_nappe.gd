@@ -1,0 +1,828 @@
+## Décor de l'étage III « La nappe » (jalon 15, tâche T), autour de l'eau de la marée (etage_maree.gd) :
+## deux couches, sous l'eau (under) et au-dessus (le reste).
+##
+## - Sous l'eau : le lit de la nappe (galets, coquilles de moules d'eau douce, branches noyées, algues),
+##   les îlots (butte de roche et de vase, mousse, petits champignons pâles, chevelu de racines) et les
+##   racines qui affleurent (écorce, radicelles qui plongent). L'eau les recouvre à marée haute, sauf ce
+##   qui reste au sec ; à marée basse, tout se découvre.
+## - Au-dessus : ce qui sort de l'eau : roseaux blanchis par le noir, champignons phosphorescents, colonnes
+##   de roche, et sur la grande île de chaque chambre l'objet de sa région noyé par la nappe (ronces en
+##   arceaux, vieille souche, amanites noyées, massettes et nénuphars, pierres levées, cristaux d'aube) ;
+##   un peu de vie : poissons aveugles sous l'eau, lueurs qui flottent au-dessus.
+##
+## Perf : le décor fixe est dessiné une fois, en morceaux de CHUNK px (le rendu écarte ceux hors de
+## l'écran) ; la vie (quelques poissons, lueurs) est redessinée à chaque image près du héros seulement.
+extends Node2D
+
+const O = preload("res://scripts/world_art/outils.gd")
+const Ink = preload("res://scripts/creature_art/ink.gd")
+
+const CHUNK := 640.0
+const FISH := 6
+const MOTES := 14
+
+var law
+var under := true
+var _chunks := {}
+var _life: Node2D
+var _fish: Array = []
+var _motes: Array = []
+var t := 0.0
+## Hasard de la vie (reproductible : les captures restent les mêmes).
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	if law == null:
+		return
+	_rng.seed = 11 if under else 23
+	_build()
+	_life = Node2D.new()
+	_life.draw.connect(_draw_life)
+	add_child(_life)
+
+
+func _pal(k: String) -> Color:
+	var p := str(law.map.palette) if law.map != null else "nappe"
+	return Art.etc(p, k)
+
+
+func _stone() -> Dictionary:
+	return {"ombre": _pal("roche"), "clair": _pal("roche_clair"), "reflet": _pal("pale")}
+
+
+func _add(pos: Vector2, item: Dictionary) -> void:
+	var key := Vector2i((pos / CHUNK).floor())
+	if not _chunks.has(key):
+		var n := Node2D.new()
+		n.set_meta("items", [])
+		n.draw.connect(_draw_chunk.bind(n))
+		add_child(n)
+		_chunks[key] = n
+	item["at"] = pos
+	(_chunks[key].get_meta("items") as Array).append(item)
+
+
+# --- Placement (reproductible) ---
+
+func _build() -> void:
+	var map = law.map
+	if map == null:
+		return
+	if under:
+		_earth(map)
+		_walls(map)
+		_scatter_bed(map)
+		var roots: Array = law.shapes.filter(func(x): return x["kind"] == "racine")
+		for s in law.shapes:
+			if s["kind"] == "ilot":
+				_add(s["pos"], {"f": "ilot", "s": s})
+			else:
+				# Bouts libres effilés ; bouts joints (chaussée) pleins, pour une racine d'un seul tenant.
+				var ja := false
+				var jb := false
+				for o in roots:
+					if o != s:
+						ja = ja or o["b"].distance_to(s["a"]) < 2.0 or o["a"].distance_to(s["a"]) < 2.0
+						jb = jb or o["a"].distance_to(s["b"]) < 2.0 or o["b"].distance_to(s["b"]) < 2.0
+				_add((s["a"] + s["b"]) * 0.5, {"f": "racine", "s": s, "ta": 0.0 if ja else 0.25, "tb": 0.0 if jb else 0.35})
+	else:
+		for s in law.shapes:
+			if s["kind"] != "ilot":
+				continue
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(["nappe_dessus", int(s["pos"].x), int(s["pos"].y)])
+			if s.get("main", false) and s["room"] != "puits":
+				var reg := ""
+				var rm: Dictionary = map.room(str(s["room"]))
+				if not rm.is_empty():
+					reg = str(rm["region"])
+				_add(s["pos"], {"f": "region", "region": reg, "s": s, "seed": rng.randi()})
+			if s["room"] == "puits":
+				continue
+			var clumps := 1 + int(s["r"] > 60.0) + rng.randi_range(0, 1)
+			for i in clumps:
+				var a := rng.randf_range(-PI, PI)
+				var p: Vector2 = s["pos"] + Vector2.from_angle(a) * (s["r"] + 6.0) * Vector2(1.0, 0.8)
+				_add(p, {"f": "roseaux", "seed": rng.randi(), "h": rng.randf_range(20.0, 34.0)})
+			if rng.randf() < 0.55:
+				var a2 := rng.randf_range(-PI, PI)
+				_add(s["pos"] + Vector2.from_angle(a2) * s["r"] * 0.45, {"f": "lueurs", "seed": rng.randi(), "n": rng.randi_range(2, 5)})
+		# Colonnes de roche dans l'eau des chambres, et les pierres du puits.
+		for rm in map.rooms:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(["nappe_colonnes", str(rm["id"])])
+			if rm["kind"] == "puits":
+				for i in 9:
+					var a := TAU * i / 9.0 + rng.randf_range(-0.12, 0.12)
+					_add(rm["pos"] + Vector2.from_angle(a) * Vector2(1.0, 0.85) * rng.randf_range(168.0, 186.0), {"f": "pierre", "r": rng.randf_range(10.0, 17.0), "seed": rng.randf() * 10.0})
+				continue
+			for i in 2:
+				var p := _free_spot(map, rm["pos"], rm["r"] - 50.0, rng)
+				if p != Vector2.INF:
+					_add(p, {"f": "colonne", "r": rng.randf_range(14.0, 22.0), "seed": rng.randf() * 10.0})
+
+
+## Point du sol marchable, hors des îlots et racines (ou Vector2.INF après quelques essais).
+func _free_spot(map, c: Vector2, r: float, rng: RandomNumberGenerator) -> Vector2:
+	for _i in 8:
+		var p := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * r
+		if map.keep_inside(p, 16.0) == p and law.ground(p) < 0.55:
+			return p
+	return Vector2.INF
+
+
+## La terre entre les salles (on la voit entre les couloirs) : sombre, mais pas vide : strates,
+## pierres prises dans la terre, vieilles racines, filets d'eau qui suintent.
+func _earth(map) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(["nappe_terre", map.built])
+	var half: float = map.extent + 300.0
+	var step := 95.0
+	var y := -half
+	while y < half:
+		var x := -half
+		while x < half:
+			var p: Vector2 = map.ORIGIN + Vector2(x, y) + Vector2(rng.randf_range(-35.0, 35.0), rng.randf_range(-35.0, 35.0))
+			x += step
+			if map._inside(p, -60.0):
+				continue
+			var roll := rng.randf()
+			if roll < 0.35:
+				_add(p, {"f": "strate", "l": rng.randf_range(40.0, 90.0), "a": rng.randf_range(-0.25, 0.25), "seed": rng.randf() * 10.0})
+			elif roll < 0.6:
+				_add(p, {"f": "caillou", "r": rng.randf_range(5.0, 14.0), "seed": rng.randf() * 10.0})
+			elif roll < 0.75:
+				_add(p, {"f": "vieille_racine", "l": rng.randf_range(60.0, 140.0), "a": rng.randf() * TAU, "seed": rng.randf() * 10.0})
+			elif roll < 0.8:
+				_add(p, {"f": "suinte", "l": rng.randf_range(20.0, 50.0), "seed": rng.randf() * 10.0})
+		y += step
+
+
+## Les parois de la nappe : roche mouillée le long des salles et couloirs (dehors), racines du
+## plafond qui pendent dans le noir, gouttes qui brillent.
+func _walls(map) -> void:
+	var edges: Array = []
+	for rm in map.rooms:
+		var n := int(TAU * rm["r"] / 24.0)
+		for i in n:
+			var a := TAU * i / n
+			edges.append([rm["pos"] + Vector2.from_angle(a) * rm["r"], Vector2.from_angle(a)])
+	for co in map.corridors:
+		var d: Vector2 = (co["b"] - co["a"]).normalized()
+		var side := d.orthogonal()
+		var n := int(co["a"].distance_to(co["b"]) / 24.0)
+		for i in n:
+			var q: Vector2 = co["a"].lerp(co["b"], (i + 0.5) / n)
+			edges.append([q + side * co["w"] * 0.5, side])
+			edges.append([q - side * co["w"] * 0.5, -side])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(["nappe_parois", map.built])
+	for e in edges:
+		var at: Vector2 = e[0]
+		var out: Vector2 = e[1]
+		if rng.randf() < 0.18:
+			continue
+		var r := rng.randf_range(9.0, 22.0) if rng.randf() < 0.85 else rng.randf_range(28.0, 40.0)
+		# Un second rang, plus loin et plus sombre, par endroits.
+		if rng.randf() < 0.5:
+			var back := at + out * rng.randf_range(26.0, 44.0) + out.orthogonal() * rng.randf_range(-10.0, 10.0)
+			if not map._inside(back, 8.0):
+				_add(back, {"f": "paroi", "r": rng.randf_range(12.0, 26.0), "seed": rng.randf() * 10.0, "out": out, "dark": 0.35})
+		var p := at + out * (r * 0.45 + rng.randf_range(-4.0, 8.0)) + out.orthogonal() * rng.randf_range(-6.0, 6.0)
+		if map._inside(p - out * 6.0, 0.0) and map._inside(p + out * (r + 4.0), 0.0):
+			continue
+		if map._inside(p + out * (r + 4.0), 0.0):
+			continue
+		_add(p, {"f": "paroi", "r": r, "seed": rng.randf() * 10.0, "out": out, "dark": 0.0})
+		if rng.randf() < 0.06:
+			var from := at + out * rng.randf_range(70.0, 130.0) + out.orthogonal() * rng.randf_range(-50.0, 50.0)
+			if not map._inside(from, 0.0):
+				_add(at, {"f": "pendante", "to": at - out * rng.randf_range(4.0, 26.0), "from": from, "w": rng.randf_range(5.0, 9.0), "seed": rng.randf() * 10.0})
+
+
+func _scatter_bed(map) -> void:
+	for rm in map.rooms:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(["nappe_lit", str(rm["id"])])
+		var n := 46 if rm["kind"] == "chambre" else 30
+		for i in n:
+			var p: Vector2 = rm["pos"] + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * (rm["r"] - 10.0)
+			_bed_item(p, rng)
+	for co in map.corridors:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(["nappe_lit_couloir", int(co["a"].x), int(co["b"].y)])
+		var len: float = co["a"].distance_to(co["b"])
+		var side: Vector2 = (co["b"] - co["a"]).normalized().orthogonal()
+		for i in int(len / 45.0):
+			var p: Vector2 = co["a"].lerp(co["b"], rng.randf()) + side * rng.randf_range(-0.45, 0.45) * co["w"]
+			_bed_item(p, rng)
+
+
+func _bed_item(p: Vector2, rng: RandomNumberGenerator) -> void:
+	if law.ground(p) > 0.6:
+		return
+	var roll := rng.randf()
+	if roll < 0.42:
+		_add(p, {"f": "galet", "r": rng.randf_range(3.0, 8.0), "seed": rng.randf() * 10.0})
+	elif roll < 0.6:
+		_add(p, {"f": "coquille", "r": rng.randf_range(4.0, 6.5), "a": rng.randf() * TAU})
+	elif roll < 0.82:
+		_add(p, {"f": "algue", "h": rng.randf_range(14.0, 30.0), "a": rng.randf() * TAU, "seed": rng.randf() * 10.0})
+	else:
+		_add(p, {"f": "branche", "l": rng.randf_range(26.0, 52.0), "a": rng.randf() * TAU, "seed": rng.randf() * 10.0})
+
+
+# --- Dessin fixe ---
+
+func _draw_chunk(n: Node2D) -> void:
+	for it in n.get_meta("items"):
+		match str(it["f"]):
+			"galet":
+				O.pebble(n, it["at"], it["r"], _stone(), it["seed"])
+			"coquille":
+				_shell(n, it["at"], it["r"], it["a"])
+			"algue":
+				_weed(n, it["at"], it["h"], it["a"], it["seed"])
+			"branche":
+				_twig(n, it["at"], it["l"], it["a"], it["seed"])
+			"ilot":
+				_island(n, it["s"])
+			"racine":
+				_root(n, it["s"], it["ta"], it["tb"])
+			"strate":
+				var d := Vector2.from_angle(it["a"])
+				var p0: Vector2 = it["at"]
+				var pts := PackedVector2Array()
+				for k in 7:
+					var u := k / 6.0 - 0.5
+					pts.append(p0 + d * it["l"] * u + d.orthogonal() * sin(u * 4.0 + it["seed"]) * 4.0)
+				O.brush(n, pts, 2.0, Color(_pal("sol").darkened(0.45), 0.55), 0.5, 0.5)
+			"caillou":
+				O.part(n, O.blob(it["at"], it["r"], it["r"] * 0.7, it["seed"], 0.25, 12), {"ombre": _pal("terre").lightened(0.05), "clair": _pal("terre").lightened(0.1), "reflet": _pal("roche").darkened(0.4)}, 0.8, 1.0, 0.2)
+			"vieille_racine":
+				var d2 := Vector2.from_angle(it["a"])
+				var a0: Vector2 = it["at"] - d2 * it["l"] * 0.5
+				var b0: Vector2 = it["at"] + d2 * it["l"] * 0.5
+				var pts2 := O.curve(a0, it["at"] + d2.orthogonal() * sin(it["seed"]) * 20.0, b0, 8)
+				O.brush(n, pts2, 5.0, Color(_pal("racine").darkened(0.62), 0.9), 0.2, 1.0)
+				O.brush(n, pts2, 1.4, Color(_pal("racine").darkened(0.4), 0.7), 0.3, 1.0)
+			"suinte":
+				var q0: Vector2 = it["at"]
+				O.brush(n, PackedVector2Array([q0, q0 + Vector2(2, it["l"] * 0.5), q0 + Vector2(-1, it["l"])]), 1.4, Color(_pal("eau_reflet"), 0.18), 0.0, 1.0)
+				n.draw_circle(q0 + Vector2(-1, it["l"]), 1.4, Color(_pal("eau_reflet"), 0.4))
+			"paroi":
+				_wall_rock(n, it["at"], it["r"], it["seed"], it["out"], it["dark"])
+			"pendante":
+				_hanging_root(n, it["from"], it["to"], it["w"], it["seed"])
+			"roseaux":
+				_reeds(n, it["at"], it["h"], it["seed"])
+			"lueurs":
+				_glow_caps(n, it["at"], it["n"], it["seed"])
+			"pierre":
+				O.cast_shadow(n, it["at"], it["r"] * 2.0, it["r"] * 0.8, 0.28)
+				O.part(n, O.blob(it["at"], it["r"], it["r"] * 0.7, it["seed"], 0.2, 16), _stone(), 1.2)
+			"colonne":
+				_column(n, it["at"], it["r"], it["seed"])
+			"region":
+				_region_object(n, it["region"], it["s"], it["seed"])
+
+
+func _shell(ci: CanvasItem, p: Vector2, r: float, a: float) -> void:
+	var pts := Ink.oval(p, r, r * 0.55, 14, a)
+	O.part(ci, pts, {"ombre": _pal("roche").darkened(0.3), "clair": _pal("pale").darkened(0.25), "reflet": _pal("pale")}, 0.9)
+	for k in 3:
+		var u := (k + 1) / 4.0
+		ci.draw_arc(p - Vector2.from_angle(a) * r * 0.6, r * (0.5 + u), a - 0.5, a + 0.5, 6, Color(_pal("trait"), 0.5), 0.8, true)
+
+
+func _weed(ci: CanvasItem, p: Vector2, h: float, a: float, seed: float) -> void:
+	for k in 3:
+		var d := Vector2.from_angle(a + (k - 1) * 0.4)
+		var pts := PackedVector2Array()
+		for i in 6:
+			var u := i / 5.0
+			pts.append(p + d * h * u + d.orthogonal() * sin(u * 5.0 + seed + k) * 4.0 * u)
+		O.brush(ci, pts, 2.6, _pal("algue").lerp(_pal("mousse"), 0.3 * k), 0.2, 1.0)
+
+
+func _twig(ci: CanvasItem, p: Vector2, l: float, a: float, seed: float) -> void:
+	var d := Vector2.from_angle(a)
+	var b := p + d * l
+	O.brush(ci, O.curve(p, p.lerp(b, 0.5) + d.orthogonal() * 5.0 * sin(seed), b, 6), 3.2, _pal("racine").darkened(0.35), 0.0, 1.0)
+	for k in 2:
+		var q := p.lerp(b, 0.35 + 0.3 * k)
+		var e := q + d.rotated(0.7 * (1 - 2 * k)) * l * 0.3
+		O.brush(ci, PackedVector2Array([q, e]), 1.8, _pal("racine").darkened(0.35), 0.0, 1.0)
+
+
+## Îlot : butte de roche et de vase (trois sortes : moussu, rocheux, vaseux), galets au pied, chevelu
+## de racines qui plonge, champignons pâles.
+func _island(ci: CanvasItem, s: Dictionary) -> void:
+	var c: Vector2 = s["pos"]
+	var r: float = s["r"]
+	var seed := c.x * 0.013 + c.y * 0.007
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(["ilot", int(c.x), int(c.y)])
+	if s["room"] == "puits":
+		_well_foot(ci, c, r, rng)
+		return
+	var sort := rng.randi_range(0, 2) if not s.get("main", false) else 0
+	var mound := O.blob(c, r + 8.0, (r + 8.0) * 0.86, seed, 0.16, 44)
+	O.poly(ci, O.blob(c + O.SHADOW_DIR * r * 0.22, r + 12.0, (r + 12.0) * 0.8, seed + 1.0, 0.12, 32), Color(0.02, 0.03, 0.04, 0.35))
+	var body := {"ombre": _pal("vase").lerp(_pal("roche"), 0.5), "clair": _pal("roche"), "reflet": _pal("roche_clair")}
+	if sort == 2:
+		body = {"ombre": _pal("vase"), "clair": _pal("vase").lerp(_pal("racine"), 0.35), "reflet": _pal("racine_clair")}
+	O.part(ci, mound, body, 1.6, 1.0, 0.3)
+	# Sol gravé : strates de roche (rocheux) ou craquelures de vase (vaseux), quelques traits partout.
+	for i in int(3 + r / 16.0):
+		var a := rng.randf() * TAU
+		var q := c + Vector2.from_angle(a) * r * rng.randf_range(0.1, 0.75) * Vector2(1.0, 0.85)
+		var d := Vector2.from_angle(rng.randf_range(-0.4, 0.4) if sort != 2 else rng.randf() * TAU)
+		var l := rng.randf_range(8.0, 18.0)
+		O.brush(ci, PackedVector2Array([q - d * l, q + d.rotated(0.3) * l * 0.2, q + d * l]), 1.1, Color(_pal("trait"), 0.45), 0.6, 0.6)
+	if sort == 0:
+		# Mousse en coussins, deux tons et grain clair.
+		for k in int(2 + r / 35.0):
+			var a := rng.randf_range(-2.6, 0.4)
+			var q := c + Vector2.from_angle(a) * r * rng.randf_range(0.05, 0.5) * Vector2(1.0, 0.85)
+			var mr := r * rng.randf_range(0.22, 0.42)
+			O.part(ci, O.blob(q, mr, mr * 0.75, seed + k, 0.3, 20), {"ombre": _pal("mousse"), "clair": _pal("mousse_clair"), "reflet": _pal("pale")}, 0.7, 0.9, 0.15)
+			for j in int(mr / 4.0):
+				var g := q + Vector2(rng.randf_range(-0.7, 0.7), rng.randf_range(-0.5, 0.5)) * mr
+				ci.draw_line(g, g + Vector2(rng.randf_range(-1.5, 1.5), -2.5), Color(_pal("mousse_clair").lightened(0.15), 0.8), 1.0, true)
+	elif sort == 1:
+		# Rocheux : dalles et lichens clairs.
+		for k in 2:
+			var q := c + Vector2(rng.randf_range(-0.4, 0.3), rng.randf_range(-0.4, 0.2)) * r
+			O.part(ci, O.blob(q, r * 0.32, r * 0.22, seed + 5.0 + k, 0.25, 12), _stone(), 1.0)
+		for k in int(3 + r / 12.0):
+			var q := c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.1, 0.7)
+			ci.draw_circle(q, rng.randf_range(1.2, 2.8), Color(_pal("pale").lerp(_pal("mousse_clair"), 0.5), 0.55))
+	else:
+		# Vaseux : flaques de vase luisante, traces.
+		for k in 2:
+			var q := c + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.3, 0.3)) * r
+			O.poly(ci, O.blob(q, r * 0.25, r * 0.13, seed + k, 0.2, 14), Color(_pal("eau_fond"), 0.6))
+			ci.draw_line(q + Vector2(-r * 0.12, -r * 0.04), q + Vector2(r * 0.02, -r * 0.07), Color(_pal("eau_reflet"), 0.35), 1.2, true)
+	if s.get("main", false):
+		_litter(ci, c, r, str(s["room"]), rng)
+	# Galets au pied, du côté de l'ombre surtout.
+	for i in int(4 + r / 12.0):
+		var a := rng.randf_range(-0.6, 2.6)
+		O.pebble(ci, c + Vector2.from_angle(a) * (r + rng.randf_range(0.0, 10.0)) * Vector2(1.0, 0.86), rng.randf_range(3.0, 7.0), _stone(), rng.randf() * 9.0)
+	# Chevelu de racines qui sort de la butte et plonge.
+	for i in int(2 + r / 24.0):
+		var a := rng.randf() * TAU
+		var from := c + Vector2.from_angle(a) * r * 0.8
+		var to := c + Vector2.from_angle(a + rng.randf_range(-0.3, 0.3)) * (r + rng.randf_range(24.0, 46.0))
+		O.brush(ci, O.curve(from, from.lerp(to, 0.5) + Vector2(0, 6), to, 6), 2.2, _pal("racine_clair").darkened(0.2), 0.0, 1.0)
+		O.brush(ci, O.curve(to, to + Vector2.from_angle(a + 0.6) * 10.0, to + Vector2.from_angle(a + 0.2) * 18.0, 4), 1.2, _pal("racine_clair").darkened(0.3), 0.0, 1.0)
+	# Petits champignons pâles en touffe.
+	if r > 30.0 and sort != 1:
+		var a := rng.randf() * TAU
+		_pale_caps(ci, c + Vector2.from_angle(a) * r * 0.35, 3 + int(r > 80.0) * 2, rng)
+
+
+## Sol de la grande île d'une chambre, selon sa région (la surface, sous terre) : feuilles de ronce et
+## brindilles, copeaux d'écorce, fils de mycélium, tapis d'algues et pousses, lichens, éclats de verre.
+func _litter(ci: CanvasItem, c: Vector2, r: float, room: String, rng: RandomNumberGenerator) -> void:
+	var rm: Dictionary = law.map.room(room) if law.map != null else {}
+	var region := str(rm.get("region", room))
+	var n := int(r / 3.0)
+	for i in n:
+		var q := c + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * r * 0.85 * Vector2(1.0, 0.86)
+		var a := rng.randf() * TAU
+		match region:
+			"ronce":
+				var col := Art.ec("saignement", "sombre").lerp(_pal("racine"), rng.randf_range(0.2, 0.6))
+				if i % 3 == 0:
+					O.brush(ci, PackedVector2Array([q, q + Vector2.from_angle(a) * 12.0]), 1.4, col.darkened(0.2), 0.0, 1.0)
+				else:
+					O.poly(ci, PackedVector2Array([q, q + Vector2.from_angle(a + 0.5) * 3.5, q + Vector2.from_angle(a) * 7.0, q + Vector2.from_angle(a - 0.5) * 3.5]), col)
+			"racine":
+				O.poly(ci, O.blob(q, rng.randf_range(2.5, 5.0), rng.randf_range(1.5, 2.5), q.x, 0.2, 8, a), _pal("racine_clair").darkened(rng.randf_range(0.0, 0.4)))
+			"spore":
+				if i % 2 == 0:
+					var e := q + Vector2.from_angle(a) * rng.randf_range(10.0, 22.0)
+					O.brush(ci, O.curve(q, q.lerp(e, 0.5) + Vector2.from_angle(a + 1.5) * 4.0, e, 5), 0.9, Color(_pal("pale"), 0.55), 0.3, 0.3)
+				else:
+					ci.draw_circle(q, rng.randf_range(0.8, 1.6), Color(Art.ec("poison", "clair"), 0.7))
+			"seve":
+				if i % 3 == 0:
+					O.blade(ci, q, rng.randf_range(5.0, 9.0), rng.randf_range(-0.3, 0.3), 1.3, _pal("mousse_clair"))
+				else:
+					ci.draw_circle(q, rng.randf_range(1.5, 3.0), Color(_pal("algue").lerp(_pal("mousse_clair"), 0.4), 0.8))
+			"vent":
+				if i % 2 == 0:
+					for k in 5:
+						ci.draw_circle(q + Vector2.from_angle(TAU * k / 5.0) * 2.2, 1.3, Color(Art.ec("cendre", "clair").lerp(_pal("mousse_clair"), 0.5), 0.6))
+				else:
+					O.blade(ci, q, rng.randf_range(6.0, 10.0), 0.9, 1.0, _pal("pale").darkened(0.35))
+			"aube":
+				if i % 3 == 0:
+					var s := rng.randf_range(2.0, 4.0)
+					O.poly(ci, PackedVector2Array([q + Vector2(0, -s * 1.6), q + Vector2(s * 0.6, 0), q + Vector2(0, s * 0.5), q + Vector2(-s * 0.6, 0)]), Art.ec("lumiere", "clair").lerp(_pal("eau_reflet"), 0.6))
+				else:
+					ci.draw_circle(q, 0.9, Color(Art.ec("lumiere", "clair"), 0.6))
+
+
+## Le pied du puits : une dalle de roche usée en couronne (sans couvrir la lumière, dessinée dessous),
+## et les racines de la graine qui descendent le long du puits.
+func _well_foot(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	ci.draw_arc(c, r + 4.0, 0.0, TAU, 72, Color(_pal("roche"), 0.55), 16.0, true)
+	ci.draw_arc(c, r + 12.0, 0.0, TAU, 72, Color(_pal("trait"), 0.7), 1.6, true)
+	for i in 24:
+		var a := TAU * i / 24.0
+		ci.draw_line(c + Vector2.from_angle(a) * (r - 4.0), c + Vector2.from_angle(a) * (r + 11.0), Color(_pal("trait"), 0.35), 1.0, true)
+	for i in 7:
+		var a := TAU * i / 7.0 + rng.randf_range(-0.2, 0.2)
+		var from := c + Vector2.from_angle(a) * (r + 6.0)
+		var to := c + Vector2.from_angle(a + rng.randf_range(-0.25, 0.25)) * rng.randf_range(108.0, 130.0)
+		var pts := O.curve(from, from.lerp(to, 0.5) + Vector2.from_angle(a + PI * 0.5) * rng.randf_range(-18.0, 18.0), to, 10)
+		O.brush(ci, pts, 9.0, _pal("trait"), 0.0, 1.0)
+		O.brush(ci, pts, 6.5, _pal("racine"), 0.0, 1.0)
+		O.brush(ci, pts, 2.0, _pal("racine_clair"), 0.0, 1.0)
+	for i in 14:
+		var a := rng.randf() * TAU
+		O.pebble(ci, c + Vector2.from_angle(a) * (r + rng.randf_range(-6.0, 14.0)), rng.randf_range(4.0, 8.0), _stone(), rng.randf() * 9.0)
+
+
+func _pale_caps(ci: CanvasItem, p: Vector2, n: int, rng: RandomNumberGenerator) -> void:
+	for i in n:
+		var q := p + Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-5.0, 5.0))
+		var s := rng.randf_range(2.6, 4.6)
+		O.brush(ci, PackedVector2Array([q, q + Vector2(0, -s * 1.4)]), s * 0.5, _pal("pale").darkened(0.2))
+		var cap := Ink.oval(q + Vector2(0, -s * 1.5), s, s * 0.55, 12)
+		O.part(ci, cap, {"ombre": _pal("pale").darkened(0.35), "clair": _pal("pale"), "reflet": Color.WHITE}, 0.8)
+
+
+## Racine qui affleure : corps tordu à l'encre, plus épais à la base, écorce en petites entailles,
+## bosses, radicelles qui plongent. ta / tb : pointe effilée à chaque bout (0 : bout joint).
+func _root(ci: CanvasItem, s: Dictionary, ta := 0.25, tb := 0.35) -> void:
+	var a: Vector2 = s["a"]
+	var b: Vector2 = s["b"]
+	var w: float = s["w"]
+	var d := (b - a).normalized()
+	var n := d.orthogonal()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(["racine", int(a.x), int(a.y), int(b.x)])
+	var len := a.distance_to(b)
+	var spine := PackedVector2Array()
+	var k := maxi(6, int(len / 14.0))
+	var ph := rng.randf() * TAU
+	for i in k + 1:
+		var u := float(i) / k
+		var env := sin(u * PI)
+		spine.append(a.lerp(b, u) + n * (sin(u * 5.0 + ph) * 0.35 + sin(u * 11.0 + ph * 2.0) * 0.12) * w * env)
+	O.brush(ci, spine, w * 2.0 + 5.0, _pal("trait"), ta, tb)
+	O.brush(ci, spine, w * 2.0, _pal("racine"), ta, tb)
+	var lit := PackedVector2Array()
+	for q in spine:
+		lit.append(q - n * w * 0.38 + Vector2(-0.8, -0.8))
+	O.brush(ci, lit, w * 0.75, _pal("racine_clair"), maxf(ta, 0.2), maxf(tb, 0.2))
+	# Entailles d'écorce, en biais.
+	for i in int(len / 9.0):
+		var u := rng.randf_range(0.08, 0.92)
+		var q := a.lerp(b, u) + n * rng.randf_range(-0.5, 0.5) * w
+		var t2 := d.rotated(rng.randf_range(0.5, 1.0)) * rng.randf_range(3.0, 6.0)
+		ci.draw_line(q - t2, q + t2, Color(_pal("trait"), 0.45), 1.0, true)
+	# Radicelles.
+	for i in int(len / 22.0):
+		var u := rng.randf()
+		var q := a.lerp(b, u)
+		var sd := 1.0 if rng.randf() < 0.5 else -1.0
+		var tip := q + n * sd * (w + rng.randf_range(14.0, 34.0)) + d * rng.randf_range(-16.0, 16.0)
+		var pts := O.curve(q + n * sd * w * 0.6, q.lerp(tip, 0.5) + d * rng.randf_range(-8.0, 8.0), tip, 6)
+		O.brush(ci, pts, 2.0, _pal("racine").darkened(0.1), 0.0, 1.0)
+		O.brush(ci, O.curve(tip, tip + n * sd * 6.0 + d * 5.0, tip + n * sd * 9.0 + d * 12.0, 3), 1.0, _pal("racine").darkened(0.15), 0.0, 1.0)
+	# Bosses (nœuds sans œil).
+	for i in int(len / 70.0) + 1:
+		var q := a.lerp(b, rng.randf_range(0.2, 0.8)) + n * w * rng.randf_range(-0.3, 0.3)
+		O.part(ci, O.blob(q, w * 0.5, w * 0.36, q.x, 0.3, 12), {"ombre": _pal("racine"), "clair": _pal("racine_clair"), "reflet": _pal("pale")}, 0.9, 1.0, 0.25)
+
+
+## Roche de paroi : un bloc mouillé, plus clair vers la salle, une goutte qui brille.
+func _wall_rock(ci: CanvasItem, p: Vector2, r: float, seed: float, out: Vector2, dark := 0.0) -> void:
+	var pal := {"ombre": _pal("roche").darkened(0.5 + dark * 0.3), "clair": _pal("roche").darkened(0.18 + dark * 0.4), "reflet": _pal("roche_clair").darkened(dark)}
+	if dark > 0.0:
+		O.part(ci, O.blob(p, r, r * 0.8, seed, 0.3, 12, out.angle()), pal, 1.0, 0.8, 0.0)
+		return
+	O.part(ci, O.blob(p, r, r * 0.78, seed, 0.28, 14, out.angle()), pal, 1.3, 1.0, 0.35)
+	if fposmod(seed * 7.0, 1.0) < 0.35:
+		var q := p - out * r * 0.55
+		ci.draw_circle(q, 1.6, Color(_pal("eau_reflet"), 0.75))
+		ci.draw_line(q, q + out * r * 0.4, Color(_pal("eau_reflet"), 0.25), 1.0, true)
+	if fposmod(seed * 13.0, 1.0) < 0.25:
+		ci.draw_circle(p + out.orthogonal() * r * 0.3, r * 0.25, Color(_pal("mousse"), 0.5))
+
+
+## Racine du plafond qui pend dans le noir et touche presque l'eau.
+func _hanging_root(ci: CanvasItem, from: Vector2, to: Vector2, w: float, seed: float) -> void:
+	var d := (to - from)
+	var side := d.orthogonal().normalized()
+	var pts := PackedVector2Array()
+	for i in 13:
+		var u := i / 12.0
+		pts.append(from.lerp(to, u) + side * sin(u * 7.0 + seed * 3.0) * d.length() * 0.12 * sin(u * PI))
+	O.brush(ci, pts, w + 2.5, _pal("trait"), 0.0, 1.0)
+	O.brush(ci, pts, w, _pal("racine").darkened(0.5), 0.0, 1.0)
+	O.brush(ci, pts, w * 0.3, _pal("racine_clair").darkened(0.45), 0.0, 1.0)
+	for k in 2:
+		var q := from.lerp(to, 0.55 + 0.2 * k)
+		var tip := q + d.normalized().rotated(0.6 * (1 - 2 * k)) * 26.0
+		O.brush(ci, O.curve(q, q.lerp(tip, 0.5) + Vector2(0, 4), tip, 4), 1.6, _pal("racine").darkened(0.4), 0.0, 1.0)
+	ci.draw_circle(to, 1.8, Color(_pal("eau_reflet"), 0.8))
+
+
+## Roseaux blanchis : brins pâles, quelques pointes plus sombres.
+func _reeds(ci: CanvasItem, p: Vector2, h: float, seed: int) -> void:
+	O.poly(ci, O.blob(p + Vector2(4, 2), h * 0.4, h * 0.14, float(seed % 97), 0.1, 14), Color(0.02, 0.03, 0.04, 0.3))
+	O.tuft(ci, p, h, _pal("pale").darkened(0.15), _pal("mousse_clair").lerp(_pal("pale"), 0.5), seed)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for i in 2:
+		var b := p + Vector2(rng.randf_range(-5.0, 5.0), 0.0)
+		var tip := b + Vector2(rng.randf_range(-6.0, 6.0), -h * rng.randf_range(1.05, 1.3))
+		O.brush(ci, PackedVector2Array([b, b.lerp(tip, 0.6), tip]), 1.6, _pal("pale").darkened(0.3), 1.0, 0.0)
+		O.part(ci, Ink.oval(tip + Vector2(0, 4), 1.8, 5.0, 10), {"ombre": _pal("racine"), "clair": _pal("racine_clair"), "reflet": _pal("pale")}, 0.6)
+
+
+## Champignons phosphorescents : halo de lueur et chapeaux clairs.
+func _glow_caps(ci: CanvasItem, p: Vector2, n: int, seed: int) -> void:
+	var glow := _pal("lueur")
+	ci.draw_circle(p, 34.0, Color(glow, 0.05))
+	ci.draw_circle(p, 20.0, Color(glow, 0.08))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for i in n:
+		var q := p + Vector2(rng.randf_range(-12.0, 12.0), rng.randf_range(-7.0, 7.0))
+		var s := rng.randf_range(3.0, 6.0)
+		O.brush(ci, PackedVector2Array([q, q + Vector2(rng.randf_range(-2.0, 2.0), -s * 1.6)]), s * 0.45, _pal("pale").darkened(0.15))
+		var cap := Ink.oval(q + Vector2(0, -s * 1.7), s * 1.1, s * 0.6, 14)
+		O.part(ci, cap, {"ombre": glow.darkened(0.25), "clair": glow, "reflet": Color.WHITE}, 0.9)
+		ci.draw_circle(q + Vector2(0, -s * 1.7), s * 0.35, Color(Color.WHITE, 0.6))
+
+
+## Colonne de roche (stalagmite) qui sort de l'eau : cône à facettes, cernes au pied.
+func _column(ci: CanvasItem, p: Vector2, r: float, seed: float) -> void:
+	var h := r * 3.2
+	O.cast_shadow(ci, p, r * 2.0, h, 0.3)
+	var body := PackedVector2Array([p + Vector2(-r, 0), p + Vector2(-r * 0.55, -h * 0.55), p + Vector2(-r * 0.12, -h),
+		p + Vector2(r * 0.2, -h * 0.92), p + Vector2(r * 0.6, -h * 0.5), p + Vector2(r, 0), p + Vector2(0, r * 0.35)])
+	O.part(ci, body, _stone(), 1.6)
+	O.brush(ci, PackedVector2Array([p + Vector2(-r * 0.3, -h * 0.2), p + Vector2(-r * 0.15, -h * 0.75)]), 1.6, Color(_pal("pale"), 0.5))
+	for k in 2:
+		ci.draw_arc(p + Vector2(0, 2), r * (1.25 + 0.4 * k), PI * 0.05, PI * 0.95, 14, Color(_pal("eau_reflet"), 0.35 - 0.12 * k), 1.2, true)
+	ci.draw_circle(p + Vector2(-r * 0.4, -h * 0.4), 1.6, Color(_pal("lueur"), 0.6 + 0.2 * sin(seed)))
+
+
+# --- Objets des chambres (la région de surface, noyée) ---
+
+func _region_object(ci: CanvasItem, region: String, s: Dictionary, seed: int) -> void:
+	var c: Vector2 = s["pos"]
+	var r: float = s["r"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	match region:
+		"ronce":
+			_ronce_arches(ci, c, r, rng)
+		"racine":
+			_stump(ci, c, r, rng)
+		"spore":
+			_drowned_caps(ci, c, r, rng)
+		"seve":
+			_cattails(ci, c, r, rng)
+		"vent":
+			_stones(ci, c, r, rng)
+		"aube":
+			_crystals(ci, c, r, rng)
+
+
+## Ronce : grands arceaux de ronce noyés qui enjambent l'île, épines, feuilles sombres, mûres sèches.
+func _ronce_arches(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	var stem := Art.ec("saignement", "sombre").lerp(_pal("racine"), 0.35)
+	var stem_lit := Art.ec("saignement", "couleur").lerp(_pal("racine_clair"), 0.5)
+	var thorn := Art.ec("epine", "sombre")
+	var leaf := _pal("mousse").darkened(0.35).lerp(Art.ec("saignement", "sombre"), 0.25)
+	for i in 5:
+		var a := rng.randf_range(-PI, PI)
+		var base := c + Vector2.from_angle(a) * r * rng.randf_range(0.1, 0.8) * Vector2(1.0, 0.8)
+		var span := rng.randf_range(70.0, 125.0)
+		var d := Vector2.from_angle(rng.randf_range(-0.6, 0.6) + (PI if i % 2 == 1 else 0.0))
+		var end := base + d * span
+		var top := base.lerp(end, 0.5) + Vector2(0, -span * rng.randf_range(0.55, 0.85))
+		var arc := O.curve(base, top, end, 16)
+		O.cast_shadow(ci, base.lerp(end, 0.5), span, 4.0, 0.22)
+		O.brush(ci, arc, 8.5, _pal("trait"), 0.08, 0.3)
+		O.brush(ci, arc, 6.0, stem, 0.08, 0.3)
+		var lit := PackedVector2Array()
+		for q in arc:
+			lit.append(q + Vector2(-1.2, -1.5))
+		O.brush(ci, lit, 1.8, stem_lit, 0.3, 0.4)
+		for k in range(1, arc.size() - 1):
+			var tg := (arc[k + 1] - arc[k - 1]).normalized()
+			var out := tg.orthogonal() * (1.0 if k % 2 == 1 else -1.0)
+			ci.draw_colored_polygon(PackedVector2Array([arc[k] - tg * 2.4, arc[k] + out * 7.5 + tg * 2.5, arc[k] + tg * 2.4]), thorn)
+			if k % 5 == 2:
+				var lp := arc[k] + out * 4.0
+				var lpts := PackedVector2Array([lp, lp + out.rotated(0.5) * 9.0 + tg * 4.0, lp + out * 15.0, lp + out.rotated(-0.5) * 9.0 - tg * 2.0])
+				O.part(ci, lpts, {"ombre": leaf, "clair": leaf.lightened(0.18), "reflet": _pal("mousse_clair")}, 0.8)
+				ci.draw_line(lp, lp + out * 13.0, Color(_pal("trait"), 0.5), 0.8, true)
+		if rng.randf() < 0.7:
+			var b := arc[rng.randi_range(4, arc.size() - 5)]
+			for j in 3:
+				Art.volume_circle(ci, b + Vector2(j * 3.5 - 3.5, 6.0 + (j % 2) * 3.0), 2.8, Art.ec("saignement", "couleur").darkened(0.35))
+
+
+## Racine : vieille souche à cernes, racines qui rampent vers l'eau.
+func _stump(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	var p := c + Vector2(rng.randf_range(-0.2, 0.2), rng.randf_range(-0.2, 0.1)) * r
+	var sr := r * 0.42
+	O.cast_shadow(ci, p, sr * 2.0, sr * 1.4, 0.35)
+	for i in 6:
+		var a := TAU * i / 6.0 + rng.randf_range(-0.2, 0.2)
+		var to := p + Vector2.from_angle(a) * (r * rng.randf_range(0.85, 1.1)) * Vector2(1.0, 0.8)
+		var pts := O.curve(p + Vector2.from_angle(a) * sr * 0.7, p.lerp(to, 0.5) + Vector2(0, 8), to, 8)
+		O.brush(ci, pts, 12.0, _pal("trait"), 0.0, 1.0)
+		O.brush(ci, pts, 9.0, _pal("racine"), 0.0, 1.0)
+	var side := PackedVector2Array()
+	for i in 20:
+		var a := PI * i / 19.0
+		side.append(p + Vector2(cos(a) * sr, sin(a) * sr * 0.5 + 2.0))
+	for i in 20:
+		var a := PI - PI * i / 19.0
+		side.append(p + Vector2(cos(a) * sr, sin(a) * sr * 0.5 - sr * 0.9))
+	O.part(ci, side, {"ombre": _pal("racine"), "clair": _pal("racine_clair"), "reflet": _pal("pale")}, 1.6)
+	var top := p + Vector2(0, -sr * 0.9)
+	O.part(ci, Ink.oval(top, sr, sr * 0.5, 30), {"ombre": _pal("racine_clair").darkened(0.1), "clair": _pal("pale").darkened(0.3), "reflet": _pal("pale")}, 1.4)
+	for k in 4:
+		var u := (k + 1) / 5.0
+		ci.draw_arc(top, sr * u, 0.0, TAU, 28, Color(_pal("racine"), 0.65), 1.0, true)
+	# Mousse sur la souche.
+	O.poly(ci, O.blob(top + Vector2(-sr * 0.4, -sr * 0.12), sr * 0.4, sr * 0.2, top.x, 0.3, 16), _pal("mousse"))
+
+
+## Spore : amanites noyées, chapeaux pâles tachés, à demi couchées.
+func _drowned_caps(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	var tint := Art.ec("poison", "couleur").lerp(_pal("pale"), 0.55)
+	for i in 5:
+		var p := c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.0, 0.7) * Vector2(1.0, 0.8)
+		var s := rng.randf_range(10.0, 22.0) * (1.4 if i == 0 else 1.0)
+		O.cast_shadow(ci, p, s * 1.6, s * 1.6, 0.3)
+		var lean := rng.randf_range(-0.4, 0.4)
+		var head := p + Vector2(lean * s, -s * 1.5)
+		O.brush(ci, PackedVector2Array([p, p.lerp(head, 0.5), head]), s * 0.42, _pal("trait"), 0.0, 0.0)
+		O.brush(ci, PackedVector2Array([p, p.lerp(head, 0.5), head]), s * 0.34, _pal("pale").darkened(0.15), 0.0, 0.0)
+		var cap := PackedVector2Array()
+		for k in 16:
+			var a := PI + PI * k / 15.0
+			cap.append(head + Vector2(cos(a) * s * 1.2, sin(a) * s * 0.75))
+		cap.append(head + Vector2(s * 1.1, s * 0.12))
+		cap.append(head + Vector2(-s * 1.1, s * 0.12))
+		O.part(ci, cap, {"ombre": tint.darkened(0.35), "clair": tint, "reflet": Color.WHITE}, 1.5)
+		for k in 4:
+			ci.draw_circle(head + Vector2(rng.randf_range(-0.8, 0.8) * s, -rng.randf_range(0.15, 0.6) * s), s * rng.randf_range(0.08, 0.14), Color(_pal("pale"), 0.9))
+		# Lames sous le chapeau.
+		for k in 5:
+			var x := (k - 2) / 2.5 * s * 0.9
+			ci.draw_line(head + Vector2(x, s * 0.08), head + Vector2(x * 0.4, s * 0.3), Color(_pal("trait"), 0.5), 1.0, true)
+
+
+## Sève : massettes et nénuphars pâles, comme l'étang du Saule, sous terre.
+func _cattails(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	for i in 5:
+		var p := c + Vector2.from_angle(rng.randf() * TAU) * (r + rng.randf_range(10.0, 50.0)) * Vector2(1.0, 0.8)
+		var s := rng.randf_range(9.0, 15.0)
+		O.part(ci, O.blob(p, s, s * 0.6, p.x, 0.08, 18), {"ombre": _pal("algue"), "clair": _pal("mousse"), "reflet": _pal("mousse_clair")}, 1.0)
+		ci.draw_line(p, p + Vector2(s, -s * 0.2), _pal("trait"), 1.2, true)
+		if rng.randf() < 0.5:
+			O.flower(ci, p + Vector2(-s * 0.2, -s * 0.2), s * 0.45, _pal("pale"), Art.ec("seve", "clair"), rng.randf() * TAU)
+	for i in 3:
+		var b := c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.2, 0.7) * Vector2(1.0, 0.8)
+		for k in 4:
+			var bb := b + Vector2(k * 5.0 - 8.0, rng.randf_range(-2.0, 2.0))
+			var h := rng.randf_range(34.0, 52.0)
+			var tip := bb + Vector2(rng.randf_range(-6.0, 6.0), -h)
+			O.brush(ci, PackedVector2Array([bb, bb.lerp(tip, 0.5), tip]), 2.0, _pal("mousse").lerp(_pal("pale"), 0.3), 1.0, 0.2)
+			if k % 2 == 0:
+				var head := bb.lerp(tip, 0.78)
+				O.part(ci, Ink.oval(head, 3.2, 8.0, 12), {"ombre": _pal("racine").darkened(0.2), "clair": _pal("racine_clair"), "reflet": _pal("pale")}, 1.0)
+
+
+## Vent : deux pierres levées à demi noyées, lichen, une plume pâle.
+func _stones(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	for i in 2:
+		var p := c + Vector2((i * 2 - 1) * r * 0.35, rng.randf_range(-0.2, 0.2) * r)
+		var w := rng.randf_range(16.0, 22.0)
+		var h := rng.randf_range(48.0, 66.0) * (1.0 - 0.25 * i)
+		var lean := rng.randf_range(-0.25, 0.25)
+		O.cast_shadow(ci, p, w * 2.0, h, 0.35)
+		var body := PackedVector2Array([p + Vector2(-w, 0), p + Vector2(-w * 0.9 + lean * h * 0.5, -h * 0.6), p + Vector2(-w * 0.4 + lean * h, -h),
+			p + Vector2(w * 0.5 + lean * h, -h * 0.95), p + Vector2(w * 0.95 + lean * h * 0.5, -h * 0.5), p + Vector2(w, 0), p + Vector2(0, w * 0.3)])
+		O.part(ci, body, _stone(), 1.8)
+		for k in 3:
+			var q := p + Vector2(rng.randf_range(-0.6, 0.5) * w + lean * h * 0.5, -h * rng.randf_range(0.25, 0.8))
+			O.poly(ci, O.blob(q, rng.randf_range(3.0, 6.0), rng.randf_range(2.0, 3.5), q.x, 0.3, 10), Color(Art.ec("cendre", "clair").lerp(_pal("mousse_clair"), 0.5), 0.8))
+	var f := c + Vector2(rng.randf_range(-0.3, 0.3), 0.35) * r
+	var fd := Vector2.from_angle(rng.randf_range(-0.6, 0.6))
+	O.part(ci, PackedVector2Array([f, f + fd * 10.0 + fd.orthogonal() * 4.0, f + fd * 22.0, f + fd * 10.0 - fd.orthogonal() * 3.0]), {"ombre": _pal("pale").darkened(0.3), "clair": _pal("pale"), "reflet": Color.WHITE}, 0.8)
+
+
+## Aube : cristaux de verre qui renvoient la lumière du puits.
+func _crystals(ci: CanvasItem, c: Vector2, r: float, rng: RandomNumberGenerator) -> void:
+	var glass := Art.ec("lumiere", "clair").lerp(_pal("eau_reflet"), 0.6)
+	for i in 6:
+		var p := c + Vector2.from_angle(rng.randf() * TAU) * r * rng.randf_range(0.0, 0.6) * Vector2(1.0, 0.8)
+		var w := rng.randf_range(6.0, 11.0)
+		var h := rng.randf_range(24.0, 46.0) * (1.5 if i == 0 else 1.0)
+		var d := Vector2(rng.randf_range(-0.4, 0.4), -1.0).normalized()
+		var n := d.orthogonal()
+		var tip := p + d * h
+		O.cast_shadow(ci, p, w * 2.0, h * 0.6, 0.25)
+		var body := PackedVector2Array([p - n * w, p - n * w + d * h * 0.75, tip, p + n * w + d * h * 0.75, p + n * w])
+		O.part(ci, body, {"ombre": glass.darkened(0.45), "clair": glass, "reflet": Color.WHITE}, 1.2)
+		ci.draw_line(p + d * h * 0.1, tip, Color(Color.WHITE, 0.5), 1.0, true)
+		ci.draw_circle(tip, 2.0, Color(Color.WHITE, 0.8))
+	ci.draw_circle(c, r * 0.6, Color(Art.ec("lumiere", "clair"), 0.05))
+
+
+# --- Vie (redessinée près du héros) ---
+
+func _process(delta: float) -> void:
+	t += delta
+	if law == null or law.map == null or law.map.main == null or law.map.main.player == null:
+		return
+	var p: Vector2 = law.map.main.player.position
+	if not law.map.holds(p):
+		return
+	if under:
+		_step_fish(delta, p)
+	else:
+		_step_motes(delta, p)
+	_life.queue_redraw()
+
+
+func _step_fish(delta: float, p: Vector2) -> void:
+	var rng := _rng
+	while _fish.size() < FISH:
+		_fish.append({"pos": p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(200.0, 600.0), "dir": Vector2.RIGHT, "goal": Vector2.ZERO, "s": rng.randf_range(0.8, 1.3), "ph": rng.randf() * TAU, "k": 0.0})
+	for f in _fish:
+		if f["pos"].distance_to(p) > 900.0:
+			f["pos"] = p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(300.0, 600.0)
+			f["k"] = 0.0
+		var wet: bool = law.depth(f["pos"]) > 0.05
+		f["k"] = move_toward(f["k"], 1.0 if wet else 0.0, delta * 1.5)
+		if f["goal"] == Vector2.ZERO or f["pos"].distance_to(f["goal"]) < 20.0 or not wet:
+			f["goal"] = f["pos"] + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 220.0)
+			if law.depth(f["goal"]) <= 0.05:
+				f["goal"] = f["pos"] - f["dir"] * 120.0
+		# Fuit le héros qui s'approche.
+		var away: Vector2 = f["pos"] - p
+		var want: Vector2 = (f["goal"] - f["pos"]).normalized()
+		if away.length() < 110.0:
+			want = away.normalized()
+		f["dir"] = f["dir"].slerp(want, clampf(delta * 2.5, 0.0, 1.0)).normalized()
+		var sp := 55.0 if away.length() > 110.0 else 160.0
+		f["pos"] += f["dir"] * sp * f["s"] * delta
+		f["ph"] += delta * (6.0 if away.length() > 110.0 else 14.0)
+
+
+func _step_motes(delta: float, p: Vector2) -> void:
+	var rng := _rng
+	while _motes.size() < MOTES:
+		_motes.append({"pos": p + Vector2(rng.randf_range(-700.0, 700.0), rng.randf_range(-420.0, 420.0)), "v": Vector2(rng.randf_range(-6.0, 6.0), rng.randf_range(-14.0, -4.0)), "ph": rng.randf() * TAU})
+	for m in _motes:
+		m["pos"] += (m["v"] + Vector2(sin(t * 0.7 + m["ph"]) * 8.0, 0.0)) * delta
+		var off: Vector2 = m["pos"] - p
+		if absf(off.x) > 760.0 or absf(off.y) > 460.0:
+			m["pos"] = p + Vector2(rng.randf_range(-700.0, 700.0), rng.randf_range(-420.0, 420.0))
+
+
+func _draw_life() -> void:
+	if under:
+		for f in _fish:
+			if f["k"] > 0.02:
+				_draw_fish(_life, f)
+	else:
+		var glow := _pal("lueur")
+		for m in _motes:
+			var a := 0.35 + 0.35 * sin(t * 1.3 + m["ph"])
+			_life.draw_circle(m["pos"], 5.0, Color(glow, 0.06 * a))
+			_life.draw_circle(m["pos"], 1.6, Color(glow, 0.8 * a))
+
+
+## Poisson aveugle des eaux souterraines : corps pâle effilé, queue qui bat, pas d'yeux.
+func _draw_fish(ci: CanvasItem, f: Dictionary) -> void:
+	var p: Vector2 = f["pos"]
+	var d: Vector2 = f["dir"]
+	var n := d.orthogonal()
+	var s: float = 9.0 * f["s"]
+	var sway: float = sin(f["ph"]) * 0.35
+	var al: float = f["k"]
+	var tail := p - d * s * 1.6 + n * sway * s
+	var body := PackedVector2Array([p + d * s * 1.2, p + d * s * 0.4 + n * s * 0.45, tail + n * s * 0.12, tail - n * s * 0.12, p + d * s * 0.4 - n * s * 0.45])
+	ci.draw_colored_polygon(body, Color(_pal("pale").darkened(0.1), 0.75 * al))
+	var tn := (tail - p).normalized().orthogonal()
+	ci.draw_colored_polygon(PackedVector2Array([tail, tail - d * s * 0.7 + tn * s * 0.5, tail - d * s * 0.5, tail - d * s * 0.7 - tn * s * 0.5]), Color(_pal("pale").darkened(0.25), 0.65 * al))
+	ci.draw_line(p + d * s * 0.9, tail, Color(_pal("eau_reflet"), 0.4 * al), 1.0, true)
