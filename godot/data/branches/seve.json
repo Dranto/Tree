@@ -504,6 +504,28 @@
       "complete": {"name": "Rosée complète", "effects": [{"stat": "damage", "op": "more", "value": 1.06}]}
     },
     {
+      "id": "etage_buveur",
+      "name": "Héritage du Buveur de nappe",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 3)",
+      "ring": 5.5,
+      "angle": 0.3,
+      "entry": ["k"],
+      "requires_flag": "etage3_buveur_heritage",
+      "requires_text": "vaincs le Buveur de nappe sous la terre.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "buveur_nappe", "heritage": true,
+          "name": "Gorge du Buveur", "at": [0, 0],
+          "desc": "Tu bois comme le Buveur de nappe : ta vie maximale grandit et chaque ennemi vaincu te rend de la sève, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "max_hp", "op": "more", "value": 1.15},
+            {"stat": "fire_rate", "op": "more", "value": 0.9},
+            {"on": "kill", "do": "heal", "value": 0.01, "cooldown": 0.3, "text": "Chaque ennemi vaincu te rend 1 % de ta vie maximale (au plus trois fois par seconde)."}
+          ]
+        }
+      ]
+    },
+    {
       "id": "heritage",
       "name": "Héritage du Saule",
       "theme": "Ce que la Flétrissure avait donné au Saule exsangue, repris à sa mort : son rideau de branches, sa soif (scripts/heritage.gd)",

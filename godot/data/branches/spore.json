@@ -1404,6 +1404,28 @@
       }
     },
     {
+      "id": "etage_mycelium",
+      "name": "Héritage du Mycélium",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 1)",
+      "ring": 5.5,
+      "angle": 0.3,
+      "entry": ["k"],
+      "requires_flag": "etage1_mycelium_heritage",
+      "requires_text": "vaincs le Mycélium sous la terre.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "reseau_fils", "heritage": true,
+          "name": "Réseau de fils", "at": [0, 0],
+          "desc": "Tu prolonges le réseau du Mycélium : ton poison pèse bien plus lourd et un ennemi qui meurt empoisonné éclate en spores, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "poison", "op": "more", "value": 1.35},
+            {"stat": "fire_rate", "op": "more", "value": 0.9},
+            {"on": "kill", "if": {"state": "cible_empoisonnee"}, "do": "burst", "at": "enemy", "radius": 100, "factor": 0.6, "cooldown": 0.5, "text": "Un ennemi empoisonné qui meurt éclate en spores autour de lui (×0,6 dégâts, au plus deux fois par seconde)."}
+          ]
+        }
+      ]
+    },
+    {
       "id": "heritage",
       "name": "Héritage de l'Amanite-Mère",
       "theme": "Ce que la Flétrissure avait donné à l'Amanite-Mère, repris à sa mort : son rond de sorcière, son chapeau qui s'abat (scripts/heritage.gd)",

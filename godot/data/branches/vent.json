@@ -566,6 +566,28 @@
       "complete": {"name": "Alizés complets", "effects": [{"stat": "damage", "op": "more", "value": 1.06}]}
     },
     {
+      "id": "etage_harfang",
+      "name": "Héritage du Harfang terré",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 2)",
+      "ring": 5.5,
+      "angle": 0.3,
+      "entry": ["k"],
+      "requires_flag": "etage2_harfang_heritage",
+      "requires_text": "vaincs le Harfang terré sous la terre.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "cendre_harfang", "heritage": true,
+          "name": "Cendre du Harfang", "at": [0, 0],
+          "desc": "Tu cours au sol comme le Harfang terré : tes esquives lèvent un souffle de cendre qui blesse et repousse, et tu files plus vite, mais ta vie est plus courte. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "move_speed", "op": "more", "value": 1.1},
+            {"stat": "max_hp", "op": "more", "value": 0.9},
+            {"on": "dash", "do": "gust", "radius": 130, "factor": 0.6, "push": 40, "cooldown": 0.8, "text": "Chaque esquive lève un souffle de cendre autour de toi (×0,6 dégâts de zone, au plus toutes les 0,8 s)."}
+          ]
+        }
+      ]
+    },
+    {
       "id": "heritage",
       "name": "Héritage du Harfang",
       "theme": "Ce que la Flétrissure avait donné au Harfang de cendre, repris à sa mort : ses plumes, son piqué (scripts/heritage.gd)",
