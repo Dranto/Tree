@@ -49,7 +49,7 @@ func _run() -> void:
 	for id in ids:
 		var f: Dictionary = FORMES[id]
 		var art = load("res://scripts/creature_art/descente/_%s.gd" % id)
-		var cw := 860
+		var cw := 900
 		var ch := 700
 		var scale := 1.4
 		var img := await b.bake(Vector2i(cw * 3, ch + 60), func(ci):

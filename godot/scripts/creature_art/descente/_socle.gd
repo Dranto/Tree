@@ -106,6 +106,8 @@ static func _face(ci: CanvasItem, xf: Transform2D, c: Vector2, t: float, pose: i
 
 ## Main de pierre : pos (poignet au sol), side (-1 gauche), lift (0 à plat → 1 levée haut), fist.
 static func _hand(ci: CanvasItem, xf: Transform2D, pos: Vector2, _a: float, side: float, lift: float, fist: bool, st: Dictionary, t: float) -> void:
+	# Mains agrandies (retour d'Antoine, 2/12) : chaque main est une menace à elle seule.
+	xf = xf * Transform2D(0.0, Vector2(1.4, 1.4), 0.0, pos) * Transform2D(0.0, -pos)
 	# Avant-bras qui sort du sol (vu seulement quand la main est levée).
 	var wrist := pos + Vector2(-side * 8.0 * lift, -72.0 * lift)
 	Ink.flat(ci, xf, Ink.lumpy(pos + Vector2(0, 4), 26.0, 9.0, 16, 0.2, 5.0), D.c(3, "tache"), 1.6)

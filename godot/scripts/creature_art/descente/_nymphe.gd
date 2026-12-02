@@ -24,12 +24,12 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var pose: int = o.get("pose", 0)
 	var xf := Ink.frame(feet, h, o.get("flip", false))
 	var lueur := D.c(1, "or")
-	Ink.ground_shadow(ci, xf, Vector2(3, 0), 40.0 + 12.0 * pose)
+	Ink.ground_shadow(ci, xf, Vector2(3, 0), 56.0 + 12.0 * pose)
 	# Lit de soie : fils blancs qui ancrent la coque au sol.
 	for i in 9:
 		var a := PI * (i / 8.0)
-		var p := Vector2(cos(a) * 48.0, -sin(a) * 4.0 + 6.0)
-		D.hypha(ci, xf, Vector2(cos(a) * 10.0, -14.0), p, 1.6, Color(D.c(1, "fil"), 0.8), 3.0, i)
+		var p := Vector2(cos(a) * 66.0, -sin(a) * 4.0 + 6.0)
+		D.hypha(ci, xf, Vector2(cos(a) * 16.0, -18.0), p, 2.2, Color(D.c(1, "fil"), 0.8), 3.0, i)
 	# Lumière au sol renvoyée par le verre.
 	if not Ink.mono:
 		for i in 3:
@@ -39,7 +39,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		_rays(ci, xf, Vector2(-10, -60), t, 2, 0.4)
 	elif pose == 1:
 		_shell(ci, xf, t, 1.0)
-		var bx := Transform2D(-0.08, Vector2(2, -88))
+		var bx := Transform2D(-0.08, Vector2(1.35, 1.35), 0.0, Vector2(2, -112))
 		_wing(ci, xf, bx, -1.0, 0.55, t, false, 0.4)
 		_wing(ci, xf, bx, 1.0, 0.55, t, false, 0.4)
 		_body(ci, xf, bx, t, 0.7)
@@ -47,8 +47,8 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	else:
 		# La coque vide, fendue, éclats en orbite ; la nymphe plane au-dessus.
 		_shell(ci, xf, t, 2.0)
-		var hover := -112.0 + 3.0 * sin(t * 2.0)
-		var bx := Transform2D(0.0, Vector2(0, hover))
+		var hover := -126.0 + 3.0 * sin(t * 2.0)
+		var bx := Transform2D(0.0, Vector2(1.25, 1.25), 0.0, Vector2(0, hover))
 		Ink.halo(ci, xf * bx.origin, 90.0 * xf.get_scale().x, lueur, 1.0)
 		_wing(ci, xf, bx, -1.0, 1.0, t, true, 1.0)
 		_wing(ci, xf, bx, 1.0, 1.0, t, true, 1.0)
@@ -63,21 +63,21 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 
 ## Coque de verre en fuseau à facettes ; crack 0 (entière), 1 (fendue au sommet), 2 (vide, éclatée).
 static func _shell(ci: CanvasItem, xf: Transform2D, t: float, crack: float) -> void:
-	var top := -118.0 if crack < 2.0 else -84.0
+	var top := -150.0 if crack < 2.0 else -112.0
 	var pts := PackedVector2Array()
 	for i in 17:
 		var u := i / 16.0
 		var y := lerpf(-6.0, top, u)
-		var w := 30.0 * sin(PI * pow(u, 0.8)) + 4.0
+		var w := 44.0 * sin(PI * pow(u, 0.8)) + 6.0
 		pts.append(Vector2(-w + 3.0 * sin(u * 9.0), y))
 	for i in range(16, -1, -1):
 		var u := i / 16.0
 		var y := lerpf(-6.0, top, u)
-		var w := 30.0 * sin(PI * pow(u, 0.8)) + 4.0
+		var w := 44.0 * sin(PI * pow(u, 0.8)) + 6.0
 		pts.append(Vector2(w * 1.05 + 2.0 * sin(u * 7.0), y))
 	if crack >= 1.0:
 		# Bord déchiqueté : on garde le bas, dents de verre au sommet.
-		var cut := -72.0 if crack < 2.0 else -60.0
+		var cut := -96.0 if crack < 2.0 else -80.0
 		var kept := PackedVector2Array()
 		for q in pts:
 			kept.append(Vector2(q.x, maxf(q.y, cut + 9.0 * sin(q.x * 0.55) - 6.0 * absf(sin(q.x * 0.21)))))
@@ -86,27 +86,27 @@ static func _shell(ci: CanvasItem, xf: Transform2D, t: float, crack: float) -> v
 	if crack == 0.0:
 		Ink.part(ci, xf, pts, glass(0.55), 2.4, 1.0, 0.0)
 		var lueur := D.c(1, "or")
-		Ink.halo(ci, xf * Vector2(0, -62), 40.0 * xf.get_scale().x, lueur, 0.8 + 0.2 * sin(t * 2.0))
-		var fold := Ink.oval(Vector2(2, -62), 14.0, 42.0, 22)
+		Ink.halo(ci, xf * Vector2(0, -80), 52.0 * xf.get_scale().x, lueur, 0.8 + 0.2 * sin(t * 2.0))
+		var fold := Ink.oval(Vector2(2, -80), 20.0, 56.0, 22)
 		Ink.fill_world(ci, xf * fold, {"clair": Color(Art.bc("aube", "clair"), 0.6), "ombre": Color(Art.bc("aube", "ombre"), 0.6)}, 1.0, 0.0)
 		for k in 6:
-			Ink.brush(ci, xf, PackedVector2Array([Vector2(-12, -34 - k * 9.0), Vector2(2, -38 - k * 9.0), Vector2(14, -34 - k * 9.0)]), 1.0, Color(Art.bc("aube", "ombre"), 0.7))
-		D.eye(ci, xf, Vector2(-4, -94), 2.6, 0.2, 0.4)
-		D.eye(ci, xf, Vector2(7, -94), 2.6, 0.2, 0.4)
+			Ink.brush(ci, xf, PackedVector2Array([Vector2(-17, -44 - k * 12.0), Vector2(2, -49 - k * 12.0), Vector2(19, -44 - k * 12.0)]), 1.2, Color(Art.bc("aube", "ombre"), 0.7))
+		D.eye(ci, xf, Vector2(-5, -124), 3.2, 0.2, 0.4)
+		D.eye(ci, xf, Vector2(9, -124), 3.2, 0.2, 0.4)
 	else:
 		Ink.part(ci, xf, pts, glass(0.7), 2.4, 1.0, 0.0)
 	# Facettes (arêtes claires) et nervures d'or.
 	for k in 5:
-		var x := -20.0 + k * 10.0
-		Ink.brush(ci, xf, PackedVector2Array([Vector2(x * 0.5, -8), Vector2(x, -46), Vector2(x * 0.6, -78 if crack < 1.0 else -64)]), 1.0, Color(1, 1, 1, 0.65))
-	for k in 3:
-		var y := -24.0 - k * 22.0
-		if crack >= 1.0 and y < -66.0:
+		var x := -30.0 + k * 15.0
+		Ink.brush(ci, xf, PackedVector2Array([Vector2(x * 0.5, -10), Vector2(x, -60), Vector2(x * 0.6, -104 if crack < 1.0 else -86)]), 1.2, Color(1, 1, 1, 0.65))
+	for k in 4:
+		var y := -26.0 - k * 26.0
+		if crack >= 1.0 and y < -88.0:
 			continue
-		Ink.brush(ci, xf, PackedVector2Array([Vector2(-26 + k * 3, y + 4), Vector2(0, y - 3), Vector2(28 - k * 3, y + 3)]), 1.3, Color(D.c(1, "or"), 0.85))
+		Ink.brush(ci, xf, PackedVector2Array([Vector2(-40 + k * 4, y + 5), Vector2(0, y - 4), Vector2(42 - k * 4, y + 4)]), 1.6, Color(D.c(1, "or"), 0.85))
 	if crack >= 1.0:
 		for k in 4:
-			D.shard(ci, xf, Vector2(-40 + k * 26.0, 4.0 - (k % 2) * 6.0), 6.0, k * 1.3, 1, 1.0)
+			D.shard(ci, xf, Vector2(-62 + k * 40.0, 4.0 - (k % 2) * 6.0), 8.0, k * 1.3, 1, 1.0)
 
 
 ## Corps de la nymphe : abdomen annelé d'or, thorax velu, tête aux yeux de braise, antennes plumeuses.

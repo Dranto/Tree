@@ -39,11 +39,13 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 				pts.append(Vector2(cos(a) * r, 4.0 + sin(a) * r * 0.3))
 			Ink.brush(ci, xf, pts, 2.0, Color(refl, 0.6))
 	# Racines-tuyaux : sortent de l'eau, s'arquent, replongent ; gorgées qui remontent vers le tronc.
-	var roots := [[Vector2(-95, 10), Vector2(-24, -14), -34.0], [Vector2(100, 14), Vector2(22, -12), -38.0],
-		[Vector2(-60, 26), Vector2(-12, -4), -18.0], [Vector2(64, 28), Vector2(12, -4), -20.0], [Vector2(-130, -6), Vector2(-26, -26), -30.0]]
-	for i in roots.size():
-		var r: Array = roots[i]
-		_root(ci, xf, r[0], r[1], r[2], 6.5 - (i % 3) * 0.8, bois, t + i * 0.37, pose, i)
+	# Pied de saule : beaucoup de racines basses, à peine arquées, en éventail tout autour du tronc.
+	for i in 13:
+		var ang := PI * (-0.12 + 1.24 * i / 12.0) + 0.05 * sin(i * 2.3)
+		var reach := 92.0 + 26.0 * float(i % 3) + 10.0 * sin(i * 1.7)
+		var tip := Vector2(cos(ang) * reach, sin(ang) * reach * 0.34 + 8.0)
+		var base := Vector2(cos(ang) * 30.0, sin(ang) * 8.0 - 2.0)
+		_root(ci, xf, tip, base, -8.0 - 5.0 * float(i % 3), 4.6 - 0.6 * float(i % 3), bois, t + i * 0.37, pose, i)
 	# Tronc creux, noueux, gonflé en phase 5 ; visage qui boit.
 	var sw := 1.0 + 0.22 * rage + 0.06 * (1 if pose == 1 else 0)
 	var trunk := PackedVector2Array()

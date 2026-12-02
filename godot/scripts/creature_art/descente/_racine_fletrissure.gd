@@ -11,8 +11,10 @@ extends RefCounted
 const Ink = preload("res://scripts/creature_art/ink.gd")
 const D = preload("res://scripts/creature_art/descente/outils.gd")
 const Rhizome = preload("res://scripts/creature_art/descente/_rhizome.gd")
+const Nymphe = preload("res://scripts/creature_art/descente/_nymphe.gd")
+const Harfang = preload("res://scripts/creature_art/descente/_harfang_terre.gd")
 
-const HEIGHT := 200.0
+const HEIGHT := 165.0
 const ARMS := ["fils", "verre", "ronce", "plume", "eau", "pierre"]
 
 
@@ -108,8 +110,8 @@ static func _arm(ci: CanvasItem, xf: Transform2D, i: int, sh: Vector2, pose: int
 	var side := -1.0 if sh.x < 0 else 1.0
 	var row := i / 2
 	var rest_tip := Vector2(side * (52.0 + 6.0 * row), sh.y + 46.0 + 6.0 * row)
-	var reach := [[Vector2(-116, -164), Vector2(116, -158)], [Vector2(-126, -116), Vector2(124, -110)], [Vector2(-106, -40), Vector2(112, -30)]]
-	var hi := [[Vector2(-100, -176), Vector2(100, -172)], [Vector2(-124, -158), Vector2(124, -154)], [Vector2(-120, -100), Vector2(120, -96)]]
+	var reach := [[Vector2(-116, -164), Vector2(116, -158)], [Vector2(-126, -116), Vector2(134, -86)], [Vector2(-106, -40), Vector2(112, -30)]]
+	var hi := [[Vector2(-100, -176), Vector2(96, -192)], [Vector2(-124, -158), Vector2(136, -116)], [Vector2(-120, -100), Vector2(120, -96)]]
 	var tip: Vector2 = rest_tip
 	if pose == 1:
 		tip = reach[row][0 if side < 0 else 1]
@@ -130,38 +132,62 @@ static func _arm(ci: CanvasItem, xf: Transform2D, i: int, sh: Vector2, pose: int
 	var big := 0.7 if pose == 0 else 1.0
 	match ARMS[i]:
 		"fils":
+			# Petit Mycélium : nœud de fils, polypores, cinq doigts de fils qui saisissent.
+			Ink.part(ci, xf, Ink.lumpy(tip, 11.0 * big, 10.0 * big, 18, 0.2, 6.0, i), D.pal(1, "chair"), 1.8, 1.0, 0.4)
+			for k in 2:
+				var c := tip + Vector2(-8.0 + 16.0 * k, -4.0 + 6.0 * k) * big
+				Ink.part(ci, xf, Ink.leaf(c, PI + PI * k + 0.2, 12.0 * big, 7.0 * big), D.pal(1, "chapeau"), 1.2, 1.0, 0.0)
 			for k in 5:
-				var fa := a + (k - 2) * 0.35
-				var q := tip + Vector2.from_angle(fa) * 26.0 * big
-				D.hypha(ci, xf, tip, q, 2.4, D.c(1, "fil"), 4.0, k)
-				Ink.part(ci, xf, Ink.lumpy(q, 3.0, 2.4, 8, 0.3, 3.0, k), D.pal(1, "chair"), 1.0, 1.0, 0.0)
+				var fa := a + (k - 2) * 0.38
+				var q := tip + Vector2.from_angle(fa) * 34.0 * big
+				var q2 := q + Vector2.from_angle(fa + 0.6 * (k - 2) * 0.3 + 0.5) * 10.0 * big
+				D.hypha(ci, xf, tip, q, 3.0, D.c(1, "fil"), 4.0, k)
+				Ink.brush(ci, xf, PackedVector2Array([q, q2]), 2.0, D.c(1, "fil"), 1.0, 0.0)
+			D.eye(ci, xf, tip + Vector2(0, 2), 2.6 * big, 0.3 + 0.6 * float(pose > 0), 0.4)
 		"verre":
-			var wing := PackedVector2Array([tip])
-			for k in 7:
-				var u := k / 6.0
-				wing.append(tip + Vector2.from_angle(a - 0.7 + 1.4 * u) * 46.0 * big * (0.7 + 0.3 * sin(PI * u)))
-			Ink.part(ci, xf, wing, {"clair": Color(D.c(1, "verre"), 0.7), "ombre": Color(D.c(1, "verre_ombre"), 0.7), "reflet": Color.WHITE}, 1.4, 1.0, 1.0)
-			for k in 3:
-				Ink.brush(ci, xf, PackedVector2Array([tip, tip + Vector2.from_angle(a - 0.4 + 0.4 * k) * 40.0 * big]), 1.0, D.c(1, "or"))
+			# Petite Nymphe : corps doré et ailes de verre ocellées, posés au bout du bras.
+			var nx := Transform2D(a + PI * 0.5, Vector2(0.5, 0.5) * big, 0.0, tip + dir * 14.0)
+			Nymphe._wing(ci, xf, nx, -1.0, 1.0 if pose > 0 else 0.6, t, true, float(pose == 2))
+			Nymphe._wing(ci, xf, nx, 1.0, 1.0 if pose > 0 else 0.6, t, true, float(pose == 2))
+			Nymphe._body(ci, xf, nx, t, 0.4 + 0.6 * float(pose > 0))
 			if pose > 0:
-				D.ray(ci, xf, tip + Vector2.from_angle(a) * 30.0, a + 0.3, 60.0, 10.0, D.c(1, "or"), 0.7)
+				D.ray(ci, xf, tip + dir * 30.0, a + 0.3, 60.0, 10.0, D.c(1, "or"), 0.6)
 		"ronce":
-			Rhizome._head(ci, xf, tip + dir * 10.0, a, 0.2 + 0.8 * float(pose > 0), 0.75 * big, t, float(pose == 2))
-		"plume":
-			for k in 5:
-				var fa := a + (k - 2) * 0.32
-				var q := tip + Vector2.from_angle(fa) * 40.0 * big
-				Ink.brush(ci, xf, PackedVector2Array([tip, q]), 3.0, Ink.encre(), 1.0, 0.0)
-				Ink.brush(ci, xf, PackedVector2Array([tip, tip.lerp(q, 0.8)]), 6.0, Color(D.c(2, "plume"), 0.9), 1.0, 0.0)
-				Ink.ember(ci, xf, Ink.thorn(q, fa, 5.0, 2.0), 0.0)
-			if pose > 0:
-				D.ash_flakes(ci, xf, tip + dir * 20.0, dir * 60.0, 0.4, 20, t, 2.0, D.c(2, "cendre"), 0.9)
-		"eau":
-			Ink.part(ci, xf, Ink.oval(tip, 9.0 * big, 7.0 * big, 14), D.pal(3, "bois"), 1.6, 1.0, 0.8)
-			Ink.flat(ci, xf, Ink.oval(tip + Vector2(-1, -1), 4.0, 3.0, 10), Color(D.c(3, "veine"), 0.8))
-			if pose > 0:
-				D.jet(ci, xf, tip, a, 50.0, 2.0, t, 3, 1.0)
-		"pierre":
-			Ink.part(ci, xf, Ink.lumpy(tip + dir * 8.0, 17.0 * big, 14.0 * big, 14, 0.15, 4.0), D.pal(3, "roche"), 2.2, 1.0, 0.4)
+			# Tête du Rhizome, cou annelé épineux.
+			var neck := PackedVector2Array()
 			for k in 4:
-				D.rock(ci, xf, tip + dir * (8.0 + 12.0 * big) + dir.orthogonal() * (k - 1.5) * 7.0 * big, 4.5 * big, 3.8 * big, k, D.pal(3, "roche"), 1.2)
+				neck.append(pts[5 + k])
+			D.coil(ci, xf, neck, 6.0, 7.0, Rhizome.flesh(float(pose == 2)), D.c(2, "cendre"))
+			Rhizome._head(ci, xf, tip + dir * 12.0, a, 0.2 + 0.8 * float(pose > 0), 0.8 * big, t, float(pose == 2))
+		"plume":
+			# Aile brûlée du Harfang terré, tiges noires et lambeaux, souffle de cendre.
+			var sc := 0.62 * big
+			var s := signf(dir.x) if absf(dir.x) > 0.1 else side
+			var hx := Transform2D(0.0, Vector2(sc, sc), 0.0, tip - Vector2(s * 22.0, -70.0) * sc)
+			Harfang._wing(ci, xf, hx, s, 0.3 + 0.7 * float(pose > 0), t, float(pose == 2))
+			if pose > 0:
+				D.ash_flakes(ci, xf, tip + dir * 20.0, dir * 60.0, 0.4, 24, t, 2.0, D.c(2, "cendre"), 0.9)
+		"eau":
+			# Racine qui pompe : gorgées le long du bras, bulbe veiné, radicelles et jet.
+			for k in 3:
+				var u := fposmod(t * 0.45 + k / 3.0, 1.0)
+				var q := pts[int(u * 7.0)]
+				Ink.part(ci, xf, Ink.oval(q, w * 0.75, w * 0.65, 12), bois, 1.4, 1.0, 0.6)
+				Ink.flat(ci, xf, Ink.oval(q + Vector2(-1, -1), w * 0.3, w * 0.22, 8), Color(D.c(3, "veine"), 0.8))
+			Ink.part(ci, xf, Ink.lumpy(tip, 13.0 * big, 10.0 * big, 16, 0.15, 5.0), D.pal(3, "bois"), 1.8, 1.0, 0.8)
+			for k in 3:
+				var v := PackedVector2Array([tip + Vector2(-6 + k * 6, -4) * big, tip + Vector2(-4 + k * 4, 4) * big])
+				Ink.brush(ci, xf, v, 2.0, D.c(3, "veine"))
+			for k in 4:
+				var fa := a + (k - 1.5) * 0.4
+				Ink.brush(ci, xf, PackedVector2Array([tip, tip + Vector2.from_angle(fa) * 16.0 * big, tip + Vector2.from_angle(fa + 0.3) * 24.0 * big]), 2.2, D.c(3, "bois_ombre"), 1.0, 0.0)
+			if pose > 0:
+				D.jet(ci, xf, tip, a, 60.0, 2.4, t, 3, 1.0)
+		"pierre":
+			for k in 3:
+				D.rock(ci, xf, pts[4 + k], w * 0.8, w * 0.6, k * 1.3, D.pal(3, "roche"), 1.4)
+			Ink.part(ci, xf, Ink.lumpy(tip + dir * 10.0, 22.0 * big, 18.0 * big, 14, 0.15, 4.0), D.pal(3, "roche"), 2.4, 1.0, 0.4)
+			if pose == 2:
+				D.crack(ci, xf, PackedVector2Array([tip + dir * 2.0, tip + dir * 12.0 + dir.orthogonal() * 4.0, tip + dir * 22.0]), 1.4, 1.0)
+			for k in 4:
+				D.rock(ci, xf, tip + dir * (10.0 + 16.0 * big) + dir.orthogonal() * (k - 1.5) * 9.0 * big, 6.0 * big, 5.0 * big, k, D.pal(3, "roche"), 1.4)

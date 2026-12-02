@@ -36,24 +36,24 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 			var b := Vector2(s * 14.0, -6.0)
 			Ink.brush(ci, xf, bx * PackedVector2Array([b, b + Vector2(s * (3.0 + k * 5.0) - 6.0, 10.0 + rise * 0.8), b + Vector2(s * (5.0 + k * 6.0) - 6.0, 14.0 + rise)]), 3.0, Ink.encre(), 1.0, 0.0)
 	# Corps trapu (presque sans cou), plumes en écailles, cendre qui s'en détache.
-	var body := Ink.lumpy(Vector2(0, -40), 40.0, 36.0, 40, 0.16, 17.0)
+	var body := Ink.lumpy(Vector2(0, -50), 34.0, 48.0, 44, 0.16, 19.0)
 	Ink.part(ci, xf, bx * body, plume, 2.8)
-	var bib := Ink.oval(Vector2(4, -32), 24.0, 24.0, 22)
+	var bib := Ink.oval(Vector2(4, -42), 20.0, 32.0, 22)
 	Ink.part(ci, xf, bx * bib, {"clair": cendre, "ombre": cendre.darkened(0.35), "reflet": Color.WHITE}, 0.0, 1.0, 0.4)
-	for r in 4:
+	for r in 6:
 		for k in 4:
-			var p := Vector2(-12 + k * 8.0 + (r % 2) * 4.0, -46 + r * 9.0)
+			var p := Vector2(-10 + k * 7.0 + (r % 2) * 3.5, -66 + r * 9.0)
 			Ink.brush(ci, xf, bx * PackedVector2Array([p + Vector2(-3.5, -1), p + Vector2(0, 2.5), p + Vector2(3.5, -1)]), 1.1, D.c(2, "plume_ombre"))
 	if pose == 2:
 		# Foyer dans la poitrine : les plumes s'écartent sur la braise.
-		var hearth := Ink.lumpy(Vector2(4, -32), 13.0, 16.0, 18, 0.25, 6.0)
-		Ink.halo(ci, xf * (bx * Vector2(4, -32)), 26.0 * xf.get_scale().x, Art.bc("braise"), 0.8)
+		var hearth := Ink.lumpy(Vector2(4, -44), 13.0, 16.0, 18, 0.25, 6.0)
+		Ink.halo(ci, xf * (bx * Vector2(4, -44)), 26.0 * xf.get_scale().x, Art.bc("braise"), 0.8)
 		Ink.ember(ci, xf, bx * hearth, 0.0)
 		for k in 5:
 			var a := -PI * 0.5 + (k - 2) * 0.5
-			D.crack(ci, xf, bx * PackedVector2Array([Vector2(4, -32) + Vector2.from_angle(a) * 14.0, Vector2(4, -32) + Vector2.from_angle(a + 0.1) * 26.0]), 1.2, 1.0)
+			D.crack(ci, xf, bx * PackedVector2Array([Vector2(4, -44) + Vector2.from_angle(a) * 14.0, Vector2(4, -44) + Vector2.from_angle(a + 0.1) * 26.0]), 1.2, 1.0)
 	# Tête : disque facial pâle, aigrettes roussies, deux grands yeux de braise, bec.
-	var hx := bx * Transform2D(0.12 * open if pose == 1 else 0.0, Vector2(6.0 * open if pose == 1 else 0.0, -68))
+	var hx := bx * Transform2D(0.12 * open if pose == 1 else 0.0, Vector2(6.0 * open if pose == 1 else 0.0, -96))
 	var head := Ink.lumpy(Vector2(0, 4), 33.0, 20.0, 34, 0.14, 13.0)
 	Ink.part(ci, xf, hx * head, plume, 2.6)
 	for s in [-1.0, 1.0]:
@@ -69,13 +69,13 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 		# Arcade de plumes brûlées au-dessus de l'œil : regard dur.
 		Ink.brush(ci, xf, hx * PackedVector2Array([e + Vector2(-s * 11.0, -13.0), e + Vector2(0, -8.5), e + Vector2(s * 10.0, -3.0)]), 2.6, D.c(2, "plume_ombre"), 0.0, 1.0)
 	var beak_open := 6.0 if pose >= 1 else 0.0
-	Ink.part(ci, xf, hx * PackedVector2Array([Vector2(-6, 6), Vector2(6, 6), Vector2(4, 14), Vector2(-1, 22), Vector2(-3, 14)]), {"clair": Color("d9b56a"), "ombre": Color("7a5a2a")}, 1.6, 1.0, 0.0)
+	Ink.part(ci, xf, hx * PackedVector2Array([Vector2(-8, 4), Vector2(8, 4), Vector2(7, 14), Vector2(2, 26), Vector2(-3, 30), Vector2(-2, 24), Vector2(-6, 14)]), {"clair": Color("d9b56a"), "ombre": Color("7a5a2a")}, 1.8, 1.0, 0.0)
 	if beak_open > 0.0:
-		Ink.flat(ci, xf, hx * Ink.oval(Vector2(0, 16 + beak_open * 0.5), 5.0, beak_open * 0.6, 12), Art.bc("ronge"))
-		Ink.part(ci, xf, hx * PackedVector2Array([Vector2(-4, 16 + beak_open), Vector2(4, 16 + beak_open), Vector2(0, 22 + beak_open)]), {"clair": Color("d9b56a"), "ombre": Color("7a5a2a")}, 1.2, 1.0, 0.0)
+		Ink.flat(ci, xf, hx * Ink.oval(Vector2(-1, 30 + beak_open * 0.4), 6.0, beak_open * 0.7, 12), Art.bc("ronge"))
+		Ink.part(ci, xf, hx * PackedVector2Array([Vector2(-6, 30 + beak_open), Vector2(5, 30 + beak_open), Vector2(-1, 37 + beak_open)]), {"clair": Color("d9b56a"), "ombre": Color("7a5a2a")}, 1.2, 1.0, 0.0)
 	# Souffle de cendre (geste) : un cône de flocons gris et de braises vers l'avant-bas.
 	if pose >= 1:
-		var mouth := hx * Vector2(0, 22 + beak_open)
+		var mouth := hx * Vector2(0, 34 + beak_open)
 		D.ash_flakes(ci, xf, mouth, Vector2(120, 50), 0.4, 90, t, 2.8, cendre, 1.0)
 		Ink.sparks(ci, xf, mouth + Vector2(30, 12), Vector2(1, 0.3), 6, t, 1.6, 0.9)
 	# Cendre qui tombe toujours de la bête ; tempête en phase 5.
@@ -93,7 +93,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 
 ## Aile brûlée : tiges de plumes noircies en éventail, lambeaux gris entre elles, braise aux bouts.
 static func _wing(ci: CanvasItem, xf: Transform2D, bx: Transform2D, s: float, open: float, t: float, rage: float) -> void:
-	var sh := Vector2(s * 24.0, -50.0)
+	var sh := Vector2(s * 22.0, -70.0)
 	var n := 6
 	var tips := []
 	for k in n:

@@ -151,39 +151,58 @@ static func _heart(ci: CanvasItem, xf: Transform2D, t: float, pose: int) -> void
 		Ink.flat(ci, xf, Ink.oval(Vector2(1, top + 40 + (6 if pose == 2 else 0)), 7.0, 3.0 + 2.0 * pose, 14), Ink.encre())
 		for k in 5:
 			Ink.brush(ci, xf, PackedVector2Array([Vector2(-5 + k * 2.5, top + 37 + 3 * pose), Vector2(-5 + k * 2.5, top + 43 + 3 * pose)]), 0.9, D.c(1, "lame"))
-	# Chapeau : en dôme plissé (morille), alvéoles ; s'ouvre en couronne en phase 5.
+	# Sommet : nœud de fils couvert de polypores ; s'ouvre en couronne en phase 5.
 	var cen := Vector2(2, top - 22.0 * breathe)
 	if pose < 2:
-		var cap := Ink.lumpy(cen, 58.0 * breathe, 30.0 * breathe, 36, 0.07, 9.0, 0.4)
-		Ink.part(ci, xf, cap, D.pal(1, "chapeau"), 2.8)
-		# Lames dessous (bandeau ocre) qui couvent.
-		var glow := 0.25 + 0.6 * pose
-		var gill := PackedVector2Array()
-		for k in 15:
-			var u := k / 14.0
-			gill.append(cen + Vector2(lerpf(-52, 52, u), 18.0 + 6.0 * sin(PI * u)))
-		Ink.brush(ci, xf, gill, 7.0, D.c(1, "lame").lerp(Art.bc("braise"), glow * 0.6), 0.4, 0.4)
-		# Alvéoles (plis) et verrues.
+		# Nœud de mycélium (et non plus un chapeau d'amanite) : une masse de fils blancs serrés qui
+		# continue le pied, couverte de chapeaux en console (polypores) étagés, lames qui couvent dessous,
+		# une touffe de petits chapeaux au sommet.
+		cen += Vector2(0, -16)
+		var knot := Ink.lumpy(cen + Vector2(0, -4), 34.0 * breathe, 34.0 * breathe, 30, 0.16, 7.0, 0.3)
+		Ink.part(ci, xf, knot, {"clair": D.c(1, "chair"), "ombre": D.c(1, "chair_ombre").lerp(D.c(1, "lame"), 0.3), "reflet": D.c(1, "chair_reflet")}, 2.8, 0.8, 0.6)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 33
-		for k in 16:
-			var p := cen + Vector2(rng.randf_range(-44, 44), rng.randf_range(-20, 10))
-			Ink.flat(ci, xf, Ink.lumpy(p, rng.randf_range(4, 7), rng.randf_range(2.5, 4), 9, 0.3, 3.0, k), D.c(1, "chapeau_ombre"))
-			Ink.flat(ci, xf, Ink.oval(p + Vector2(-1, -1.2), 1.6, 1.0, 8), D.c(1, "chapeau_reflet"))
-		for k in 7:
-			var p := cen + Vector2(rng.randf_range(-40, 40), rng.randf_range(-24, -4))
-			Ink.part(ci, xf, Ink.lumpy(p, 3.2, 2.2, 9, 0.3, 3.0, k), D.pal(1, "chair"), 1.0, 1.0, 0.0)
+		for k in 22:
+			var p := cen + Vector2(rng.randf_range(-28, 28), rng.randf_range(-32, 22))
+			var q := p + Vector2(rng.randf_range(-16, 16), rng.randf_range(-10, 10))
+			D.hypha(ci, xf, p, q, 1.0, D.c(1, "chair_ombre"), 2.0, k)
+		var glow := 0.25 + 0.6 * pose
+		var shelves := [[Vector2(-30, 14), -1.0, 1.0], [Vector2(30, 6), 1.0, 0.95], [Vector2(-26, -14), -1.0, 0.8], [Vector2(28, -22), 1.0, 0.75], [Vector2(-14, -36), -1.0, 0.6], [Vector2(16, -42), 1.0, 0.55]]
+		for sh: Array in shelves:
+			var c: Vector2 = cen + sh[0]
+			var side: float = sh[1]
+			var sz: float = sh[2] * (1.0 + 0.15 * pose)
+			var shelf := PackedVector2Array()
+			for k in 13:
+				var u := k / 12.0
+				var ang := PI + PI * u
+				shelf.append(c + Vector2(side * (cos(ang) * 0.5 + 0.5) * 34.0 * sz, sin(ang) * 11.0 * sz))
+			shelf.append(c + Vector2(side * 30.0 * sz, 4.0 * sz))
+			shelf.append(c + Vector2(0, 5.0 * sz))
+			Ink.part(ci, xf, shelf, D.pal(1, "chapeau"), 2.0, 1.0, 0.5)
+			# Bandes de croissance et lames dessous.
+			for k in 2:
+				var r := 0.45 + k * 0.25
+				Ink.brush(ci, xf, PackedVector2Array([c + Vector2(side * 4.0, -2.0), c + Vector2(side * 17.0 * sz, -9.0 * sz * r), c + Vector2(side * 32.0 * sz * r, -1.0)]), 1.0, D.c(1, "chapeau_reflet"))
+			Ink.brush(ci, xf, PackedVector2Array([c + Vector2(side * 2.0, 4.0 * sz), c + Vector2(side * 16.0 * sz, 6.0 * sz), c + Vector2(side * 30.0 * sz, 4.0 * sz)]), 3.0 * sz, D.c(1, "lame").lerp(Art.bc("braise"), glow * 0.7), 0.3, 0.3)
+		# Touffe de petits chapeaux au sommet, qui se dressent au geste.
+		for k in 5:
+			var b := cen + Vector2(-12 + k * 6.0, -40.0 + absf(k - 2) * 3.0)
+			var tip := b + Vector2((k - 2) * 2.5, -10.0 - 4.0 * pose - 3.0 * float(k % 2))
+			Ink.brush(ci, xf, PackedVector2Array([b, tip]), 2.2, D.c(1, "chair"), 1.0, 1.0)
+			Ink.part(ci, xf, Ink.oval(tip, 4.5, 3.0, 12), D.pal(1, "chapeau"), 1.2, 1.0, 0.0)
 		if pose == 1:
 			for k in 3:
-				D.ray(ci, xf, cen + Vector2((k - 1) * 30, 20), PI * 0.5 + (k - 1) * 0.3, 60.0, 14.0, Art.bc("braise"), 0.8)
+				D.ray(ci, xf, cen + Vector2((k - 1) * 30, 16), PI * 0.5 + (k - 1) * 0.3, 60.0, 14.0, Art.bc("braise"), 0.8)
 	else:
-		# Phase 5 : le chapeau se fend en sept pétales levés, le cœur de lames à nu, braise.
+		# Phase 5 : le nœud se déchire en sept lanières de fils levées (polypores aux flancs), le cœur de lames à nu, braise.
 		Ink.halo(ci, xf * cen, 60.0 * xf.get_scale().x, Art.bc("braise"), 1.0)
 		for k in 7:
 			var a := -PI * 0.5 + (k - 3) * 0.42
 			var base := cen + Vector2(cos(a) * 12.0, 8.0)
 			var petal := Ink.leaf(base, a, 58.0 - absf(k - 3) * 6.0, 26.0, 0.08 * (k - 3))
-			Ink.part(ci, xf, petal, D.pal(1, "chapeau"), 2.4)
+			Ink.part(ci, xf, petal, D.pal(1, "chair"), 2.4)
+			Ink.part(ci, xf, Ink.leaf(base + Vector2.from_angle(a) * 30.0, a + 0.9, 18.0, 8.0), D.pal(1, "chapeau"), 1.4, 1.0, 0.0)
 			D.crack(ci, xf, PackedVector2Array([base + Vector2.from_angle(a) * 12.0, base + Vector2.from_angle(a + 0.05) * 32.0, base + Vector2.from_angle(a - 0.04) * 46.0]), 1.4, 0.9)
 		var core := Ink.lumpy(cen + Vector2(0, 6), 24.0, 16.0, 24, 0.15, 10.0)
 		Ink.part(ci, xf, core, {"clair": Art.bc("braise_coeur"), "ombre": D.c(1, "lame"), "reflet": Color.WHITE}, 2.2)
