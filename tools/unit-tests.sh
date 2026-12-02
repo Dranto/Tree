@@ -53,6 +53,8 @@ TESTS=(
   "seve_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "aube_musique|--headless --fixed-fps 60|"
   "aube_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "racine_musique|--headless --fixed-fps 60|"
+  "racine_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "rythme|--headless --fixed-fps 60|"
   "objectif_arrivee|--headless --fixed-fps 60|"
   "esquive_mesure|--headless --fixed-fps 60|"
