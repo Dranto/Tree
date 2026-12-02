@@ -17,20 +17,22 @@ func _specific_start(b) -> void:
 
 var _fist_hits := []
 var _fists := 0
+var _beat := 0.75
 
 
 func _specific_step(b, _ph: int) -> void:
 	if b.fists != _fists:
 		_fists = b.fists
-		_fist_hits.append(b.loop_time())
+		_fist_hits.append(fposmod(b.beat_pos() + 0.5, 1.0) - 0.5)
+		_beat = b.beat_s()
 
 
 func _specific_end(b) -> void:
 	check(b.fists >= 3, "les poings frappent (%d coups)" % b.fists)
-	# Chaque coup tombe sur un temps de la musique (0,75 s).
+	# Chaque coup tombe sur un temps du morceau du gardien (ou de la boucle de 0,75 s sans morceau).
 	var off := 0.0
 	for x in _fist_hits:
-		off = maxf(off, absf(fposmod(float(x) + 0.375, 0.75) - 0.375))
+		off = maxf(off, absf(float(x)) * _beat)
 	check(_fist_hits.size() > 0 and off < 0.06, "les poings tombent sur les temps (écart %.3f s)" % off)
 	check(b.shoulders_up, "les épaules affleurent")
 	Mar.hold(1.0)

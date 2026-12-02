@@ -274,6 +274,17 @@ func _in_arena(p: Vector2, margin: float) -> Vector2:
 	return arena.center + to.limit_length(maxf(40.0, arena.radius - margin))
 
 
+## Durée d'un temps : celui du morceau du gardien (boss_sync.gd) quand il joue, sinon la boucle de 0,75 s.
+func beat_s() -> float:
+	return beat_len() if sync != null and sync.running else LOOP_BEAT
+
+
+## Temps écoulés (fractionnaire) sur la même grille que beat_s() : les gouttes des percussions et le
+## test des poings s'y calent.
+func beat_pos() -> float:
+	return beats_now() if sync != null and sync.running else loop_time() / LOOP_BEAT
+
+
 # --- Attaques ---
 
 func _begin(kind: String) -> void:
@@ -437,7 +448,7 @@ func _rifts_step(delta: float) -> void:
 	# Une faille s'ouvre par temps.
 	var r: Dictionary = rifts[rifts.size() - _rifts_left]
 	_rifts_left -= 1
-	_rift_timer = loop_snap(RIFT["between"] * LOOP_BEAT)
+	_rift_timer = loop_snap(RIFT["between"] * beat_s())
 	var p = main.player
 	if _in_seg(p.position, r["a"], r["b"], RIFT["width"], p.radius * 0.5):
 		_hurt_player(RIFT["damage"] * damage_scale)
@@ -462,7 +473,7 @@ func _pebbles_step(delta: float) -> void:
 	var kinds: Array = PHASES[phase]["drums"]
 	if kinds.is_empty():
 		return
-	var step := int(floor(loop_time() / (LOOP_BEAT / 4.0)))
+	var step := int(floor(beat_pos() * 4.0))
 	if step == _drum_step:
 		return
 	var was := _drum_step
@@ -473,7 +484,7 @@ func _pebbles_step(delta: float) -> void:
 	for k in kinds:
 		if str(DRUMS[k])[s] == "x" and pebbles.size() < PEBBLE["max"]:
 			var at: Vector2 = main.player.position + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(PEBBLE["near"], PEBBLE["far"])
-			var fuse := PEBBLE["fuse_beats"] * LOOP_BEAT
+			var fuse := PEBBLE["fuse_beats"] * beat_s()
 			pebbles.append({"pos": _in_arena(at, PEBBLE["radius"]), "fuse": fuse, "total": fuse})
 			break
 

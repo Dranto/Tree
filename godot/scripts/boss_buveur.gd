@@ -237,6 +237,17 @@ func _in_arena(p: Vector2, margin: float) -> Vector2:
 	return arena.center + to.limit_length(maxf(40.0, arena.radius - margin))
 
 
+## Durée d'un temps : celui du morceau du gardien (boss_sync.gd) quand il joue, sinon la boucle de 0,75 s.
+func beat_s() -> float:
+	return beat_len() if sync != null and sync.running else LOOP_BEAT
+
+
+## Temps écoulés (fractionnaire) sur la même grille que beat_s() : les gouttes des percussions et le
+## test des poings s'y calent.
+func beat_pos() -> float:
+	return beats_now() if sync != null and sync.running else loop_time() / LOOP_BEAT
+
+
 # --- Attaques ---
 
 func _begin(kind: String) -> void:
@@ -452,7 +463,7 @@ func _drops_step(delta: float) -> void:
 	if kinds.is_empty():
 		return
 	# Doubles croches de la boucle (4 par temps) : une goutte sur chaque coup des percussions qui jouent.
-	var step := int(floor(loop_time() / (LOOP_BEAT / 4.0)))
+	var step := int(floor(beat_pos() * 4.0))
 	if step == _drum_step:
 		return
 	var was := _drum_step
@@ -463,7 +474,7 @@ func _drops_step(delta: float) -> void:
 	for k in kinds:
 		if str(DRUMS[k])[s] == "x" and drops.size() < DROP["max"]:
 			var at: Vector2 = main.player.position + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(DROP["near"], DROP["far"])
-			var fuse := DROP["fuse_beats"] * LOOP_BEAT
+			var fuse := DROP["fuse_beats"] * beat_s()
 			drops.append({"pos": _in_arena(at, DROP["radius"]), "fuse": fuse, "total": fuse})
 			break
 
