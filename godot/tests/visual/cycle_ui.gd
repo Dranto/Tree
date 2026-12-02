@@ -15,6 +15,8 @@ var main
 func run(runner) -> void:
 	r = runner
 	main = r.main
+	# Fin vue à la surface (fruit au pied de la graine) : la descente du jalon 15 est coupée ici.
+	Etages.override_active = false
 	var tag: String = r._res_tag()
 	var deck := tag == "1280x800"
 	if deck:
@@ -90,6 +92,7 @@ func run(runner) -> void:
 	UiAudit.scan_controls("titre", title)
 	await r._shot("cycle_ui_titre_" + tag, "titre")
 	SaveGame.delete_save()
+	Etages.override_active = null
 
 
 func get_tree_unpause() -> void:

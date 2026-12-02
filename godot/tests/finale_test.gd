@@ -3,6 +3,8 @@
 ## purifiée ; la dernière séquence de région annonce la retraite sous la graine ; brèche, descente
 ## et remontée ; combat (phases, mort du joueur, victoire) ; épilogue et générique ; sauvegarde
 ## (position sous la graine, drapeaux, migration d'une sauvegarde du format 4).
+## La descente (jalon 15) est coupée ici (Etages.override_active) : ce test garde la fin à la surface,
+## celle des parties d'avant la descente ; le puits et la fin au fond sont dans etages_test.gd.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/finale_test.gd
 ## Ne lit ni n'écrit la sauvegarde par défaut.
 extends SceneTree
@@ -115,6 +117,7 @@ func _exaltation(finale, boss, per_beat3: float, hits3: float) -> void:
 func _run() -> void:
 	game = root.get_node("Game")
 	objectives = root.get_node("Objectives")
+	root.get_node("Etages").override_active = false
 	var save = root.get_node("SaveGame")
 	Regions.set_extra_dirs(["res://tests/regions/"], ["racine"])
 	print("Régions : ", Regions.ids())

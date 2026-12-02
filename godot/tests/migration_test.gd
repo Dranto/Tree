@@ -1,5 +1,5 @@
 ## Test de migration des sauvegardes (jalon 12 G) : un fichier d'exemple par version du format
-## (tests/fixtures/saves/sauvegarde_v1.json … v9.json, faits par tools/fixtures-sauvegardes.py avec le
+## (tests/fixtures/saves/sauvegarde_v1.json … v10.json, faits par tools/fixtures-sauvegardes.py avec le
 ## format que le jeu écrivait alors) se charge sans perte dans le jeu actuel : niveau, expérience,
 ## drapeaux (renommés ou complétés par les migrations), nœuds (chaque point d'un nœud disparu est
 ## rendu), choix, inventaire, couronne, builds, monde (carte de vie, fleurs, greffes au sol, joueur).
@@ -42,7 +42,7 @@ func _run() -> void:
 	main.autosave_enabled = false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://tests"))
 
-	check(save.VERSION == 9, "le format courant est la version 9 (ajouter un fichier d'exemple et une étape ici s'il change)")
+	check(save.VERSION == 10, "le format courant est la version 10 (ajouter un fichier d'exemple et une étape ici s'il change)")
 	for v in range(1, save.VERSION + 1):
 		await _version(v)
 	await _version_zero_and_gaps()
@@ -145,6 +145,9 @@ func _version(v: int) -> void:
 	var want_cycle := int(g.get("cycle", 1)) if v >= 9 else 1
 	check(game.cycle == want_cycle and save.peek(PATH).get("cycle", 0) == want_cycle, "cycle %d (partie et résumé du menu)" % want_cycle)
 	check(game.crown_kept == (int(g.get("crown_kept", 0)) if v >= 9 else 0), "couronne gardée des cycles d'avant")
+	# Descente (version 10) : surface pour toute partie d'avant.
+	var want_etage := int(g.get("etage", 0)) if v >= 10 else 0
+	check(game.etage == want_etage and game.etage_max == (int(g.get("etage_max", 0)) if v >= 10 else 0) and save.peek(PATH).get("etage", -1) == want_etage, "étage %d (partie et résumé du menu)" % want_etage)
 	if v == 9:
 		check(game.crown_size() >= int(g["crown_kept"]), "la couronne gardée reste ouverte malgré les Cœurs remis à zéro")
 	if v == 8:
@@ -158,7 +161,10 @@ func _version(v: int) -> void:
 	var w: Dictionary = src["world"]
 	check(absf(main.elapsed - float(w["elapsed"])) < 5.0, "temps de jeu")
 	var pp: Dictionary = w["player"]
-	check(main.player.position.is_equal_approx(Vector2(float(pp["x"]), float(pp["y"]))), "position du joueur")
+	if want_etage > 0:
+		check(main.etage_map.holds(main.player.position) and main.player.position.is_equal_approx(main.etage_map.landing()), "dans un étage : le joueur reprend au puits de l'étage")
+	else:
+		check(main.player.position.is_equal_approx(Vector2(float(pp["x"]), float(pp["y"]))), "position du joueur")
 	check(main.player.hp >= 1.0 and main.player.hp <= game.stats["max_hp"], "vie du joueur dans les bornes")
 	check(main.ground.total > 100.0, "carte de vie reprise (%.0f)" % main.ground.total)
 	check(main.flora.flowers.size() == (w["flowers"] as Array).size(), "%d fleurs" % (w["flowers"] as Array).size())
@@ -185,6 +191,7 @@ func _version_zero_and_gaps() -> void:
 		{"format": "seve-save", "version": 7, "tree": {"crown": "x", "inventory": 3, "choices": []}, "world": {"flowers": "x"}},
 		{"format": "seve-save", "version": 8, "tree": {"builds": [3, "x", {"allocated": 5}], "active_build": 99}},
 		{"format": "seve-save", "version": 9, "game": {"cycle": -4, "crown_kept": "x"}},
+		{"format": "seve-save", "version": 10, "game": {"etage": 99, "etage_max": "x"}},
 	]:
 		var f := FileAccess.open(PATH, FileAccess.WRITE)
 		f.store_string(JSON.stringify(case))

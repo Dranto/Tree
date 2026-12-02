@@ -27,6 +27,7 @@ La commande signale les fautes de frappe (statistique, opération ou action inco
 | `conditions.json` | États utilisables dans un `if`, avec leur texte d'affichage. |
 | `difficulty.json` | Difficulté (`scripts/difficulty.gd`) : menace des ennemis (`threat` : par niveau, selon la profondeur dans la région, par Cœur purifié, plafond), effet de la menace sur leurs statistiques (`scaling`), courbe d'expérience et durée visée par niveau (`xp`), apparitions (`spawn` : cadence, plafond d'ennemis et salves près de la graine et au fond de la région), modes Facile / Normal / Difficile (`modes`), élites (`elites` : chance près/loin, niveau minimal, nombre en vie, chance d'un second modificateur, multiplicateurs de vie, dégâts, taille et expérience, chance de greffe, sortes exclues, et `affixes` : nom affiché, couleur, poids et réglages de chaque modificateur). Vérifiée par `check_data.gd` ; le rythme se mesure avec `tools/balance.sh --run`. |
 | `cycles.json` | Cycles du New Game+ (`scripts/cycles.gd`, autoload `Cycles`, jalon 14) : réglages par cycle (`cycles` › `"1"`, `"2"`, `"3"`…, une clé par système : `threat_floor`, `mix`, `elites` pour les monstres, `bosses` pour les boss exaltés (sous-clés par région), `tint` pour le monde fané, `grafts`, `crown` pour les greffes de cycle). `Cycles.value(clé, défaut)` lit le cycle en cours ; au-delà du dernier cycle décrit, on retombe sur le dernier qui donne la clé, et seules les clés de `per_cycle_after` montent encore d'autant par cycle, jusqu'à `caps`. Le cycle 1 est neutre. `-- --cycle=N` impose un cycle pour essayer. Vérifié par `tests/cycle_test.gd`. |
+| `etages.json` | Descente sous les racines (`scripts/etages.gd`, autoload `Etages`, jalon 15) : un bloc par étage (loi, palette, carte, chambres, gardiens, épreuve, ennemis) et `defaut`. Voir « Étages ». Vérifié par `tests/etages_test.gd`. |
 | `keywords.json` | Mots-clés colorés des textes (`scripts/rich_text.gd`, jalon 14.5) : huit catégories (dégâts, poison, vie, vitesse, critique, saignement, défense, recharge), chacune avec sa couleur (et une plus tranchée pour les modes d'accessibilité), son glyphe dessiné et ses mots français et anglais (`dégât*` : le `*` accepte la fin du mot), plus les expressions à laisser en texte simple (`ignore` : « Arbre de vie »). Vérifié par `tests/rich_text_test.gd`. |
 | `demo.json` | La démo Steam (`scripts/demo.gd`, jalon 12) : régions ouvertes (Ronce), réglages de la ronce qui ferme les autres. Voir « Démo ». |
 | `objectives.json` | Les objectifs : principaux (dans l'ordre), facultatifs, chacun rattaché à sa région, et la fin de l'aventure. Voir « Objectifs ». |
@@ -531,6 +532,27 @@ Sauvegarde : même fichier, même format. Le jeu complet reprend une partie de l
 - **Sauvegarde** : format 5. Une sauvegarde plus ancienne qui avait vu l'ancienne fin (`fin_aventure_vue` sans `finale_vaincue`) perd ce drapeau : la finale s'ouvre au chargement.
 
 `check_data.gd` contrôle le fichier (script BossBase, trois phases, couleurs, textes).
+
+Depuis le jalon 15, la victoire n'ouvre plus la fin à la surface : la Flétrissure s'enfonce et le sol s'ouvre sous la graine (le puits, voir « Étages ») ; la fin se joue au fond. Une partie qui avait déjà vu la fin à la surface (`fin_aventure_vue` sans `fin_au_fond`) garde son nom et son fruit au pied de la graine.
+
+## Étages
+
+`etages.json` décrit la descente sous les racines (jalon 15, « Le puits ») : trois étages et le fond, lus par l'autoload `Etages` (`scripts/etages.gd`) ; la carte et le puits sont dans `scripts/etage_map.gd` (`main.etage_map`).
+
+```json
+"actif": true,
+"defaut": {"loi": "", "palette": "gris", "musique": "finale",
+           "carte": {"rayon_anneau": 1150, "rayon_chambre": 340, "rayon_puits": 280, "largeur_couloir": 190, "couloirs": "anneau+rayons"},
+           "chambres": [], "gardiens": [], "epreuve": "", "ennemis": {}},
+"etages": {"1": {"loi": "nuit", "palette": "humus", "chambres": [{"id": "ronce", "region": "ronce"}, …]}, "2": {…}, "3": {…}, "4": {…}}
+```
+
+- **Lecture** : `Etages.value("clé", défaut, n)` lit l'étage `n` (l'étage en cours par défaut), sinon `defaut` ; quand les deux donnent un dictionnaire, ils se fusionnent (l'étage l'emporte) : le fond ne change que `rayon_anneau`, `rayon_puits` et `couloirs` de `carte`. `actif: false` coupe la descente (la fin revient à la surface) ; la démo n'a jamais de descente.
+- **Étage** : `Game.etage` (0 surface, 1 L'humus, 2 Les galeries, 3 La nappe, 4 le fond) et `Game.etage_max` (le plus profond atteint dans le cycle), sauvegardés (format 10) ; `Game.etage_entered(n)` à chaque changement. Un cycle suivant repart de la surface.
+- **Clés** : `loi` (`nuit`, `murs`, `maree` : la loi de l'étage, lue par la vague 1), `palette` (clé de `Art.ETAGES` : `terre`, `sol`, `trait`, `lueur`), `musique` (groupe de `audio.json › regions`), `carte` (géométrie), `chambres` (`id`, `region` : sa région de surface, qui donne son angle ; `angle` en degrés, `distance` et `rayon` facultatifs), `gardiens` (ids), `epreuve` (id), `ennemis` (libre, pour la vague 1).
+- **Déblocage** : un gardien ou une épreuve d'id `x` de l'étage `n` est fait quand le drapeau `etage<n>_x` est posé (`Etages.flag(n, "x")`). L'étage `n` est fait quand tous ses `gardiens` et son `epreuve` le sont (sans rien de décrit, il est fait d'office) ; l'étage 1 s'ouvre avec le puits (`puits_ouvert`), l'étage `n + 1` quand `n` est fait. Le fond fait pose `fond_vaincu` : la fin de l'aventure s'y joue (`fin_au_fond`), et le fruit du cycle suivant y pousse.
+- **Passages** (sans menu ni écran, une seconde à se tenir) : le puits au pied de la graine descend au plus profond atteint, ou à l'étage d'après s'il est ouvert ; dans un étage, la lumière du puits (au centre) remonte, et la faille (au nord du puits, ouverte quand l'étage est fait) descend.
+- **Essais** : `-- --etage=N` commence une partie à l'étage N ; `tools/aventure.sh --etage=N` joue la descente seule ; `tests/etages_test.gd`.
 
 ## Ajouter du contenu
 

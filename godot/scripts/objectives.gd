@@ -443,5 +443,11 @@ func mark_ending_seen(region: String) -> void:
 
 
 ## L'épilogue est dû : la Flétrissure est vaincue et l'épilogue pas encore montré.
+## Avec la descente (jalon 15, Etages.active), elle se joue au fond : le fond fait (Etages.FOND_WON),
+## le héros au fond.
 func epilogue_due() -> bool:
-	return bool(Game.flags.get(FINALE_WON, false)) and not bool(Game.flags.get(ENDING_SEEN, false))
+	if bool(Game.flags.get(ENDING_SEEN, false)):
+		return false
+	if Etages.active():
+		return Etages.ending_due() and Etages.current() >= Etages.FOND
+	return bool(Game.flags.get(FINALE_WON, false))

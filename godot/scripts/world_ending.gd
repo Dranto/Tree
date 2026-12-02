@@ -68,6 +68,8 @@ func _ready() -> void:
 func setup_numeral() -> void:
 	if Cycles.current() < 2 or bool(Game.flags.get(Objectives.ENDING_SEEN, false)):
 		return
+	# Le chiffre du cycle s'écrit au pied de la graine, même quand la fin se joue au fond.
+	center = main.finale.entrance() if main != null and is_instance_valid(main) and main.get("finale") != null else Vector2.ZERO
 	numeral = true
 	title = Cycles.roman(Cycles.current())
 	_blades = []
@@ -75,6 +77,9 @@ func setup_numeral() -> void:
 
 
 static func _center_of(m) -> Vector2:
+	# La descente (jalon 15) : la fin se joue au fond, sous le puits de lumière.
+	if m != null and is_instance_valid(m) and m.get("etage_map") != null and Etages.ending_at_fond():
+		return m.etage_map.ending_center()
 	if m != null and is_instance_valid(m) and m.get("finale") != null:
 		return m.finale.entrance()
 	return Vector2.ZERO
@@ -83,7 +88,10 @@ static func _center_of(m) -> Vector2:
 ## Lance la fin : drapeau posé (elle ne reviendra pas), le joueur au pied de la graine, sauvegarde.
 func begin(m) -> void:
 	main = m
+	var at_fond := Etages.ending_at_fond()
 	Game.flags[Objectives.ENDING_SEEN] = true
+	if at_fond:
+		Game.flags[Etages.ENDING_AT_FOND] = true
 	# Le nom remplace le chiffre du cycle.
 	numeral = false
 	title = Loc.game_name()
