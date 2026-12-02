@@ -33,6 +33,7 @@
 		"2": {
 			"loi": "murs",
 			"palette": "galeries",
+			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
