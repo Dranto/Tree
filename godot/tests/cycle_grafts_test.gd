@@ -2,7 +2,7 @@
 ## jamais tirées au cycle 1 et tirées à partir de leur cycle, autel, secret et boss qui donnent une
 ## greffe de cycle quand leur greffe prévue est déjà possédée (data/cycles.json › grafts), couronne
 ## qui gagne un emplacement par cycle terminé jusqu'au plafond de crown.json, panneau de la couronne
-## à 17 emplacements et plus (médaillons qui ne se touchent pas), sauvegarde inchangée (version 9).
+## à 17 emplacements et plus (médaillons qui ne se touchent pas), sauvegarde inchangée (format courant).
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/cycle_grafts_test.gd
 ## Ne lit ni n'écrit la sauvegarde par défaut.
 extends SceneTree
@@ -245,7 +245,7 @@ func _run() -> void:
 	var last: int = game.crown_size() - 1
 	check(game.place_graft(last, any_cycle), "greffe de cycle posée dans le dernier emplacement (%d)" % (last + 1))
 	var data: Dictionary = save.capture(main)
-	check(int(data.get("version", 0)) == 9, "sauvegarde toujours en version 9")
+	check(int(data.get("version", 0)) == save.VERSION, "sauvegarde au format courant (les greffes de cycle ne le changent pas)")
 	check(save.write(data, PATH), "sauvegarde écrite")
 	game.crown = []
 	game.graft_inventory = []
