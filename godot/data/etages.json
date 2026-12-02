@@ -21,6 +21,7 @@
 		"1": {
 			"loi": "nuit",
 			"palette": "humus",
+			"musique": "humus",
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -33,6 +34,7 @@
 		"2": {
 			"loi": "murs",
 			"palette": "galeries",
+			"musique": "galeries",
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -45,6 +47,7 @@
 		"3": {
 			"loi": "maree",
 			"palette": "nappe",
+			"musique": "nappe",
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -56,6 +59,7 @@
 		},
 		"4": {
 			"palette": "fond",
+			"musique": "fond",
 			"carte": {
 				"rayon_anneau": 0.0,
 				"rayon_puits": 620.0,
