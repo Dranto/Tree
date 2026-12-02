@@ -8949,9 +8949,9 @@ msgstr ""
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:93
-#. scripts/tree_ui.gd:2243
-#. scripts/tree_ui.gd:2262
-#. scripts/tree_ui.gd:2290
+#. scripts/tree_ui.gd:2252
+#. scripts/tree_ui.gd:2271
+#. scripts/tree_ui.gd:2299
 msgid "Arbre de vie"
 msgstr ""
 
@@ -10402,82 +10402,82 @@ msgstr ""
 msgid "Plus tard"
 msgstr ""
 
-#. scripts/tree_ui.gd:2245
-#. scripts/tree_ui.gd:2291
+#. scripts/tree_ui.gd:2254
+#. scripts/tree_ui.gd:2300
 msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2247
-#. scripts/tree_ui.gd:2293
+#. scripts/tree_ui.gd:2256
+#. scripts/tree_ui.gd:2302
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr ""
 
-#. scripts/tree_ui.gd:2269
+#. scripts/tree_ui.gd:2278
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:2326
+#. scripts/tree_ui.gd:2335
 msgid " · frontière %s et %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2328
+#. scripts/tree_ui.gd:2337
 msgid " · %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2340
+#. scripts/tree_ui.gd:2349
 msgid "Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."
 msgstr ""
 
-#. scripts/tree_ui.gd:2357
+#. scripts/tree_ui.gd:2366
 msgid "Transforme « %s » : un seul choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2359
+#. scripts/tree_ui.gd:2368
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr ""
 
-#. scripts/tree_ui.gd:2362
+#. scripts/tree_ui.gd:2371
 msgid "› %s : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2363
+#. scripts/tree_ui.gd:2372
 msgid "  (choisi)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2365
+#. scripts/tree_ui.gd:2374
 msgid "Clic pour faire ton choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2367
+#. scripts/tree_ui.gd:2376
 msgid "Clic pour changer de bonus"
 msgstr ""
 
-#. scripts/tree_ui.gd:2373
+#. scripts/tree_ui.gd:2382
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2375
+#. scripts/tree_ui.gd:2384
 msgid "Grappe complète : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2395
+#. scripts/tree_ui.gd:2404
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2397
+#. scripts/tree_ui.gd:2406
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2403
+#. scripts/tree_ui.gd:2412
 msgid "Ce nœud apporte :"
 msgstr ""
 
-#. scripts/tree_ui.gd:2439
+#. scripts/tree_ui.gd:2448
 msgid "%s : résumé"
 msgstr ""
 
-#. scripts/tree_ui.gd:2440
-#. scripts/tree_ui.gd:2443
+#. scripts/tree_ui.gd:2449
+#. scripts/tree_ui.gd:2452
 msgid "%s : détails"
 msgstr ""
 
