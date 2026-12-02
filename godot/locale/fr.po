@@ -8951,9 +8951,9 @@ msgstr "Esquive"
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:93
-#. scripts/tree_ui.gd:2220
-#. scripts/tree_ui.gd:2239
-#. scripts/tree_ui.gd:2267
+#. scripts/tree_ui.gd:2243
+#. scripts/tree_ui.gd:2262
+#. scripts/tree_ui.gd:2290
 msgid "Arbre de vie"
 msgstr "Arbre de vie"
 
@@ -10416,82 +10416,82 @@ msgstr "Fermer"
 msgid "Plus tard"
 msgstr "Plus tard"
 
-#. scripts/tree_ui.gd:2222
-#. scripts/tree_ui.gd:2268
+#. scripts/tree_ui.gd:2245
+#. scripts/tree_ui.gd:2291
 msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 
-#. scripts/tree_ui.gd:2224
-#. scripts/tree_ui.gd:2270
+#. scripts/tree_ui.gd:2247
+#. scripts/tree_ui.gd:2293
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr "Chaque nœud appris ravive la région du monde située dans sa direction."
 
-#. scripts/tree_ui.gd:2246
+#. scripts/tree_ui.gd:2269
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 
-#. scripts/tree_ui.gd:2303
+#. scripts/tree_ui.gd:2326
 msgid " · frontière %s et %s · anneau %d"
 msgstr " · frontière %s et %s · anneau %d"
 
-#. scripts/tree_ui.gd:2305
+#. scripts/tree_ui.gd:2328
 msgid " · %s · anneau %d"
 msgstr " · %s · anneau %d"
 
-#. scripts/tree_ui.gd:2317
+#. scripts/tree_ui.gd:2340
 msgid "Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."
 msgstr "Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."
 
-#. scripts/tree_ui.gd:2334
+#. scripts/tree_ui.gd:2357
 msgid "Transforme « %s » : un seul choix"
 msgstr "Transforme « %s » : un seul choix"
 
-#. scripts/tree_ui.gd:2336
+#. scripts/tree_ui.gd:2359
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr "Un bonus à choisir, modifiable à tout moment"
 
-#. scripts/tree_ui.gd:2339
+#. scripts/tree_ui.gd:2362
 msgid "› %s : %s"
 msgstr "› %s : %s"
 
-#. scripts/tree_ui.gd:2340
+#. scripts/tree_ui.gd:2363
 msgid "  (choisi)"
 msgstr "  (choisi)"
 
-#. scripts/tree_ui.gd:2342
+#. scripts/tree_ui.gd:2365
 msgid "Clic pour faire ton choix"
 msgstr "Clic pour faire ton choix"
 
-#. scripts/tree_ui.gd:2344
+#. scripts/tree_ui.gd:2367
 msgid "Clic pour changer de bonus"
 msgstr "Clic pour changer de bonus"
 
-#. scripts/tree_ui.gd:2350
+#. scripts/tree_ui.gd:2373
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr "Grappe « %s » : %d / %d nœuds"
 
-#. scripts/tree_ui.gd:2352
+#. scripts/tree_ui.gd:2375
 msgid "Grappe complète : %s"
 msgstr "Grappe complète : %s"
 
-#. scripts/tree_ui.gd:2372
+#. scripts/tree_ui.gd:2395
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr "Résonance de %s : tous les paliers atteints (%d nœuds)"
 
-#. scripts/tree_ui.gd:2374
+#. scripts/tree_ui.gd:2397
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr "Résonance de %s : %d / %d nœuds, puis %s"
 
-#. scripts/tree_ui.gd:2380
+#. scripts/tree_ui.gd:2403
 msgid "Ce nœud apporte :"
 msgstr "Ce nœud apporte :"
 
-#. scripts/tree_ui.gd:2416
+#. scripts/tree_ui.gd:2439
 msgid "%s : résumé"
 msgstr "%s : résumé"
 
-#. scripts/tree_ui.gd:2417
-#. scripts/tree_ui.gd:2420
+#. scripts/tree_ui.gd:2440
+#. scripts/tree_ui.gd:2443
 msgid "%s : détails"
 msgstr "%s : détails"
 
