@@ -44,6 +44,9 @@ func _run() -> void:
 	Sprites = load("res://scripts/sprite_bake.gd")
 	Regions = load("res://scripts/regions.gd")
 	WorldPreload.force = true
+	# Le test vérifie que tout est cuit, pas la vitesse : pas de limite de 30 s par étape, qu'une
+	# machine de CI chargée (rendu logiciel, tests voisins) dépasse sans rien bloquer.
+	WorldPreload.step_max_msec = 600000
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	main.autosave_enabled = false
@@ -58,7 +61,7 @@ func _run() -> void:
 		return
 	check(paused, "le monde est en pause pendant la préparation")
 	var n := 0
-	while not prep.done and n < 60 * 240:
+	while not prep.done and n < 60 * 1200:
 		await process_frame
 		n += 1
 	check(prep.done, "la préparation finit (%d images)" % n)

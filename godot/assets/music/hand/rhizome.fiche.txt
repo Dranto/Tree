@@ -1,0 +1,19 @@
+# Fiche PROVISOIRE de rhizome (jalon 15, tâche M) : variation « sous terre » générée par
+# tools/musiques-descente.py d'après ronce.wav, même tonalité (la eolien). Antoine la remplacera par son morceau
+# (tools/boss-track.sh <fichier> <fiche> rhizome). Phases 4 et 5 = sections ajoutées après la fin du morceau.
+bpm: 160
+mesure: 4/4
+debut: 0
+approche: 1-8
+approche_boucle: 9-16
+intro: 24
+boucle_1: 25-32
+drop_1: 39-40
+boucle_2: 41-56
+drop_2: 23-24
+boucle_3: 25-32
+drop_3: 39-40
+boucle_4: 58-73
+drop_4: 39-40
+boucle_5: 75-90
+fin: 91-92

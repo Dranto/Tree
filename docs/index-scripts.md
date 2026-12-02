@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-635 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+638 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -74,7 +74,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `fletri_art.gd` [~600 l.] < RefCounted : Dessin des Flétris selon la charte graphique (docs/charte-graphique.md, § 4) : une silhouette par sorte, anguleuse et cassée, en volume, contour clair, fentes d'écorce…
 - `flora.gd` [~900 l.] < Node2D : Décor : arbres morts qui reverdissent quand la vie revient, et fleurs qui éclosent.
 - `flow.gd` < Node : Enchaînement des écrans : titre, nouvelle partie, reprise, retour au titre.
-- `fx.gd` < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
+- `fx.gd` [~700 l.] < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
 - `game.gd` [~900 l.] < Node : État global : arbre de vie, niveau, expérience et statistiques du personnage.
 - `gen_sounds.gd` < SceneTree : Génère tous les sons du jeu : bruitages (godot/assets/sounds/), musique en couches (godot/assets/music/) et nappes d'ambiance (godot/assets/ambience/).
 - `graft_pickup.gd` < Node2D : Greffe tombée au sol (autel, boss, secret, élite) : ramassée au contact, elle entre dans l'inventaire (Game.give_graft).
@@ -95,7 +95,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `lost_sap.gd` < Node2D : Sève perdue : l'expérience non dépensée laissée au sol là où le Porte-Graine est tombé.
 - `main.gd` [~2100 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
 - `marsh_puddles.gd` < Node2D : Flaques de vase toxique du marais de Spore (répandues par le Traîne-vase, enemy_behaviors/puddler.gd).
-- `moments.gd` [~900 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
+- `moments.gd` [~1100 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
 - `move_marker.gd` < Node2D : Repère au sol de la destination du mode « moba » (clic droit) : dessiné sous les acteurs.
 - `music.gd` < Node : Musique dynamique en couches et ambiance sonore.
 - `music_synth.gd` [~1100 l.] < RefCounted : Musique et ambiances synthétisées par le code (appelées par synth.gd, enregistrées par gen_sounds.gd).
@@ -143,14 +143,14 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `synth_dsp.gd` < RefCounted : Briques de synthèse partagées par les bruitages (synth.gd) et la musique (music_synth.gd) : oscillateurs sans repliement, filtre d'état variable, réverbération,…
 - `target_marker.gd` < Node2D : Lisibilité de l'attaque automatique, dessinée au sol sous les acteurs
 - `title.gd` < Control : Écran titre, direction « Herbier » : une planche botanique gravée (papier brun, filets et vrilles d'or, arbre de vie dessiné au trait qui bruisse doucement).
-- `tree_art.gd` [~900 l.] < RefCounted : Dessin de l'Arbre de vie, dans la charte du jeu (Art, Anim) : fond, médaillons des nœuds, liens feuillus, icônes des nœuds et petites animations (sève, éclosion,…
+- `tree_art.gd` [~1100 l.] < RefCounted : Dessin de l'Arbre de vie, dans la charte du jeu (Art, Anim) : fond, médaillons des nœuds, liens feuillus, icônes des nœuds et petites animations (sève, éclosion,…
 - `tree_builds.gd` < PanelContainer : Builds enregistrés, sur l'écran de l'Arbre de vie (en haut à droite, à la place du résumé) : un panneau, pas un écran.
 - `tree_grafts.gd` [~700 l.] < PanelContainer : Couronne de greffes, sur l'écran de l'Arbre de vie (en bas à gauche) : indépendante des nœuds.
 - `tree_legend.gd` < Control : Légende des formes de nœuds de l'Arbre de vie (jalon 14.5 L) : un petit cartouche d'herbier en bas à droite de l'écran de l'arbre.
 - `tree_pad.gd` < Control : Arbre de vie à la manette (jalon 11) : enfant de tree_ui.gd, actif quand la dernière entrée vient d'une manette (Settings.pad_active()).
 - `tree_panels.gd` [~800 l.] < Control : Outils de l'écran de l'Arbre de vie : recherche, chemin au survol, aperçu des statistiques, résumé du build, mode plan et annulation.
 - `tree_planner.gd` < RefCounted : Outils de planification de l'Arbre de vie : logique pure, sans dessin.
-- `tree_ui.gd` [~2500 l.] < Control : Écran de l'Arbre de vie : déplacement, zoom, apprentissage et oubli des nœuds.
+- `tree_ui.gd` [~2600 l.] < Control : Écran de l'Arbre de vie : déplacement, zoom, apprentissage et oubli des nœuds.
 - `tutorial_glyphs.gd` < Control : Tutoriel discret (jalon 11) : le terrain apprend chaque geste, et un glyphe de touche apparaît au bon moment puis s'efface dès que le geste est réussi.
 - `ui_audit.gd` < Node : Registre d'audit de l'interface (tests visuels).
 - `ui_theme.gd` < RefCounted : Thème commun de l'interface, direction « Herbier » (jalon 10) : une planche botanique gravée.
@@ -446,6 +446,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `decor_test.gd` < SceneTree : Test du décor composé et cuit (refonte du monde, vague 1 D : world_bake/decor_compose.gd et decor_bake.gd) : les obstacles n'ont pas bougé, les clairières et les lieux…
 - `defense_offense_test.gd` < SceneTree : Test de la défense qui mord (Ronce, Racine, Sève) : statistiques au prorata d'une autre (« per »), riposte après un coup reçu, évènement « thorns » (même quand un…
 - `demo_test.gd` < SceneTree : Test du mode démo (jalon 12 E, scripts/demo.gd) : régions hors Ronce fermées par la ronce, nœuds de l'arbre hors démo, objectifs, fin de démo (sceau de la graine), et…
+- `descente_musiques_test.gd` < SceneTree : Musiques provisoires de la descente (jalon 15, tâche M ; tools/musiques-descente.py) : - chaque vraie forme (mycelium, nymphe, rhizome, harfang_terre, buveur, socle,…
 - `difficulty_test.gd` < SceneTree : Test de la difficulté (jalon 4, tâche A) : la menace suit le niveau, la zone et les Cœurs purifiés mais jamais le temps passé ; plafonds d'apparition par zone ; courbe…
 - `direct_screen_test.gd` < SceneTree : Rendu direct à l'écran (main.gd, docs/performances.md) : l'image affichée doit être la même, pixel pour pixel, que celle rendue dans la texture du viewport (chemin…
 - `draw_batch_test.gd` < SceneTree : Test du lot de triangles fidèle (draw_batch.gd, exact = true) : chaque forme dessinée par le lot doit donner les mêmes pixels que le même appel de CanvasItem.
@@ -753,6 +754,8 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `merge-batch.sh` : Fusion par lots : réunit plusieurs PR vers develop sur une seule branche, pour ne faire tourner la CI qu'une fois et ne refaire les références visuelles qu'une fois, au…
 - `mesure-equilibre.py` : Met en tableaux les lignes MESURE* des journaux de tools/mesure-equilibre.sh (jalon 14.5, lot B).
 - `mesure-equilibre.sh` : Mesure d'équilibrage (jalon 14.5, lot B) : le robot d'aventure joue une partie complète avec la sonde tests/balance_probe.gd (aucune valeur de jeu n'est changée).
+- `midi_simple.py` : Lecteur MIDI minimal (notes seulement), assez pour rendre un thème en numpy (musiques-descente.py).
+- `musiques-descente.py` : Musiques PROVISOIRES de la descente (jalon 15, tâche M) : une variation « sous terre » par vraie forme.
 - `ovh-gpu.sh` : Allume, éteint et interroge la machine GPU d'OVH Public Cloud (docs/gpu-ovh.md) par l'API d'OVH.
 - `palettes-daltonisme.py` : Teintes du mode daltonien du bestiaire (Art.BESTIAIRE_DALTONIEN) : pour chaque daltonisme, cherche des teintes « clair » proches de la palette normale telles que, vues…
 - `paysages-planche.sh` : Planche de direction des « Paysages d'herbier » (refonte du monde, vague 0, tâche W) : le Roncier et le Marais en quatre états (avant/après × flétri/ravivé), l'après en…

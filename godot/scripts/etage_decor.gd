@@ -374,8 +374,16 @@ func _paint_over(ci: CanvasItem, rect: Rect2, gg: Dictionary) -> void:
 func _draw() -> void:
 	if built <= 0 or map == null or map.main == null or map.main.player == null or not map.holds(map.main.player.position):
 		return
+	# Seulement les carreaux de l'écran (le nœud se redessine à chaque image : rien n'est envoyé pour le
+	# reste de l'étage).
+	var cam := get_viewport().get_camera_2d()
+	var c: Vector2 = cam.get_screen_center_position() if cam != null else map.main.player.position
+	var half := get_viewport().get_visible_rect().size * 0.5 / (cam.zoom if cam != null else Vector2.ONE) + Vector2(8, 8)
+	var view := Rect2(c - half, half * 2.0)
 	for k in tiles:
-		draw_texture_rect_region(tiles[k], Rect2(tile_rect(k).position, Vector2.ONE * TILE), Rect2(1, 1, TILE, TILE))
+		var tr := tile_rect(k)
+		if tr.intersects(view):
+			draw_texture_rect_region(tiles[k], tr, Rect2(1, 1, TILE, TILE))
 	_draw_motes()
 
 
