@@ -442,6 +442,12 @@ func baked() -> bool:
 	return _tex != null
 
 
+## Crochet du décor commun (etage_map.extra_paint) : le lit de la nappe cuit dans ses carreaux.
+func paint_extra(ci: CanvasItem, rect: Rect2) -> void:
+	if _decor != null:
+		_decor.paint_into(ci, rect)
+
+
 # --- Pas de jeu ---
 
 func _process(delta: float) -> void:
