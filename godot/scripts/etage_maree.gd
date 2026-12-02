@@ -19,6 +19,8 @@
 ##   Maree.islands() -> Array        îlots et racines : {kind: "ilot", pos, r} | {kind: "racine", a, b, w}
 ##   Maree.ripple(pos, force)        une ride sur l'eau (coups, chutes, plongeons)
 ##   Maree.law()                     la loi montée (ou null) ; signaux law().rising / law().falling
+##   Maree.hold(level) / release()   une vraie forme prend la main sur la marée (fixed), puis la rend
+##   Maree.raise(id, pos, r, top)    relief posé par un boss (épaules du Socle), sans cuisson ; drop(id)
 ##
 ## Dessin : une seule passe (shaders/nappe_eau.gdshader) sur les salles et couloirs, qui lit le relief
 ## cuit une fois dans une petite texture (calculée dans un fil à part au montage de l'étage).
@@ -80,6 +82,12 @@ var _level := 0.0
 var _rising := true
 ## Tests et captures : marée imposée (0..1), -1 pour suivre la musique.
 var fixed := -1.0
+## Rendue par un boss, la marée rejoint celle de la musique en BLEND s (pas de saut).
+const BLEND := 2.0
+var _blend := 0.0
+var _blend_from := 0.0
+## Reliefs posés par les boss (raise / drop), id → forme d'îlot.
+var extras := {}
 ## Rides : {pos, age, force}.
 var ripples: Array = []
 var _hero_ring := 0.0
@@ -143,6 +151,35 @@ static func ripple(pos: Vector2, force := 1.0) -> void:
 	var m := law()
 	if m != null and m.covers(pos):
 		m.add_ripple(pos, force)
+
+
+## Une vraie forme tient la marée à « lv » (0 → 1) : la musique ne la mène plus jusqu'à release().
+static func hold(lv: float) -> void:
+	var m := law()
+	if m != null:
+		m.fixed = clampf(lv, 0.0, 1.0)
+
+
+static func release() -> void:
+	var m := law()
+	if m != null and m.fixed >= 0.0:
+		m.fixed = -1.0
+		m._blend_from = m._level
+		m._blend = 1.0
+
+
+## Relief ajouté par un boss (îlot de rayon r, haut de « top ») : pris par ground(), flooded(),
+## slow_at() ; la surface de l'eau ne le connaît pas (le boss le dessine par-dessus).
+static func raise(id: String, pos: Vector2, r: float, top := 1.0) -> void:
+	var m := law()
+	if m != null:
+		m.extras[id] = {"kind": "ilot", "pos": pos, "r": r, "top": top}
+
+
+static func drop(id: String) -> void:
+	var m := law()
+	if m != null:
+		m.extras.erase(id)
 
 
 # --- Montage ---
@@ -354,6 +391,8 @@ func ground(pos: Vector2) -> float:
 	if _grid.has(cell):
 		for i in _grid[cell]:
 			h = maxf(h, shape_h(shapes[i], pos))
+	for id in extras:
+		h = maxf(h, shape_h(extras[id], pos))
 	return h
 
 
@@ -469,6 +508,9 @@ func _step(delta: float) -> void:
 	var lv := tide_curve(u, float(cfg.get("palier", 0.12)))
 	if fixed >= 0.0:
 		lv = fixed
+	elif _blend > 0.0:
+		_blend = maxf(0.0, _blend - delta / BLEND)
+		lv = lerpf(lv, _blend_from, Anim.ease_in_out(_blend))
 	var up := u < 0.5 if fixed < 0.0 else lv >= _level
 	if fixed < 0.0 and up != _rising:
 		_rising = up

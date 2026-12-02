@@ -7255,6 +7255,54 @@ msgstr "Thorn Shooter"
 msgid "Traîne-vase"
 msgstr "Mudcrawler"
 
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › nom
+msgid "Le Buveur de nappe"
+msgstr "The Water-Table Drinker"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Deux vagues"
+msgstr "Two waves"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Il boit la nappe"
+msgstr "It drinks the water table"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "La liane-sangsue"
+msgstr "The leech vine"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Le saule se gorge"
+msgstr "The willow gorges itself"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Tout est bu"
+msgstr "All is drunk"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › nom
+msgid "Le Socle"
+msgstr "The Bedrock"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Il se lève"
+msgstr "It rises"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La dalle se soulève"
+msgstr "The slab heaves"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La roche dort"
+msgstr "The rock sleeps"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les mains en cercle"
+msgstr "Hands in a circle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les épaules affleurent"
+msgstr "The shoulders surface"
+
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
 msgid "La Flétrissure"
