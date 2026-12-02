@@ -529,6 +529,11 @@
 		"bord": 2.2,
 		"bosse": 0.045
 	},
+	"trait_vivant": {
+		"_doc": "Trait vivant (shaders/trait_vivant.gdshaderinc) : le contour du héros et des boss cuits tremble comme un dessin fait à la main. amplitude : décalage en texels de l'atlas (cuit à ×2 : 1 texel ≈ ½ px à l'échelle 1 ; 0 = coupé) ; cadence : tirages par seconde.",
+		"amplitude": 1.2,
+		"cadence": 8.0
+	},
 	"premier_plan": {
 		"_doc": "Premier plan (premier_plan.gd) : branches et ronces floues aux coins droits de l'écran, sous le HUD. force : opacité d'ensemble (0 = rien) ; large : part gardée en cadrage large (arènes, boss) ; parallaxe : décalage borné en px quand la caméra bouge ; taille : longueur des branches, part du petit côté de l'écran.",
 		"force": 1.0,
