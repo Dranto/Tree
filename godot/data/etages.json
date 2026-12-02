@@ -19,6 +19,7 @@
 	},
 	"etages": {
 		"1": {
+			"gardiens": ["mycelium", "nymphe"],
 			"loi": "nuit",
 			"palette": "humus",
 			"chambres": [
