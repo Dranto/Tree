@@ -19,6 +19,8 @@
 ##   Maree.islands() -> Array        îlots et racines : {kind: "ilot", pos, r} | {kind: "racine", a, b, w}
 ##   Maree.ripple(pos, force)        une ride sur l'eau (coups, chutes, plongeons)
 ##   Maree.law()                     la loi montée (ou null) ; signaux law().rising / law().falling
+##   Maree.hold(level) / release()   une vraie forme prend la main sur la marée (fixed), puis la rend
+##   Maree.raise(id, pos, r, top)    relief posé par un boss (épaules du Socle), sans cuisson ; drop(id)
 ##
 ## Dessin : une seule passe (shaders/nappe_eau.gdshader) sur les salles et couloirs, qui lit le relief
 ## cuit une fois dans une petite texture (calculée dans un fil à part au montage de l'étage).
@@ -80,6 +82,12 @@ var _level := 0.0
 var _rising := true
 ## Tests et captures : marée imposée (0..1), -1 pour suivre la musique.
 var fixed := -1.0
+## Rendue par un boss, la marée rejoint celle de la musique en BLEND s (pas de saut).
+const BLEND := 2.0
+var _blend := 0.0
+var _blend_from := 0.0
+## Reliefs posés par les boss (raise / drop), id → forme d'îlot.
+var extras := {}
 ## Rides : {pos, age, force}.
 var ripples: Array = []
 var _hero_ring := 0.0
@@ -143,6 +151,35 @@ static func ripple(pos: Vector2, force := 1.0) -> void:
 	var m := law()
 	if m != null and m.covers(pos):
 		m.add_ripple(pos, force)
+
+
+## Une vraie forme tient la marée à « lv » (0 → 1) : la musique ne la mène plus jusqu'à release().
+static func hold(lv: float) -> void:
+	var m := law()
+	if m != null:
+		m.fixed = clampf(lv, 0.0, 1.0)
+
+
+static func release() -> void:
+	var m := law()
+	if m != null and m.fixed >= 0.0:
+		m.fixed = -1.0
+		m._blend_from = m._level
+		m._blend = 1.0
+
+
+## Relief ajouté par un boss (îlot de rayon r, haut de « top ») : pris par ground(), flooded(),
+## slow_at() ; la surface de l'eau ne le connaît pas (le boss le dessine par-dessus).
+static func raise(id: String, pos: Vector2, r: float, top := 1.0) -> void:
+	var m := law()
+	if m != null:
+		m.extras[id] = {"kind": "ilot", "pos": pos, "r": r, "top": top}
+
+
+static func drop(id: String) -> void:
+	var m := law()
+	if m != null:
+		m.extras.erase(id)
 
 
 # --- Montage ---
@@ -284,7 +321,70 @@ static func generate(rooms: Array, corridors: Array, origin: Vector2) -> Array:
 				out.append({"kind": "ilot", "pos": a + dir * (t0 + length * u) + side * lat, "r": r, "top": ILOT_TOP, "room": "couloir"})
 		if radial:
 			k += 1
+	_link(out)
 	return out
+
+
+## Distance entre les parties sèches de deux formes à marée haute.
+static func gap(a: Dictionary, b: Dictionary) -> float:
+	var ra: float = dry_radius(a)
+	var rb: float = dry_radius(b)
+	if a["kind"] == "ilot" and b["kind"] == "ilot":
+		return a["pos"].distance_to(b["pos"]) - ra - rb
+	if a["kind"] == "ilot":
+		return a["pos"].distance_to(Geometry2D.get_closest_point_to_segment(a["pos"], b["a"], b["b"])) - ra - rb
+	if b["kind"] == "ilot":
+		return gap(b, a)
+	var pts := Geometry2D.get_closest_points_between_segments(a["a"], a["b"], b["a"], b["b"])
+	return pts[0].distance_to(pts[1]) - ra - rb
+
+
+## Point de la partie sèche de s le plus proche de p.
+static func _near_point(s: Dictionary, p: Vector2) -> Vector2:
+	if s["kind"] == "ilot":
+		return s["pos"]
+	return Geometry2D.get_closest_point_to_segment(p, s["a"], s["b"])
+
+
+## Toute forme reste atteignable depuis le puits par sauts ≤ HOP (les grandes chambres des gardiens,
+## vague 2 V3, laissent des îlots isolés) : des pas d'îlots relient chaque forme isolée à la plus proche
+## de celles qu'on atteint. Sans effet quand tout est déjà relié.
+static func _link(out: Array) -> void:
+	if out.is_empty():
+		return
+	for guard in 40:
+		var seen := {0: true}
+		var todo := [0]
+		while not todo.is_empty():
+			var i: int = todo.pop_back()
+			for j in out.size():
+				if not seen.has(j) and gap(out[i], out[j]) <= HOP:
+					seen[j] = true
+					todo.append(j)
+		if seen.size() == out.size():
+			return
+		# La forme isolée la plus proche de la partie atteinte, reliée par une ligne de pas.
+		var best := INF
+		var bi := -1
+		var bj := -1
+		for j in out.size():
+			if seen.has(j):
+				continue
+			for i in seen:
+				var g := gap(out[i], out[j])
+				if g < best:
+					best = g
+					bi = i
+					bj = j
+		var from := _near_point(out[bi], _near_point(out[bj], Vector2.ZERO) if out[bj]["kind"] == "ilot" else out[bj]["a"])
+		var to := _near_point(out[bj], from)
+		from = _near_point(out[bi], to)
+		var step_r := 30.0
+		var step_dry := dry_radius({"kind": "ilot", "r": step_r, "top": ILOT_TOP})
+		var n := maxi(1, int(ceil(from.distance_to(to) / (HOP * 0.8 + step_dry))) - 1)
+		for k in n:
+			var u := float(k + 1) / (n + 1)
+			out.append({"kind": "ilot", "pos": from.lerp(to, u), "r": step_r, "top": ILOT_TOP, "room": out[bj].get("room", ""), "pas": true})
 
 
 static func _room_at(rooms: Array, p: Vector2) -> Dictionary:
@@ -354,6 +454,8 @@ func ground(pos: Vector2) -> float:
 	if _grid.has(cell):
 		for i in _grid[cell]:
 			h = maxf(h, shape_h(shapes[i], pos))
+	for id in extras:
+		h = maxf(h, shape_h(extras[id], pos))
 	return h
 
 
@@ -475,6 +577,9 @@ func _step(delta: float) -> void:
 	var lv := tide_curve(u, float(cfg.get("palier", 0.12)))
 	if fixed >= 0.0:
 		lv = fixed
+	elif _blend > 0.0:
+		_blend = maxf(0.0, _blend - delta / BLEND)
+		lv = lerpf(lv, _blend_from, Anim.ease_in_out(_blend))
 	var up := u < 0.5 if fixed < 0.0 else lv >= _level
 	if fixed < 0.0 and up != _rising:
 		_rising = up

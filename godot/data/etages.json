@@ -19,6 +19,7 @@
 	},
 	"etages": {
 		"1": {
+			"gardiens": ["mycelium", "nymphe"],
 			"loi": "nuit",
 			"palette": "humus",
 			"chambres": [
@@ -28,7 +29,13 @@
 				{"id": "seve", "region": "seve"},
 				{"id": "vent", "region": "vent"},
 				{"id": "aube", "region": "aube"}
-			]
+			],
+			"gardiens_cfg": {
+				"mycelium": {"script": "res://scripts/boss_mycelium.gd", "nom": "Le Mycélium", "chambre": "spore", "couleur": "#7c4aa6", "couleur_vie": "#e9e1d0",
+					"phases": ["Phase 1 sur 5", "Phase 2 sur 5 : les mains de fils", "Phase 3 sur 5 : la terre crève", "Phase 4 sur 5 : le réseau s'emballe", "Phase 5 sur 5 : tout le réseau s'allume"]},
+				"nymphe": {"script": "res://scripts/boss_nymphe.gd", "nom": "La Nymphe", "chambre": "aube", "couleur": "#f2c449", "couleur_vie": "#bfe6f2",
+					"phases": ["Phase 1 sur 5", "Phase 2 sur 5 : la coque se fend", "Phase 3 sur 5 : l'éclosion", "Phase 4 sur 5 : les ailes de verre", "Phase 5 sur 5 : elle éteint le masque"]}
+			}
 		},
 		"2": {
 			"loi": "murs",
@@ -46,22 +53,47 @@
 		"3": {
 			"loi": "maree",
 			"palette": "nappe",
+			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
+			"gardiens_cfg": {
+				"buveur": {"script": "res://scripts/boss_buveur.gd", "nom": "Le Buveur de nappe", "chambre": "seve", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#3f8f98",
+					"phases": ["Il boit la nappe", "La liane-sangsue", "Deux vagues", "Le saule se gorge", "Tout est bu"]},
+				"socle": {"script": "res://scripts/boss_socle.gd", "nom": "Le Socle", "chambre": "racine", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#7a8487",
+					"phases": ["La roche dort", "Les mains en cercle", "Les épaules affleurent", "La dalle se soulève", "Il se lève"]}
+			},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
-				{"id": "racine", "region": "racine"},
+				{"id": "racine", "region": "racine", "rayon": 570.0},
 				{"id": "spore", "region": "spore"},
-				{"id": "seve", "region": "seve"},
+				{"id": "seve", "region": "seve", "rayon": 570.0},
 				{"id": "vent", "region": "vent"},
 				{"id": "aube", "region": "aube"}
 			]
 		},
 		"4": {
 			"palette": "fond",
+			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.2, "haute": 0.75, "ralenti": 0.6},
 			"carte": {
-				"rayon_anneau": 0.0,
-				"rayon_puits": 620.0,
-				"couloirs": ""
+				"rayon_anneau": 1080.0,
+				"rayon_puits": 420.0,
+				"largeur_couloir": 240.0,
+				"couloirs": "rayons"
+			},
+			"chambres": [
+				{"id": "racine", "angle": -90.0, "rayon": 640.0}
+			],
+			"gardiens": ["racine"],
+			"gardiens_cfg": {
+				"racine": {
+					"script": "res://scripts/vraie_forme_racine.gd",
+					"nom": "La Racine de la Flétrissure",
+					"chambre": "racine",
+					"couleur": "#e8743b",
+					"phases": ["Le pivot s'éveille", "La nuit de l'humus", "Les galeries se ferment", "La nappe monte", "Les six bras"],
+					"musique": "racine_fletrissure",
+					"matiere": "finale",
+					"points": 3
+				}
 			}
 		}
 	}

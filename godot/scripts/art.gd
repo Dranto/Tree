@@ -585,7 +585,12 @@ const ETAGES := {
 		"eau": Color("3f6a70"), "eau_fond": Color("0f262d"), "eau_reflet": Color("d6f1f0"), "vase": Color("1d2a2b"),
 		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
 		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
-	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0")},
+	# Le fond : la nappe qui y monte avec la Racine (phases 4 et 5, etage_racine_lois.gd) est une eau de cendre,
+	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise.
+	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0"),
+		"eau": Color("4a3630"), "eau_fond": Color("1c1012"), "eau_reflet": Color("f0b27a"), "vase": Color("261a1a"),
+		"roche": Color("4a3e3c"), "roche_clair": Color("6e5f5a"), "mousse": Color("4d4a40"), "mousse_clair": Color("7a7464"),
+		"racine": Color("3e2a22"), "racine_clair": Color("6e4c3a"), "pale": Color("d8c6b0"), "algue": Color("3a2e28")},
 }
 
 
