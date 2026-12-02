@@ -40,6 +40,12 @@ var glow := Color.WHITE
 var props: Node2D
 ## Fermeture du mur de racines (0 ouvert → 1 fermé).
 var close_k := 0.0
+## Matière dessinée par boss_eclat.gd (mur, onde, phases, mort), voir _place.
+var eclat_material := ""
+## Gardien endormi ou vaincu, rien qui bouge au bord : dessin rafraîchi à SLEEP_HZ seulement
+## (le souffle du dormeur reste lisible ; à 60 images/s, deux dormeurs coûtaient ~2,5 ms par image).
+const SLEEP_HZ := 15.0
+var _calm := 0.0
 
 
 ## Réglages du gardien « id » de l'étage n (etages.json › gardiens_cfg), {} s'il n'est pas décrit.
@@ -66,6 +72,7 @@ func configure(_id: String) -> void:
 	bar_color = Color(str(cfg.get("couleur", "#c84b44")))
 	phase_names = cfg.get("phases", [])
 	exalted_phase_names = cfg.get("phases_exaltees", [])
+	eclat_material = str(cfg.get("matiere", ""))
 	life_color = Color(str(cfg.get("couleur_vie", "#7fc96b")))
 
 
@@ -111,6 +118,11 @@ func _place() -> void:
 	else:
 		room_pos = rm["pos"]
 		room_r = float(rm["r"])
+	# Matière des signatures (boss_eclat.gd) : « matiere », sinon celle de la région de la chambre,
+	# sinon celle de la finale (puits, fond) : jamais les ronces de la Mère par défaut.
+	if str(cfg.get("matiere", "")) == "":
+		var reg := str(rm.get("region", ""))
+		eclat_material = BossEclat.material_of(reg) if reg != "" else "finale"
 	center = room_pos
 	max_radius = float(cfg.get("rayon", room_r - 30.0))
 	min_radius = float(cfg.get("rayon_min", max_radius * 0.7))
@@ -130,6 +142,10 @@ func relocate(at: Vector2, r := -1.0) -> void:
 
 ## Le gardien peut s'éveiller : pas encore vaincu, et ceux de « apres » le sont.
 func ready_to_wake() -> bool:
+	# Banc d'étage (main.gd, SCENE=etage<n>) : le tour de l'anneau traverse les chambres ; les
+	# gardiens y dorment pour mesurer l'étage seul (le combat a son banc, SCENE=boss).
+	if main.get("benchmark") and str(main.get("bench_scene")).begins_with("etage"):
+		return false
 	for id in cfg.get("apres", []):
 		if not bool(Game.flags.get(EtagesRef.flag(etage, str(id)), false)):
 			return false
@@ -259,7 +275,15 @@ func _process(delta: float) -> void:
 	quake = maxf(0.0, quake - delta / 0.9)
 	shiver = maxf(0.0, shiver - delta / 0.25)
 	revive_k = 1.0 if frozen else minf(1.0, revive_k + delta / REVIVE_TIME)
-	if main.etage_map.built == etage and _near_view():
+	if main.etage_map.built != etage or not _near_view():
+		return
+	if state == "combat" or close_k > 0.0 or life_wave >= 0.0 or shrinking:
+		_calm = 0.0
+		queue_redraw()
+		return
+	_calm -= delta
+	if _calm <= 0.0:
+		_calm = 1.0 / SLEEP_HZ
 		queue_redraw()
 
 

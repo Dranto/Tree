@@ -8915,11 +8915,11 @@ msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:666
+#. scripts/boss_base.gd:669
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:794
+#. scripts/boss_base.gd:797
 msgid "Entravée"
 msgstr "Entravée"
 
@@ -9185,7 +9185,7 @@ msgstr "Enragé !"
 msgid "Sous terre"
 msgstr "Sous terre"
 
-#. scripts/etage_arene.gd:195
+#. scripts/etage_arene.gd:211
 msgid "Phase %d sur %d"
 msgstr "Phase %d sur %d"
 

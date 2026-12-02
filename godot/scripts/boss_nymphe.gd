@@ -515,7 +515,7 @@ func draw_marks(c: CanvasItem) -> void:
 			Art.telegraph(c, {"type": "ligne", "de": reflect_line[0], "a": reflect_line[1], "largeur": REFLECT["width"]}, 1.0, fl, t)
 	for r in rais:
 		if r["burst"] < 0.0:
-			var u := 1.0 - clampf(float(r["beat"]) - beat_clock(), 0.0, 1.0)
+			var u := maxf(1.0 - clampf(float(r["beat"]) - beat_clock(), 0.0, 1.0), 0.08)
 			Art.telegraph(c, {"type": "cercle", "centre": r["pos"], "rayon": RAI["radius"]}, u, -1.0, t)
 	# Dans le noir : les reflets de ses éclats marquent où tomberont la pluie et les rais.
 	if dark_until > beat_clock() and not dead:

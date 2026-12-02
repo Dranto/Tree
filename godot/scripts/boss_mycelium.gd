@@ -647,7 +647,7 @@ func _draw_announces(c: CanvasItem) -> void:
 			Art.telegraph(c, {"type": "ligne", "de": l[0], "a": l[1], "largeur": LINE["width"]}, 1.0, strike_flash / 0.3, t)
 	for pr in pricks:
 		if pr["burst"] < 0.0:
-			var u := 1.0 - clampf((float(pr["beat"]) - beat_clock()), 0.0, 1.0)
+			var u := maxf(1.0 - clampf(float(pr["beat"]) - beat_clock(), 0.0, 1.0), 0.08)
 			Art.telegraph(c, {"type": "cercle", "centre": pr["pos"], "rayon": PRICK["radius"]}, u, -1.0, t)
 
 
