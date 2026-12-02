@@ -86,6 +86,8 @@ var net_clock := 0.0
 var caps_broken := 0
 var _rng := RandomNumberGenerator.new()
 var _cache
+## Tracé ondulé de chaque fil (calculé une fois).
+var _edge_pts: Array = []
 
 
 func _setup() -> void:
@@ -544,28 +546,39 @@ func draw_marks(c: CanvasItem) -> void:
 	var die := clampf(dying / death_time, 0.0, 1.0) if dead else 0.0
 	var alive := 1.0 - die
 	var exposed := heart_exposed()
-	for e in edges:
-		var a := _node_pos(e[0])
-		var bb := _node_pos(e[1])
+	# Fils au repos : deux appels pour tout le réseau (dessous d'humus, puis le fil) ; les fils
+	# allumés ou coupés à part.
+	if _edge_pts.size() != edges.size():
+		_edge_pts = []
+		for e in edges:
+			_edge_pts.append(_wavy(_node_pos(e[0]), _node_pos(e[1]), 5.0, float(e[1])))
+	var calm := PackedVector2Array()
+	for k in edges.size():
+		var e: Array = edges[k]
 		var nb: Dictionary = nodes[e[1]]
-		var cut: bool = nb["state"] == "brise"
+		var pts: PackedVector2Array = _edge_pts[k]
 		var lit: float = float(nb["glow"])
-		var col := fil.lerp(D.c(1, "or"), lit * 0.6)
-		var pts := _wavy(a, bb, 5.0, float(e[1]))
-		if cut:
+		if nb["state"] == "brise":
 			# Fil coupé : deux bouts qui pendent, sans lien.
 			var half := pts.size() / 2
-			var a_end := pts.slice(0, maxi(2, half - 1))
-			var b_end := pts.slice(mini(half + 1, pts.size() - 2))
-			c.draw_polyline(a_end, Color(col, 0.35 * alive), 2.0, true)
-			c.draw_polyline(b_end, Color(col, 0.35 * alive), 2.0, true)
+			c.draw_polyline(pts.slice(0, maxi(2, half - 1)), Color(fil, 0.35 * alive), 2.0, true)
+			c.draw_polyline(pts.slice(mini(half + 1, pts.size() - 2)), Color(fil, 0.35 * alive), 2.0, true)
 			continue
-		c.draw_polyline(pts, Color(D.c(1, "tache"), 0.6 * alive), 5.0, true)
-		c.draw_polyline(pts, Color(col, (0.55 + 0.4 * lit) * alive), 2.2 + 1.5 * lit, true)
-		# Pouls de sève qui court le long du fil vers un chapeau allumé.
-		if lit > 0.1 and not dead:
-			var u := fposmod(t * 1.3 + e[1] * 0.17, 1.0)
-			c.draw_circle(a.lerp(bb, u), 3.0 + 2.0 * lit, Color(D.c(1, "or"), 0.8 * lit))
+		if lit > 0.02:
+			var col := fil.lerp(D.c(1, "or"), lit * 0.6)
+			c.draw_polyline(pts, Color(D.c(1, "tache"), 0.6 * alive), 5.0, true)
+			c.draw_polyline(pts, Color(col, (0.55 + 0.4 * lit) * alive), 2.2 + 1.5 * lit, true)
+			# Pouls de sève qui court le long du fil vers un chapeau allumé.
+			if not dead:
+				var u := fposmod(t * 1.3 + e[1] * 0.17, 1.0)
+				c.draw_circle(pts[0].lerp(pts[pts.size() - 1], u), 3.0 + 2.0 * lit, Color(D.c(1, "or"), 0.8 * lit))
+			continue
+		for j in pts.size() - 1:
+			calm.append(pts[j])
+			calm.append(pts[j + 1])
+	if not calm.is_empty():
+		c.draw_multiline(calm, Color(D.c(1, "tache"), 0.6 * alive), 5.0, true)
+		c.draw_multiline(calm, Color(fil, 0.55 * alive), 2.2, true)
 	if exposed and not dead:
 		c.draw_arc(anchor, radius * 1.1, 0.0, TAU, 40, Color(D.c(1, "or"), 0.6 + 0.3 * sin(t * 8.0)), Art.TRAIT, true)
 	# Nœuds et chapeaux.
@@ -665,15 +678,14 @@ func draw_overlay(c: CanvasItem) -> void:
 		var a1: float = g["gap"] + TAU - half
 		c.draw_arc(anchor, r, a0, a1, 64, Color(spore, 0.3), w, true)
 		c.draw_arc(anchor, r + w * 0.5, a0, a1, 64, Color(danger, 0.8), Art.TRAIT, true)
-		var n := maxi(6, int((a1 - a0) * r / 30.0))
+		# Chapeaux le long du rond (un tous les ~44 px : pas de contour, deux appels chacun).
+		var n := maxi(6, int((a1 - a0) * r / 44.0))
 		for j in n:
 			var a := lerpf(a0, a1, (j + 0.5) / n)
 			var q := anchor + Vector2.from_angle(a) * r
 			var top := q + Vector2(0, -8.0)
-			c.draw_line(q, top, D.c(1, "chair"), 2.0, true)
-			var dome := Art.ellipse(top, 6.0 + 2.0 * float(j % 3), 3.6, 10)
-			c.draw_colored_polygon(dome, Art.bc("braise") if j % 5 == 0 else spore)
-			Art.outline(c, dome, Art.c("contour"), 1.2)
+			c.draw_line(q, top, D.c(1, "chair"), 2.0)
+			c.draw_colored_polygon(Art.ellipse(top, 6.0 + 2.0 * float(j % 3), 3.6, 8), Art.bc("braise") if j % 5 == 0 else spore)
 	for cl in clouds:
 		var pos: Vector2 = cl["pos"]
 		var fade := clampf(float(cl["life"]) / 0.6, 0.0, 1.0)
