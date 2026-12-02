@@ -1,0 +1,21 @@
+# Fiche PROVISOIRE de harfang_terre (jalon 15, tâche M) : variation « sous terre » générée par
+# tools/musiques-descente.py d'après harfang.wav, même tonalité (mi dorien). Antoine la remplacera par son morceau
+# (tools/boss-track.sh <fichier> <fiche> harfang_terre). Phases 4 et 5 = sections ajoutées après la fin du morceau.
+bpm: 160
+mesure: 4/4
+debut: 0
+approche: 1-6
+approche_boucle: 3-6
+intro: 8
+boucle_1: 9-16
+drop_1: 23-24
+boucle_2: 25-40
+drop_2: 7-8
+boucle_3: 9-40
+drop_3: 23-24
+boucle_4: 42-57
+drop_4: 23-24
+boucle_5: 59-74
+fin: 75-76
+bande_caisse: 1500-5000
+bande_charleston: 9000-16000

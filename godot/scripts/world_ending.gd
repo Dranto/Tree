@@ -316,11 +316,20 @@ func _draw() -> void:
 
 
 ## Les brins (derrière ou devant les lettres), qui poussent du milieu vers les bouts et ondulent.
+## Tous les brins d'une rangée partent en un seul tableau de triangles et un seul trait (deux appels
+## de rendu au lieu de deux par brin) : le nom poussé dans l'herbe coûtait ~4 ms par dessin dans le
+## banc de fin de partie (docs/performances.md, jalon perf lot 2).
 func _draw_blades(blades: Array, at: Vector2, k: float, front: bool) -> void:
 	var clock := t if t != INF else _clock
 	if Settings.reduce_effects:
 		clock = 0.0
 	var ids := Regions.ids()
+	var green := Color(0.2, 0.36, 0.13, 0.95) if front else Color(0.3, 0.46, 0.2, 0.8)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var lines := PackedVector2Array()
+	var flowers: Array = []
 	for i in blades.size():
 		var b: Dictionary = blades[i]
 		if bool(b["front"]) != front:
@@ -333,15 +342,24 @@ func _draw_blades(blades: Array, at: Vector2, k: float, front: bool) -> void:
 		var h := float(b["h"]) * g
 		var tip := base + Vector2(sin(sway) * h, -cos(sway) * h)
 		var mid := base.lerp(tip, 0.5) + Vector2(sin(sway) * h * 0.12, 0.0)
-		var green := Color(0.2, 0.36, 0.13, 0.95) if front else Color(0.3, 0.46, 0.2, 0.8)
-		draw_colored_polygon(PackedVector2Array([base + Vector2(-3.6, 0.0), mid + Vector2(-1.8, 0.0), tip, mid + Vector2(1.8, 0.0), base + Vector2(3.6, 0.0)]), green)
-		draw_polyline(PackedVector2Array([base, mid, tip]), Color(0.1, 0.14, 0.07, 0.55), 1.0, true)
+		var o := pts.size()
+		pts.append_array([base + Vector2(-3.6, 0.0), mid + Vector2(-1.8, 0.0), tip, mid + Vector2(1.8, 0.0), base + Vector2(3.6, 0.0)])
+		for j in 5:
+			cols.append(green)
+		idx.append_array([o, o + 1, o + 3, o + 1, o + 2, o + 3, o, o + 3, o + 4])
+		lines.append_array([base, mid, mid, tip])
 		if bool(b["flower"]) and g >= 1.0 and not ids.is_empty():
-			var rid: String = ids[int(b["tint"]) % ids.size()]
-			var petal := Regions.color(Regions.def(rid).get("color", "#7fd36b")).lightened(0.3)
-			for p in 5:
-				draw_circle(tip + Vector2.from_angle(TAU * p / 5.0 + sway) * 3.2, 2.4, petal)
-			draw_circle(tip, 1.6, Color(0.42, 0.3, 0.06))
+			flowers.append([tip, sway, int(b["tint"])])
+	if pts.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
+	draw_multiline(lines, Color(0.1, 0.14, 0.07, 0.55), 1.0, true)
+	for f in flowers:
+		var rid: String = ids[int(f[2]) % ids.size()]
+		var petal := Regions.color(Regions.def(rid).get("color", "#7fd36b")).lightened(0.3)
+		for p in 5:
+			draw_circle(f[0] + Vector2.from_angle(TAU * p / 5.0 + f[1]) * 3.2, 2.4, petal)
+		draw_circle(f[0], 1.6, Color(0.42, 0.3, 0.06))
 
 
 ## Feuille d'encre fine : deux arcs de « from » vers « dir », longueur « size ».

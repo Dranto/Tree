@@ -2,6 +2,8 @@
 ## « region », priorités (un moment plus fort remplace un plus faible, jamais l'inverse), options à 0
 ## (contour sans éclair, caméra immobile, vitesse normale), plafond de 3 éclairs par seconde sur un
 ## combat de boss simulé, ralenti réservé aux Cœurs et aux boss, et vitesse du jeu toujours revenue à 1.
+## Boss : concentration (aucun éclair), puis impact frame qui éclate et retombe en fondu. Critiques
+## lourds : plus d'impact frame, un trait d'encre (fx.gd › ink_mark).
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/moments_test.gd
 extends SceneTree
 
@@ -49,7 +51,7 @@ func _settle(m) -> void:
 	m._focus = {}
 	m._kick = Vector2.ZERO
 	m._flashes = []
-	m._crit_cd = 0.0
+	m._gather = {}
 	main.fx._hitstop_left = 0.0
 	main.fx._hitstop_cd = 0.0
 	main.fx._apply_time()
@@ -69,7 +71,9 @@ func _run() -> void:
 		check(feel.get(section) is Dictionary, "feel.json › %s présent" % section)
 	check(int(feel["impact_frame"].get("max_per_second", 9)) <= 3, "au plus 3 éclairs par seconde (WCAG 2.3.1)")
 	for key in ["boss_phase", "boss_kill", "heart"]:
-		check(float(feel["slowmo"].get(key, 0)) > 0.0 and float(feel["slowmo"].get(key, 0)) <= 2.0, "ralenti « %s » bref (%.1f s)" % [key, float(feel["slowmo"].get(key, 0))])
+		# Boss : animation de 1 à 5 s (concentration, explosion, fondu) ; Cœur : bref.
+		var cap := 2.0 if key == "heart" else 5.0
+		check(float(feel["slowmo"].get(key, 0)) > 0.0 and float(feel["slowmo"].get(key, 0)) <= cap, "ralenti « %s » borné (%.1f s)" % [key, float(feel["slowmo"].get(key, 0))])
 	for key in ["crit", "elite", "siege", "wave"]:
 		check(not feel["slowmo"].has(key) and not feel["slowmo"].has(key + "_kill"), "pas de ralenti pour « %s »" % key)
 
@@ -178,15 +182,28 @@ func _run() -> void:
 	check(m.in_impact_frame() and m.last_seq.size() == 3 and m.last_style == "encre", "mort d'élite : impact frame « encre » forte")
 	check(m.slowmos == s0 and not m.in_slowmo(), "mort d'élite : pas de ralenti")
 	_settle(m)
+	var inks0: int = main.fx.inks.size()
 	main.fx.impact(at + Vector2(60, 0), 50.0, true, 14.0, "", true)
-	check(m.in_impact_frame() and not m.in_slowmo(), "critique lourd : impact frame sans ralenti")
+	check(not m.in_impact_frame() and not m.in_slowmo(), "critique lourd : ni impact frame ni ralenti")
+	check(main.fx.inks.size() == inks0 + 1, "critique lourd : un trait d'encre sur la cible")
 	_settle(m)
+	var f0: int = m._flashes.size()
 	main.fx.boss_phase(at, 60.0)
-	check(m.in_slowmo() and m.last_style == "region", "phase de boss : impact frame « region » et ralenti")
+	check(m.in_gather() and m.in_slowmo() and not m.in_impact_frame(), "phase de boss : concentration d'abord, avec ralenti")
+	check(m._flashes.size() == f0, "la concentration ne compte aucun éclair")
 	await _wait_real(0.3)
 	check(Engine.time_scale < 0.9, "le jeu ralentit (%.2f)" % Engine.time_scale)
 	check(not m.slowmo(0.5, 0.9), "un ralenti plus léger n'en remplace pas un plus profond")
-	await _wait_real(float(feel["slowmo"]["boss_phase"]) + 0.2)
+	var bi: Dictionary = feel["boss_impact"]
+	await _wait_real(float(bi["boss_phase_gather"]) - 0.3 + 0.05)
+	check(not m.in_gather() and m.in_impact_frame() and m.last_style == "region", "puis l'impact frame « region » éclate")
+	check(m.last_seq.size() == int(bi["boss_phase_frames"]), "tenue %d images (%s)" % [int(bi["boss_phase_frames"]), m.last_seq])
+	var held := float(bi["boss_phase_frames"]) * float(bi["boss_phase_per"])
+	await _wait_real(held + float(bi["boss_phase_release"]) * 0.4)
+	check(m.in_impact_frame() and m.shown_back.a > 0.05 and m.shown_back.a < 0.95, "fondu progressif après l'explosion (fond à %.2f)" % m.shown_back.a)
+	await _wait_real(float(bi["boss_phase_release"]) * 0.6 + 0.1)
+	check(not m.in_impact_frame() and p.material == null, "fondu fini : héros rendu tel quel")
+	await _wait_real(maxf(0.0, float(feel["slowmo"]["boss_phase"]) - float(bi["boss_phase_gather"]) - held - float(bi["boss_phase_release"])) + 0.2)
 	check(not m.in_slowmo() and is_equal_approx(Engine.time_scale, 1.0), "vitesse revenue à 1 après le ralenti")
 	_settle(m)
 	var h = main.heart
@@ -201,26 +218,43 @@ func _run() -> void:
 	await _frames(1)
 	check(h.body.material == h_mat, "le Cœur rendu tel quel")
 
-	print("Critiques lourds : impact frame plus rare quand la chance de critique est haute")
-	var ref := float(feel["impact_frame"]["crit_ref"])
+	print("Critiques lourds : jamais d'impact frame")
 	var hits := 0
-	for k in 200:
+	for k in 40:
 		_settle(m)
-		m.crit_chance = 1.0
-		var before: int = m.impact_frames
-		m.on_crit_heavy(at + Vector2(60, 0))
-		hits += m.impact_frames - before
-	check(hits > 200 * ref * 0.5 and hits < 200 * ref * 1.6, "chance de critique 100 %% : environ %d %% des critiques lourds (%d sur 200)" % [int(ref * 100), hits])
-	hits = 0
-	for k in 50:
-		_settle(m)
-		m.crit_chance = ref
-		var before2: int = m.impact_frames
-		m.on_crit_heavy(at + Vector2(60, 0))
-		hits += m.impact_frames - before2
-	check(hits == 50, "chance de critique basse : toujours")
+		m.crit_chance = 0.05
+		var before: int = m.impact_frames + m.outline_frames
+		main.fx.impact(at + Vector2(60, 0), 50.0, true, 14.0, "", true)
+		hits += m.impact_frames + m.outline_frames - before
+	check(hits == 0, "40 critiques lourds, aucune impact frame (%d)" % hits)
 	m.crit_chance = 0.0
 	_settle(m)
+
+	print("Sans éclairs : pas de concentration, contour tout de suite")
+	settings.flash_scale = 0.0
+	main.fx.boss_phase(at, 60.0)
+	check(not m.in_gather() and m.in_impact_frame() and m._frame["outline"], "phase de boss : contour, sans attendre")
+	settings.flash_scale = 1.0
+	_settle(m)
+
+	print("Drop d'un boss : concentration en encre jusqu'au premier temps, puis explosion")
+	var dummy := Node2D.new()
+	main.add_child(dummy)
+	dummy.global_position = at + Vector2(120, 0)
+	check(m.boss_drop_gather(dummy, 0.8) and m.in_gather() and not m.in_impact_frame(), "la concentration commence avant la reprise")
+	await _wait_real(0.4)
+	check(m.in_gather(), "elle attend le premier temps")
+	m.boss_drop(dummy)
+	check(not m.in_gather() and m.in_impact_frame() and m.last_style == "encre", "le premier temps la fait éclater, en encre")
+	var g0: int = m.gathers
+	m.boss_drop(dummy)
+	check(m.gathers == g0, "pas de second éclat au même temps")
+	_settle(m)
+	m.boss_drop_gather(dummy, 0.3)
+	await _wait_real(0.3 + float(feel["boss_impact"]["manual_margin"]) + 0.1)
+	check(not m.in_gather(), "sans premier temps (son coupé, retard), elle éclate d'elle-même")
+	_settle(m)
+	dummy.queue_free()
 
 	print("Combat de boss simulé : au plus 3 éclairs par seconde")
 	var stamps: Array = []
@@ -251,9 +285,13 @@ func _run() -> void:
 			if b >= a and b - a < 1.0:
 				n += 1
 		worst = maxi(worst, n)
-	check(stamps.size() >= 4, "des éclairs ont bien eu lieu (%d)" % stamps.size())
+	check(stamps.size() >= 3, "des éclairs ont bien eu lieu (%d)" % stamps.size())
 	check(worst <= 3, "jamais plus de 3 éclairs par seconde (au plus %d)" % worst)
-	await _wait_real(float(feel["slowmo"]["boss_kill"]) + 0.3)
+	# Concentration, explosion et fondu de la dernière mort de boss : au plus quelques secondes.
+	var g2 := 0
+	while (m.in_gather() or m.in_impact_frame() or m.in_slowmo()) and g2 < 600:
+		g2 += 1
+		await _wait_real(0.05)
 	await _frames(3)
 	check(not m.in_slowmo() and is_equal_approx(Engine.time_scale, 1.0), "après le combat, la vitesse est revenue à 1 (%.2f)" % Engine.time_scale)
 	check(p.z_index == z0 and p.material == null, "le héros est rendu tel quel")

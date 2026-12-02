@@ -1,0 +1,19 @@
+# Fiche PROVISOIRE de nymphe (jalon 15, tâche M) : variation « sous terre » générée par
+# tools/musiques-descente.py d'après aube.wav, même tonalité (fa# eolien). Antoine la remplacera par son morceau
+# (tools/boss-track.sh <fichier> <fiche> nymphe). Phases 4 et 5 = sections ajoutées après la fin du morceau.
+bpm: 165
+mesure: 4/4
+debut: 0
+approche: 1-8
+approche_boucle: 1-8
+intro: 16
+boucle_1: 17-24
+drop_1: 31-32
+boucle_2: 33-40
+drop_2: 15-16
+boucle_3: 17-48
+drop_3: 31-32
+boucle_4: 50-65
+drop_4: 31-32
+boucle_5: 67-82
+fin: 83-86
