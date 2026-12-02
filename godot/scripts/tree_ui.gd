@@ -1423,7 +1423,7 @@ func draw_kind_sample(c: CanvasItem, kind: String, p: Vector2, r: float, col: Co
 	var ic := Color(col, 0.9)
 	match kind:
 		"small":
-			TreeArt.pearl(c, p, r * 0.55, st, col, 0.8, false)
+			TreeArt.pearl(c, p, r * 0.55, st, col, 0.8, false, Vector2.UP)
 		"border":
 			var tree = Game.tree
 			TreeArt.medallion(c, PackedVector2Array(), p, r * 0.78, st, col, 0.6, false, ring_w)
@@ -2521,7 +2521,7 @@ func _draw_tooltip(c: CanvasItem, n: Dictionary, st: String) -> void:
 	else:
 		match n["type"]:
 			"small":
-				TreeArt.pearl(c, bp, br * 0.7, st, col, 1.0, true)
+				TreeArt.pearl(c, bp, br * 0.7, st, col, 1.0, true, Vector2.UP)
 			"root":
 				TreeArt.seed_node(c, bp, br, col, 1.0, true)
 			_:
