@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-616 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+618 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -24,7 +24,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `boss_body_cache.gd` < RefCounted : Cuisson du corps d'un boss redessiné (refonte des personnages, vague 2) : le dessin « Bestiaire d'herbier » d'un boss coûte plusieurs ms ; il est rendu une fois par…
 - `boss_eclat.gd` [~800 l.] < Node2D : Moments signatures des boss (jalon Éclat, tâche C) : l'arrivée, les changements de phase et la mort propres à chaque boss.
 - `boss_finale.gd` [~2200 l.] < BossBase : La Flétrissure, boss final de l'aventure (data/finale.json › boss), sous la graine : un cœur de cendre noué de racines, d'où sortent six bras.
-- `boss_racine.gd` [~600 l.] < BossBase : L'Ancien pétrifié, boss de la région de Racine : le plus vieux chêne de la forêt, changé en pierre par la Flétrissure, qui s'arrache à la roche au milieu de sa clairière.
+- `boss_racine.gd` [~1100 l.] < BossBase : L'Ancien pétrifié, boss de la région de Racine : le plus vieux chêne de la forêt, changé en pierre par la Flétrissure, qui s'arrache à la roche au milieu de sa clairière.
 - `boss_ronce.gd` [~1300 l.] < BossBase : La Mère-Ronce, boss de la région de Ronce : une rose de cendre enracinée au centre de son arène.
 - `boss_score.gd` < RefCounted : Partition d'un boss sur son morceau fait à la main (boss_sync.gd) : ce qui frappe sur quel temps.
 - `boss_seve.gd` [~1000 l.] < BossBase : Le Saule exsangue, boss de la région de Sève : un saule pleureur flétri planté au milieu de son étang, qui boit la vie de la vallée.
@@ -66,7 +66,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `fletri_art.gd` [~600 l.] < RefCounted : Dessin des Flétris selon la charte graphique (docs/charte-graphique.md, § 4) : une silhouette par sorte, anguleuse et cassée, en volume, contour clair, fentes d'écorce…
 - `flora.gd` [~900 l.] < Node2D : Décor : arbres morts qui reverdissent quand la vie revient, et fleurs qui éclosent.
 - `flow.gd` < Node : Enchaînement des écrans : titre, nouvelle partie, reprise, retour au titre.
-- `fx.gd` [~600 l.] < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
+- `fx.gd` [~700 l.] < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
 - `game.gd` [~900 l.] < Node : État global : arbre de vie, niveau, expérience et statistiques du personnage.
 - `gen_sounds.gd` < SceneTree : Génère tous les sons du jeu : bruitages (godot/assets/sounds/), musique en couches (godot/assets/music/) et nappes d'ambiance (godot/assets/ambience/).
 - `graft_pickup.gd` < Node2D : Greffe tombée au sol (autel, boss, secret, élite) : ramassée au contact, elle entre dans l'inventaire (Game.give_graft).
@@ -85,7 +85,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `loading_screen.gd` < Control : Écran de chargement « Herbier » : papier sombre, nom du jeu, étape en cours et filet d'or qui se remplit, avec une feuille qui se balance au bout.
 - `loc.gd` `Loc` < RefCounted : Traduction (jalon 12 A) : accès aux catalogues gettext de godot/locale/ et nombres selon la langue.
 - `lost_sap.gd` < Node2D : Sève perdue : l'expérience non dépensée laissée au sol là où le Porte-Graine est tombé.
-- `main.gd` [~2000 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
+- `main.gd` [~2100 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
 - `marsh_puddles.gd` < Node2D : Flaques de vase toxique du marais de Spore (répandues par le Traîne-vase, enemy_behaviors/puddler.gd).
 - `moments.gd` [~1100 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
 - `move_marker.gd` < Node2D : Repère au sol de la destination du mode « moba » (clic droit) : dessiné sous les acteurs.
@@ -480,6 +480,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `planner_test.gd` < SceneTree : Test des outils de planification de l'arbre (tree_planner.gd) : plus court chemin, coût, simulation sans effet de bord, annulation, recherche, résumé, plan sauvegardé…
 - `plateaux_test.gd` < SceneTree : Test de la région de Vent (jalon 7, tâche E) : géométrie et décor des hauts plateaux, rafales (poussée, projectiles, réglage des options), les quatre Flétris des…
 - `preparation_test.gd` < SceneTree : Test de la préparation du monde (world_preload.gd, gels aux changements de zone) : - l'écran de chargement couvre le monde, met l'arbre en pause et finit ; - toutes les…
+- `racine_musique_test.gd` < SceneTree : L'Ancien pétrifié sur son morceau (racine.wav d'Antoine, assets/music/hand/racine.json) : - le morceau est complet : approche, intro d'une mesure (la montée), trois…
 - `racine_test.gd` < SceneTree : Test de la branche Racine : compétences (bouclier d'écorce, ancrage, pieux), état « enracine », forme de l'attaque (massue de bois), modificateurs (secousse, aubier), «…
 - `region_engine_test.gd` < SceneTree : Test du moteur multi-régions : une région factice (tests/regions/essai.json et son boss tests/regions/boss_essai.gd) s'ajoute au monde avec des fichiers seulement.
 - `region_test.gd` < SceneTree : Test de la région du roncier (jalon 3, tâche C) : géométrie de la région, résistance aux dégâts de Ronce, buissons d'épines, vague de vie, apparitions et comportements…
@@ -682,6 +683,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## tools/
 
 - `amanite-film.sh` : Film du combat contre l'Amanite-Mère sur son morceau (tests/visual/ronce_musique_film.gd, --region=spore) : approche, charge, drop, les phases, mort ; Movie Maker de…
+- `ancien-film.sh` : Film du combat contre l'Ancien pétrifié sur son morceau (tests/visual/ronce_musique_film.gd, --region=racine) : approche, charge, drop, les phases, mort ; Movie Maker…
 - `appel-film.sh` : Film du départ avec le son (objectif à l'arrivée, tests/visual/appel_film.gd) : les pierres des gardiens à la graine et l'appel de la Mère-Ronce, puis le tour des six…
 - `arbre-anim.sh` : Animation de l'Arbre de vie (ouverture, invitations, survol, éclosions, sève, braises, pollen).
 - `arenes-film.sh` : GIF avant/après des arènes de boss (refonte du monde, vague 3 A) : joue chaque scène sous xvfb, image par image (godot/tests/paysages/arenes_film.gd), sur la base…
