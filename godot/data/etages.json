@@ -53,12 +53,19 @@
 		"3": {
 			"loi": "maree",
 			"palette": "nappe",
+			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
+			"gardiens_cfg": {
+				"buveur": {"script": "res://scripts/boss_buveur.gd", "nom": "Le Buveur de nappe", "chambre": "seve", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#3f8f98",
+					"phases": ["Il boit la nappe", "La liane-sangsue", "Deux vagues", "Le saule se gorge", "Tout est bu"]},
+				"socle": {"script": "res://scripts/boss_socle.gd", "nom": "Le Socle", "chambre": "racine", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#7a8487",
+					"phases": ["La roche dort", "Les mains en cercle", "Les épaules affleurent", "La dalle se soulève", "Il se lève"]}
+			},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
-				{"id": "racine", "region": "racine"},
+				{"id": "racine", "region": "racine", "rayon": 570.0},
 				{"id": "spore", "region": "spore"},
-				{"id": "seve", "region": "seve"},
+				{"id": "seve", "region": "seve", "rayon": 570.0},
 				{"id": "vent", "region": "vent"},
 				{"id": "aube", "region": "aube"}
 			]

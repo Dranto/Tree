@@ -67,6 +67,8 @@ TESTS=(
   "etage_arene|--headless --fixed-fps 60|"
   "vraie_forme_mycelium|--headless --fixed-fps 60|"
   "vraie_forme_nymphe|--headless --fixed-fps 60|"
+  "vraie_forme_buveur|--headless --fixed-fps 60|"
+  "vraie_forme_socle|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"
