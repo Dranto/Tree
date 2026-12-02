@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-654 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+653 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -222,7 +222,6 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 
 - `_buveur.gd` < RefCounted : Le Buveur de nappe (vraie forme du Saule exsangue, gardien de l'étage III « La nappe », planche D du jalon 15) : le Saule descendu jusqu'à l'eau.
 - `_harfang_terre.gd` < RefCounted : Le Harfang terré (vraie forme du Harfang de cendre, gardien de l'étage II « Les galeries », planche D du jalon 15) : la chouette tombée dans la terre, trapue, les ailes…
-- `_mycelium.gd` < RefCounted : Le Mycélium (vraie forme de l'Amanite-Mère, gardien de l'étage I « L'humus », planche D du jalon 15) : l'arène est son corps.
 - `_nymphe.gd` < RefCounted : La Nymphe (vraie forme de la Phalène de verre, gardienne de l'étage I « L'humus », planche D du jalon 15) : une chrysalide de verre plantée dans la soie, qui éclot.
 - `_racine_fletrissure.gd` < RefCounted : La Racine de la Flétrissure (le fond de la descente, planche D du jalon 15) : la racine pivot de la Flétrissure, qui descend du plafond de la grotte et plonge dans le…
 - `_rhizome.gd` < RefCounted : Le Rhizome (vraie forme de la Mère-Ronce, gardien de l'étage II « Les galeries », planche D du jalon 15) : un corps de ronce sans fin qui perce les murs d'argile.
