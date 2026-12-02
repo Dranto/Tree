@@ -19,6 +19,9 @@ func run(runner) -> void:
 	var p = main.player
 	p.set_physics_process(false)
 	Game.flags[Etages.WELL_OPEN] = true
+	# Arrivé à l'étage III, le héros a vaincu les gardiens de l'étage I (la faille reste ouverte comme avant eux).
+	for g in Etages.value("gardiens", [], 1):
+		Game.flags[Etages.flag(1, str(g))] = true
 	var em = main.etage_map
 	em.go_to(3)
 	main.screen_fx.fade(Color(0, 0, 0), 0.0, 0.0, 0.01)
