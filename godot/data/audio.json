@@ -292,7 +292,8 @@
     },
     "racine_fletrissure": {
       "_doc": "Racine de la Flétrissure (le fond) : variation PROVISOIRE de breakcore.mp3 (ré dorien), en attendant un morceau neuf.",
-      "hand_track": {"tonique": "ré", "mode": "dorien"}
+      "hand_track": {"tonique": "ré", "mode": "dorien"},
+      "boss": {"eveil": "finale_boss_eveil", "phase": "finale_boss_phase", "mort": "finale_boss_mort"}
     },
     "humus": {
       "_doc": "Étage I, L'humus (jalon 15, ambiance PROVISOIRE de la descente, tâche M) : la musique du marais de spores (même gamme, fa# phrygien) étouffée sous terre : couche sombre et combat aux percussions d'eau, goutte et bulle sous le bourdon. Antoine la remplacera.",

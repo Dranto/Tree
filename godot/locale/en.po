@@ -339,7 +339,7 @@ msgstr "The attack leaps from poisoned enemy to poisoned enemy: +{v} leap(s)."
 
 #. data/attack.json › mods › secousse › name
 #. data/branches/racine.json › racine › clusters › massue › nodes › m5 › name
-#. scripts/options_panel.gd:153
+#. scripts/options_panel.gd:154
 msgid "Secousse"
 msgstr "Tremor"
 
@@ -7255,6 +7255,137 @@ msgstr "Thorn Shooter"
 msgid "Traîne-vase"
 msgstr "Mudcrawler"
 
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › nom
+msgid "Le Mycélium"
+msgstr "The Mycelium"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. data/regions/aube.json › aube › boss › phases
+#. data/regions/aube.json › aube › boss › phases_exaltees
+#. data/regions/racine.json › racine › boss › phases
+#. data/regions/racine.json › racine › boss › phases_exaltees
+#. … et 8 autres
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1}"
+msgstr "Phase {0} of {1}"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la terre crève"
+msgstr "Phase {0} of {1}: the earth bursts"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : le réseau s'emballe"
+msgstr "Phase {0} of {1}: the network races"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les mains de fils"
+msgstr "Phase {0} of {1}: hands of thread"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : tout le réseau s'allume"
+msgstr "Phase {0} of {1}: the whole network lights up"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › nom
+msgid "La Nymphe"
+msgstr "The Nymph"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : elle éteint le masque"
+msgstr "Phase {0} of {1}: she snuffs out the mask"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : l'éclosion"
+msgstr "Phase {0} of {1}: the hatching"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la coque se fend"
+msgstr "Phase {0} of {1}: the shell cracks"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les ailes de verre"
+msgstr "Phase {0} of {1}: wings of glass"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › nom
+msgid "Le Buveur de nappe"
+msgstr "The Water-Table Drinker"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Deux vagues"
+msgstr "Two waves"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Il boit la nappe"
+msgstr "It drinks the water table"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "La liane-sangsue"
+msgstr "The leech vine"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Le saule se gorge"
+msgstr "The willow gorges itself"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Tout est bu"
+msgstr "All is drunk"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › nom
+msgid "Le Socle"
+msgstr "The Bedrock"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Il se lève"
+msgstr "It rises"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La dalle se soulève"
+msgstr "The slab heaves"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La roche dort"
+msgstr "The rock sleeps"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les mains en cercle"
+msgstr "Hands in a circle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les épaules affleurent"
+msgstr "The shoulders surface"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › nom
+msgid "La Racine de la Flétrissure"
+msgstr "The Root of the Blight"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nappe monte"
+msgstr "The water table rises"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nuit de l'humus"
+msgstr "The humus night"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Le pivot s'éveille"
+msgstr "The taproot wakes"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les galeries se ferment"
+msgstr "The galleries close"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les six bras"
+msgstr "The six arms"
+
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
 msgid "La Flétrissure"
@@ -8020,17 +8151,6 @@ msgstr "The Glass Moth"
 
 #. data/regions/aube.json › aube › boss › phases
 #. data/regions/aube.json › aube › boss › phases_exaltees
-#. data/regions/racine.json › racine › boss › phases
-#. data/regions/racine.json › racine › boss › phases_exaltees
-#. data/regions/ronce.json › ronce › boss › phases
-#. data/regions/ronce.json › ronce › boss › phases_exaltees
-#. … et 6 autres
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Phase {0} sur {1}"
-msgstr "Phase {0} of {1}"
-
-#. data/regions/aube.json › aube › boss › phases
-#. data/regions/aube.json › aube › boss › phases_exaltees
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Phase {0} sur {1} : la Phalène brise la lumière"
 msgstr "Phase {0} of {1}: the Moth shatters the light"
@@ -8776,7 +8896,7 @@ msgid " (sans effet sur : %s)"
 msgstr " (no effect on: %s)"
 
 #. scripts/attack.gd:1292
-#. scripts/options_panel.gd:433
+#. scripts/options_panel.gd:439
 msgid ", "
 msgstr ", "
 
@@ -8867,11 +8987,11 @@ msgstr "Phase 2 of 3: the buds burst open"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 of 3: the brambles close in"
 
-#. scripts/boss_base.gd:666
+#. scripts/boss_base.gd:669
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:794
+#. scripts/boss_base.gd:797
 msgid "Entravée"
 msgstr "Snared"
 
@@ -8902,7 +9022,7 @@ msgstr "Mouse"
 
 #. scripts/controls_text.gd:123
 #. scripts/controls_text.gd:8
-#. scripts/settings.gd:517
+#. scripts/settings.gd:522
 msgid "Clic droit"
 msgstr "Right click"
 
@@ -8916,7 +9036,7 @@ msgid "Se déplacer"
 msgstr "Move"
 
 #. scripts/controls_text.gd:126
-#. scripts/settings.gd:131
+#. scripts/settings.gd:134
 #. scripts/settings.gd:60
 msgid "Automatique"
 msgstr "Automatic"
@@ -8927,13 +9047,13 @@ msgstr "The basic attack fires on its own at the targeted enemy"
 
 #. scripts/controls_text.gd:127
 #. scripts/controls_text.gd:144
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence principale 1"
 msgstr "Main skill 1"
 
 #. scripts/controls_text.gd:128
 #. scripts/controls_text.gd:145
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence principale 2"
 msgstr "Main skill 2"
 
@@ -8944,13 +9064,13 @@ msgstr "Secondary skills"
 
 #. scripts/controls_text.gd:130
 #. scripts/controls_text.gd:147
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 msgid "Esquive"
 msgstr "Dodge"
 
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 #. scripts/tree_ui.gd:2314
 #. scripts/tree_ui.gd:2333
 #. scripts/tree_ui.gd:2361
@@ -8959,7 +9079,7 @@ msgstr "Tree of Life"
 
 #. scripts/controls_text.gd:132
 #. scripts/controls_text.gd:150
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 msgid "Statistiques (maintenir)"
 msgstr "Stats (hold)"
 
@@ -8968,39 +9088,39 @@ msgid "Viser (sinon, la cible la plus proche)"
 msgstr "Aim (otherwise, the nearest target)"
 
 #. scripts/controls_text.gd:149
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 #. scripts/world_map.gd:172
 #. scripts/world_map.gd:238
 msgid "Carte"
 msgstr "Map"
 
 #. scripts/controls_text.gd:151
-#. scripts/settings.gd:94
+#. scripts/settings.gd:97
 msgid "Réserve de compétences"
 msgstr "Skill reserve"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Ctrl"
 msgstr "Ctrl"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Entrée"
 msgstr "Enter"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Espace"
 msgstr "Space"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Maj"
 msgstr "Shift"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Retour arrière"
 msgstr "Backspace"
 
@@ -9010,12 +9130,12 @@ msgid "Échap"
 msgstr "Esc"
 
 #. scripts/controls_text.gd:36
-#. scripts/settings.gd:521
+#. scripts/settings.gd:526
 msgid "Souris %d"
 msgstr "Mouse %d"
 
 #. scripts/controls_text.gd:7
-#. scripts/settings.gd:516
+#. scripts/settings.gd:521
 msgid "Clic gauche"
 msgstr "Left click"
 
@@ -9137,6 +9257,10 @@ msgstr "Enraged!"
 msgid "Sous terre"
 msgstr "Underground"
 
+#. scripts/etage_arene.gd:217
+msgid "Phase %d sur %d"
+msgstr "Phase %d of %d"
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr "Phase 2 of 3"
@@ -9255,7 +9379,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/main.gd:1450
+#. scripts/main.gd:1456
 msgid "%s vaincu"
 msgstr "%s defeated"
 
@@ -9269,236 +9393,240 @@ msgstr "no save"
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Unreadable save (%s): new game."
 
-#. scripts/options_panel.gd:121
+#. scripts/options_panel.gd:122
 msgid "Volume général"
 msgstr "Master volume"
 
-#. scripts/options_panel.gd:122
+#. scripts/options_panel.gd:123
 msgid "Musique"
 msgstr "Music"
 
-#. scripts/options_panel.gd:123
+#. scripts/options_panel.gd:124
 msgid "Effets"
 msgstr "Effects"
 
-#. scripts/options_panel.gd:124
+#. scripts/options_panel.gd:125
 msgid "Ambiance"
 msgstr "Ambience"
 
-#. scripts/options_panel.gd:128
+#. scripts/options_panel.gd:129
 msgid "Plein écran"
 msgstr "Fullscreen"
 
-#. scripts/options_panel.gd:133
+#. scripts/options_panel.gd:134
 msgid "Afficher les glyphes de touches (tutoriel)"
 msgstr "Show key glyphs (tutorial)"
 
-#. scripts/options_panel.gd:137
+#. scripts/options_panel.gd:138
 msgid "Chiffres de dégâts"
 msgstr "Damage numbers"
 
-#. scripts/options_panel.gd:143
+#. scripts/options_panel.gd:144
 msgid "Zoom de la caméra"
 msgstr "Camera zoom"
 
-#. scripts/options_panel.gd:149
+#. scripts/options_panel.gd:150
 msgid "Réduire les effets (secousse, micro-pause, particules)"
 msgstr "Reduce effects (shake, hit-stop, particles)"
 
-#. scripts/options_panel.gd:156
-#. scripts/options_panel.gd:158
-#. scripts/options_panel.gd:558
+#. scripts/options_panel.gd:157
+#. scripts/options_panel.gd:159
+#. scripts/options_panel.gd:564
 #. scripts/settings.gd:29
 #. scripts/settings.gd:74
 msgid "Aucun"
 msgstr "None"
 
-#. scripts/options_panel.gd:156
+#. scripts/options_panel.gd:157
 msgid "Éclats lumineux"
 msgstr "Bright flashes"
 
-#. scripts/options_panel.gd:157
-#. scripts/options_panel.gd:159
-#. scripts/options_panel.gd:266
-#. scripts/options_panel.gd:267
-#. scripts/options_panel.gd:559
-#. scripts/options_panel.gd:560
+#. scripts/options_panel.gd:158
+#. scripts/options_panel.gd:160
+#. scripts/options_panel.gd:272
+#. scripts/options_panel.gd:273
+#. scripts/options_panel.gd:565
+#. scripts/options_panel.gd:566
 #. … et 1 autres
 msgid "Aucune"
 msgstr "None"
 
-#. scripts/options_panel.gd:157
+#. scripts/options_panel.gd:158
 msgid "Micro-pauses"
 msgstr "Hit-stop"
 
-#. scripts/options_panel.gd:162
+#. scripts/options_panel.gd:163
 msgid "Contraste renforcé"
 msgstr "High contrast"
 
-#. scripts/options_panel.gd:166
+#. scripts/options_panel.gd:168
+msgid "Nuit plus claire (étages de la descente)"
+msgstr "Brighter night (underground floors)"
+
+#. scripts/options_panel.gd:172
 msgid "Taille du texte"
 msgstr "Text size"
 
-#. scripts/options_panel.gd:170
+#. scripts/options_panel.gd:176
 msgid "Mode daltonien"
 msgstr "Colorblind mode"
 
-#. scripts/options_panel.gd:178
+#. scripts/options_panel.gd:184
 msgid "Langue"
 msgstr "Language"
 
-#. scripts/options_panel.gd:179
+#. scripts/options_panel.gd:185
 msgid "Langue du système"
 msgstr "System language"
 
-#. scripts/options_panel.gd:186
+#. scripts/options_panel.gd:192
 msgid "Difficulté"
 msgstr "Difficulty"
 
-#. scripts/options_panel.gd:193
+#. scripts/options_panel.gd:199
 msgid "Déplacement"
 msgstr "Movement"
 
-#. scripts/options_panel.gd:200
+#. scripts/options_panel.gd:206
 msgid "Visée"
 msgstr "Aiming"
 
-#. scripts/options_panel.gd:207
+#. scripts/options_panel.gd:213
 msgid "Rafales"
 msgstr "Wind gusts"
 
-#. scripts/options_panel.gd:211
+#. scripts/options_panel.gd:217
 msgid "Mettre en pause quand la fenêtre perd le focus"
 msgstr "Pause when the window loses focus"
 
-#. scripts/options_panel.gd:217
+#. scripts/options_panel.gd:223
 msgid "Commandes des compétences"
 msgstr "Skill controls"
 
-#. scripts/options_panel.gd:227
+#. scripts/options_panel.gd:233
 msgid "Principale 2, mode MOBA"
 msgstr "Main 2, MOBA mode"
 
-#. scripts/options_panel.gd:237
+#. scripts/options_panel.gd:243
 msgid "Commandes du jeu"
 msgstr "Game controls"
 
-#. scripts/options_panel.gd:259
+#. scripts/options_panel.gd:265
 msgid "Manette"
 msgstr "Controller"
 
-#. scripts/options_panel.gd:262
+#. scripts/options_panel.gd:268
 msgid "Glyphes"
 msgstr "Glyphs"
 
-#. scripts/options_panel.gd:266
+#. scripts/options_panel.gd:272
 msgid "Vibration"
 msgstr "Vibration"
 
-#. scripts/options_panel.gd:289
+#. scripts/options_panel.gd:295
 msgid "Stick gauche : marcher. Stick droit : viser (lâché, la visée va à la cible la plus proche). Start : pause. A valide et B revient dans les menus ; LB et RB changent d'onglet."
 msgstr "Left stick: walk. Right stick: aim (when released, aim goes to the nearest target). Start: pause. A confirms and B goes back in menus; LB and RB switch tabs."
 
-#. scripts/options_panel.gd:292
+#. scripts/options_panel.gd:298
 msgid "Rétablir les commandes par défaut"
 msgstr "Restore default controls"
 
-#. scripts/options_panel.gd:299
+#. scripts/options_panel.gd:305
 msgid "Retour"
 msgstr "Back"
 
-#. scripts/options_panel.gd:427
+#. scripts/options_panel.gd:433
 msgid "%s (ou %s)"
 msgstr "%s (or %s)"
 
-#. scripts/options_panel.gd:433
+#. scripts/options_panel.gd:439
 msgid " (ou %s)"
 msgstr " (or %s)"
 
-#. scripts/options_panel.gd:442
+#. scripts/options_panel.gd:448
 msgid "Appuie sur un bouton de la manette pour : %s (Start ou Échap : annuler)."
 msgstr "Press a controller button for: %s (Start or Esc: cancel)."
 
-#. scripts/options_panel.gd:444
+#. scripts/options_panel.gd:450
 msgid "Appuie sur un bouton ou une gâchette de la manette pour : %s (Start ou Échap : annuler, %s : aucun)."
 msgstr "Press a controller button or trigger for: %s (Start or Esc: cancel, %s: none)."
 
-#. scripts/options_panel.gd:446
+#. scripts/options_panel.gd:452
 msgid "Appuie sur une touche pour : %s (Échap : annuler)."
 msgstr "Press a key for: %s (Esc: cancel)."
 
-#. scripts/options_panel.gd:448
+#. scripts/options_panel.gd:454
 msgid "Appuie sur une touche pour la compétence principale 2 en mode MOBA (Échap : annuler)."
 msgstr "Press a key for main skill 2 in MOBA mode (Esc: cancel)."
 
-#. scripts/options_panel.gd:450
+#. scripts/options_panel.gd:456
 msgid "Appuie sur une touche ou un bouton de la souris pour : %s (Échap : annuler, Retour arrière : aucune)."
 msgstr "Press a key or mouse button for: %s (Esc: cancel, Backspace: none)."
 
-#. scripts/options_panel.gd:495
+#. scripts/options_panel.gd:501
 msgid "%s est déjà utilisée : %s."
 msgstr "%s is already used: %s."
 
-#. scripts/options_panel.gd:500
+#. scripts/options_panel.gd:506
 msgid "%s est déjà utilisée par une autre commande."
 msgstr "%s is already used by another control."
 
-#. scripts/options_panel.gd:538
+#. scripts/options_panel.gd:544
 msgid "%s est déjà utilisé : %s."
 msgstr "%s is already used: %s."
 
-#. scripts/options_panel.gd:61
-#. scripts/settings.gd:870
+#. scripts/options_panel.gd:62
+#. scripts/settings.gd:880
 msgid "Affichage"
 msgstr "Display"
 
-#. scripts/options_panel.gd:61
+#. scripts/options_panel.gd:62
 msgid "Commandes"
 msgstr "Controls"
 
-#. scripts/options_panel.gd:61
+#. scripts/options_panel.gd:62
 msgid "Jeu"
 msgstr "Game"
 
-#. scripts/options_panel.gd:61
+#. scripts/options_panel.gd:62
 msgid "Son"
 msgstr "Sound"
 
-#. scripts/options_panel.gd:626
+#. scripts/options_panel.gd:632
 msgid "Les dangers, les élites et le butin changent de teinte ; les zones d'attaque annoncées sont hachurées."
 msgstr "Dangers, elites and loot change hue; telegraphed attack zones are hatched."
 
-#. scripts/options_panel.gd:628
+#. scripts/options_panel.gd:634
 msgid "Textes secondaires et filets plus marqués, zones de danger plus opaques."
 msgstr "Bolder secondary text and rules, more opaque danger zones."
 
-#. scripts/options_panel.gd:630
+#. scripts/options_panel.gd:636
 msgid "La taille du texte s'applique aux écrans ouverts ensuite."
 msgstr "Text size applies to screens opened afterward."
 
-#. scripts/options_panel.gd:641
+#. scripts/options_panel.gd:647
 msgid "Coupées"
 msgstr "Off"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 1"
 msgstr "Secondary skill 1"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 2"
 msgstr "Secondary skill 2"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 3"
 msgstr "Secondary skill 3"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 4"
 msgstr "Secondary skill 4"
 
-#. scripts/options_panel.gd:80
+#. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
-#. scripts/settings.gd:873
+#. scripts/settings.gd:883
 #. scripts/title.gd:74
 msgid "Options"
 msgstr "Options"
@@ -9602,23 +9730,23 @@ msgstr "unreadable file or unknown format"
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr "save made by a newer version of the game (format %d > %d)"
 
-#. scripts/settings.gd:131
+#. scripts/settings.gd:134
 msgid "PlayStation (croix, rond…)"
 msgstr "PlayStation (cross, circle…)"
 
-#. scripts/settings.gd:131
+#. scripts/settings.gd:134
 msgid "Xbox (A B X Y)"
 msgstr "Xbox (A B X Y)"
 
-#. scripts/settings.gd:152
+#. scripts/settings.gd:155
 msgid "Clavier (Z Q S D)"
 msgstr "Keyboard (W A S D)"
 
-#. scripts/settings.gd:152
+#. scripts/settings.gd:155
 msgid "Clic droit (MOBA)"
 msgstr "Right click (MOBA)"
 
-#. scripts/settings.gd:152
+#. scripts/settings.gd:155
 msgid "Suivre le curseur"
 msgstr "Follow the cursor"
 
@@ -9638,60 +9766,60 @@ msgstr "Wide"
 msgid "Rapproché"
 msgstr "Close"
 
-#. scripts/settings.gd:419
-#. scripts/settings.gd:921
+#. scripts/settings.gd:424
+#. scripts/settings.gd:931
 msgid "compétence %d"
 msgstr "skill %d"
 
-#. scripts/settings.gd:421
+#. scripts/settings.gd:426
 msgid "compétence principale 2 (MOBA)"
 msgstr "main skill 2 (MOBA)"
 
-#. scripts/settings.gd:431
+#. scripts/settings.gd:436
 msgid "le menu"
 msgstr "the menu"
 
-#. scripts/settings.gd:504
+#. scripts/settings.gd:509
 msgid "Clic G"
 msgstr "L click"
 
-#. scripts/settings.gd:505
+#. scripts/settings.gd:510
 msgid "Clic D"
 msgstr "R click"
 
-#. scripts/settings.gd:506
+#. scripts/settings.gd:511
 msgid "Clic M"
 msgstr "M click"
 
-#. scripts/settings.gd:518
+#. scripts/settings.gd:523
 msgid "Clic milieu"
 msgstr "Middle click"
 
-#. scripts/settings.gd:519
+#. scripts/settings.gd:524
 msgid "Bouton 4"
 msgstr "Button 4"
 
-#. scripts/settings.gd:520
+#. scripts/settings.gd:525
 msgid "Bouton 5"
 msgstr "Button 5"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche bas"
 msgstr "Down arrow"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche droite"
 msgstr "Right arrow"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche gauche"
 msgstr "Left arrow"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche haut"
 msgstr "Up arrow"
 
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Tab"
 msgstr "Tab"
 
@@ -9723,119 +9851,119 @@ msgstr "Normal"
 msgid "Très grande"
 msgstr "Very large"
 
-#. scripts/settings.gd:785
+#. scripts/settings.gd:795
 msgid "L'attaque de base part toute seule vers la souris, même sans ennemi."
 msgstr "The basic attack fires on its own toward the mouse, even with no enemy around."
 
-#. scripts/settings.gd:786
+#. scripts/settings.gd:796
 msgid "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 msgstr "The basic attack fires on its own at the enemy in range nearest the cursor. With no enemy in range, it holds."
 
-#. scripts/settings.gd:794
+#. scripts/settings.gd:804
 msgid "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 msgstr "Right click: the hero walks to the clicked spot (a marker shows on the ground); hold right click: the hero follows the cursor. The right-click skill moves to %s; Space stays the dodge, toward the cursor."
 
-#. scripts/settings.gd:796
+#. scripts/settings.gd:806
 msgid "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 msgstr "The hero walks toward the mouse and stops when it is very close. The attack fires on its own; left and right click cast skills toward the cursor. The dodge goes toward the cursor."
 
-#. scripts/settings.gd:797
+#. scripts/settings.gd:807
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr "W A S D (Z Q S D on AZERTY) or the arrow keys. The attack fires on its own; left and right click cast skills toward the cursor."
 
-#. scripts/settings.gd:870
+#. scripts/settings.gd:880
 msgid "Menu"
 msgstr "Menu"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:881
 msgid "Stick D"
 msgstr "R stick"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:881
 msgid "Stick G"
 msgstr "L stick"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Carré"
 msgstr "Square"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Croix"
 msgstr "Cross"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Rond"
 msgstr "Circle"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Triangle"
 msgstr "Triangle"
 
-#. scripts/settings.gd:873
+#. scripts/settings.gd:883
 msgid "Partage"
 msgstr "Share"
 
-#. scripts/settings.gd:875
+#. scripts/settings.gd:885
 msgid "Croix bas"
 msgstr "D-pad down"
 
-#. scripts/settings.gd:875
+#. scripts/settings.gd:885
 msgid "Croix gauche"
 msgstr "D-pad left"
 
-#. scripts/settings.gd:875
+#. scripts/settings.gd:885
 msgid "Croix haut"
 msgstr "D-pad up"
 
-#. scripts/settings.gd:876
+#. scripts/settings.gd:886
 msgid "Croix droite"
 msgstr "D-pad right"
 
-#. scripts/settings.gd:876
+#. scripts/settings.gd:886
 msgid "Palette 1"
 msgstr "Paddle 1"
 
-#. scripts/settings.gd:876
+#. scripts/settings.gd:886
 msgid "Palette 2"
 msgstr "Paddle 2"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Palette 3"
 msgstr "Paddle 3"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Palette 4"
 msgstr "Paddle 4"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Stick droit"
 msgstr "Right stick"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Stick gauche"
 msgstr "Left stick"
 
-#. scripts/settings.gd:878
+#. scripts/settings.gd:888
 msgid "Croix directionnelle"
 msgstr "D-pad"
 
-#. scripts/settings.gd:888
+#. scripts/settings.gd:898
 msgid "Bouton %d"
 msgstr "Button %d"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Aller à droite"
 msgstr "Move right"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Aller à gauche"
 msgstr "Move left"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Avancer"
 msgstr "Move up"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Reculer"
 msgstr "Move down"
 

@@ -222,8 +222,11 @@ func _process(delta: float) -> void:
 
 func redraw() -> void:
 	queue_redraw()
-	marks.queue_redraw()
-	overlay.queue_redraw()
+	# Le calque du dessus vit dans projectiles_layer, vidé quand le héros tombe : un boss encore en
+	# train de mourir (ralenti du coup final) peut lui survivre quelques images.
+	for n in [marks, overlay]:
+		if is_instance_valid(n):
+			n.queue_redraw()
 
 
 ## Phase voulue pour cette part de vie. Avec le verrou de phase (retour du 2e testeur : un build fort

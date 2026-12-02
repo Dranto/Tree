@@ -82,6 +82,9 @@ const DECK_TEXT_SCALE := 1.15
 ## Contraste renforcé : textes secondaires en pleine encre, filets et panneaux plus marqués, zones de
 ## danger plus opaques.
 var high_contrast := false
+## Nuit plus claire (loi « nuit » de l'étage de l'humus, etage_nuit.gd) : le noir laisse voir un peu du sol
+## partout, et les lumières portent plus loin.
+var bright_night := false
 ## Met le jeu en pause quand la fenêtre perd le focus (Alt-Tab, autre fenêtre au premier plan).
 var pause_on_focus_loss := true
 ## Commandes du jeu hors barre de compétences : touche principale de chaque action, réassignable
@@ -212,6 +215,7 @@ func load_settings() -> void:
 	colorblind_mode = cb if cb in COLORBLIND_MODES else "aucun"
 	text_scale = _nearest_text_scale(float(cfg.get_value("access", "text_scale", text_scale)))
 	high_contrast = bool(cfg.get_value("access", "high_contrast", high_contrast))
+	bright_night = bool(cfg.get_value("access", "bright_night", bright_night))
 	pause_on_focus_loss = bool(cfg.get_value("access", "pause_on_focus_loss", pause_on_focus_loss))
 	for a in GAME_ACTIONS:
 		var k := int(cfg.get_value("actions", a, action_keys[a]))
@@ -256,6 +260,7 @@ func save_settings() -> void:
 	cfg.set_value("access", "colorblind_mode", colorblind_mode)
 	cfg.set_value("access", "text_scale", text_scale)
 	cfg.set_value("access", "high_contrast", high_contrast)
+	cfg.set_value("access", "bright_night", bright_night)
 	cfg.set_value("access", "pause_on_focus_loss", pause_on_focus_loss)
 	for a in GAME_ACTIONS:
 		cfg.set_value("actions", a, action_keys[a])
@@ -686,6 +691,11 @@ func set_text_scale(v: float) -> void:
 func set_high_contrast(on: bool) -> void:
 	high_contrast = on
 	_apply_access()
+	changed.emit()
+
+
+func set_bright_night(on: bool) -> void:
+	bright_night = on
 	changed.emit()
 
 
