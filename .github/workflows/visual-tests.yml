@@ -1,6 +1,7 @@
 # Tests visuels : rejoue des parties à l'identique et compare les captures du jeu
 # et de l'arbre aux références (godot/tests/visual/reference/).
-# L'artefact « tests-visuels » contient toujours les captures, les écarts et rapport.html ;
+# L'artefact « tests-visuels » (captures, écarts, rapport.html) n'est publié que si une part échoue
+# ou sur lancement manuel ;
 # le résumé du job (onglet Summary) liste chaque capture et chaque défaut d'interface détecté.
 #
 # Lancé à la main avec « references » (tools/refs-from-ci.sh --in-ci <branche>), le workflow prend les
@@ -36,7 +37,7 @@ jobs:
   # approchaient le plafond de 10 minutes (604 s le 2/12, avec les étages de la descente).
   # Le job « rapport » réunit ensuite les captures dans un seul rapport.
   visual:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -64,19 +65,35 @@ jobs:
           echo "Durée des scénarios de la part : ${total} s"
           [ "$total" -le 600 ] || { echo "Plus de 10 minutes : alléger les scénarios ou ajouter une part"; exit 1; }
 
+      # Captures seulement si la part échoue (ou sur demande de références) : une part réussie ne
+      # publie que ses listes, assez pour le rapport. En dépôt privé, le stockage des artefacts est
+      # facturé (≈ 57 Go de captures par jour avant ce tri, le 2/12).
       - name: Publier les captures de la part
-        if: always()
+        if: failure() || (github.event_name == 'workflow_dispatch' && inputs.references)
         uses: actions/upload-artifact@v4
         with:
           name: tests-visuels-part-${{ matrix.shard }}
           path: godot/tests/visual/out/
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Publier les listes de la part
+        # always() && !failure() : réussie ou annulée (le rapport trouve alors au moins les listes).
+        if: always() && !failure() && !(github.event_name == 'workflow_dispatch' && inputs.references)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-visuels-part-${{ matrix.shard }}
+          path: |
+            godot/tests/visual/out/*.txt
+            godot/tests/visual/out/*.md
+          retention-days: 1
           if-no-files-found: ignore
 
   # Un seul rapport (rapport.html, résumé) pour toutes les parts, avec les références.
   rapport:
     needs: visual
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -91,6 +108,7 @@ jobs:
         run: |
           out=godot/tests/visual/out
           mkdir -p "$out"
+          shopt -s nullglob   # aucune part publiée (run annulé tôt) : rapport vide, pas d'erreur
           for d in parts/*/; do
             for f in results.txt audit.txt durees.txt; do
               [ -f "$d$f" ] && cat "$d$f" >> "$out/$f"
@@ -98,16 +116,21 @@ jobs:
             find "$d" -maxdepth 1 -name '*.png' -exec cp {} "$out/" \;
           done
           tools/visual-tests.sh --report || true
-          cat "$out/resume.md" >> "$GITHUB_STEP_SUMMARY"
-          echo "Le rapport HTML complet est dans l'artefact « tests-visuels » (rapport.html)." >> "$GITHUB_STEP_SUMMARY"
+          [ -f "$out/resume.md" ] && cat "$out/resume.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ needs.visual.result }}" != success ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            echo "Le rapport HTML complet est dans l'artefact « tests-visuels » (rapport.html)." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
+      # Le rapport HTML (captures et références) seulement quand une part a échoué ou sur demande.
       - name: Publier les captures et le rapport
+        if: needs.visual.result != 'success' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: tests-visuels
           path: |
             godot/tests/visual/out/
             godot/tests/visual/reference/
+          retention-days: 3
           if-no-files-found: ignore
 
   # Seulement sur demande (workflow_dispatch, references) : les captures changées deviennent les
@@ -115,7 +138,7 @@ jobs:
   references:
     needs: visual
     if: always() && github.event_name == 'workflow_dispatch' && inputs.references && github.ref_name != 'develop' && github.ref_name != 'main' && github.ref_name != 'master'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 5
     permissions:
       contents: write
