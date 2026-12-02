@@ -767,6 +767,7 @@ static func draw_sleeper(a: Node2D) -> void:
 	# Endormi, rien ne bouge : le corps cuit seul, sans couche en direct.
 	var tex: Texture2D = cache.texture("dort", pose) if cache != null else null
 	if tex != null:
+		a.draw_set_transform_matrix(Transform2D.IDENTITY)
 		cache.draw(a, at, tex)
 	elif cache == null:
 		a.draw_set_transform_matrix(Transform2D(0.0, at))
