@@ -98,6 +98,8 @@ var cycle_n := 1
 ## « --etage=N » (N ≥ 1, jalon 15) : la descente seule, d'une partie neuve posée à l'étage N (Etages.forced)
 ## jusqu'au fond et à la fin de l'aventure, sans jouer la surface.
 var etage_n := 0
+## Secondes au plus pour finir l'épreuve de la Larve aveugle (étage I).
+const LARVE_MAX := 240
 var etages
 ## La descente a été jouée (du puits de la surface ou de l'étage imposé jusqu'au fond).
 var _descente_done := false
@@ -630,6 +632,8 @@ func _descente() -> bool:
 		guard += 1
 		var em = main.etage_map
 		var from: int = game.etage
+		if from == 1 and not game.flags.get(etages.flag(1, "larve"), false) and main.etage_larve.wanted():
+			await _larve()
 		if from > 0 and not em.rift_open():
 			_block("étage %d : la faille vers l'étage suivant ne s'ouvre pas (à faire : %s)" % [from, str(etages.requirements(from))])
 			return false
@@ -649,6 +653,27 @@ func _descente() -> bool:
 		await _reload("à l'étage %d" % game.etage)
 		check(game.etage == from + 1 and main.in_etage(), "étage %d : la reprise y ramène le héros" % game.etage)
 	return game.etage == etages.FOND
+
+
+## Épreuve de la Larve aveugle (étage I) : le robot se tient de l'autre côté du piège et fait du bruit
+## (make_noise), la larve traverse les stalactites ; au plus LARVE_MAX secondes.
+func _larve() -> void:
+	var l = main.etage_larve
+	print("AVENTURE %4d s  étage 1 : la Larve aveugle" % int(t))
+	bot.hold = true
+	var tick := 0
+	for i in 60 * LARVE_MAX:
+		if game.flags.get(etages.flag(1, "larve"), false):
+			break
+		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
+		if l.active:
+			main.player.position = main.etage_map.keep_inside(l.lure_point(), main.player.radius)
+			tick += 1
+			if tick % 70 == 0:
+				l.make_noise(main.player.position, 500.0)
+		await _frames(1)
+	bot.hold = false
+	check(game.flags.get(etages.flag(1, "larve"), false), "étage 1 : la Larve aveugle est menée sous le piège")
 
 
 func _finale_blocked() -> bool:

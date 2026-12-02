@@ -128,7 +128,10 @@ func _descent() -> void:
 	check(em.holds(between) and em._inside(m.clamp_to_world(between), m.player.radius - 1.0), "le héros ne sort pas des salles et couloirs")
 	var mid: Vector2 = (em.ORIGIN + ch["pos"]) * 0.5
 	check(m.clamp_to_world(mid) == mid, "un couloir se parcourt")
-	check(em.rift_open(), "étage I sans gardien décrit : la faille est ouverte")
+	check(not em.rift_open(), "étage I : l'épreuve de la larve est à faire, la faille reste fermée")
+	game.flags[etages.flag(1, "larve")] = true
+	check(em.rift_open(), "étage I : la larve vaincue, la faille s'ouvre")
+	game.flags.erase(etages.flag(1, "larve"))
 
 	print("Sauvegarde dans un étage")
 	var data: Dictionary = m.get_node("/root/SaveGame").capture(m)

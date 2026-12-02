@@ -10,6 +10,7 @@ const Ground = preload("res://scripts/ground.gd")
 const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
 const EtageMap = preload("res://scripts/etage_map.gd")
+const EtageLarve = preload("res://scripts/etage_larve.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
@@ -136,6 +137,8 @@ var finale
 var cycle_fruit
 ## Descente sous les racines (jalon 15, etage_map.gd) : carte de l'étage en cours et puits de la surface.
 var etage_map
+## Épreuve de la Larve aveugle (étage I, etage_larve.gd).
+var etage_larve
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
@@ -435,6 +438,10 @@ func _ready() -> void:
 	etage_map.main = self
 	add_child(etage_map)
 	move_child(etage_map, actors_layer.get_index())
+	etage_larve = EtageLarve.new()
+	etage_larve.main = self
+	add_child(etage_larve)
+	move_child(etage_larve, actors_layer.get_index())
 	_place_sanctuaries()
 	_place_replay_stones()
 	_place_steles()

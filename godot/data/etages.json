@@ -21,6 +21,8 @@
 		"1": {
 			"loi": "nuit",
 			"palette": "humus",
+			"epreuve": "larve",
+			"larve": {"chutes": 3, "vitesse_chasse": 250.0},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
