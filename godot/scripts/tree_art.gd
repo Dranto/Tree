@@ -558,6 +558,8 @@ static func medallion(c: CanvasItem, shape: PackedVector2Array, p: Vector2, r: f
 			c.draw_colored_polygon(shape, fill)
 		c.draw_polyline(closed, Art.c("contour"), ring_w + 2.4 * w)
 		c.draw_polyline(closed, ring, ring_w)
+	if botanique > 0 and r / maxf(w, 0.001) >= 9.0:
+		seal(c, p, r, st, col, w, detail)
 	if not detail:
 		return
 	if st != "owned":
@@ -583,8 +585,14 @@ static func _center(pts: PackedVector2Array) -> Vector2:
 	return cen / pts.size()
 
 
-## Petit nœud : une perle. Pleine et bombée une fois apprise.
-static func pearl(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool) -> void:
+## Petit nœud : une perle, pleine et bombée une fois apprise ; un bourgeon en planche botanique.
+static func pearl(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool, dir := Vector2.ZERO) -> void:
+	if botanique > 0:
+		# Planche botanique : un bourgeon tourné vers l'extérieur de l'arbre (dir), ou vers le haut hors de l'arbre.
+		if dir == Vector2.ZERO:
+			dir = p.normalized() if p.length() > 1.0 else Vector2.UP
+		bud(c, p, r, st, col, w, detail, dir)
+		return
 	match st:
 		"owned":
 			c.draw_circle(p, r * 1.8, Color(col, 0.16))
@@ -962,3 +970,59 @@ static func foliage(c: CanvasItem, line: PackedVector2Array, w0: float, col: Col
 		for f in [0.7, 1.2]:
 			var m: Vector2 = base + d * size * f
 			c.draw_line(m, m + d.rotated(side * 0.7) * size * 0.3, Color(vein, 0.45), maxf(0.6 / z, 0.5))
+
+
+## Petit nœud en bourgeon (dir : vers l'extérieur de l'arbre). Fermé tant qu'il n'est pas appris,
+## entrouvert quand il est disponible, ouvert en deux feuilles une fois appris.
+static func bud(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool, dir: Vector2) -> void:
+	var o := dir.orthogonal()
+	match st:
+		"owned":
+			c.draw_circle(p, r * 1.8, Color(col, 0.14))
+			var a := dir.angle()
+			Art._leaf(c, p + Vector2.from_angle(a - 0.55) * r * 0.95, r * 0.95, a - 0.55, col.darkened(0.15))
+			Art._leaf(c, p + Vector2.from_angle(a + 0.55) * r * 0.95, r * 0.95, a + 0.55, col)
+			if detail:
+				for sgn in [-1.0, 1.0]:
+					var aa: float = a + sgn * 0.55
+					c.draw_line(p, p + Vector2.from_angle(aa) * r * 1.7, Color(Art.c("contour"), 0.55), maxf(0.8, w))
+			c.draw_circle(p, r * 0.38, col.lerp(Color.WHITE, 0.45))
+		"available":
+			c.draw_circle(p, r, col.darkened(0.72))
+			c.draw_arc(p, r, 0.0, TAU, 20, Color(col, 0.85), maxf(2.0, 1.2 * w))
+			_bud_shape(c, p, r * 0.8, dir, o, col.darkened(0.1), 0.42, w)
+		_:
+			c.draw_circle(p, r, col.darkened(0.86).lerp(Color(0.1, 0.1, 0.1), 0.35))
+			c.draw_arc(p, r, 0.0, TAU, 16, Color(col, 0.2), maxf(2.0, 1.2 * w))
+			_bud_shape(c, p, r * 0.75, dir, o, Color(col.darkened(0.55), 0.85), 0.3, w)
+
+
+static func _bud_shape(c: CanvasItem, p: Vector2, r: float, dir: Vector2, o: Vector2, col: Color, wide: float, w: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 13:
+		var k := float(i) / 12.0
+		var a := k * TAU
+		var along := cos(a)
+		var across := sin(a) * wide * (1.0 - 0.55 * maxf(along, 0.0))
+		pts.append(p + dir * along * r + o * across * r)
+	c.draw_colored_polygon(pts, col)
+	c.draw_line(p - dir * r * 0.9, p + dir * r * 0.95, Color(Art.c("contour"), 0.5), maxf(0.6, w * 0.8))
+
+
+## Sceau gravé d'un médaillon : hachures dans le bas à droite, comme l'ombre d'une gravure ; en
+## gravure riche, une couronne de pétales autour des nœuds appris.
+static func seal(c: CanvasItem, p: Vector2, r: float, st: String, col: Color, w: float, detail: bool) -> void:
+	var hatch := PackedVector2Array()
+	var d := Vector2(0.7071, -0.7071)
+	var o := Vector2(0.7071, 0.7071)
+	for i in 5:
+		var off := r * (0.12 + 0.13 * i) * 0.8
+		var half := sqrt(maxf(0.0, (r * 0.72) * (r * 0.72) - off * off))
+		var m := p + o * off
+		hatch.append(m - d * half)
+		hatch.append(m + d * half)
+	c.draw_multiline(hatch, Color(0, 0, 0, 0.32 if st == "owned" else 0.4), maxf(0.8, w))
+	if botanique > 1 and st == "owned":
+		for i in 8:
+			var a := TAU * i / 8.0 + 0.2
+			Art._leaf(c, p + Vector2.from_angle(a) * r * 1.32, r * 0.24, a, Color(col.lerp(Color.WHITE, 0.25), 0.75))
