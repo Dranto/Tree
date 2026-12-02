@@ -117,8 +117,8 @@ func resume() -> void:
 		if decor != null:
 			decor.clear()
 		_set_law("")
-		_free_arenas()
 		_mount_law(0)
+		_free_arenas()
 	queue_redraw()
 
 
@@ -171,8 +171,8 @@ func build(n: int) -> void:
 	if decor != null:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
-	_build_arenas(n)
 	_mount_law(n)
+	_build_arenas(n)
 	queue_redraw()
 
 
@@ -233,6 +233,8 @@ func arena_of(id: String):
 		if is_instance_valid(a) and a.guardian == id:
 			return a
 	return null
+
+
 ## Loi de l'étage (data/etages.json › loi), montée en enfant de la carte : « maree » (etage_maree.gd).
 ## (La nuit, plein écran, se monte sur main : _set_law.)
 var law: Node = null
@@ -461,8 +463,8 @@ func go_to(n: int) -> void:
 		if decor != null:
 			decor.clear()
 		_set_law("")
-		_free_arenas()
 		_mount_law(0)
+		_free_arenas()
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")
