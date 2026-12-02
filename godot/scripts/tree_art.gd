@@ -24,6 +24,8 @@ const CIRCLE_PTS := 28
 ## Arbre en planche botanique (graphismes, piste 10, variante « gravure riche ») : 2 = écorce gravée
 ## et feuillage sur le bois, 1 = écorce gravée seule, 0 = dessin d'avant (comparaisons).
 static var botanique := 2
+## Lumière de la planche : elle vient d'en haut à gauche ; les ombres portées partent dans ce sens.
+const LIGHT_SHADOW := Vector2(0.6, 0.8)
 
 ## Durée de l'ouverture de l'arbre (onde de sève depuis la graine) et du rebond au survol.
 const INTRO_DUR := 0.75
@@ -954,7 +956,7 @@ static func crowns(c: CanvasItem, extent: float, colors: Array, z: float, area: 
 	var count := colors.size()
 	var sector := TAU / count
 	var px := 1.0 / z
-	var light := Vector2(-0.6, -0.8)
+	var light := -LIGHT_SHADOW
 	for bi in count:
 		var a := (bi + 0.5) * sector - PI / 2.0
 		var col: Color = colors[bi]
@@ -993,7 +995,7 @@ static func crowns(c: CanvasItem, extent: float, colors: Array, z: float, area: 
 ## Nœud majeur en relief (vue d'ensemble) : ombre portée à l'opposé de la lumière, puis reflet après le
 ## médaillon (relief_light).
 static func relief_shadow(c: CanvasItem, shape: PackedVector2Array, p: Vector2, r: float) -> void:
-	var off := Vector2(0.6, 0.8) * r * 0.3
+	var off := LIGHT_SHADOW * r * 0.3
 	var col := Color(0.0, 0.0, 0.0, 0.35)
 	if shape.is_empty():
 		c.draw_circle(p + off, r * 1.08, col)
@@ -1005,7 +1007,7 @@ static func relief_shadow(c: CanvasItem, shape: PackedVector2Array, p: Vector2, 
 
 
 static func relief_light(c: CanvasItem, p: Vector2, r: float, w: float) -> void:
-	var la := Vector2(-0.6, -0.8).angle()
+	var la := (-LIGHT_SHADOW).angle()
 	c.draw_arc(p, r * 0.74, la - 0.75, la + 0.75, 12, Color(1.0, 1.0, 1.0, 0.32), maxf(r * 0.12, 1.2 * w))
 
 
