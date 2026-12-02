@@ -892,8 +892,9 @@ func boss_moment(key: String, b: Node2D, pos: Vector2, burst := Callable(), opts
 	gathers += 1
 	var total := gather + feel("boss_impact", key + "_after", 1.0)
 	# Ralenti, cadrage et zoom couvrent les deux temps : ils montent pendant la concentration.
-	# Le drop : ralenti pendant la concentration seulement (le combat reprend en mesure, à pleine vitesse).
-	var slow_dur := gather if manual else feel("slowmo", key, 1.0)
+	# Le drop : pas de ralenti (l'attente suit la grille du morceau, et sans son le temps du jeu la
+	# compte : un ralenti la décalerait) ; le combat reprend en mesure, à pleine vitesse.
+	var slow_dur := 0.0 if key == "boss_drop" else feel("slowmo", key, 1.0)
 	if slow_dur > 0.0:
 		slowmo(slow_dur, feel("slowmo", key + "_speed", 0.4), feel("slowmo", key + "_speed", 0.4))
 	var rise := clampf(gather / maxf(total, 0.01), 0.1, 0.8)
@@ -922,6 +923,10 @@ func _step_gather(real: float) -> void:
 		return
 	_gather["t"] += real
 	_gather_pos()
+	# L'image tremble de plus en plus fort pendant la concentration (dosé par l'option des secousses).
+	if main != null and main.get("fx") != null:
+		var u := clampf(float(_gather["t"]) / maxf(float(_gather["dur"]), 0.001), 0.0, 1.0)
+		main.fx.shake(feel("boss_impact", "gather_tremble", 0.5) * u * u * real * 4.0)
 	var end := float(_gather["limit"]) if _gather.get("manual", false) else float(_gather["dur"])
 	if float(_gather["t"]) >= end:
 		_explode()
@@ -1049,13 +1054,30 @@ func _draw_burst(rect: Rect2) -> void:
 	var age := float(_frame.get("age", 0.0))
 	var span := float(_frame["seq"].size()) * float(_frame["per"]) + float(_frame["release"])
 	var far := rect.size.length() * 0.6
-	for j in 2:
-		var u := clampf((age - 0.08 * j) / maxf(span * (0.8 + 0.2 * j), 0.01), 0.0, 1.0)
+	var k := clampf(Settings.flash_strength(), 0.0, 1.0)
+	var waves := int(feel("boss_impact", "waves", 3.0))
+	for j in waves:
+		var u := clampf((age - 0.22 * j) / maxf(span * (0.7 + 0.15 * j), 0.01), 0.0, 1.0)
 		if u <= 0.0 or u >= 1.0:
 			continue
 		var r := far * Anim.ease_out(u)
-		var col := Color(shown_sil, (1.0 - u) * clampf(Settings.flash_strength(), 0.0, 1.0) * (0.9 - 0.35 * j))
-		draw_arc(at, r, 0.0, TAU, 96, col, (26.0 - 12.0 * j) * (1.0 - u) + 2.0, true)
+		var col := Color(shown_sil, (1.0 - u) * k * (0.95 - 0.25 * j))
+		draw_arc(at, r, 0.0, TAU, 96, col, (34.0 - 9.0 * j) * (1.0 - u) + 2.0, true)
+	# Éclaboussure d'encre : des taches projetées du point d'impact, qui ralentissent et pâlissent.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4421 + impact_frames
+	var fly := Anim.ease_out(clampf(age / maxf(span * 0.6, 0.01), 0.0, 1.0))
+	var fade := 1.0 - smoothstep(0.55, 1.0, clampf(age / maxf(span, 0.01), 0.0, 1.0))
+	for i in int(feel("boss_impact", "blots", 16.0)):
+		var d := Vector2.from_angle(rng.randf() * TAU)
+		var dist := rng.randf_range(0.25, 0.85) * far * fly
+		var size := rng.randf_range(10.0, 34.0) * (0.6 + 0.4 * fly)
+		var c := at + d * dist
+		var col := Color(shown_sil, 0.9 * k * fade)
+		draw_circle(c, size, col)
+		# Coulure : deux gouttes derrière la tache, vers le point d'impact.
+		draw_circle(c - d * size * 1.5, size * 0.45, col)
+		draw_circle(c - d * size * 2.4, size * 0.25, col)
 
 
 ## Cœur purifié (heart.gd › purify) : impact frame aux couleurs de la région du Cœur, ralenti.

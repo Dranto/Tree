@@ -71,7 +71,9 @@ func _run() -> void:
 		check(feel.get(section) is Dictionary, "feel.json › %s présent" % section)
 	check(int(feel["impact_frame"].get("max_per_second", 9)) <= 3, "au plus 3 éclairs par seconde (WCAG 2.3.1)")
 	for key in ["boss_phase", "boss_kill", "heart"]:
-		check(float(feel["slowmo"].get(key, 0)) > 0.0 and float(feel["slowmo"].get(key, 0)) <= 2.0, "ralenti « %s » bref (%.1f s)" % [key, float(feel["slowmo"].get(key, 0))])
+		# Boss : animation de 1 à 5 s (concentration, explosion, fondu) ; Cœur : bref.
+		var cap := 2.0 if key == "heart" else 5.0
+		check(float(feel["slowmo"].get(key, 0)) > 0.0 and float(feel["slowmo"].get(key, 0)) <= cap, "ralenti « %s » borné (%.1f s)" % [key, float(feel["slowmo"].get(key, 0))])
 	for key in ["crit", "elite", "siege", "wave"]:
 		check(not feel["slowmo"].has(key) and not feel["slowmo"].has(key + "_kill"), "pas de ralenti pour « %s »" % key)
 
