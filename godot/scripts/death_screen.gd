@@ -242,7 +242,12 @@ func _layout() -> void:
 	_panel.reset_size()
 	var y := size.y * 0.58
 	y = minf(y, size.y - _panel.size.y - 120.0)
-	_panel.position = Vector2((size.x - _panel.size.x) / 2.0, maxf(y, size.y / 2.0 + 40.0)).floor()
+	y = maxf(y, size.y / 2.0 + 40.0)
+	# Étiquette haute (4 lignes et plus, textes longs d'une autre langue, petit écran) : elle remonte
+	# sur le héros plutôt que d'être coupée par le bas de l'écran.
+	if y + _panel.size.y > size.y - 16.0:
+		y = maxf(16.0, size.y - _panel.size.y - 16.0)
+	_panel.position = Vector2((size.x - _panel.size.x) / 2.0, y).floor()
 
 
 func _process(delta: float) -> void:
