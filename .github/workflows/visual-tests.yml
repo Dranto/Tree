@@ -37,7 +37,7 @@ jobs:
   # approchaient le plafond de 10 minutes (604 s le 2/12, avec les étages de la descente).
   # Le job « rapport » réunit ensuite les captures dans un seul rapport.
   visual:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","ci"]') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -93,7 +93,7 @@ jobs:
   rapport:
     needs: visual
     if: always()
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","ci"]') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -138,7 +138,7 @@ jobs:
   references:
     needs: visual
     if: always() && github.event_name == 'workflow_dispatch' && inputs.references && github.ref_name != 'develop' && github.ref_name != 'main' && github.ref_name != 'master'
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","ci"]') }}
     timeout-minutes: 5
     permissions:
       contents: write

@@ -22,7 +22,7 @@ jobs:
     # Le fond, les nœuds et la couche de vie restent calés à 1 px pendant les déplacements dans l'arbre
     # (tests/tree_align_test.gd), à 144 images/s pour 30 pas physiques par seconde : le cas d'une vraie
     # carte graphique, où l'interpolation physique décalait l'image en cache (jalon 11, tâche A).
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","ci"]') }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

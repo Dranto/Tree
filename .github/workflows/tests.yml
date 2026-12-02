@@ -25,7 +25,7 @@ jobs:
   # chaque test) : environ 2 minutes 30 de tests chacune au lieu de 5 minutes pour un seul job.
   tests:
     name: tests (part ${{ matrix.shard }} sur 2)
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","ci"]') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
