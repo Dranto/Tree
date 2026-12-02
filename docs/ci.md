@@ -62,6 +62,8 @@ ne peut pas supprimer `ci-refs/<branche>` ensuite : la branche reste, et le run 
 Là où le stockage des artefacts de GitHub est joignable (poste d'Antoine), `tools/refs-from-ci.sh`
 sans option copie les captures changées du dernier run du commit courant, à committer soi-même.
 
+Jobs Linux sur nos propres machines (variable `CI_RUNS_ON`) : `docs/ci-runners.md`.
+
 ## Artefacts (2/12)
 
 Le stockage des artefacts est gratuit en dépôt public, facturé en privé (≈ 68 Go produits par jour
