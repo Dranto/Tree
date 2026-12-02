@@ -10,7 +10,7 @@ const Enemy = preload("res://scripts/enemy.gd")
 const Difficulty = preload("res://scripts/difficulty.gd")
 
 ## Nœud (autoload) qui porte l'API de chaque loi.
-const LAWS := {"nuit": "Nuit", "murs": "Murs", "maree": "Maree"}
+const LAWS := {"nuit": "Nuit", "murs": "Murs", "maree": "Maree"}  # i18n: non
 
 var main
 var _filled := -1
