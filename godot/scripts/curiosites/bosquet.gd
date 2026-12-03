@@ -30,6 +30,8 @@ var woke: Array = []
 ## Pousse du fruit (0 à 1), -1 avant que les quatre aient reverdi.
 var fruit := -1.0
 var _check := 0.0
+## Instant du dernier arbre réveillé (redessin seulement pendant sa lueur).
+var _last_woke := -10.0
 
 
 func setup() -> void:
@@ -109,15 +111,19 @@ func tick(delta: float, _dist: float) -> void:
 		return
 	_check -= delta
 	if _check > 0.0:
-		if alive_count() > 0:
+		# La lueur d'ambre court le long d'une racine pendant 1,2 s après un réveil.
+		if t - _last_woke < 1.3:
 			queue_redraw()
 		return
 	_check = CHECK
 	var seuil := float(data.get("seuil", 0.55))
+	var changed := false
 	for i in COUNT:
 		if woke[i] >= 0.0 or life_around(i) < seuil:
 			continue
 		woke[i] = t
+		_last_woke = t
+		changed = true
 		if i < trees.size():
 			trees[i].revive(true)
 		var p: Vector2 = position + feet[i]
@@ -127,7 +133,8 @@ func tick(delta: float, _dist: float) -> void:
 	if alive_count() == COUNT:
 		fruit = 0.0
 		Sfx.play("floraison", position, 1.3)
-	queue_redraw()
+	if changed:
+		queue_redraw()
 
 
 # --- Dessin : la souche du milieu, les racines qui la relient aux arbres, le fruit ---

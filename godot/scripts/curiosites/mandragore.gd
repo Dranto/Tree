@@ -17,6 +17,8 @@ const RUN_SHARE := 0.35
 const STILL := 14.0
 ## Loin d'elle plus longtemps que ceci (s), elle ressort guetter.
 const FORGET := 4.0
+## Au-delà de cette distance au héros (px), elle n'est pas redessinée.
+const VIEW := 1100.0
 ## Pas entre deux pousses de la traînée (px).
 const TRAIL_STEP := 16.0
 
@@ -118,7 +120,9 @@ func tick(delta: float, dist: float) -> void:
 			at += to.normalized() * step
 			if at.distance_to(trail[-1][0]) >= TRAIL_STEP:
 				trail.append([at, t])
-	queue_redraw()
+	# Redessin seulement quand le héros peut la voir (sa touffe frémit sans cesse).
+	if dist < VIEW or state == "fuite":
+		queue_redraw()
 
 
 # --- Dessin ---
