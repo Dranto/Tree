@@ -26,6 +26,7 @@ const A = preload("res://scripts/region_art/aube.gd")
 const O = preload("res://scripts/world_art/outils.gd")
 const Decor = preload("res://scripts/world_art/decor.gd")
 const F = preload("res://scripts/world_art/falaise_outils.gd")
+const AubeVivant = preload("res://scripts/aube_vivant.gd")
 
 var flora
 ## Identifiant de la région et réglages de son décor (« decor » du fichier de la région).
@@ -89,6 +90,12 @@ func spawn() -> void:
 		else:
 			flora.trees_parent.add_child(t)
 		flora._add_tree(t)
+	# Détails vivants (éclats qui tintent sous le pas, lucioles de la lanterne) : aube_vivant.gd.
+	var vivant = AubeVivant.new()
+	vivant.flora = flora
+	vivant.region = region
+	vivant.shard_class = Shards
+	flora.add_child(vivant)
 
 
 
