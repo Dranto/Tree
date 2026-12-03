@@ -321,5 +321,7 @@ func _test_etages() -> void:
 	game.flags[Etages.flag(1, "mycelium")] = true
 	check(game.crown_size(game.flags) == base, "un seul gardien de l'étage vaincu : pas encore d'emplacement")
 	game.flags[Etages.flag(1, "nymphe")] = true
+	check(game.crown_size(game.flags) == base, "les deux gardiens vaincus, l'épreuve de la larve à faire : pas encore d'emplacement")
+	game.flags[Etages.flag(1, "larve")] = true
 	check(game.etages_done(game.flags) == 1 and game.crown_size(game.flags) == base + 1, "l'étage I fait : +1 emplacement")
 	game.flags = {}
