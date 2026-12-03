@@ -482,7 +482,6 @@ func set_builds_visible(on: bool) -> void:
 	_refresh()
 
 
-<<<<<<< HEAD
 ## Bord gauche (x global) du panneau ouvert à droite (Statistiques, Builds ou Héros), INF sans panneau :
 ## l'infobulle d'un nœud reste à sa gauche (tree_ui.gd, tooltip_rect).
 func right_panel_left() -> float:
@@ -493,8 +492,6 @@ func right_panel_left() -> float:
 	return x
 
 
-=======
->>>>>>> 9da21a6fb15249157843582e66c89688c778a934
 ## Panneau du héros (même place que le résumé et les builds : l'un ferme les autres).
 func set_hero_visible(on: bool) -> void:
 	hero_panel.visible = on
