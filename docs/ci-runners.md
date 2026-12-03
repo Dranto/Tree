@@ -43,9 +43,13 @@ Les deux jobs « steam windows » restent sur une machine Windows de GitHub, et 
 3. Les runners apparaissent dans Settings > Actions > Runners (`<machine>-1`, `-2`…). Lancer un run
    à la main sur une branche, avec la variable posée, et comparer durées et résultats.
 
-`setup.sh` crée un runner par tranche de 4 cœurs (`CORES_PAR_RUNNER`), chacun avec son utilisateur
-Unix (son `HOME`, donc son `user://` et ses caches) et ses cœurs réservés (`CPUAffinity`) : un banc
-de performance ne partage pas ses cœurs avec un test visuel. Les dossiers de travail de plus de
+`setup.sh` crée un runner par tranche de 4 cœurs (`CORES_PAR_RUNNER`), ou `RUNNERS` runners qui se
+partagent les tranches (le 3/12 : 8 runners sur les 16 cœurs de la c3-32, deux par tranche), chacun avec son
+utilisateur Unix (son `HOME`, donc son `user://` et ses caches) et sa tranche de cœurs
+(`CPUAffinity`, donc `nproc` = 4 : un test de logique ne lance pas 16 Godot d'un coup). À deux par
+tranche, un banc peut partager ses cœurs avec un autre job : les bancs en paires (base et PR alternées
+sur la même tranche, marge de 8 %) restent valables, mais un faux rouge devient un peu plus probable ;
+s'ils se multiplient, réserver des runners aux bancs (étiquette à part). Les dossiers de travail de plus de
 3 jours sont effacés chaque nuit.
 
 ## Points à surveiller au premier essai
