@@ -32,13 +32,14 @@ func step(delta: float) -> void:
 	_law_id = str(Etages.value("loi", ""))
 	if main.etage_map.built <= 0 or not Etages.active():
 		return
+	# Rien ne naît pendant une pause des apparitions (combat de boss, captures du banc visuel).
+	if main.spawn_paused or not bool(cfg("actif", true)):
+		_timer = maxf(_timer, 0.5)
+		return
 	var n: int = main.etage_map.built
 	if _filled != n:
 		_filled = n
 		_populate()
-	if main.spawn_paused or not bool(cfg("actif", true)):
-		_timer = maxf(_timer, 0.5)
-		return
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = float(cfg("intervalle", 2.4))
