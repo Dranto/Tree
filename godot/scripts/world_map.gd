@@ -1,5 +1,6 @@
 ## Carte du monde (touche M), dessinée par le code : terre ravivée, le secteur de chaque région (Ronce, Spore,
-## Vent…), sanctuaires, autels découverts, Cœur et arène de chaque région, position du joueur et objectif.
+## Vent…), sanctuaires, autels et secrets trouvés, Cœur et arène de chaque région, position du joueur et objectif ;
+## le boss d'une région vaincu, ce qui y reste à trouver (sanctuaires, autels, secret) paraît, cerclé de pointillés.
 ## La légende et l'avancement de chaque région sont lus dans data/regions/<id>.json et les drapeaux de la partie :
 ## une région ajoutée par ses fichiers apparaît d'elle-même. Le jeu est en pause tant qu'elle est ouverte
 ## (voir quest_ui.gd).
@@ -13,6 +14,10 @@ const RegionUi = preload("res://scripts/region_ui.gd")
 const WorldEdge = preload("res://scripts/world_edge.gd")
 
 const TEX_SIZE := 160
+## Couleurs des lieux à trouver : sanctuaire, autel, secret (l'or du butin, comme sa lueur dans la cendre).
+const SANCTUARY_COLOR := Color("9ad7ff")
+const ALTAR_COLOR := Color("f2d06b")
+var SECRET_COLOR: Color = Art.c("butin")
 const DEAD := Color(0.17, 0.16, 0.18)
 const ALIVE := Color(0.33, 0.6, 0.27)
 
@@ -111,14 +116,38 @@ func _build_legend() -> void:
 	for e in [
 		["seed", UiTheme.GOLD, Loc.t("La graine"), ""],
 		["breach", _breach_color(), Loc.t(RegionUi.UNDER_SEED_NAME), RegionUi.finale_summary()],
-		["sanctuary", Color("9ad7ff"), Loc.t("Sanctuaire"), ""],
-		["altar", Color("f2d06b"), Loc.t("Autel découvert"), ""],
+		["sanctuary", SANCTUARY_COLOR, Loc.t("Sanctuaire"), ""],
+		["altar", ALTAR_COLOR, Loc.t("Autel découvert"), ""],
 		["heart", Color("c84b44"), Loc.t("Cœur de flétrissure"), Loc.t("trois par région")],
 		["seal", Color("e0675e"), Loc.t("Arène du boss"), Loc.t("scellée tant qu'un Cœur vit")],
 		["arena_open", Color("e0675e"), Loc.t("Arène ouverte"), ""],
 		["player", Color.WHITE, Loc.t("Toi"), ""],
 	]:
 		_legend_row(e)
+		# Secrets et lieux restants : seulement quand la carte en montre (un secret trouvé, un boss vaincu),
+		# pour garder la légende courte au début.
+		if e[0] == "altar":
+			var shown := _secrets_and_remaining()
+			if shown[0]:
+				_legend_row(["secret", SECRET_COLOR, Loc.t("Secret trouvé"), ""])
+			if shown[1]:
+				_legend_row(["remaining", ALTAR_COLOR, Loc.t("Reste à trouver"), Loc.t("région purifiée")])
+
+
+## [un secret paraît sur la carte, un lieu restant y paraît] : d'après les régions ouvertes.
+func _secrets_and_remaining() -> Array:
+	var secret := false
+	var remaining := false
+	for reg in Regions.ids():
+		if not Demo.region_open(reg):
+			continue
+		var p := RegionUi.progress(reg)
+		if remaining_shown(reg):
+			remaining = remaining or not RegionUi.complete(reg)
+			secret = secret or p["secrets"][1] > 0
+		elif p["secrets"][0] > 0:
+			secret = true
+	return [secret, remaining]
 
 
 func _legend_row(e: Array) -> void:
@@ -261,17 +290,22 @@ func draw_map(v: Control) -> void:
 	if finale_open:
 		_text(v, font, seed_at + Vector2(14, 36), Loc.t("Brèche"), Color(_breach_color(), 0.95))
 
-	# Sanctuaires et autels du monde (groupes « sanctuaire » et « autel »).
-	for n in main.get_tree().get_nodes_in_group("sanctuaire"):
-		if not Demo.region_open(Regions.region_at(n.position)):
-			continue
-		var lit: bool = Game.flags.get("sanctuaire_" + str(n.get("id")), false)
-		draw_glyph(v, "sanctuary", to_map(n.position, s), Color("9ad7ff"), lit, 1.0)
-	for n in main.get_tree().get_nodes_in_group("autel"):
-		if not Demo.region_open(Regions.region_at(n.position)):
-			continue
-		if Game.flags.get("autel_" + str(n.get("id")), false):
-			draw_glyph(v, "altar", to_map(n.position, s), Color("f2d06b"), true, 1.0)
+	# Sanctuaires, autels et secrets du monde (groupes « sanctuaire », « autel » et « secret ») : ce qui
+	# est trouvé est plein. Une fois le boss d'une région vaincu, ce qui y reste à trouver (pour qui veut
+	# tout raviver) paraît aussi : un signe creux dans un cercle d'encre en pointillés.
+	for e in [["sanctuaire", "sanctuary", SANCTUARY_COLOR], ["autel", "altar", ALTAR_COLOR], ["secret", "secret", SECRET_COLOR]]:
+		for n in main.get_tree().get_nodes_in_group(e[0]):
+			var reg := Regions.region_at(n.position)
+			if not Demo.region_open(reg):
+				continue
+			var found := bool(Game.flags.get(e[0] + "_" + str(n.get("id")), false))
+			var left := not found and remaining_shown(reg)
+			if not found and not left and e[0] != "sanctuaire":
+				continue
+			var at := to_map(n.position, s)
+			if left:
+				draw_remaining(v, at, t, _reveal_k(reg))
+			draw_glyph(v, e[1], at, e[2], found, 1.0)
 
 	# Les Cœurs et l'arène de chaque région : l'arène est scellée tant qu'un Cœur vit, ouverte ensuite,
 	# et son sceau brisé une fois le boss vaincu.
@@ -387,6 +421,15 @@ func _draw_region(v: Control, reg: String, s: Vector2, font: Font) -> void:
 	var name_w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 15).x
 	_name_rects.append(Rect2(name_at + Vector2(-name_w / 2.0, -font.get_ascent(15)), Vector2(name_w, font.get_height(15))))
 	UiAudit.draw_text(v, "carte", font, name_at + Vector2(-name_w / 2.0, 0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(tint.lightened(0.25), 0.95), v.get_global_transform())
+	# Région complète (tout y est trouvé) : un trait d'or sous son nom, fin comme un trait de plume.
+	if RegionUi.complete(reg):
+		var y := name_at.y + 5.0
+		var x0 := name_at.x - name_w / 2.0
+		var x1 := name_at.x + name_w / 2.0
+		v.draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.0464, 0.0433, 0.0364, 0.8), 3.0)
+		v.draw_line(Vector2(x0, y), Vector2(x1, y), Color(UiTheme.GOLD, 0.9), 1.2)
+		v.draw_circle(Vector2(x0 - 3.0, y), 1.8, UiTheme.GOLD)
+		v.draw_circle(Vector2(x1 + 3.0, y), 1.8, UiTheme.GOLD)
 
 
 ## « Graine » : à droite de l'icône ; si ce texte (plus long dans une autre langue) recouvre le nom d'une région,
@@ -493,6 +536,29 @@ static func draw_embers(ci: CanvasItem, c: Vector2, time: float, k: float) -> vo
 
 
 ## Couleur de la brèche sous la graine : éteinte tant qu'elle est scellée, rouge braise ouverte, verte vaincue.
+## Les lieux qui restent à trouver dans une région paraissent quand son boss est vaincu.
+static func remaining_shown(reg: String, flags: Dictionary = Game.flags) -> bool:
+	return bool(flags.get(Regions.boss_flag(reg), false))
+
+
+## Cercle d'encre en pointillés autour d'un lieu qui reste à trouver ; il respire doucement, et se trace
+## pendant la reverdie de la région (k de 0 à 1).
+static func draw_remaining(ci: CanvasItem, c: Vector2, time: float, k: float, radius := 15.0) -> void:
+	if k <= 0.0:
+		return
+	var b := 0.5 + 0.5 * sin(time * TAU / Anim.DUREE["respiration"])
+	var r := radius + 1.5 * b
+	var n := 10
+	var span := TAU * Anim.ease_out(k)
+	for i in n:
+		var a0 := TAU * i / n + time * 0.15
+		var a1 := a0 + TAU / n * 0.55
+		if TAU * i / n > span:
+			break
+		ci.draw_arc(c, r, a0, a1, 4, Color(0.0464, 0.0433, 0.0364, 0.8), 3.5)
+		ci.draw_arc(c, r, a0, a1, 4, Color(UiTheme.INK, 0.55 + 0.3 * b), 1.5)
+
+
 func _breach_color() -> Color:
 	if bool(Game.flags.get("finale_vaincue", false)):
 		return Color("7fd36b")
@@ -529,10 +595,31 @@ func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, color: Color, filled: 
 			ci.draw_polyline(line, color if not filled else dark, 1.5)
 		"altar":
 			var pts := PackedVector2Array([c + Vector2(0, -8), c + Vector2(8, 6), c + Vector2(-8, 6)])
-			ci.draw_colored_polygon(pts, color)
 			var line := pts.duplicate()
 			line.append(pts[0])
-			ci.draw_polyline(line, dark, 1.5)
+			if filled:
+				ci.draw_colored_polygon(pts, color)
+				ci.draw_polyline(line, dark, 1.5)
+			else:
+				ci.draw_polyline(line, dark, 3.5)
+				ci.draw_polyline(line, color, 1.5)
+		"secret":
+			# Une étincelle à quatre branches : la lueur d'or dans la cendre.
+			var pts := PackedVector2Array()
+			for i in 8:
+				var r := (9.0 if i % 2 == 0 else 3.2) * k
+				pts.append(c + Vector2.from_angle(TAU * i / 8.0 - PI / 2.0) * r)
+			var line := pts.duplicate()
+			line.append(pts[0])
+			if filled:
+				ci.draw_colored_polygon(pts, color)
+				ci.draw_polyline(line, dark, 1.5)
+			else:
+				ci.draw_polyline(line, dark, 3.5)
+				ci.draw_polyline(line, color, 1.5)
+		"remaining":
+			draw_remaining(ci, c, 0.0, 1.0, 10.5)
+			draw_glyph(ci, "altar", c + Vector2(0, 0.5), color, false, k)
 		"heart":
 			ci.draw_circle(c, 9.0 * k, dark)
 			ci.draw_circle(c, 6.5 * k, color)

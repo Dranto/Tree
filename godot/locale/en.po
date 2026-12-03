@@ -8581,7 +8581,7 @@ msgstr "Phase {0} of {1}: the rose catches fire"
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:58
 #. scripts/regions.gd:223
-#. scripts/world_map.gd:116
+#. scripts/world_map.gd:121
 msgid "Cœur de flétrissure"
 msgstr "Blight Heart"
 
@@ -9370,8 +9370,8 @@ msgstr "Aim (otherwise, the nearest target)"
 
 #. scripts/controls_text.gd:149
 #. scripts/settings.gd:96
-#. scripts/world_map.gd:172
-#. scripts/world_map.gd:238
+#. scripts/world_map.gd:201
+#. scripts/world_map.gd:267
 msgid "Carte"
 msgstr "Map"
 
@@ -9608,7 +9608,7 @@ msgid "Boss vaincu"
 msgstr "Boss defeated"
 
 #. scripts/game.gd:78
-#. scripts/region_ui.gd:63
+#. scripts/region_ui.gd:77
 msgid "Cœur purifié"
 msgstr "Heart cleansed"
 
@@ -9955,45 +9955,58 @@ msgstr "Back to title"
 msgid "Quitter"
 msgstr "Quit"
 
-#. scripts/region_ui.gd:53
+#. scripts/region_ui.gd:108
+msgid "scellée  ·  %d / %d régions purifiées"
+msgstr "sealed  ·  %d / %d regions cleansed"
+
+#. scripts/region_ui.gd:54
 msgid "%d / %d autels"
 msgstr "%d / %d altars"
 
-#. scripts/region_ui.gd:53
+#. scripts/region_ui.gd:54
 msgid "%d / %d sanctuaires"
 msgstr "%d / %d sanctuaries"
 
-#. scripts/region_ui.gd:61
+#. scripts/region_ui.gd:56
+msgid "%d / %d secret"
+msgstr "%d / %d secret"
+
+#. scripts/region_ui.gd:56
+msgid "%d / %d secrets"
+msgstr "%d / %d secrets"
+
+#. scripts/region_ui.gd:75
+msgid "région complète"
+msgstr "region complete"
+
+#. scripts/region_ui.gd:75
+#. scripts/world_map.gd:134
 msgid "région purifiée"
 msgstr "region cleansed"
 
-#. scripts/region_ui.gd:63
+#. scripts/region_ui.gd:77
 msgid "Cœurs purifiés"
 msgstr "Hearts cleansed"
 
-#. scripts/region_ui.gd:65
+#. scripts/region_ui.gd:79
 msgid "%d / %d Cœurs"
 msgstr "%d / %d Hearts"
 
-#. scripts/region_ui.gd:72
+#. scripts/region_ui.gd:86
 msgid "Sous la graine"
 msgstr "Beneath the seed"
 
-#. scripts/region_ui.gd:79
+#. scripts/region_ui.gd:93
 msgid "Flétrissure vaincue"
 msgstr "Blight defeated"
 
-#. scripts/region_ui.gd:81
+#. scripts/region_ui.gd:95
 msgid "brèche ouverte"
 msgstr "breach open"
 
-#. scripts/region_ui.gd:82
+#. scripts/region_ui.gd:96
 msgid "scellée"
 msgstr "sealed"
-
-#. scripts/region_ui.gd:94
-msgid "scellée  ·  %d / %d régions purifiées"
-msgstr "sealed  ·  %d / %d regions cleansed"
 
 #. scripts/replay_stone.gd:27
 msgid "Rejouer %s"
@@ -10940,69 +10953,77 @@ msgstr "A mutation is final: unlearn this node (right click) to choose another."
 msgid "Ce chemin passe par « %s ». %s"
 msgstr "This path goes through “%s”. %s"
 
-#. scripts/world_map.gd:106
+#. scripts/world_map.gd:101
+msgid "M ou Échap : fermer"
+msgstr "M or Esc: close"
+
+#. scripts/world_map.gd:111
 msgid "Terre ravivée"
 msgstr "Revived land"
 
-#. scripts/world_map.gd:112
+#. scripts/world_map.gd:117
 msgid "La graine"
 msgstr "The seed"
 
-#. scripts/world_map.gd:114
+#. scripts/world_map.gd:119
 msgid "Sanctuaire"
 msgstr "Sanctuary"
 
-#. scripts/world_map.gd:115
+#. scripts/world_map.gd:120
 msgid "Autel découvert"
 msgstr "Altar found"
 
-#. scripts/world_map.gd:116
+#. scripts/world_map.gd:121
 msgid "trois par région"
 msgstr "three per region"
 
-#. scripts/world_map.gd:117
+#. scripts/world_map.gd:122
 msgid "Arène du boss"
 msgstr "Boss arena"
 
-#. scripts/world_map.gd:117
+#. scripts/world_map.gd:122
 msgid "scellée tant qu'un Cœur vit"
 msgstr "sealed while a Heart lives"
 
-#. scripts/world_map.gd:118
+#. scripts/world_map.gd:123
 msgid "Arène ouverte"
 msgstr "Open arena"
 
-#. scripts/world_map.gd:119
+#. scripts/world_map.gd:124
 msgid "Toi"
 msgstr "You"
 
-#. scripts/world_map.gd:253
+#. scripts/world_map.gd:132
+msgid "Secret trouvé"
+msgstr "Secret found"
+
+#. scripts/world_map.gd:134
+msgid "Reste à trouver"
+msgstr "Still to find"
+
+#. scripts/world_map.gd:282
 msgid "Graine"
 msgstr "Seed"
 
-#. scripts/world_map.gd:262
+#. scripts/world_map.gd:291
 msgid "Brèche"
 msgstr "Breach"
 
-#. scripts/world_map.gd:304
+#. scripts/world_map.gd:338
 msgid "Arène"
 msgstr "Arena"
 
-#. scripts/world_map.gd:310
+#. scripts/world_map.gd:344
 msgid "Cœur"
 msgstr "Heart"
 
-#. scripts/world_map.gd:310
+#. scripts/world_map.gd:344
 msgid "Cœurs %d / %d"
 msgstr "Hearts %d / %d"
 
-#. scripts/world_map.gd:91
+#. scripts/world_map.gd:96
 msgid "LÉGENDE"
 msgstr "LEGEND"
-
-#. scripts/world_map.gd:96
-msgid "M ou Échap : fermer"
-msgstr "M or Esc: close"
 
 #. scripts/world_preload.gd:104
 msgid "Les Flétris"

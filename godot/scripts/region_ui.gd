@@ -44,21 +44,35 @@ static func progress(id: String, flags: Dictionary = Game.flags) -> Dictionary:
 	return out
 
 
-## Une ligne d'avancement : « 1 / 4 sanctuaires · 0 / 4 autels ».
+## Une ligne d'avancement : « 1 / 4 sanctuaires · 0 / 4 autels » ; le boss vaincu, les secrets s'y
+## ajoutent (la carte montre alors ce qui reste à trouver).
 static func summary(id: String, flags: Dictionary = Game.flags) -> String:
 	var p := progress(id, flags)
 	var parts: Array = []
 	for k in ["sanctuaires", "autels"]:
 		if p[k][1] > 0:
 			parts.append((Loc.t("%d / %d sanctuaires") if k == "sanctuaires" else Loc.t("%d / %d autels")) % [p[k][0], p[k][1]])
+	if p["boss"] and p["secrets"][1] > 0:
+		parts.append((Loc.t("%d / %d secret") if p["secrets"][1] == 1 else Loc.t("%d / %d secrets")) % [p["secrets"][0], p["secrets"][1]])
 	return " · ".join(parts)
 
 
-## Où en est la région : « région purifiée », « Cœurs purifiés », « 1 / 3 Cœurs », ou "" tant que rien n'est fait.
+## Tout est trouvé dans la région : sanctuaires, autels et secrets (et son boss vaincu).
+static func complete(id: String, flags: Dictionary = Game.flags) -> bool:
+	var p := progress(id, flags)
+	if not p["boss"]:
+		return false
+	for k in ["sanctuaires", "autels", "secrets"]:
+		if p[k][0] < p[k][1]:
+			return false
+	return true
+
+
+## Où en est la région : « région complète » (tout y est trouvé), « région purifiée », « Cœurs purifiés », « 1 / 3 Cœurs », ou "" tant que rien n'est fait.
 static func state(id: String, flags: Dictionary = Game.flags) -> String:
 	var p := progress(id, flags)
 	if p["boss"]:
-		return Loc.t("région purifiée")
+		return Loc.t("région complète") if complete(id, flags) else Loc.t("région purifiée")
 	if p["coeur"]:
 		return Loc.t("Cœurs purifiés") if p["coeurs"][1] > 1 else Loc.t("Cœur purifié")
 	if p["coeurs"][0] > 0:

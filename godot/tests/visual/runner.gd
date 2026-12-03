@@ -704,6 +704,9 @@ func _scenario_carte5() -> void:
 	Game.flags["ronce_coeur_purifie"] = true
 	Game.flags["ronce_boss_vaincu"] = true
 	Game.flags["spore_coeur_purifie"] = true
+	# Un secret trouvé (étincelle pleine) hors d'une région purifiée ; dans le Roncier purifié, ce qui reste
+	# à trouver paraît, cerclé de pointillés.
+	Game.flags["secret_aube"] = true
 	# La brèche sous la graine est ouverte : la légende, l'anneau de la carte et la section « sous la graine ».
 	Game.flags["finale_ouverte"] = true
 	for id in Regions.ids():
