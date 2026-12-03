@@ -292,6 +292,11 @@ func keep_inside(pos: Vector2, r := 0.0) -> Vector2:
 	return Murs.keep_out(_keep_in(pos, r), r)
 
 
+## Comme keep_inside, sans les racines des galeries : les salles et couloirs seuls (le Scarabée perce-écorce traverse les murs).
+func keep_in_rooms(pos: Vector2, r := 0.0) -> Vector2:
+	return _keep_in(pos, r) if built > 0 else pos
+
+
 func _keep_in(pos: Vector2, r: float) -> Vector2:
 	if _inside(pos, r):
 		return pos

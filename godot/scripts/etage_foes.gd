@@ -3,21 +3,16 @@
 ## - Peuplement : à l'arrivée dans un étage, chaque chambre reçoit ses habitants (« peuplement », loin du héros) ; ensuite des apparitions régulières (« intervalle », « salve », « plafond », « par_chambre ») dans les chambres hors de l'écran (« distance »). Réglages : data/etages.json › ennemis (étage puis « defaut »).
 ## - Menace : plus haute qu'en surface (« menace_facteur » × la menace au fond d'une région, plancher « menace_plancher »), sans équilibrage fin.
 ## - Tous les ennemis restent dans les salles et couloirs (etage_map.keep_inside).
-## - Lois (data/etages.json › loi) : lues par leur API quand elle existe (nœud « Nuit », « Murs » ou « Maree » à la racine, voir LAWS) ; sans elle, comportement normal. nuit : la Luciole flétrie est la seule lumière ennemie, la Sporule éclate en lumière ; murs : les ennemis s'arrêtent aux racines fermées, le Termite suit le chemin ouvert, le Scarabée les traverse ; maree : la Sangsue nage vite dans l'eau, le Crapaud rejoint les îlots, les traînées du Traîne-vase restent à marée basse.
+## - Lois (data/etages.json › loi) : lues par leur API quand la loi est en place (Nuit, Murs, Maree) ; sinon comportement normal. nuit : la Luciole flétrie est la seule lumière ennemie, la Sporule éclate en lumière ; murs : les ennemis s'arrêtent aux racines fermées, le Termite suit le chemin ouvert, le Scarabée les traverse ; maree : la Sangsue nage vite dans l'eau, le Crapaud rejoint les îlots, les traînées du Traîne-vase restent à marée basse.
 extends RefCounted
 
 const Enemy = preload("res://scripts/enemy.gd")
 const Difficulty = preload("res://scripts/difficulty.gd")
 
-## Nœud (autoload) qui porte l'API de chaque loi.
-const LAWS := {"nuit": "Nuit", "murs": "Murs", "maree": "Maree"}  # i18n: non
-
 var main
 var _filled := -1
 var _timer := 1.0
-var _law = null
 var _law_id := ""
-var _law_clock := 0.0
 
 
 func _init(m) -> void:
@@ -34,7 +29,7 @@ func cfg(key: String, default = null):
 
 ## Un pas de jeu du monde quand le héros est dans un étage : peuplement, apparitions, loi.
 func step(delta: float) -> void:
-	_refresh_law()
+	_law_id = str(Etages.value("loi", ""))
 	if main.etage_map.built <= 0 or not Etages.active():
 		return
 	var n: int = main.etage_map.built
@@ -150,76 +145,54 @@ func _pick_kind(region: String):
 
 # --- Lois ---
 
-## Cherche l'API de la loi de l'étage (nœud « Nuit », « Murs » ou « Maree » à la racine), une fois par quart de seconde.
-func _refresh_law() -> void:
-	_law_clock -= 1.0 / 60.0
-	if _law_clock > 0.0 and _law != null and is_instance_valid(_law):
-		return
-	_law_clock = 0.25
-	_law_id = str(Etages.value("loi", ""))
-	var node_name: String = LAWS.get(_law_id, "")
-	_law = main.get_tree().root.get_node_or_null(node_name) if node_name != "" else null
-
-
-## L'API de la loi en cours, ou null (loi absente ou pas encore écrite).
-func law():
-	return _law if _law != null and is_instance_valid(_law) else null
-
-
 ## Avant le pas d'un ennemi (enemy.gd) : retient où il se tient.
 func before(e) -> void:
 	e.set_meta("etage_prev", e.position)
 
 
-## Après le pas d'un ennemi : le tient dans les salles, applique ce que sa loi change.
+## Après le pas d'un ennemi : applique ce que sa loi change (etage_nuit.gd, etage_murs.gd, etage_maree.gd), puis le tient dans les salles.
 func after(e, delta: float) -> void:
 	var prev: Vector2 = e.get_meta("etage_prev", e.position)
-	var l = law()
-	if l != null:
-		match _law_id:
-			"nuit":
-				_nuit_step(e, l, delta)
-			"murs":
-				_murs_step(e, l, prev)
-			"maree":
-				_maree_step(e, l, prev)
-	e.position = main.etage_map.keep_inside(e.position, e.radius)
+	match _law_id:
+		"nuit":
+			if Nuit.active():
+				_nuit_step(e, delta)
+		"murs":
+			if Murs.active():
+				_murs_step(e, prev)
+		"maree":
+			if Maree.law() != null:
+				_maree_step(e, prev)
+	# Les murs retiennent tout le monde (etage_map.keep_inside) sauf le Scarabée perce-écorce, qui les traverse.
+	if _law_id == "murs" and e.kind_id == "scarabee":
+		e.position = main.etage_map.keep_in_rooms(e.position, e.radius)
+	else:
+		e.position = main.etage_map.keep_inside(e.position, e.radius)
 
 
-func _nuit_step(e, l, delta: float) -> void:
+func _nuit_step(e, delta: float) -> void:
 	# La Luciole flétrie : seule lumière ennemie, elle éclaire autour d'elle.
-	if e.kind_id == "luciole" and l.has_method("add_light"):
+	if e.kind_id == "luciole":
 		var c: Dictionary = cfg("lumieres", {})
 		var every := float(c.get("luciole_pas", 0.2))
 		var left := float(e.get_meta("etage_glow", 0.0)) - delta
 		if left <= 0.0:
-			l.add_light(e.position, float(c.get("luciole_rayon", 170.0)), every * 1.5)
+			Nuit.add_light(e.position, float(c.get("luciole_rayon", 170.0)), every * 1.5)
 			left = every
 		e.set_meta("etage_glow", left)
 
 
-func _murs_step(e, l, prev: Vector2) -> void:
-	if not l.has_method("blocked"):
-		return
-	# Le Scarabée perce-écorce traverse les racines fermées.
-	if e.kind_id == "scarabee":
+func _murs_step(e, prev: Vector2) -> void:
+	if e.kind_id != "termite":
 		return
 	# Le Termite de cendre suit le chemin ouvert quand un mur le sépare du héros.
-	if e.kind_id == "termite" and l.has_method("path") and l.blocked(e.position, main.player.position):
-		var way = l.path(e.position, main.player.position)
-		if way is Array and way.size() > 0:
-			var target = way[0]
-			if way.size() > 1 and Vector2(target).distance_to(e.position) < 24.0:
-				target = way[1]
-			e.position = prev + (Vector2(target) - prev).normalized() * e.speed * get_physics_step()
-			return
-	# Les autres s'arrêtent au pied d'une racine fermée.
-	if l.blocked(prev, e.position):
-		e.position = prev
+	if e.kind_id == "termite" and Murs.blocked(e.position, main.player.position):
+		var target: Vector2 = Murs.steer(e.position, main.player.position)
+		e.position = prev + (target - prev).normalized() * e.speed * get_physics_step()
 
 
-func _maree_step(e, l, prev: Vector2) -> void:
-	if not l.has_method("flooded") or not l.flooded(e.position):
+func _maree_step(e, prev: Vector2) -> void:
+	if not Maree.flooded(e.position):
 		return
 	var moved: Vector2 = e.position - prev
 	match e.kind_id:
@@ -228,38 +201,34 @@ func _maree_step(e, l, prev: Vector2) -> void:
 			e.position += moved * float(cfg("eau", {}).get("sangsue_vitesse", 0.7))
 		# Le Crapaud saute d'îlot en îlot : dans l'eau, il file vers l'îlot le plus proche.
 		"crapaud":
-			if l.has_method("islands"):
-				var isle := _nearest_island(l.islands(), e.position)
-				if isle != Vector2.INF:
-					e.position += (isle - e.position).normalized() * e.speed * get_physics_step()
+			var isle := _nearest_island(Maree.islands(), e.position)
+			if isle != Vector2.INF:
+				e.position += (isle - e.position).normalized() * e.speed * get_physics_step()
 
 
-## Centre de l'îlot le plus proche (îlots : Vector2 ou {pos}), INF s'il n'y en a pas.
-func _nearest_island(list, from: Vector2) -> Vector2:
+## Centre de l'îlot le plus proche (îlots de Maree.islands() : {kind: "ilot", pos}), INF s'il n'y en a pas.
+func _nearest_island(list: Array, from: Vector2) -> Vector2:
 	var best := Vector2.INF
-	if not list is Array:
-		return best
 	for i in list:
-		var p: Vector2 = i if i is Vector2 else (i.get("pos", Vector2.INF) if i is Dictionary else Vector2.INF)
-		if p != Vector2.INF and (best == Vector2.INF or p.distance_squared_to(from) < best.distance_squared_to(from)):
-			best = p
+		if i is Dictionary and i.get("kind", "") == "ilot":
+			var p: Vector2 = i["pos"]
+			if best == Vector2.INF or p.distance_squared_to(from) < best.distance_squared_to(from):
+				best = p
 	return best
 
 
 ## À sa mort (enemy.gd) : la Sporule éclate en lumière sous la loi de la nuit.
 func on_death(e) -> void:
-	if _law_id == "nuit" and e.kind_id == "sporule":
-		var l = law()
-		if l != null and l.has_method("add_light"):
-			var c: Dictionary = cfg("lumieres", {})
-			l.add_light(e.position, float(c.get("sporule_rayon", 230.0)), float(c.get("sporule_duree", 1.6)))
+	if _law_id == "nuit" and e.kind_id == "sporule" and Nuit.active():
+		var c: Dictionary = cfg("lumieres", {})
+		Nuit.add_light(e.position, float(c.get("sporule_rayon", 230.0)), float(c.get("sporule_duree", 1.6)))
 
 
 ## Durée de vie d'une traînée du Traîne-vase : plus longue à marée basse, écourtée à marée haute (loi maree).
 func puddle_life(base: float) -> float:
-	var l = law()
-	if _law_id == "maree" and l != null and l.has_method("level"):
-		return base * lerpf(float(cfg("eau", {}).get("trainee_basse", 1.6)), float(cfg("eau", {}).get("trainee_haute", 0.5)), clampf(float(l.level()), 0.0, 1.0))
+	if _law_id == "maree" and Maree.law() != null:
+		var eau: Dictionary = cfg("eau", {})
+		return base * lerpf(float(eau.get("trainee_basse", 1.6)), float(eau.get("trainee_haute", 0.5)), clampf(Maree.level(), 0.0, 1.0))
 	return base
 
 
