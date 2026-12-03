@@ -64,7 +64,7 @@ func _run() -> void:
 
 	print("Données")
 	var grafts := Content.grafts()
-	check(grafts.size() >= 20 and grafts.size() <= 100 and not grafts.has("greffe_test") and not grafts.has("_doc"), "%d greffes de Ronce, de Spore et de Vent, plus de greffe d'essai" % grafts.size())
+	check(grafts.size() >= 20 and grafts.size() <= 130 and not grafts.has("greffe_test") and not grafts.has("_doc"), "%d greffes, plus de greffe d'essai" % grafts.size())
 	var with_play := 0
 	for id in grafts:
 		for e in grafts[id]["effects"]:

@@ -7652,12 +7652,33 @@ msgstr ""
 msgid "Aube lente"
 msgstr ""
 
+#. data/grafts.json › greffe_belier › desc
+msgid "Une souche cachée derrière la haie qu'un Chargeur a brisée."
+msgstr ""
+
+#. data/grafts.json › greffe_belier › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive bouscule les ennemis autour de toi (×{0} dégâts de zone, au plus une fois par seconde)."
+msgstr ""
+
+#. data/grafts.json › greffe_belier › name
+msgid "Bélier d'épines"
+msgstr ""
+
 #. data/grafts.json › greffe_bise › desc
 msgid "Tes coups prennent de l'élan quand tu bouges."
 msgstr ""
 
 #. data/grafts.json › greffe_bise › name
 msgid "Bise"
+msgstr ""
+
+#. data/grafts.json › greffe_bosquet › desc
+msgid "Le fruit des quatre arbres de pierre qui ont repris leurs feuilles."
+msgstr ""
+
+#. data/grafts.json › greffe_bosquet › name
+msgid "Fruit du bosquet"
 msgstr ""
 
 #. data/grafts.json › greffe_bourgeon › desc
@@ -7667,6 +7688,14 @@ msgstr ""
 #. data/grafts.json › greffe_bourgeon › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Le soin reçu à pleine vie s'amasse : à {0} % de ta vie maximale, le bourgeon éclot en onde de sève (×{1} la réserve)."
+msgstr ""
+
+#. data/grafts.json › greffe_bouture_saule › desc
+msgid "La bouture du Saule exsangue, qui a grandi à chaque sanctuaire ravivé."
+msgstr ""
+
+#. data/grafts.json › greffe_bouture_saule › name
+msgid "Bouture du Saule"
 msgstr ""
 
 #. data/grafts.json › greffe_cerf_volant › desc
@@ -7870,6 +7899,19 @@ msgstr ""
 msgid "Fleur fanée"
 msgstr ""
 
+#. data/grafts.json › greffe_fouisseur › desc
+msgid "Tombée du nid de la petite bête des terriers, qu'on a suivie à travers les galeries."
+msgstr ""
+
+#. data/grafts.json › greffe_fouisseur › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive fait jaillir la terre autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+msgstr ""
+
+#. data/grafts.json › greffe_fouisseur › name
+msgid "Griffe du Fouisseur"
+msgstr ""
+
 #. data/grafts.json › greffe_fruit_graine › desc
 msgid "Le fruit tombé de la graine, au cycle suivant : chaque victoire te nourrit."
 msgstr ""
@@ -7912,12 +7954,25 @@ msgid "La graine ancienne te garde en vie"
 msgstr ""
 
 #. data/grafts.json › greffe_graine › effects › text
+#. data/grafts.json › greffe_graine_noyee › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Un coup mortel te laisse à {0} points de vie, invulnérable {1} s (une fois toutes les {2} minutes)."
 msgstr ""
 
 #. data/grafts.json › greffe_graine › name
 msgid "Graine ancienne"
+msgstr ""
+
+#. data/grafts.json › greffe_graine_noyee › desc
+msgid "La graine que la marée portait de chambre en chambre."
+msgstr ""
+
+#. data/grafts.json › greffe_graine_noyee › effects › label
+msgid "La graine noyée te garde en vie"
+msgstr ""
+
+#. data/grafts.json › greffe_graine_noyee › name
+msgid "Graine noyée"
 msgstr ""
 
 #. data/grafts.json › greffe_halo › desc
@@ -7966,6 +8021,14 @@ msgstr ""
 msgid "Luciole captive"
 msgstr ""
 
+#. data/grafts.json › greffe_lucioles › desc
+msgid "Les six lucioles égarées, réunies au bord du puits."
+msgstr ""
+
+#. data/grafts.json › greffe_lucioles › name
+msgid "Lanterne des lucioles"
+msgstr ""
+
 #. data/grafts.json › greffe_lueur › desc
 msgid "Ton attaque éblouit parfois l'ennemi touché."
 msgstr ""
@@ -7976,6 +8039,35 @@ msgstr ""
 
 #. data/grafts.json › greffe_lumiere_premiere › name
 msgid "Lumière première"
+msgstr ""
+
+#. data/grafts.json › greffe_mandragore › desc
+msgid "La racine qui ne sort que pour qui sait rester immobile."
+msgstr ""
+
+#. data/grafts.json › greffe_mandragore › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Immobile, quand un coup te touche, des racines immobilisent les ennemis proches ({0} s, au plus toutes les {1} s)."
+msgstr ""
+
+#. data/grafts.json › greffe_mandragore › name
+msgid "Mandragore timide"
+msgstr ""
+
+#. data/grafts.json › greffe_maree_basse › desc
+msgid "Prise sur l'îlot que l'eau ne découvre qu'une fois toutes les quatre marées."
+msgstr ""
+
+#. data/grafts.json › greffe_maree_basse › name
+msgid "Grande marée basse"
+msgstr ""
+
+#. data/grafts.json › greffe_masques › desc
+msgid "Cinq masques d'avant, accrochés aux pierres de la Graine."
+msgstr ""
+
+#. data/grafts.json › greffe_masques › name
+msgid "Souvenir des masques"
 msgstr ""
 
 #. data/grafts.json › greffe_mere › desc
@@ -8024,6 +8116,22 @@ msgstr ""
 
 #. data/grafts.json › greffe_nid › name
 msgid "Nid de mûres"
+msgstr ""
+
+#. data/grafts.json › greffe_nid_aine › desc
+msgid "Le cœur du plus vieux nid de ronces, qui dormait loin des chemins."
+msgstr ""
+
+#. data/grafts.json › greffe_nid_aine › name
+msgid "Nid aîné"
+msgstr ""
+
+#. data/grafts.json › greffe_nid_harfang › desc
+msgid "Une plume du nid oublié, que l'accord des menhirs a découvert."
+msgstr ""
+
+#. data/grafts.json › greffe_nid_harfang › name
+msgid "Nid du Harfang"
 msgstr ""
 
 #. data/grafts.json › greffe_oeil_tempete › desc
@@ -8077,6 +8185,14 @@ msgstr ""
 
 #. data/grafts.json › greffe_plume_brulee › name
 msgid "Plume brûlée"
+msgstr ""
+
+#. data/grafts.json › greffe_plume_portee › desc
+msgid "La plume que le vent a menée à travers le plateau."
+msgstr ""
+
+#. data/grafts.json › greffe_plume_portee › name
+msgid "Plume portée"
 msgstr ""
 
 #. data/grafts.json › greffe_plume_vive › desc
@@ -8137,12 +8253,41 @@ msgstr ""
 msgid "Racines rampantes"
 msgstr ""
 
+#. data/grafts.json › greffe_rayon_devie › desc
+msgid "Un éclat de la porte de verre que le rayon a ouverte."
+msgstr ""
+
+#. data/grafts.json › greffe_rayon_devie › name
+msgid "Rayon dévié"
+msgstr ""
+
+#. data/grafts.json › greffe_reflet › desc
+msgid "Ce qui reste du reflet sorti de la vitre : il frappe comme toi."
+msgstr ""
+
+#. data/grafts.json › greffe_reflet › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique tire une salve de ton attaque de base tout autour de toi ({0} traits, au plus toutes les {1} s)."
+msgstr ""
+
+#. data/grafts.json › greffe_reflet › name
+msgid "Reflet vaincu"
+msgstr ""
+
 #. data/grafts.json › greffe_rhizome_ruban › desc
 msgid "Un bout du corps sans fin : il ressort toujours un peu plus loin."
 msgstr ""
 
 #. data/grafts.json › greffe_rhizome_ruban › name
 msgid "Ruban de rhizome"
+msgstr ""
+
+#. data/grafts.json › greffe_rond_chantant › desc
+msgid "Un champignon du cercle qui chante encore la phrase du marais."
+msgstr ""
+
+#. data/grafts.json › greffe_rond_chantant › name
+msgid "Rond chantant"
 msgstr ""
 
 #. data/grafts.json › greffe_rosee › desc
@@ -8162,6 +8307,14 @@ msgstr ""
 msgid "Rosée d'arrière-saison"
 msgstr ""
 
+#. data/grafts.json › greffe_ruisseau › desc
+msgid "Une goutte de la source cachée, au bout du filet d'eau."
+msgstr ""
+
+#. data/grafts.json › greffe_ruisseau › name
+msgid "Ruisseau remonté"
+msgstr ""
+
 #. data/grafts.json › greffe_sang_vif › desc
 msgid "Les coups critiques ouvrent des plaies."
 msgstr ""
@@ -8176,6 +8329,14 @@ msgstr ""
 
 #. data/grafts.json › greffe_seconde_floraison › name
 msgid "Seconde floraison"
+msgstr ""
+
+#. data/grafts.json › greffe_seizieme › desc
+msgid "Derrière la porte qui ne s'ouvre qu'une mesure sur seize."
+msgstr ""
+
+#. data/grafts.json › greffe_seizieme › name
+msgid "Seizième mesure"
 msgstr ""
 
 #. data/grafts.json › greffe_sentinelle › desc
@@ -8275,6 +8436,19 @@ msgstr ""
 msgid "Spore lourde"
 msgstr ""
 
+#. data/grafts.json › greffe_sporee_doree › desc
+msgid "La boule de spores qu'on a suivie sans la frapper jusqu'à son terrier."
+msgstr ""
+
+#. data/grafts.json › greffe_sporee_doree › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un ennemi vaincu libère un petit nuage de spores (×{0} dégâts par seconde, {1} s ; au plus toutes les {2} s)."
+msgstr ""
+
+#. data/grafts.json › greffe_sporee_doree › name
+msgid "Sporée dorée"
+msgstr ""
+
 #. data/grafts.json › greffe_sureau › desc
 msgid "Le bois de sureau se referme sur la blessure."
 msgstr ""
@@ -8358,6 +8532,14 @@ msgstr ""
 
 #. data/grafts.json › greffe_vent_coupant › name
 msgid "Vent coupant"
+msgstr ""
+
+#. data/grafts.json › greffe_ver_luisant › desc
+msgid "Ce que le noir cachait derrière la fente de l'humus."
+msgstr ""
+
+#. data/grafts.json › greffe_ver_luisant › name
+msgid "Ver luisant"
 msgstr ""
 
 #. data/grafts.json › greffe_vesse › desc
@@ -9662,17 +9844,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1477
+#. scripts/main.gd:1480
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:487
+#. scripts/main.gd:490
 #. scripts/save_game.gd:158
 #. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:488
+#. scripts/main.gd:491
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
