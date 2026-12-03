@@ -77,6 +77,8 @@
 			"musique": "nappe",
 			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
+			"epreuve": "remontee",
+			"remontee": {"depart": "vent", "etapes": ["puits"], "maree_min": 0.6},
 			"gardiens_cfg": {
 				"buveur": {"script": "res://scripts/boss_buveur.gd", "greffe": "greffe_gorge_buveur", "nom": "Le Buveur de nappe", "chambre": "seve", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#3f8f98",
 					"phases": ["Il boit la nappe", "La liane-sangsue", "Deux vagues", "Le saule se gorge", "Tout est bu"]},
