@@ -1,6 +1,8 @@
 ## Scénario « plateaux » du banc visuel (runner.gd) : la région de Vent morte, ravivée puis
 ## purifiée, une rafale, ses quatre Flétris en pleine attaque, le Cœur des rafales, l'aire et le
-## Harfang de cendre à chaque attaque, sa mort et l'aire refleurie. Tout est figé à un instant précis.
+## Harfang de cendre à chaque attaque, sa mort et l'aire refleurie ; ses trouvailles (la plume portée, les
+## menhirs percés et le nid) et ses détails vivants (l'ombre du Harfang, le cairn des cycles). Tout est figé
+## à un instant précis.
 extends RefCounted
 
 var r
@@ -37,6 +39,8 @@ func run(runner) -> void:
 	await r._frames(2)
 	await r._shot("plateaux_purifie")
 	Game.flags.erase("vent_coeur_purifie")
+
+	await _trouvailles(w)
 
 	# Les quatre Flétris des plateaux, chacun pendant son attaque.
 	var at: Vector2 = main.region_center("vent") * 0.8 + Vector2(500, 0)
@@ -203,3 +207,92 @@ func _clear(keep: Array = []) -> void:
 		if is_instance_valid(e) and not e in keep:
 			e.queue_free()
 	main.enemies = keep.duplicate()
+
+
+func _curio(id: String):
+	for c in main.curiosites:
+		if c.id == id:
+			return c
+	return null
+
+
+## Les trouvailles des plateaux et leurs détails vivants, figés (aucune récompense donnée).
+func _trouvailles(w) -> void:
+	var plume = _curio("vent_plume")
+	var menhirs = _curio("vent_menhirs")
+	for c in [plume, menhirs]:
+		c.set_physics_process(false)
+		c.set_process(false)
+		c.t = 1.3
+	# La plume fichée sur son cairn, puis portée par une rafale entre deux poses, enfin posée sur la cache.
+	await _shot_at("vent_plume_cairn", plume.position + Vector2(70, 60), plume.position)
+	plume.state = "vol"
+	plume.leg = 3
+	plume.feather = plume.points[2].lerp(plume.points[3], 0.55)
+	plume.height = plume.FLY_H
+	plume.spin = 2.0
+	w.state = "rafale"
+	w.strength = 0.9
+	_redraw(plume)
+	await _shot_at("vent_plume_vol", plume.to_global(plume.feather) + Vector2(90, 70), plume.to_global(plume.feather))
+	w.strength = 0.0
+	w.state = "calme"
+	plume.restore()
+	_redraw(plume)
+	await _shot_at("vent_plume_cache", plume.to_global(plume.cache()) + Vector2(80, 70), plume.to_global(plume.cache()))
+	# Les menhirs : le héros à l'abri derrière le premier pendant une rafale, qui chante.
+	w.state = "rafale"
+	w.strength = 0.9
+	menhirs.stones[0]["hum"] = 20.0
+	_redraw(menhirs)
+	var stone: Vector2 = menhirs.position + menhirs.stones[0]["pos"]
+	await _shot_at("vent_menhirs_chant", stone + w.dir * 55.0, stone)
+	w.strength = 0.0
+	w.state = "calme"
+	menhirs.restore()
+	for s in menhirs.stones:
+		s["hum"] = 20.0
+	_redraw(menhirs)
+	await _shot_at("vent_menhirs_nid", menhirs.position + Vector2(40, 190), menhirs.position)
+	# L'ombre du Harfang qui passe sur le plateau, puis le cairn des cycles près de la Cime.
+	var ombre = null
+	var cairn = null
+	for n in main.flora.get_children():
+		if n.get_script() == load("res://scripts/harfang_ombre.gd"):
+			ombre = n
+	for t in main.flora.trees:
+		if t.get_script() == load("res://scripts/decor_plateau.gd").CairnCycles:
+			cairn = t
+	var at: Vector2 = main.region_center("vent") * 0.7 + Vector2(-200, 0)
+	await _place(at)
+	ombre.set_physics_process(false)
+	ombre.start()
+	ombre.pass_t = ombre.pass_len * 0.5
+	ombre.from = at + ombre.dir * 170.0 + ombre.dir.orthogonal() * 60.0 - ombre.dir * float(ombre.cfg.get("speed", 420.0)) * ombre.pass_t
+	ombre.t = 0.4
+	ombre.queue_redraw()
+	await _shot_at("vent_ombre_harfang", at, at + ombre.dir * 100.0)
+	ombre.pass_t = -1.0
+	ombre.queue_redraw()
+	await _shot_at("vent_cairn_cycles", cairn.position + Vector2(70, 60), cairn.position)
+	# Retour à l'état de départ pour la suite : plume sur son cairn, menhirs muets, cendre en place.
+	plume.state = "pose"
+	plume.feather = Vector2.ZERO
+	plume.height = plume.CAIRN_H
+	plume.open = 0.0
+	menhirs.reveal = 0.0
+	for s in menhirs.stones:
+		s["hum"] = 0.0
+	_redraw(plume)
+	_redraw(menhirs)
+
+
+func _redraw(c) -> void:
+	c.queue_redraw()
+	for n in c.get_children():
+		n.queue_redraw()
+	if c.get("body") != null:
+		c.body.queue_redraw()
+	if c.get("stones") != null:
+		for s in c.stones:
+			s["body"].queue_redraw()
