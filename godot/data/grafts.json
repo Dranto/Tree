@@ -479,5 +479,119 @@
       {"on": "kill", "do": "tornado", "at": "enemy", "factor": 0.4, "cooldown": 3,
        "text": "Un ennemi vaincu laisse une tornade là où il tombe (40 % des dégâts et de la durée de la tornade, au plus toutes les 3 s)."}
     ]
+  },
+  "greffe_fil_mycelium": {
+    "name": "Fil de mycélium",
+    "desc": "Un fil tiré du réseau qui couvait sous l'Amanite : le poison court plus loin.",
+    "sources": ["boss"], "min_etage": 1, "shape": "racine", "color": "#b58fd0",
+    "effects": [
+      {"stat": "poison", "op": "inc", "value": 0.25},
+      {"stat": "area", "op": "inc", "value": 0.1}
+    ]
+  },
+  "greffe_coque_chrysalide": {
+    "name": "Coque de chrysalide",
+    "desc": "Un éclat de verre de la Nymphe : il garde la lumière de ceux qui frappent.",
+    "sources": ["boss"], "min_etage": 1, "shape": "feuille", "color": "#f2d27a",
+    "effects": [
+      {"stat": "crit", "op": "add", "value": 0.06},
+      {"stat": "max_hp", "op": "inc", "value": 0.08}
+    ]
+  },
+  "greffe_luciole_captive": {
+    "name": "Luciole captive",
+    "desc": "Elle éclaire à peine, mais les sèves s'approchent d'elle.",
+    "sources": ["elite"], "min_etage": 1, "shape": "fleur", "color": "#e8e29a",
+    "effects": [
+      {"stat": "pickup", "op": "inc", "value": 0.4},
+      {"stat": "move_speed", "op": "inc", "value": 0.04}
+    ]
+  },
+  "greffe_polypore": {
+    "name": "Polypore des profondeurs",
+    "desc": "Il pousse sur ce qui tombe : chaque ennemi vaincu te nourrit un peu.",
+    "sources": ["elite"], "min_etage": 1, "shape": "feuille", "color": "#a8805a",
+    "effects": [
+      {"on": "kill", "do": "heal", "value": 0.004, "cooldown": 0.3, "text": "Chaque ennemi vaincu te rend 0,4 % de ta vie maximale (au plus trois fois par seconde)."}
+    ]
+  },
+  "greffe_rhizome_ruban": {
+    "name": "Ruban de rhizome",
+    "desc": "Un bout du corps sans fin : il ressort toujours un peu plus loin.",
+    "sources": ["boss"], "min_etage": 2, "shape": "racine", "color": "#c49a6c",
+    "effects": [
+      {"stat": "root_duration", "op": "inc", "value": 0.3},
+      {"stat": "thorns", "op": "inc", "value": 0.2}
+    ]
+  },
+  "greffe_plume_brulee": {
+    "name": "Plume brûlée",
+    "desc": "La cendre du Harfang terré : elle se lève à chaque esquive.",
+    "sources": ["boss"], "min_etage": 2, "shape": "epine", "color": "#9a8a7a",
+    "effects": [
+      {"on": "dash", "do": "gust", "radius": 100, "factor": 0.4, "push": 60, "cooldown": 1.2, "text": "Chaque esquive lève un souffle de cendre autour de toi (×0,4 dégâts de zone, au plus toutes les 1,2 s)."}
+    ]
+  },
+  "greffe_terrier_vide": {
+    "name": "Terrier vide",
+    "desc": "Un trou qui n'a plus d'habitant : tu y glisses plus vite.",
+    "sources": ["elite"], "min_etage": 2, "shape": "racine", "color": "#8a6a4a",
+    "effects": [
+      {"stat": "move_speed", "op": "inc", "value": 0.08},
+      {"stat": "dash_cd", "op": "inc", "value": -0.08}
+    ]
+  },
+  "greffe_racine_aveugle": {
+    "name": "Racine aveugle",
+    "desc": "Elle cherche l'eau dans le noir et trouve ton sang.",
+    "sources": ["elite"], "min_etage": 2, "shape": "racine", "color": "#b0805a",
+    "effects": [
+      {"stat": "regen", "op": "add", "value": 0.5},
+      {"stat": "armor", "op": "inc", "value": 0.1}
+    ]
+  },
+  "greffe_gorge_buveur": {
+    "name": "Gorge du Buveur",
+    "desc": "Ce que la nappe a bu, elle te le rend : la sève déborde.",
+    "sources": ["boss"], "min_etage": 3, "shape": "coeur", "color": "#3f8f98",
+    "effects": [
+      {"stat": "max_hp", "op": "inc", "value": 0.12},
+      {"on": "kill", "do": "heal", "value": 0.006, "cooldown": 0.3, "text": "Chaque ennemi vaincu te rend 0,6 % de ta vie maximale (au plus trois fois par seconde)."}
+    ]
+  },
+  "greffe_eclat_socle": {
+    "name": "Éclat de roche-mère",
+    "desc": "Un éclat du Socle : lourd, il tient debout à ta place.",
+    "sources": ["boss"], "min_etage": 3, "shape": "coeur", "color": "#7a8487",
+    "effects": [
+      {"stat": "armor", "op": "inc", "value": 0.25},
+      {"on": "hurt", "do": "burst", "radius": 110, "factor": 0.5, "cooldown": 2, "text": "Quand un coup te touche, un éclat de roche jaillit autour de toi (×0,5 dégâts, au plus toutes les 2 s)."}
+    ]
+  },
+  "greffe_sangsue_vase": {
+    "name": "Sangsue de vase",
+    "desc": "Elle se gorge à ta place et te rend un peu de ce qu'elle boit.",
+    "sources": ["elite"], "min_etage": 3, "shape": "fleur", "color": "#5a7a6a",
+    "effects": [
+      {"stat": "lifesteal", "op": "add", "value": 0.01}
+    ]
+  },
+  "greffe_ilot_flottant": {
+    "name": "Îlot flottant",
+    "desc": "Une motte de racines qui flotte : on s'y tient les pieds secs.",
+    "sources": ["elite"], "min_etage": 3, "shape": "feuille", "color": "#7a9a6a",
+    "effects": [
+      {"stat": "area", "op": "inc", "value": 0.12},
+      {"stat": "projectile_size", "op": "inc", "value": 0.1}
+    ]
+  },
+  "greffe_pivot_fletri": {
+    "name": "Éclat du pivot",
+    "desc": "Le pivot de la Flétrissure, fendu : six bras de moins à craindre.",
+    "sources": ["boss"], "min_etage": 4, "shape": "coeur", "color": "#e8743b",
+    "effects": [
+      {"stat": "damage", "op": "inc", "value": 0.1},
+      {"stat": "crit", "op": "add", "value": 0.04}
+    ]
   }
 }

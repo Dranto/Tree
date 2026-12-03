@@ -20,6 +20,7 @@ extends Node2D
 
 const Regions = preload("res://scripts/regions.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
+const EtageArene = preload("res://scripts/etage_arene.gd")
 const EtageDecor = preload("res://scripts/etage_decor.gd")
 
 ## Centre des étages : hors du monde, au nord (le creux de la finale est au sud), assez loin pour que
@@ -56,6 +57,8 @@ var built := 0
 ## Formes marchables : disques {id, region, pos, r, kind ("puits" | "chambre")} et couloirs {a, b, w}.
 var rooms: Array = []
 var corridors: Array = []
+## Arènes des gardiens de l'étage monté (etage_arene.gd, une par id de gardiens_cfg).
+var arenas: Array = []
 ## Rayon (depuis ORIGIN) qui contient toute la carte, marge comprise.
 var extent := 0.0
 var palette := "gris"
@@ -114,6 +117,8 @@ func resume() -> void:
 		if decor != null:
 			decor.clear()
 		_set_law("")
+		_mount_law(0)
+		_free_arenas()
 	queue_redraw()
 
 
@@ -163,9 +168,12 @@ func build(n: int) -> void:
 	# Loi de l'étage II (murs en mesure) : portes de racines dans les couloirs (etage_murs.gd) ; avant le
 	# décor commun, dont la cuisson appelle extra_paint.
 	Murs.attach(self, n)
+	# La marée aussi, pour la même raison (le lit de la nappe est cuit dans les carreaux).
+	_mount_law(n)
 	if decor != null:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
+	_build_arenas(n)
 	queue_redraw()
 
 
@@ -186,6 +194,70 @@ func _set_law(loi: String) -> void:
 func extra_paint(ci: CanvasItem, rect: Rect2, _g: Dictionary) -> void:
 	if Murs.active() and Murs.art != null and is_instance_valid(Murs.art):
 		Murs.art.paint_extra(ci, rect)
+	if law != null and is_instance_valid(law) and law.has_method("paint_extra"):
+		law.paint_extra(ci, rect)
+
+
+## Arènes des gardiens de l'étage n (etages.json › gardiens_cfg), sous les personnages comme celles
+## des régions. Celles de l'étage d'avant partent.
+func _build_arenas(n: int) -> void:
+	_free_arenas()
+	if main == null or main.get("hud") == null:
+		return
+	for id in EtageArene.guardians_of(n):
+		var a = EtageArene.new()
+		a.main = main
+		a.etage = n
+		a.guardian = str(id)
+		arenas.append(a)
+		main.add_child(a)
+		if main.get("actors_layer") != null:
+			main.move_child(a, main.actors_layer.get_index())
+
+
+func _free_arenas() -> void:
+	for a in arenas:
+		if is_instance_valid(a):
+			a.queue_free()
+	arenas = []
+
+
+## Arène d'étage où un combat a lieu, ou null (main.active_arena).
+func active_arena():
+	for a in arenas:
+		if is_instance_valid(a) and a.in_combat():
+			return a
+	return null
+
+
+## Arène du gardien « id » de l'étage monté, ou null.
+func arena_of(id: String):
+	for a in arenas:
+		if is_instance_valid(a) and a.guardian == id:
+			return a
+	return null
+
+
+## Loi de l'étage (data/etages.json › loi), montée en enfant de la carte : « maree » (etage_maree.gd).
+## (La nuit, plein écran, se monte sur main : _set_law.)
+var law: Node = null
+
+
+func _mount_law(n: int) -> void:
+	var loi := str(Etages.value("loi", "", n)) if n > 0 else ""
+	if law != null and is_instance_valid(law):
+		if law.get_meta("loi", "") == loi and law.get_meta("etage", 0) == n:
+			return
+		law.queue_free()
+		remove_child(law)
+	law = null
+	match loi:
+		"maree":
+			law = Maree.new(self)
+	if law != null:
+		law.set_meta("loi", loi)
+		law.set_meta("etage", n)
+		add_child(law)
 
 
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
@@ -394,6 +466,8 @@ func go_to(n: int) -> void:
 		if decor != null:
 			decor.clear()
 		_set_law("")
+		_mount_law(0)
+		_free_arenas()
 	_place_player(at)
 	_check_fond()
 	var ink := Art.etc(palette if n > 0 else "gris", "trait")

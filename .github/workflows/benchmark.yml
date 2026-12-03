@@ -44,7 +44,7 @@ env:
 jobs:
   bench:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -60,6 +60,14 @@ jobs:
             part: finale
     steps:
       - uses: actions/checkout@v4
+
+      # Sur nos runners (docs/ci-runners.md), le dossier de travail survit au job : un ../base laissé
+      # par un run précédent ferait échouer « git worktree add » (3/12) ou, sur un push, servirait de
+      # base périmée au banc. On l'efface toujours avant de commencer.
+      - name: Effacer la base d'un run précédent
+        run: |
+          rm -rf ../base
+          git worktree prune
 
       - uses: ./.github/actions/godot
 

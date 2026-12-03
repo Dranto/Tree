@@ -21,16 +21,17 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Deux parts jouées en parallèle (tools/unit-tests.sh, SHARD=k/2, réparties selon la durée de
-  # chaque test) : environ 2 minutes 30 de tests chacune au lieu de 5 minutes pour un seul job.
+  # Trois parts jouées en parallèle (tools/unit-tests.sh, SHARD=k/3, réparties selon la durée de
+  # chaque test). Avec deux, une part durait 12 à 19 minutes (2/12) et le plafond de 20 minutes
+  # coupait le job sur les runners lents.
   tests:
-    name: tests (part ${{ matrix.shard }} sur 2)
-    runs-on: ubuntu-24.04
+    name: tests (part ${{ matrix.shard }} sur 3)
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
 
@@ -48,8 +49,8 @@ jobs:
         if: matrix.shard == 1
         run: tools/i18n.sh --complete en
 
-      - name: Lancer les tests (part ${{ matrix.shard }} sur 2)
-        run: SHARD=${{ matrix.shard }}/2 tools/unit-tests.sh
+      - name: Lancer les tests (part ${{ matrix.shard }} sur 3)
+        run: SHARD=${{ matrix.shard }}/3 tools/unit-tests.sh
 
       - name: Résumé du job
         if: always()
@@ -64,4 +65,5 @@ jobs:
           path: |
             godot/tests/unit-out/*.log
             godot/tests/unit-out/resume.md
+          retention-days: 5
           if-no-files-found: ignore
