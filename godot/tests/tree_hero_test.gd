@@ -1,4 +1,4 @@
-## Test du panneau « Héros » de l'Arbre de vie (scripts/tree_hero.gd) : il s'ouvre à la place du résumé et des builds, montre l'apparence du build, et au survol d'un nœud, ce qu'il changerait.
+## Test du panneau « Héros » de l'Arbre de vie (scripts/tree_hero.gd) : il s'ouvre à la place du résumé et des builds, montre l'apparence du build, et au survol d'un nœud, ce qu'il changerait ; l'infobulle d'un nœud ne passe pas sous un panneau de droite.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/tree_hero_test.gd
 ## Ne lit ni n'écrit la sauvegarde de partie.
 extends SceneTree
@@ -83,6 +83,23 @@ func _run() -> void:
 	ui.hover = -1
 	await _frames(2)
 	check(hero.next.is_empty(), "plus de survol : plus d'aperçu")
+
+	print("Infobulle")
+	# Souris juste à gauche du panneau : l'infobulle reste à gauche du panneau, pas dessous.
+	var ui_x: float = ui.get_global_rect().position.x
+	var left: float = panels.right_panel_left() - ui_x
+	for p in [hero, panels.summary_panel]:
+		if p == panels.summary_panel:
+			panels.set_summary_visible(true)
+		await _frames(2)
+		left = panels.right_panel_left() - ui_x
+		ui.mouse = Vector2(left - 30.0, ui.size.y * 0.4)
+		var r: Rect2 = ui.tooltip_rect(ui.tooltip_lines(game.tree.nodes[far], "available"))
+		check(r.end.x <= left, "infobulle à gauche du panneau %s (%d ≤ %d)" % ["Héros" if p == hero else "Statistiques", r.end.x, left])
+	panels.set_summary_visible(false)
+	ui.mouse = Vector2(ui.size.x * 0.5, ui.size.y * 0.4)
+	var r2: Rect2 = ui.tooltip_rect(ui.tooltip_lines(game.tree.nodes[far], "available"))
+	check(r2.position.x > ui.size.x * 0.5, "sans panneau : l'infobulle reste à droite de la souris")
 
 	game.allocated = keep
 	main.queue_free()
