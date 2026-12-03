@@ -31,6 +31,10 @@
 			"palette": "humus",
 			"ennemis": {"menace_plancher": 1.5, "menace_facteur": 1.2, "plafond": 14},
 			"musique": "humus",
+			"curiosites": [
+				{"id": "humus_fente", "sorte": "fente", "couloir": ["seve", "vent"], "t": 0.5, "decalage": [0, -86], "graft": "greffe_ver_luisant"},
+				{"id": "humus_lucioles", "sorte": "lucioles", "chambre": "puits", "decalage": [150, 110], "graft": "greffe_lucioles"}
+			],
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
