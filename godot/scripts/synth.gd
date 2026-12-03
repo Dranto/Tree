@@ -134,6 +134,16 @@ const SOUNDS := {
 		{"wave": NOISE, "dur": 1.2, "att": 0.4, "filter": "lp", "cut": [140.0, 360.0], "vol": 0.55, "decay": 1.0},
 		{"wave": "grain", "dur": 0.6, "delay": 0.5, "att": 0.01, "density": 160.0, "grain": 0.008, "cut": [1500.0, 700.0], "res": 0.4, "vol": 0.3, "decay": 2.0},
 		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 1.3, "att": 0.35, "cut": 700.0, "vol": 0.28}]},
+	# La porte de la seizième mesure (trouvaille des galeries) : une note à part, grave et longue, une cloche
+	# sur un archet, qui sonne seule deux temps avant que la porte ne s'ouvre (accordée sur la gamme de la zone).
+	"seizieme": {"peak": 0.5, "verb": 0.6, "room": 0.85, "layers": [
+		{"inst": "mallet", "kind": "bell", "f0": 146.8, "notes": [0, 12], "step": 0.0, "dur": 1.8, "vol": 0.45},
+		{"inst": "bow", "f0": 73.4, "notes": [0], "dur": 1.9, "att": 0.45, "cut": 620.0, "vol": 0.26}]},
+	# Le Fouisseur (trouvaille des galeries) : deux notes de kalimba pincées très vite (un petit cri) et la
+	# terre qui s'éboule quand il plonge.
+	"fouisseur": {"peak": 0.42, "verb": 0.25, "room": 0.5, "variants": 2, "layers": [
+		{"inst": "mallet", "kind": "kalimba", "f0": 880.0, "notes": [0, 5], "step": 0.06, "dur": 0.22, "vol": 0.4},
+		{"wave": NOISE, "dur": 0.28, "att": 0.02, "delay": 0.08, "filter": "lp", "cut": [900.0, 260.0], "vol": 0.35, "decay": 2.0}]},
 	# Volée d'épines : une salve d'épines qui sifflent en partant, l'arc de ronce qui vibre.
 	"volee": {"peak": 0.5, "verb": 0.1, "room": 0.35, "layers": [
 		{"inst": "pluck", "f0": 110.0, "dur": 0.4, "tone": 0.45, "damp": 0.48, "vol": 0.55},
