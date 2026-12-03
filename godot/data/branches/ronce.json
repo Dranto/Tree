@@ -852,6 +852,28 @@
       }
     },
     {
+      "id": "etage_rhizome",
+      "name": "Héritage du Rhizome",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 2)",
+      "ring": 4.6,
+      "angle": 0.25,
+      "entry": ["k"],
+      "requires_flag": "etage2_rhizome_heritage",
+      "requires_text": "vaincs le Rhizome sous la terre.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "rhizome_sans_fin", "heritage": true,
+          "name": "Rhizome sans fin", "at": [0, 0],
+          "desc": "Tu ressors toujours plus loin, comme le Rhizome : tes épines piquent bien plus fort et chaque ennemi vaincu te nourrit, mais tu es moins vif. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "thorns", "op": "more", "value": 1.25},
+            {"stat": "move_speed", "op": "more", "value": 0.92},
+            {"on": "kill", "do": "heal", "value": 0.006, "cooldown": 0.3, "text": "Chaque ennemi vaincu te rend 0,6 % de ta vie maximale (au plus trois fois par seconde)."}
+          ]
+        }
+      ]
+    },
+    {
       "id": "heritage",
       "name": "Héritage de la Mère-Ronce",
       "theme": "Ce que la Flétrissure avait donné à la Mère-Ronce, repris à sa mort : ses fouets, sa volée, sa rose (scripts/heritage.gd)",

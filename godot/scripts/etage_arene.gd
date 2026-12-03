@@ -259,6 +259,8 @@ func boss_defeated() -> void:
 	shrink_warn = 0.0
 	main.spawn_paused = false
 	Game.flags[flag] = true
+	# Héritage de la vraie forme : son nœud clé s'ouvre dans l'arbre (scripts/heritage.gd).
+	Heritage.on_etage_defeated(Game.flags, etage, guardian)
 	Assist.note_boss_victory(self)
 	Assist.clear_struggle()
 	Game.grant_points(int(cfg.get("points", REWARD_POINTS)), "boss", flag)

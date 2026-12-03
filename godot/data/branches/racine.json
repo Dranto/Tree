@@ -526,6 +526,50 @@
       "complete": {"name": "Épines complètes", "effects": [{"stat": "damage", "op": "more", "value": 1.06}, {"stat": "thorns", "op": "add", "value": 10}]}
     },
     {
+      "id": "etage_socle",
+      "name": "Héritage du Socle",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 3)",
+      "ring": 5.5,
+      "angle": 0.3,
+      "entry": ["k"],
+      "requires_flag": "etage3_socle_heritage",
+      "requires_text": "vaincs le Socle sous la terre.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "socle_roche", "heritage": true,
+          "name": "Roche-mère", "at": [0, 0],
+          "desc": "Tu tiens comme le Socle : ton armure grandit et un coup reçu fait jaillir des éclats de roche, mais tu bouges plus lentement. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "armor", "op": "inc", "value": 0.4},
+            {"stat": "move_speed", "op": "more", "value": 0.88},
+            {"on": "hurt", "do": "burst", "scale": "armor", "factor": 1.5, "radius": 130, "branch": "racine", "cooldown": 1.5, "color": "#c49a6c", "text": "Quand un coup te touche, des éclats de roche jaillissent : dégâts autour de toi égaux à 1,5 × ton armure en points (au plus toutes les 1,5 s)."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "etage_racine",
+      "name": "Héritage de la Racine de la Flétrissure",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 4)",
+      "ring": 5.2,
+      "angle": 0.15,
+      "entry": ["k"],
+      "requires_flag": "etage4_racine_heritage",
+      "requires_text": "vaincs la Racine de la Flétrissure, tout au fond.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "pivot_fletrissure", "heritage": true,
+          "name": "Pivot de la Flétrissure", "at": [0, 0],
+          "desc": "Tu portes le pivot de la Flétrissure fendu : tes coups et ta zone grandissent, mais ta vie maximale fond. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "damage", "op": "more", "value": 1.2},
+            {"stat": "area", "op": "inc", "value": 0.15},
+            {"stat": "max_hp", "op": "more", "value": 0.85}
+          ]
+        }
+      ]
+    },
+    {
       "id": "heritage",
       "name": "Héritage de l'Ancien",
       "theme": "Ce que la Flétrissure avait donné à l'Ancien pétrifié, repris à sa mort : sa racine de pierre, son cœur de pierre (scripts/heritage.gd)",

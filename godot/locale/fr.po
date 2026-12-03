@@ -1023,6 +1023,31 @@ msgstr "Lueur douce"
 msgid "Graines dorées"
 msgstr "Graines dorées"
 
+#. data/branches/aube.json › aube › clusters › etage_nymphe › name
+msgid "Héritage de la Nymphe"
+msgstr "Héritage de la Nymphe"
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › nodes › k › desc
+msgid "Tu éclos comme la Nymphe : tes coups critiques te rendent l'esquive plus vite, mais ta coque est plus fragile. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu éclos comme la Nymphe : tes coups critiques te rendent l'esquive plus vite, mais ta coque est plus fragile. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › nodes › k › effects › text
+#. data/branches/vent.json › vent › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
+msgstr "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › nodes › k › name
+#. data/branches/spore.json › spore › clusters › toxines › nodes › t1 › name
+#. data/skills.json › eclosion › name
+#. data/skills.json › eclosion › short
+msgid "Éclosion"
+msgstr "Éclosion"
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › requires_text
+msgid "vaincs la Nymphe sous la terre."
+msgstr "vaincs la Nymphe sous la terre."
+
 #. data/branches/aube.json › aube › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu réduit la recharge de la lance d'aube de {0} s (au plus deux fois par seconde)."
@@ -2209,6 +2234,43 @@ msgstr "Maîtrise des épines"
 msgid "Échardes enracinantes"
 msgstr "Échardes enracinantes"
 
+#. data/branches/racine.json › racine › clusters › etage_racine › name
+msgid "Héritage de la Racine de la Flétrissure"
+msgstr "Héritage de la Racine de la Flétrissure"
+
+#. data/branches/racine.json › racine › clusters › etage_racine › nodes › k › desc
+msgid "Tu portes le pivot de la Flétrissure fendu : tes coups et ta zone grandissent, mais ta vie maximale fond. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu portes le pivot de la Flétrissure fendu : tes coups et ta zone grandissent, mais ta vie maximale fond. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/racine.json › racine › clusters › etage_racine › nodes › k › name
+msgid "Pivot de la Flétrissure"
+msgstr "Pivot de la Flétrissure"
+
+#. data/branches/racine.json › racine › clusters › etage_racine › requires_text
+msgid "vaincs la Racine de la Flétrissure, tout au fond."
+msgstr "vaincs la Racine de la Flétrissure, tout au fond."
+
+#. data/branches/racine.json › racine › clusters › etage_socle › name
+msgid "Héritage du Socle"
+msgstr "Héritage du Socle"
+
+#. data/branches/racine.json › racine › clusters › etage_socle › nodes › k › desc
+msgid "Tu tiens comme le Socle : ton armure grandit et un coup reçu fait jaillir des éclats de roche, mais tu bouges plus lentement. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu tiens comme le Socle : ton armure grandit et un coup reçu fait jaillir des éclats de roche, mais tu bouges plus lentement. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/racine.json › racine › clusters › etage_socle › nodes › k › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, des éclats de roche jaillissent : dégâts autour de toi égaux à {0} × ton armure en points (au plus toutes les {1} s)."
+msgstr "Quand un coup te touche, des éclats de roche jaillissent : dégâts autour de toi égaux à {0} × ton armure en points (au plus toutes les {1} s)."
+
+#. data/branches/racine.json › racine › clusters › etage_socle › nodes › k › name
+msgid "Roche-mère"
+msgstr "Roche-mère"
+
+#. data/branches/racine.json › racine › clusters › etage_socle › requires_text
+msgid "vaincs le Socle sous la terre."
+msgstr "vaincs le Socle sous la terre."
+
 #. data/branches/racine.json › racine › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu réduit la recharge des pieux de {0} s (au plus deux fois par seconde)."
@@ -3007,6 +3069,31 @@ msgstr "Échardes fourchues"
 #. data/branches/ronce.json › ronce › clusters › epines › nodes › e9 › name
 msgid "Échardes ricochantes"
 msgstr "Échardes ricochantes"
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › name
+msgid "Héritage du Rhizome"
+msgstr "Héritage du Rhizome"
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › nodes › k › desc
+msgid "Tu ressors toujours plus loin, comme le Rhizome : tes épines piquent bien plus fort et chaque ennemi vaincu te nourrit, mais tu es moins vif. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu ressors toujours plus loin, comme le Rhizome : tes épines piquent bien plus fort et chaque ennemi vaincu te nourrit, mais tu es moins vif. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › nodes › k › effects › text
+#. data/branches/seve.json › seve › clusters › etage_buveur › nodes › k › effects › text
+#. data/branches/seve.json › seve › originals › effects › text
+#. data/grafts.json › greffe_gorge_buveur › effects › text
+#. data/grafts.json › greffe_polypore › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
+msgstr "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › nodes › k › name
+msgid "Rhizome sans fin"
+msgstr "Rhizome sans fin"
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › requires_text
+msgid "vaincs le Rhizome sous la terre."
+msgstr "vaincs le Rhizome sous la terre."
 
 #. data/branches/ronce.json › ronce › clusters › fouet › complete › name
 msgid "Lanière complète"
@@ -4231,6 +4318,23 @@ msgstr "Sang vert"
 msgid "Liber"
 msgstr "Liber"
 
+#. data/branches/seve.json › seve › clusters › etage_buveur › name
+msgid "Héritage du Buveur de nappe"
+msgstr "Héritage du Buveur de nappe"
+
+#. data/branches/seve.json › seve › clusters › etage_buveur › nodes › k › desc
+msgid "Tu bois comme le Buveur de nappe : ta vie maximale grandit et chaque ennemi vaincu te rend de la sève, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu bois comme le Buveur de nappe : ta vie maximale grandit et chaque ennemi vaincu te rend de la sève, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/seve.json › seve › clusters › etage_buveur › nodes › k › name
+#. data/grafts.json › greffe_gorge_buveur › name
+msgid "Gorge du Buveur"
+msgstr "Gorge du Buveur"
+
+#. data/branches/seve.json › seve › clusters › etage_buveur › requires_text
+msgid "vaincs le Buveur de nappe sous la terre."
+msgstr "vaincs le Buveur de nappe sous la terre."
+
 #. data/branches/seve.json › seve › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu réduit la recharge de la Fontaine de sève de {0} s (au plus deux fois par seconde)."
@@ -4825,11 +4929,6 @@ msgstr "Chaque ennemi vaincu réduit la recharge de la Liane buveuse de {0} s."
 
 #. data/branches/seve.json › seve › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
-msgstr "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
-
-#. data/branches/seve.json › seve › originals › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Le soin reçu à pleine vie s'amasse ({0} %) : à {1} % de ta vie maximale, il éclate en onde de sève (×{2} la réserve)."
 msgstr "Le soin reçu à pleine vie s'amasse ({0} %) : à {1} % de ta vie maximale, il éclate en onde de sève (×{2} la réserve)."
 
@@ -5176,6 +5275,27 @@ msgstr "Amanite séculaire"
 #. data/branches/spore.json › spore › clusters › coeur › nodes › h4n › name
 msgid "Mycélium fin"
 msgstr "Mycélium fin"
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › name
+msgid "Héritage du Mycélium"
+msgstr "Héritage du Mycélium"
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › nodes › k › desc
+msgid "Tu prolonges le réseau du Mycélium : ton poison pèse bien plus lourd et un ennemi qui meurt empoisonné éclate en spores, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu prolonges le réseau du Mycélium : ton poison pèse bien plus lourd et un ennemi qui meurt empoisonné éclate en spores, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › nodes › k › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un ennemi empoisonné qui meurt éclate en spores autour de lui (×{0} dégâts, au plus deux fois par seconde)."
+msgstr "Un ennemi empoisonné qui meurt éclate en spores autour de lui (×{0} dégâts, au plus deux fois par seconde)."
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › nodes › k › name
+msgid "Réseau de fils"
+msgstr "Réseau de fils"
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › requires_text
+msgid "vaincs le Mycélium sous la terre."
+msgstr "vaincs le Mycélium sous la terre."
 
 #. data/branches/spore.json › spore › clusters › graines › complete › name
 msgid "Graines complètes"
@@ -5634,12 +5754,6 @@ msgstr "Toxines complètes"
 #. data/branches/spore.json › spore › clusters › toxines › name
 msgid "Toxines"
 msgstr "Toxines"
-
-#. data/branches/spore.json › spore › clusters › toxines › nodes › t1 › name
-#. data/skills.json › eclosion › name
-#. data/skills.json › eclosion › short
-msgid "Éclosion"
-msgstr "Éclosion"
 
 #. data/branches/spore.json › spore › clusters › toxines › nodes › t2 › name
 msgid "Venin concentré"
@@ -6442,6 +6556,28 @@ msgstr "Graines du vent"
 msgid "Remous"
 msgstr "Remous"
 
+#. data/branches/vent.json › vent › clusters › etage_harfang › name
+msgid "Héritage du Harfang terré"
+msgstr "Héritage du Harfang terré"
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › nodes › k › desc
+msgid "Tu cours au sol comme le Harfang terré : tes esquives lèvent un souffle de cendre qui blesse et repousse, et tu files plus vite, mais ta vie est plus courte. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu cours au sol comme le Harfang terré : tes esquives lèvent un souffle de cendre qui blesse et repousse, et tu files plus vite, mais ta vie est plus courte. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › nodes › k › effects › text
+#. data/grafts.json › greffe_plume_brulee › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive lève un souffle de cendre autour de toi (×{0} dégâts de zone, au plus toutes les {1} s)."
+msgstr "Chaque esquive lève un souffle de cendre autour de toi (×{0} dégâts de zone, au plus toutes les {1} s)."
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › nodes › k › name
+msgid "Cendre du Harfang"
+msgstr "Cendre du Harfang"
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › requires_text
+msgid "vaincs le Harfang terré sous la terre."
+msgstr "vaincs le Harfang terré sous la terre."
+
 #. data/branches/vent.json › vent › clusters › graines › name
 #. data/branches/vent.json › vent › clusters › graines › nodes › a1 › name
 msgid "Graines fendues"
@@ -6865,11 +7001,6 @@ msgstr "Quand tu es touché, une rafale repousse tes agresseurs (au plus toutes 
 
 #. data/branches/vent.json › vent › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
-msgstr "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
-
-#. data/branches/vent.json › vent › originals › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Un ennemi vaincu fait naître une petite tornade (au plus toutes les {0} s)."
 msgstr "Un ennemi vaincu fait naître une petite tornade (au plus toutes les {0} s)."
 
@@ -7216,6 +7347,7 @@ msgid "Rejeton"
 msgstr "Rejeton"
 
 #. data/enemies.json › kinds › sangsue_vase › name
+#. data/grafts.json › greffe_sangsue_vase › name
 msgid "Sangsue de vase"
 msgstr "Sangsue de vase"
 
@@ -7603,6 +7735,14 @@ msgstr "Cœur de saule"
 msgid "Le cocon s'épaissit d'une écorce dure."
 msgstr "Le cocon s'épaissit d'une écorce dure."
 
+#. data/grafts.json › greffe_coque_chrysalide › desc
+msgid "Un éclat de verre de la Nymphe : il garde la lumière de ceux qui frappent."
+msgstr "Un éclat de verre de la Nymphe : il garde la lumière de ceux qui frappent."
+
+#. data/grafts.json › greffe_coque_chrysalide › name
+msgid "Coque de chrysalide"
+msgstr "Coque de chrysalide"
+
 #. data/grafts.json › greffe_couronne › desc
 msgid "La volée d'épines part dans toutes les directions."
 msgstr "La volée d'épines part dans toutes les directions."
@@ -7656,6 +7796,19 @@ msgstr "Ce que ton attaque abat éclate en épines."
 msgid "Graine éclatée"
 msgstr "Graine éclatée"
 
+#. data/grafts.json › greffe_eclat_socle › desc
+msgid "Un éclat du Socle : lourd, il tient debout à ta place."
+msgstr "Un éclat du Socle : lourd, il tient debout à ta place."
+
+#. data/grafts.json › greffe_eclat_socle › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, un éclat de roche jaillit autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+msgstr "Quand un coup te touche, un éclat de roche jaillit autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+
+#. data/grafts.json › greffe_eclat_socle › name
+msgid "Éclat de roche-mère"
+msgstr "Éclat de roche-mère"
+
 #. data/grafts.json › greffe_eclat_verre › desc
 msgid "Ton attaque se brise en rayons sur le premier ennemi."
 msgstr "Ton attaque se brise en rayons sur le premier ennemi."
@@ -7696,6 +7849,14 @@ msgstr "L'Essaim saute plus loin et plus souvent."
 #. data/grafts.json › greffe_essaim_double › name
 msgid "Essaim jumeau"
 msgstr "Essaim jumeau"
+
+#. data/grafts.json › greffe_fil_mycelium › desc
+msgid "Un fil tiré du réseau qui couvait sous l'Amanite : le poison court plus loin."
+msgstr "Un fil tiré du réseau qui couvait sous l'Amanite : le poison court plus loin."
+
+#. data/grafts.json › greffe_fil_mycelium › name
+msgid "Fil de mycélium"
+msgstr "Fil de mycélium"
 
 #. data/grafts.json › greffe_fleur_fanee › desc
 msgid "Ce qui a fané pique encore : tes critiques font saigner, tes coups empoisonnent."
@@ -7740,6 +7901,10 @@ msgstr "Un gland lourd qui donne du poids à chaque coup."
 msgid "Gland"
 msgstr "Gland"
 
+#. data/grafts.json › greffe_gorge_buveur › desc
+msgid "Ce que la nappe a bu, elle te le rend : la sève déborde."
+msgstr "Ce que la nappe a bu, elle te le rend : la sève déborde."
+
 #. data/grafts.json › greffe_graine › desc
 msgid "Une graine enfouie depuis toujours, qui refuse de mourir."
 msgstr "Une graine enfouie depuis toujours, qui refuse de mourir."
@@ -7774,6 +7939,14 @@ msgstr "Ce qui tombe nourrit le sol, et le sol retient ceux qui restent."
 msgid "Un ennemi vaincu fait jaillir des racines qui immobilisent ses voisins ({0} s, au plus une fois par seconde)."
 msgstr "Un ennemi vaincu fait jaillir des racines qui immobilisent ses voisins ({0} s, au plus une fois par seconde)."
 
+#. data/grafts.json › greffe_ilot_flottant › desc
+msgid "Une motte de racines qui flotte : on s'y tient les pieds secs."
+msgstr "Une motte de racines qui flotte : on s'y tient les pieds secs."
+
+#. data/grafts.json › greffe_ilot_flottant › name
+msgid "Îlot flottant"
+msgstr "Îlot flottant"
+
 #. data/grafts.json › greffe_lichen › desc
 msgid "Ton corps se couvre de lichen : chaque coup reçu le fait fumer de spores."
 msgstr "Ton corps se couvre de lichen : chaque coup reçu le fait fumer de spores."
@@ -7786,6 +7959,14 @@ msgstr "Quand un coup te touche, le lichen libère un nuage de spores autour de 
 #. data/grafts.json › greffe_lichen › name
 msgid "Lichen"
 msgstr "Lichen"
+
+#. data/grafts.json › greffe_luciole_captive › desc
+msgid "Elle éclaire à peine, mais les sèves s'approchent d'elle."
+msgstr "Elle éclaire à peine, mais les sèves s'approchent d'elle."
+
+#. data/grafts.json › greffe_luciole_captive › name
+msgid "Luciole captive"
+msgstr "Luciole captive"
 
 #. data/grafts.json › greffe_lueur › desc
 msgid "Ton attaque éblouit parfois l'ennemi touché."
@@ -7884,6 +8065,22 @@ msgstr "Pieux : +{0} pieux."
 msgid "Pieu double"
 msgstr "Pieu double"
 
+#. data/grafts.json › greffe_pivot_fletri › desc
+msgid "Le pivot de la Flétrissure, fendu : six bras de moins à craindre."
+msgstr "Le pivot de la Flétrissure, fendu : six bras de moins à craindre."
+
+#. data/grafts.json › greffe_pivot_fletri › name
+msgid "Éclat du pivot"
+msgstr "Éclat du pivot"
+
+#. data/grafts.json › greffe_plume_brulee › desc
+msgid "La cendre du Harfang terré : elle se lève à chaque esquive."
+msgstr "La cendre du Harfang terré : elle se lève à chaque esquive."
+
+#. data/grafts.json › greffe_plume_brulee › name
+msgid "Plume brûlée"
+msgstr "Plume brûlée"
+
 #. data/grafts.json › greffe_plume_vive › desc
 msgid "Ton esquive lâche une salve de ton attaque tout autour de toi."
 msgstr "Ton esquive lâche une salve de ton attaque tout autour de toi."
@@ -7891,6 +8088,14 @@ msgstr "Ton esquive lâche une salve de ton attaque tout autour de toi."
 #. data/grafts.json › greffe_plume_vive › name
 msgid "Plume vive"
 msgstr "Plume vive"
+
+#. data/grafts.json › greffe_polypore › desc
+msgid "Il pousse sur ce qui tombe : chaque ennemi vaincu te nourrit un peu."
+msgstr "Il pousse sur ce qui tombe : chaque ennemi vaincu te nourrit un peu."
+
+#. data/grafts.json › greffe_polypore › name
+msgid "Polypore des profondeurs"
+msgstr "Polypore des profondeurs"
 
 #. data/grafts.json › greffe_prisme › desc
 msgid "Le prisme tire un rayon de plus et dure un peu plus longtemps."
@@ -7904,6 +8109,14 @@ msgstr "Prisme : +{0} rayon à chaque tir."
 #. data/grafts.json › greffe_prisme › name
 msgid "Prisme taillé"
 msgstr "Prisme taillé"
+
+#. data/grafts.json › greffe_racine_aveugle › desc
+msgid "Elle cherche l'eau dans le noir et trouve ton sang."
+msgstr "Elle cherche l'eau dans le noir et trouve ton sang."
+
+#. data/grafts.json › greffe_racine_aveugle › name
+msgid "Racine aveugle"
+msgstr "Racine aveugle"
 
 #. data/grafts.json › greffe_racine_profonde › desc
 msgid "Une racine qui plonge sous la roche, plus vieille que la forêt."
@@ -7926,6 +8139,14 @@ msgstr "Racines voraces : rayon ×{0}."
 msgid "Racines rampantes"
 msgstr "Racines rampantes"
 
+#. data/grafts.json › greffe_rhizome_ruban › desc
+msgid "Un bout du corps sans fin : il ressort toujours un peu plus loin."
+msgstr "Un bout du corps sans fin : il ressort toujours un peu plus loin."
+
+#. data/grafts.json › greffe_rhizome_ruban › name
+msgid "Ruban de rhizome"
+msgstr "Ruban de rhizome"
+
 #. data/grafts.json › greffe_rosee › desc
 msgid "Chaque coup critique te soigne un peu."
 msgstr "Chaque coup critique te soigne un peu."
@@ -7946,6 +8167,10 @@ msgstr "Rosée d'arrière-saison"
 #. data/grafts.json › greffe_sang_vif › desc
 msgid "Les coups critiques ouvrent des plaies."
 msgstr "Les coups critiques ouvrent des plaies."
+
+#. data/grafts.json › greffe_sangsue_vase › desc
+msgid "Elle se gorge à ta place et te rend un peu de ce qu'elle boit."
+msgstr "Elle se gorge à ta place et te rend un peu de ce qu'elle boit."
 
 #. data/grafts.json › greffe_seconde_floraison › desc
 msgid "La ronce refleurit au troisième passage : tes attaques s'ouvrent comme des pétales."
@@ -8064,6 +8289,14 @@ msgstr "Quand un coup te touche, tu récupères {0} % de ta vie maximale (au plu
 #. data/grafts.json › greffe_sureau › name
 msgid "Sureau"
 msgstr "Sureau"
+
+#. data/grafts.json › greffe_terrier_vide › desc
+msgid "Un trou qui n'a plus d'habitant : tu y glisses plus vite."
+msgstr "Un trou qui n'a plus d'habitant : tu y glisses plus vite."
+
+#. data/grafts.json › greffe_terrier_vide › name
+msgid "Terrier vide"
+msgstr "Terrier vide"
 
 #. data/grafts.json › greffe_tournoyante › desc
 msgid "Le fouet balaie tout autour de toi."
@@ -9325,32 +9558,32 @@ msgstr "Sève −%d"
 msgid "étourdi"
 msgstr "étourdi"
 
-#. scripts/game.gd:341
-#. scripts/game.gd:388
+#. scripts/game.gd:374
+#. scripts/game.gd:421
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:658
+#. scripts/game.gd:691
 msgid "Dans le jeu complet."
 msgstr "Dans le jeu complet."
 
-#. scripts/game.gd:670
+#. scripts/game.gd:703
 msgid "Couvert de cendre : %s"
 msgstr "Couvert de cendre : %s"
 
-#. scripts/game.gd:670
+#. scripts/game.gd:703
 msgid "un évènement du monde doit le libérer."
 msgstr "un évènement du monde doit le libérer."
 
-#. scripts/game.gd:679
+#. scripts/game.gd:712
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "Tu portes déjà l'héritage d'un gardien : « %s »."
 
-#. scripts/game.gd:689
+#. scripts/game.gd:722
 msgid "Demande la compétence « %s »."
 msgstr "Demande la compétence « %s »."
 
-#. scripts/game.gd:692
+#. scripts/game.gd:725
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible avec « %s »."
 

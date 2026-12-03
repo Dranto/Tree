@@ -77,6 +77,11 @@ static func crown() -> Dictionary:
 	return _load("crown")
 
 
+## Descente sous les racines (data/etages.json, lu aussi par scripts/etages.gd).
+static func etages() -> Dictionary:
+	return _load("etages")
+
+
 ## Oubli de nœuds et builds enregistrés (data/respec.json, voir Game.refund_cost).
 static func respec() -> Dictionary:
 	return _load("respec")
