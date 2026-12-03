@@ -178,7 +178,9 @@ func _run() -> void:
 	cycles.forced = 1
 	game.crown_kept = 0
 	var full: int = game.crown_max()
-	check(full == 15, "fin de première aventure : %d emplacements" % full)
+	# 15 emplacements pour la surface, plus un par étage de la descente qui a un gardien ou une épreuve.
+	var want_full: int = 15 + int(cr.get("per_etage", 0)) * int(game.etages_with_goals())
+	check(full == want_full, "fin de première aventure : %d emplacements (attendu %d)" % [full, want_full])
 	check(game.crown_next_cycle() == 0, "au cycle 1, la couronne n'annonce rien du cycle suivant")
 	game.crown_kept = full
 	var sizes: Array = []
@@ -186,7 +188,9 @@ func _run() -> void:
 		cycles.forced = n
 		sizes.append(game.crown_size())
 	check(sizes[1] == full + 1 and sizes[2] == full + 2 and sizes[3] == full + 3, "un emplacement de plus par cycle terminé (%s)" % str(sizes))
-	check(sizes.max() == int(cr["max"]) and sizes[7] == int(cr["max"]), "plafond de %d emplacements" % int(cr["max"]))
+	# Plafond : celui de crown.json, ou le dernier emplacement de cycle (cycles.json › caps › crown) si on ne l'atteint pas.
+	var ceiling: int = mini(int(cr["max"]), full + int(Content._load("cycles")["caps"]["crown"]))
+	check(sizes.max() == ceiling and sizes[7] == ceiling and sizes.max() <= int(cr["max"]), "plafond de %d emplacements" % ceiling)
 	for i in range(1, sizes.size()):
 		check(sizes[i] >= sizes[i - 1], "cycle %d : la couronne ne rétrécit pas" % (i + 1))
 	cycles.forced = 2

@@ -219,6 +219,8 @@ func crown_size(f = null) -> int:
 			n += int(c.get("per_boss", 1))
 	if fl.get("finale_vaincue", false):
 		n += int(c.get("finale", 0))
+	# Un emplacement par étage de la descente fait (jalon 15, tâche H).
+	n += int(c.get("per_etage", 0)) * etages_done(fl)
 	# New Game+ : la couronne gagnée aux cycles d'avant reste ouverte (jalon 14), plus les
 	# emplacements que le cycle donne (data/cycles.json › crown, greffes de cycle).
 	if f == null:
@@ -231,8 +233,32 @@ func crown_size(f = null) -> int:
 func crown_max() -> int:
 	var c := Content.crown()
 	var n := int(c.get("start", 2)) + Regions.ids().size() * (int(c.get("per_region_hearts", 1)) + int(c.get("per_boss", 1))) + int(c.get("finale", 0))
+	n += int(c.get("per_etage", 0)) * etages_with_goals()
 	n = maxi(n, crown_kept) + int(Cycles.value("crown", 0))
 	return clampi(n, 0, int(c.get("max", 16)))
+
+
+## Étages de la descente qui ont quelque chose à finir (gardien ou épreuve) : ceux qui donnent un
+## emplacement de couronne. 0 si la descente n'existe pas dans cette partie.
+func etages_with_goals() -> int:
+	if not Etages.active():
+		return 0
+	var n := 0
+	for k in range(1, Etages.LAST + 1):
+		if Etages.requirements(k).size() > 0:
+			n += 1
+	return n
+
+
+## Étages de la descente faits (tous leurs gardiens et leur épreuve) d'après les drapeaux « f ».
+func etages_done(f: Dictionary) -> int:
+	if not Etages.active():
+		return 0
+	var n := 0
+	for k in range(1, Etages.LAST + 1):
+		if Etages.requirements(k).size() > 0 and Etages.done(k, f):
+			n += 1
+	return n
 
 
 ## Emplacements que le cycle suivant ajoutera à la couronne (0 au premier cycle, pour ne rien
@@ -277,7 +303,7 @@ func roll_graft(source: String) -> String:
 	for id in all:
 		var g = all[id]
 		if g is Dictionary and source in g.get("sources", []) and not graft_inventory.has(id) and not grafts_on_ground.has(id) \
-				and graft_min_cycle(id) <= cycle:
+				and graft_min_cycle(id) <= cycle and graft_min_etage(id) <= int(etage_max):
 			pool.append(id)
 	if pool.is_empty():
 		return ""
@@ -288,6 +314,13 @@ func roll_graft(source: String) -> String:
 ## Premier cycle où l'on peut trouver une greffe (1 pour toutes, sauf les greffes de cycle du New Game+).
 func graft_min_cycle(id: String) -> int:
 	return maxi(1, int(Content.grafts().get(id, {}).get("min_cycle", 1)))
+
+
+## Étage de la descente qu'il faut avoir atteint pour trouver une greffe (« min_etage » de grafts.json,
+## 0 pour toutes les autres : jamais tirée avant, comme « min_cycle » ; une greffe fixée par un gardien
+## d'étage — etages.json › gardiens_cfg › greffe — n'est pas tirée, elle est donnée).
+func graft_min_etage(id: String) -> int:
+	return maxi(0, int(Content.grafts().get(id, {}).get("min_etage", 0)))
 
 
 ## Greffe que donne un autel, un secret ou un boss (« source ») dont la greffe prévue est « fixed » :

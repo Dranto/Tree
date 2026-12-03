@@ -1,0 +1,644 @@
+## Dessin du décor fixe d'un étage de la descente (jalon 15, tâche N), dans le style du creux de la finale :
+## chaque chambre est un petit creux vu de trois quarts, chaque couloir une tranchée.
+##
+## Ordre (un carreau à la fois, etage_decor.gd le cuit) :
+##   1. la terre du dessus (racines de la graine, cailloux pris, fils) et l'ombre autour des creux ;
+##   2. la croûte de la lèvre, puis les parois (au nord surtout) en strates teintées par la région de la
+##      chambre, leurs joints, le rideau de racines qui pend de la lèvre (« racines au plafond »), la poche
+##      de la région prise dans la paroi (celle du creux de la finale : ronces, chapeaux, ardoises, lianes,
+##      cristaux, bois pétrifié) ;
+##   3. les sols (chambres et couloirs) : lavis de la région, plaques, ombre au pied des parois ;
+##   4. la matière du sol de la région (EtageFloor : world_bake/sol/<région>.gd, teintée par l'étage) ;
+##   5. par-dessus : éboulis et racines couchées au pied des parois, touffes de la lèvre, et l'ambiance de
+##      l'étage (humus : fils de mycélium, petits champignons, pieds des champignons qui luisent).
+## Tout est tiré de la géométrie de la carte (etage_map.gd › rooms, corridors) et d'une graine fixe :
+## un même endroit se dessine toujours pareil, quel que soit le carreau.
+## Dessin seul : aucune collision (le bord marchable reste celui d'etage_map.gd).
+extends RefCounted
+
+const O = preload("res://scripts/world_art/outils.gd")
+const Ink = preload("res://scripts/creature_art/ink.gd")
+const Creux = preload("res://scripts/world_art/finale_creux.gd")
+const GroundLayers = preload("res://scripts/world_bake/ground_layers.gd")
+
+## Lèvre (px) et hauteur de la paroi d'une chambre au nord ; hauteur de celle d'un couloir.
+const T := 26.0
+const H := 150.0
+const H_COULOIR := 96.0
+## Ombre de la terre autour des creux (px).
+const FADE := 90.0
+## Bandes des strates.
+const BANDES := 7
+
+
+## Contexte de dessin d'un étage : {n, palette, rooms, corridors, reg_pal}.
+static func context(n: int, palette: String, rooms: Array, corridors: Array) -> Dictionary:
+	var pals := {}
+	# Rayon des salles aux deux bouts de chaque couloir (clipped).
+	var cors := []
+	for co in corridors:
+		var c2: Dictionary = co.duplicate()
+		for rm in rooms:
+			if rm["pos"].distance_to(co["a"]) < 1.0:
+				c2["ra"] = float(rm["r"])
+			if rm["pos"].distance_to(co["b"]) < 1.0:
+				c2["rb"] = float(rm["r"])
+		cors.append(c2)
+	corridors = cors
+	for rm in rooms:
+		var reg := str(rm["region"])
+		if reg != "" and not pals.has(reg):
+			pals[reg] = region_palette(reg, palette)
+	return {"n": n, "palette": palette, "rooms": rooms, "corridors": corridors, "reg_pal": pals}
+
+
+## Couleur d'étage (Art.ETAGES).
+static func ec(g: Dictionary, key: String) -> Color:
+	return Art.etc(str(g["palette"]), key)
+
+
+## Une couleur de la surface ramenée sous terre : vers la terre de l'étage, plus sombre.
+static func under(c: Color, palette: String, k := 0.45) -> Color:
+	return c.lerp(Art.etc(palette, "sol"), k).darkened(0.18)
+
+
+## Palette du sol d'une région (GroundLayers.world_palette, état flétri et ravivé) ramenée sous terre.
+static func region_palette(reg: String, palette: String) -> Dictionary:
+	var src := GroundLayers.world_palette(reg)
+	var out := {}
+	for etat in src:
+		var e: Dictionary = src[etat]
+		var d := {}
+		for k in e:
+			var v = e[k]
+			if v is Color:
+				d[k] = under(v, palette, 0.4 if k in ["fleur", "fleur_coeur"] else 0.5)
+			elif v is Dictionary:
+				var sub := {}
+				for kk in v:
+					sub[kk] = under(v[kk], palette, 0.45)
+				d[k] = sub
+			else:
+				d[k] = v
+		out[etat] = d
+	return out
+
+
+# --- Géométrie ---
+
+## Part de la hauteur de paroi visible à l'angle a : 1 au nord, 0 au sud (comme le creux de la finale).
+static func hk(a: float) -> float:
+	return Creux.hk(a)
+
+
+static func room_h(rm: Dictionary) -> float:
+	return H * clampf(float(rm["r"]) / 340.0, 0.7, 1.4)
+
+
+## Point de la paroi d'une chambre : f = 0 au pied, 1 à la lèvre.
+static func wall_pt(rm: Dictionary, a: float, f: float, wob := 0.0) -> Vector2:
+	return rm["pos"] + Vector2.from_angle(a) * (float(rm["r"]) + T * f + wob) - Vector2(0.0, room_h(rm) * hk(a) * f)
+
+
+static func contour(rm: Dictionary, f: float, seed: float, amp := 0.0, d := 0.0, n := 120) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in n:
+		var a := TAU * i / n
+		var w := amp * O.wave(a * 7.0, seed) if amp > 0.0 else 0.0
+		pts.append(wall_pt(rm, a, f, w + d))
+	return pts
+
+
+## Bout d'un couloir hors des salles qu'il relie (ses extrémités sont leurs centres) : [a, b].
+static func clipped(co: Dictionary) -> Array:
+	if co.has("_clip"):
+		return co["_clip"]
+	var a: Vector2 = co["a"]
+	var b: Vector2 = co["b"]
+	var d := (b - a).normalized()
+	var ra := float(co.get("ra", 0.0))
+	var rb := float(co.get("rb", 0.0))
+	var out := [a + d * maxf(0.0, ra - 6.0), b - d * maxf(0.0, rb - 6.0)]
+	co["_clip"] = out
+	return out
+
+
+## Côtés d'un couloir dont la paroi se voit (tournés vers le nord) : [p0, p1, normale, hauteur].
+static func corridor_walls(co: Dictionary) -> Array:
+	var cl := clipped(co)
+	var a: Vector2 = cl[0]
+	var b: Vector2 = cl[1]
+	var hw := float(co["w"]) * 0.5
+	var n := (b - a).orthogonal().normalized()
+	var out := []
+	for s in [n, -n]:
+		if s.y < -0.08:
+			out.append([a + s * hw, b + s * hw, s, H_COULOIR * pow(-s.y, 1.5)])
+	return out
+
+
+static func corridor_band(w: Array, f: float, d := 0.0) -> PackedVector2Array:
+	var p0: Vector2 = w[0]
+	var p1: Vector2 = w[1]
+	var s: Vector2 = w[2]
+	var h: float = w[3]
+	var up := Vector2(0.0, -h * f) + s * (T * f + d)
+	return PackedVector2Array([p0 - s * 2.0, p1 - s * 2.0, p1 + up, p0 + up])
+
+
+## Région de la chambre la plus proche (le sol d'un couloir prend celle-là), "" près du puits.
+static func region_near(g: Dictionary, p: Vector2) -> String:
+	var best := ""
+	var bd := INF
+	for rm in g["rooms"]:
+		var d: float = p.distance_to(rm["pos"]) - float(rm["r"])
+		if d < bd:
+			bd = d
+			best = str(rm["region"])
+	return best
+
+
+## Distance au sol marchable le plus proche (négative dedans).
+static func walk_dist(g: Dictionary, p: Vector2) -> float:
+	var best := INF
+	for rm in g["rooms"]:
+		best = minf(best, p.distance_to(rm["pos"]) - float(rm["r"]))
+	for co in g["corridors"]:
+		var q := Geometry2D.get_closest_point_to_segment(p, co["a"], co["b"])
+		best = minf(best, p.distance_to(q) - float(co["w"]) * 0.5)
+	return best
+
+
+## Le rectangle touche-t-il un creux (sol, paroi ou ombre) ? Sinon : terre unie.
+static func rect_busy(g: Dictionary, rect: Rect2) -> bool:
+	var c := rect.get_center()
+	var reach := rect.size.length() * 0.5 + FADE + H
+	return walk_dist(g, c) < reach
+
+
+static func _rng(salt: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = salt
+	return r
+
+
+# --- Le carreau ---
+
+## Le contexte réduit aux salles et couloirs qui peuvent toucher le rectangle (un carreau ne dessine pas
+## tout l'étage).
+static func local(g: Dictionary, rect: Rect2) -> Dictionary:
+	var zone := rect.grow(H * 1.4 + FADE + T + 40.0)
+	var out := g.duplicate()
+	var rooms := []
+	for rm in g["rooms"]:
+		var rr := float(rm["r"]) + T + 20.0
+		if zone.intersects(Rect2(rm["pos"] - Vector2(rr, rr + room_h(rm)), Vector2(rr * 2.0, rr * 2.0 + room_h(rm)))):
+			rooms.append(rm)
+	var cors := []
+	for co in g["corridors"]:
+		var hw := float(co["w"]) * 0.5 + T + H_COULOIR
+		var bb := Rect2(co["a"], Vector2.ZERO).expand(co["b"]).grow(hw)
+		if zone.intersects(bb):
+			cors.append(co)
+	out["rooms"] = rooms
+	out["corridors"] = cors
+	return out
+
+
+## Partie « dessous » d'un carreau (avant la matière du sol) : terre, parois, sols.
+static func paint_base(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
+	g = local(g, rect)
+	ci.draw_rect(rect, ec(g, "terre"))
+	_paint_dessus(ci, rect, g)
+	if not rect_busy(g, rect):
+		return
+	_paint_rims(ci, g)
+	_paint_walls(ci, g)
+	_paint_floors(ci, g)
+
+
+## Partie « dessus » (après la matière) : pied des parois, lèvres, ambiance d'étage.
+static func paint_over(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
+	if not rect_busy(g, rect):
+		return
+	g = local(g, rect)
+	_paint_foot(ci, g)
+	_paint_lips(ci, g)
+	if str(g["palette"]) == "humus":
+		_paint_humus(ci, rect, g)
+
+
+# --- 1. La terre du dessus ---
+
+## Racines de la graine qui courent dans la terre, cailloux pris, fils : par cases de 160 px (même tirage
+## quel que soit le carreau).
+static func _paint_dessus(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
+	var top := ec(g, "dessus")
+	var cell := 160.0
+	var c0 := Vector2i(floori((rect.position.x - 80.0) / cell), floori((rect.position.y - 80.0) / cell))
+	var c1 := Vector2i(floori((rect.end.x + 80.0) / cell), floori((rect.end.y + 80.0) / cell))
+	var root := {"clair": ec(g, "racine"), "ombre": ec(g, "racine_ombre"), "reflet": ec(g, "racine_reflet")}
+	for cy in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			var r := O.rng_at(Vector2i(cx, cy), 7700 + int(g["n"]))
+			var o := Vector2(cx, cy) * cell
+			# Grandes taches de terre plus claire ou plus sombre (lavis).
+			var q := o + Vector2(r.randf(), r.randf()) * cell
+			O.poly(ci, O.blob(q, r.randf_range(50, 110), r.randf_range(26, 60), r.randf() * 9.0, 0.25, 18), Color(top.lightened(0.04) if r.randf() < 0.5 else top.darkened(0.12), 0.35))
+			if r.randf() < 0.55:
+				var p := o + Vector2(r.randf(), r.randf()) * cell
+				O.pebble(ci, p, r.randf_range(2.5, 6.0), {"clair": top.lightened(0.18), "ombre": top.darkened(0.3), "reflet": top.lightened(0.3)}, cx * 3.1 + cy)
+			if r.randf() < 0.35:
+				# Une racine de la graine qui affleure, de biais.
+				var p := o + Vector2(r.randf(), r.randf()) * cell
+				var a := r.randf_range(-0.6, 0.6) + (PI * 0.5 if r.randf() < 0.5 else 0.0)
+				var l := r.randf_range(80.0, 180.0)
+				var e := p + Vector2.from_angle(a) * l
+				var pts := O.curve(p, p.lerp(e, 0.5) + Vector2.from_angle(a + PI * 0.5) * r.randf_range(-24, 24), e, 8)
+				var w := r.randf_range(3.0, 7.0)
+				O.brush(ci, pts, w + 2.0, Color(ec(g, "trait"), 0.8), 0.8, 0.8)
+				O.brush(ci, pts, w, root["ombre"], 0.8, 0.8)
+				O.brush(ci, Transform2D(0.0, Vector2(-w * 0.2, -w * 0.25)) * pts, w * 0.45, root["clair"].darkened(0.2), 0.7, 0.9)
+			if r.randf() < 0.5:
+				var p := o + Vector2(r.randf(), r.randf()) * cell
+				_hypha(ci, p, p + Vector2.from_angle(r.randf() * TAU) * r.randf_range(30, 70), Color(ec(g, "fil"), 0.07), r.randf() * 5.0)
+
+
+## L'ombre de la terre autour de chaque creux, puis la croûte de la lèvre.
+static func _paint_rims(ci: CanvasItem, g: Dictionary) -> void:
+	var dark := ec(g, "terre").darkened(0.6)
+	for i in 5:
+		var d := FADE * (1.0 - i / 5.0)
+		for co in g["corridors"]:
+			var cl := clipped(co)
+			ci.draw_line(cl[0], cl[1], Color(dark, 0.12), float(co["w"]) + 2.0 * (T + d))
+		for rm in g["rooms"]:
+			O.poly(ci, contour(rm, 1.0, 3.0, 6.0, d, 72), Color(dark, 0.12))
+	var crust := ec(g, "croute")
+	for co in g["corridors"]:
+		var cl := clipped(co)
+		ci.draw_line(cl[0], cl[1], crust.darkened(0.25), float(co["w"]) + 2.0 * (T + 12.0))
+		for w in corridor_walls(co):
+			O.poly(ci, corridor_band(w, 1.0, 14.0), crust.darkened(0.25))
+			O.poly(ci, corridor_band(w, 1.0, 8.0), crust)
+	for rm in g["rooms"]:
+		O.poly(ci, contour(rm, 1.0, 3.0, 6.0, 14.0), crust.darkened(0.25))
+		O.poly(ci, contour(rm, 1.0, 3.0, 6.0, 8.0), crust)
+
+
+# --- 2. Les parois ---
+
+static func _strata_col(g: Dictionary, reg: String, f: float) -> Color:
+	var c := ec(g, "strate_bas").lerp(ec(g, "strate_haut"), f)
+	if reg != "":
+		c = c.lerp(Art.mc(reg, "fletri", "sol_sombre"), 0.22 * f).lerp(ec(g, "terre"), 0.1)
+	return c
+
+
+static func _paint_walls(ci: CanvasItem, g: Dictionary) -> void:
+	# Les couloirs d'abord : les parois des chambres passent devant leurs bouts.
+	for co in g["corridors"]:
+		var reg := region_near(g, (co["a"] + co["b"]) * 0.5)
+		for w in corridor_walls(co):
+			for i in BANDES:
+				var f := 1.0 - float(i) / BANDES
+				O.poly(ci, corridor_band(w, f), _strata_col(g, reg, f))
+			_corridor_details(ci, g, co, w)
+	for rm in g["rooms"]:
+		var reg := str(rm["region"])
+		for i in BANDES:
+			var f := 1.0 - float(i) / BANDES
+			O.poly(ci, contour(rm, f, 11.0 + i * 1.7, 4.0 * f, 0.0), _strata_col(g, reg, f))
+		_room_wall_details(ci, g, rm)
+
+
+## Joints des strates, cailloux pris, rideau de racines, poche de la région.
+static func _room_wall_details(ci: CanvasItem, g: Dictionary, rm: Dictionary) -> void:
+	var reg := str(rm["region"])
+	var crack := ec(g, "fissure")
+	var r := _rng(hash([g["n"], rm["id"], "paroi"]))
+	for i in range(1, BANDES):
+		var f := 1.0 - float(i) / BANDES
+		var pts := PackedVector2Array()
+		for j in 61:
+			var a := lerpf(-PI + 0.15, -0.15, j / 60.0)
+			pts.append(wall_pt(rm, a, f, 4.0 * f * O.wave(a * 7.0, 11.0 + i * 1.7)))
+		ci.draw_polyline(pts, Color(crack, 0.25 + 0.35 * f), 1.0 + f, true)
+	# Cailloux et fossiles pris dans la paroi.
+	for i in 22:
+		var a := r.randf_range(-PI + 0.25, -0.25)
+		var f := r.randf_range(0.15, 0.9)
+		if hk(a) < 0.25:
+			continue
+		var p := wall_pt(rm, a, f)
+		var s := _strata_col(g, reg, f)
+		O.pebble(ci, p, r.randf_range(2.5, 6.5), {"clair": s.lightened(0.2), "ombre": s.darkened(0.35), "reflet": s.lightened(0.35)}, i + a)
+	# La poche de la région, au nord, prise dans la paroi (celle du creux de la finale).
+	if reg != "":
+		var a := -PI * 0.5 + r.randf_range(-0.35, 0.35)
+		var p := wall_pt(rm, a, 0.5)
+		var s := 0.95 * clampf(float(rm["r"]) / 340.0, 0.7, 1.2)
+		for i in 3:
+			var k := 1.0 - 0.25 * i
+			O.poly(ci, O.blob(p + Vector2(0, 4), 58.0 * s * k, 30.0 * s * k, a * 10.0, 0.2, 24), Color(0.02, 0.015, 0.01, 0.16))
+		match reg:
+			"ronce":
+				Creux._poche_ronce(ci, p, s, false)
+			"spore":
+				Creux._poche_spore(ci, p, s, false)
+			"vent":
+				Creux._poche_vent(ci, p, s, false)
+			"seve":
+				# La sève suinte jusqu'au pied (Creux.wall_pt : repère centré sur le creux).
+				var xf: Transform2D = g.get("xf", Transform2D.IDENTITY)
+				ci.draw_set_transform_matrix(xf * Transform2D(0.0, rm["pos"]))
+				Creux._poche_seve(ci, p - rm["pos"], s, false, float(rm["r"]) - 4.0, a)
+				ci.draw_set_transform_matrix(xf)
+			"aube":
+				Creux._poche_aube(ci, p, s, false)
+			"racine":
+				Creux._poche_racine(ci, p, s, false)
+		# Une seconde poche, plus petite, de biais.
+		var a2 := a + (0.9 if r.randf() < 0.5 else -0.9)
+		if hk(a2) > 0.3:
+			var p2 := wall_pt(rm, a2, 0.45)
+			match reg:
+				"ronce":
+					Creux._poche_ronce(ci, p2, s * 0.6, false)
+				"spore":
+					Creux._poche_spore(ci, p2, s * 0.6, false)
+				"vent":
+					Creux._poche_vent(ci, p2, s * 0.6, false)
+				"aube":
+					Creux._poche_aube(ci, p2, s * 0.6, false)
+				"racine":
+					Creux._poche_racine(ci, p2, s * 0.6, false)
+	_root_curtain(ci, g, rm, r)
+
+
+## Le rideau de racines : elles passent la lèvre et pendent sur la paroi (les racines de la graine, au
+## « plafond » de l'étage).
+static func _root_curtain(ci: CanvasItem, g: Dictionary, rm: Dictionary, r: RandomNumberGenerator) -> void:
+	var bark := {"clair": ec(g, "racine"), "ombre": ec(g, "racine_ombre"), "reflet": ec(g, "racine_reflet")}
+	var n := int(float(rm["r"]) / 340.0 * 34.0)
+	for i in n:
+		var a := r.randf_range(-PI + 0.1, -0.1)
+		var k := hk(a)
+		if k < 0.2:
+			continue
+		var top := wall_pt(rm, a, 1.0) + Vector2(0, 3)
+		var l := room_h(rm) * k * r.randf_range(0.3, 0.95)
+		var sway := r.randf_range(-10.0, 10.0)
+		var pts := PackedVector2Array([top, top + Vector2(sway * 0.3, l * 0.35), top + Vector2(sway * 0.8, l * 0.7), top + Vector2(sway, l)])
+		var w := r.randf_range(1.4, 4.6)
+		O.brush(ci, pts, w + 1.4, Color(ec(g, "trait"), 0.85), 1.0, 0.0)
+		O.brush(ci, pts, w, bark["ombre"].lightened(0.05), 1.0, 0.0)
+		if w > 3.0:
+			O.brush(ci, Transform2D(0.0, Vector2(-0.6, 0)) * pts, w * 0.35, bark["clair"], 1.0, 0.0)
+		var q := pts[2]
+		ci.draw_polyline(PackedVector2Array([q, q + Vector2(5, 6), q + Vector2(7, 14)]), Color(bark["ombre"], 0.9), 1.0, true)
+		if r.randf() < 0.3:
+			# Une radicelle qui s'enroule au bout.
+			var e := pts[3]
+			ci.draw_arc(e + Vector2(3, 0), 3.0, PI, TAU * 0.9, 8, Color(bark["clair"].darkened(0.2), 0.9), 1.0, true)
+	# Deux grosses racines qui descendent jusqu'au pied et s'y couchent.
+	for i in 2:
+		var a := -PI * 0.5 + (i * 2 - 1) * r.randf_range(0.5, 1.1)
+		var top := wall_pt(rm, a, 1.0, 6.0)
+		var foot := wall_pt(rm, a, 0.0, -14.0)
+		var end := foot + Vector2.from_angle(a + PI + (0.7 if i == 0 else -0.7)) * r.randf_range(40.0, 80.0)
+		Creux._root(ci, O.curve(top, foot + Vector2(r.randf_range(-12, 12), -16), end, 10), r.randf_range(7.0, 10.0), bark)
+
+
+static func _corridor_details(ci: CanvasItem, g: Dictionary, co: Dictionary, w: Array) -> void:
+	var crack := ec(g, "fissure")
+	var p0: Vector2 = w[0]
+	var p1: Vector2 = w[1]
+	for i in range(1, 4):
+		var f := 1.0 - i / 4.0
+		var b := corridor_band(w, f)
+		ci.draw_line(b[3], b[2], Color(crack, 0.3 + 0.3 * f), 1.0 + f, true)
+	var r := _rng(hash([g["n"], p0, p1]))
+	var bark := {"clair": ec(g, "racine"), "ombre": ec(g, "racine_ombre"), "reflet": ec(g, "racine_reflet")}
+	var len := p0.distance_to(p1)
+	var s: Vector2 = w[2]
+	var h: float = w[3]
+	for i in int(len / 34.0):
+		var u := r.randf()
+		var top := p0.lerp(p1, u) + Vector2(0.0, -h) + s * T
+		var l := h * r.randf_range(0.3, 0.9)
+		var sway := r.randf_range(-8.0, 8.0)
+		var pts := PackedVector2Array([top, top + Vector2(sway * 0.4, l * 0.5), top + Vector2(sway, l)])
+		var ww := r.randf_range(1.2, 3.6)
+		O.brush(ci, pts, ww + 1.2, Color(ec(g, "trait"), 0.85), 1.0, 0.0)
+		O.brush(ci, pts, ww, bark["ombre"].lightened(0.05), 1.0, 0.0)
+
+
+# --- 3. Les sols ---
+
+static func _floor_col(g: Dictionary, reg: String, key := "sol") -> Color:
+	if reg != "" and g["reg_pal"].has(reg):
+		return g["reg_pal"][reg]["fletri"][key]
+	var s := ec(g, "sol")
+	return s.lightened(0.05) if key == "sol_clair" else (s.darkened(0.2) if key == "sol_sombre" else s)
+
+
+static func _paint_floors(ci: CanvasItem, g: Dictionary) -> void:
+	for co in g["corridors"]:
+		var reg := region_near(g, (co["a"] + co["b"]) * 0.5)
+		var w := float(co["w"])
+		var col := _floor_col(g, reg).lerp(ec(g, "sol"), 0.5)
+		ci.draw_line(co["a"], co["b"], col, w)
+		ci.draw_circle(co["a"], w * 0.5, col)
+		ci.draw_circle(co["b"], w * 0.5, col)
+	for rm in g["rooms"]:
+		var reg := str(rm["region"])
+		O.poly(ci, contour(rm, 0.0, 5.0, 3.0, 0.0, 96), _floor_col(g, reg))
+		# Plaques du lavis : plus claires au centre, plus sombres vers la paroi.
+		var r := _rng(hash([g["n"], rm["id"], "sol"]))
+		var rr := float(rm["r"])
+		for i in 9:
+			var q: Vector2 = rm["pos"] + Vector2.from_angle(r.randf() * TAU) * r.randf_range(0.0, rr * 0.7) * Vector2(1.0, 0.8)
+			var light := r.randf() < 0.55
+			O.poly(ci, O.blob(q, r.randf_range(50, 120), r.randf_range(26, 60), r.randf() * 7.0, 0.25, 22),
+				Color(_floor_col(g, reg, "sol_clair" if light else "sol_sombre"), 0.45))
+	# Ombre au pied des parois (le nord est plus sombre : la paroi y fait de l'ombre).
+	for co in g["corridors"]:
+		for w in corridor_walls(co):
+			var s: Vector2 = w[2]
+			var hw := float(co["w"]) * 0.5
+			for i in 3:
+				var d := 10.0 + 14.0 * i
+				ci.draw_line(w[0] - s * d, w[1] - s * d, Color(0.02, 0.015, 0.01, 0.13), 22.0)
+	for rm in g["rooms"]:
+		for i in 5:
+			var d := -6.0 - 16.0 * i
+			var pts := contour(rm, 0.0, 5.0, 3.0, 0.0, 96)
+			var inner := contour(rm, 0.0, 5.0, 3.0, d, 96)
+			# Anneau : la bande entre pts et inner, plus marquée au nord.
+			for j in 96:
+				var a := TAU * j / 96.0
+				var k := 0.35 + 0.65 * hk(a)
+				var quad := PackedVector2Array([pts[j], pts[(j + 1) % 96], inner[(j + 1) % 96], inner[j]])
+				ci.draw_colored_polygon(quad, Color(0.02, 0.015, 0.01, 0.07 * k))
+
+
+# --- 5. Par-dessus la matière ---
+
+## Pied des parois : éboulis, racines couchées.
+static func _paint_foot(ci: CanvasItem, g: Dictionary) -> void:
+	var bark := {"clair": ec(g, "racine"), "ombre": ec(g, "racine_ombre"), "reflet": ec(g, "racine_reflet")}
+	for rm in g["rooms"]:
+		var reg := str(rm["region"])
+		var r := _rng(hash([g["n"], rm["id"], "pied"]))
+		var stone := {"clair": _floor_col(g, reg, "sol_clair").lightened(0.12), "ombre": _floor_col(g, reg, "sol_sombre").darkened(0.2), "reflet": _floor_col(g, reg, "sol_clair").lightened(0.3)}
+		for i in 40:
+			var a := r.randf_range(-PI, 0.0) if i < 30 else r.randf() * TAU
+			var p := wall_pt(rm, a, 0.0, -r.randf_range(4.0, 26.0))
+			O.pebble(ci, p, r.randf_range(2.0, 7.0) * (0.5 + hk(a)), stone, i * 1.3)
+		for i in 3:
+			var a := r.randf_range(-PI + 0.3, -0.3)
+			var p := wall_pt(rm, a, 0.0, -8.0)
+			var e := wall_pt(rm, a + r.randf_range(0.25, 0.5) * (1 if i % 2 == 0 else -1), 0.0, -12.0)
+			Creux._root(ci, O.curve(p, p.lerp(e, 0.5) + Vector2(0, -8), e, 8), r.randf_range(4.0, 7.0), bark)
+
+
+## Lèvres : touffes sèches de la région, brindilles qui pendent, cailloux.
+static func _paint_lips(ci: CanvasItem, g: Dictionary) -> void:
+	for rm in g["rooms"]:
+		var reg := str(rm["region"])
+		var r := _rng(hash([g["n"], rm["id"], "levre"]))
+		var t1 := under(Art.mc(reg, "fletri", "touffe") if reg != "" else ec(g, "racine"), str(g["palette"]), 0.35)
+		var t2 := under(Art.mc(reg, "fletri", "touffe_2") if reg != "" else ec(g, "racine_ombre"), str(g["palette"]), 0.35)
+		var n := int(float(rm["r"]) / 340.0 * 56.0)
+		for i in n:
+			var a := TAU * i / n + r.randf_range(-0.04, 0.04)
+			var q := wall_pt(rm, a, 1.0, 10.0 + r.randf_range(-2.0, 6.0))
+			if i % 2 == 0:
+				O.tuft(ci, q, r.randf_range(8.0, 14.0), t1, t2, i + int(rm["pos"].x), true)
+			if hk(a) > 0.35 and i % 3 == 0:
+				var top := wall_pt(rm, a, 1.0, 2.0)
+				var l := r.randf_range(10.0, 26.0) * hk(a)
+				ci.draw_polyline(PackedVector2Array([top, top + Vector2(2, l * 0.5), top + Vector2(-1, l)]), Color(t2.darkened(0.3), 0.9), 1.3, true)
+
+
+# --- L'humus ---
+
+static func _hypha(ci: CanvasItem, a: Vector2, b: Vector2, col: Color, salt: float) -> void:
+	var pts := PackedVector2Array()
+	var n := (b - a).normalized().orthogonal()
+	for i in 7:
+		var u := i / 6.0
+		pts.append(a.lerp(b, u) + n * sin(u * PI * 2.0 + salt) * 5.0 * sin(u * PI))
+	ci.draw_polyline(pts, col, 1.0, true)
+
+
+## Fils de mycélium sur les sols, petits champignons pâles et violets au pied des parois, pieds des
+## grands champignons phosphorescents (leur lueur est vivante : etage_decor.gd).
+static func _paint_humus(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
+	var fil := ec(g, "fil")
+	var cell := 120.0
+	var c0 := Vector2i(floori((rect.position.x - 60.0) / cell), floori((rect.position.y - 60.0) / cell))
+	var c1 := Vector2i(floori((rect.end.x + 60.0) / cell), floori((rect.end.y + 60.0) / cell))
+	for cy in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			var r := O.rng_at(Vector2i(cx, cy), 9100)
+			var p := Vector2(cx, cy) * cell + Vector2(r.randf(), r.randf()) * cell
+			if walk_dist(g, p) > -6.0:
+				continue
+			# Un réseau de fils : un tronc et deux ou trois branches.
+			var e := p + Vector2.from_angle(r.randf() * TAU) * r.randf_range(40, 90) * Vector2(1.0, 0.7)
+			_hypha(ci, p, e, Color(fil, 0.22), r.randf() * 6.0)
+			for j in r.randi_range(1, 3):
+				var m := p.lerp(e, r.randf_range(0.3, 0.8))
+				_hypha(ci, m, m + Vector2.from_angle(r.randf() * TAU) * r.randf_range(18, 40) * Vector2(1.0, 0.7), Color(fil, 0.16), r.randf() * 6.0)
+			if r.randf() < 0.25:
+				ci.draw_circle(e, 1.6, Color(fil, 0.4))
+	for rm in g["rooms"]:
+		var r := _rng(hash([g["n"], rm["id"], "champis"]))
+		for i in 26:
+			var a := r.randf_range(-PI - 0.4, 0.4) if i < 20 else r.randf() * TAU
+			var p := wall_pt(rm, a, 0.0, -r.randf_range(10.0, 40.0))
+			var n := r.randi_range(1, 4)
+			for j in n:
+				var q := p + Vector2(r.randf_range(-12, 12), r.randf_range(-4, 4))
+				small_mushroom(ci, g, q, r.randf_range(3.0, 7.0), r.randf() < 0.55, r.randf_range(-0.25, 0.25))
+	for gl in glow_spots(g):
+		var p: Vector2 = gl["pos"]
+		if not rect.grow(60.0).has_point(p):
+			continue
+		for j in gl["caps"]:
+			var c: Array = j
+			glow_mushroom_body(ci, g, p + c[0], c[1], c[2])
+
+
+## Petit champignon de l'humus : pied pâle, chapeau violet (ou pâle), encre fine.
+static func small_mushroom(ci: CanvasItem, g: Dictionary, base: Vector2, s: float, purple: bool, lean: float) -> void:
+	var top := base + Vector2(lean * s * 2.0, -s * 2.4)
+	O.poly(ci, O.blob(base + Vector2(s * 0.4, 1.0), s * 0.9, s * 0.3, base.x, 0.1, 10), Color(0, 0, 0, 0.25))
+	ci.draw_line(base, top, ec(g, "trait"), s * 0.42 + 1.0, true)
+	ci.draw_line(base, top, ec(g, "chair_ombre"), s * 0.42, true)
+	ci.draw_line(base + Vector2(-s * 0.08, 0), top + Vector2(-s * 0.08, 0), ec(g, "chair"), s * 0.16, true)
+	var cap_c := ec(g, "chapeau") if purple else ec(g, "chair")
+	var cap_s := ec(g, "chapeau_ombre") if purple else ec(g, "chair_ombre")
+	var cap := PackedVector2Array()
+	for i in 13:
+		var u := PI + PI * i / 12.0
+		cap.append(top + Vector2(cos(u) * s, sin(u) * s * 0.62))
+	cap.append(top + Vector2(s * 0.9, s * 0.12))
+	cap.append(top + Vector2(-s * 0.9, s * 0.12))
+	O.part(ci, cap, {"clair": cap_c, "ombre": cap_s, "reflet": cap_c.lightened(0.4)}, 1.0, 1.0, 0.5)
+
+
+## Grands champignons phosphorescents (sources de lumière de la nuit) : par chambre, des grappes au pied
+## des parois et quelques-unes sur les parois ; aussi au bord des couloirs. Toujours le même tirage.
+## [{pos, caps: [[décalage, taille, penchant]], power}]
+static func glow_spots(g: Dictionary) -> Array:
+	if g.has("_glow"):
+		return g["_glow"]
+	var out := []
+	for rm in g["rooms"]:
+		var r := _rng(hash([g["n"], rm["id"], "lueurs"]))
+		var n := 3 if rm["kind"] == "puits" else 5
+		for i in n:
+			var a := -PI * 0.5 + (i - (n - 1) * 0.5) * (TAU / (n + 1)) + r.randf_range(-0.2, 0.2)
+			var p := wall_pt(rm, a, 0.0, -r.randf_range(22.0, 46.0))
+			var caps := []
+			for j in r.randi_range(2, 4):
+				caps.append([Vector2(r.randf_range(-16, 16), r.randf_range(-5, 5)) if j > 0 else Vector2.ZERO, r.randf_range(7.0, 13.0) if j == 0 else r.randf_range(4.0, 8.0), r.randf_range(-0.3, 0.3)])
+			caps.sort_custom(func(x, y): return x[0].y < y[0].y)
+			out.append({"pos": p, "caps": caps, "power": r.randf_range(0.75, 1.0)})
+	for co in g["corridors"]:
+		var r := _rng(hash([g["n"], co["a"], co["b"], "lueurs"]))
+		var len: float = co["a"].distance_to(co["b"])
+		var hw := float(co["w"]) * 0.5
+		var n: Vector2 = (co["b"] - co["a"]).orthogonal().normalized()
+		for i in int(len / 520.0):
+			var u := (i + 0.5) / maxf(1.0, floorf(len / 520.0)) + r.randf_range(-0.08, 0.08)
+			var side := 1.0 if r.randf() < 0.5 else -1.0
+			var p: Vector2 = co["a"].lerp(co["b"], u) + n * side * (hw - 18.0)
+			if walk_dist(g, p) > -8.0:
+				continue
+			out.append({"pos": p, "caps": [[Vector2.ZERO, r.randf_range(6.0, 10.0), r.randf_range(-0.3, 0.3)], [Vector2(r.randf_range(8, 14), 3), 4.5, 0.2]], "power": r.randf_range(0.55, 0.8)})
+	g["_glow"] = out
+	return out
+
+
+## Corps d'un champignon phosphorescent (cuit) : pied pâle, chapeau large et pâle, lamelles bleutées.
+static func glow_mushroom_body(ci: CanvasItem, g: Dictionary, base: Vector2, s: float, lean: float) -> void:
+	var top := base + Vector2(lean * s * 1.5, -s * 2.8)
+	O.poly(ci, O.blob(base + Vector2(s * 0.5, 1.5), s * 1.2, s * 0.35, base.y, 0.1, 12), Color(0, 0, 0, 0.3))
+	var stem := PackedVector2Array([base + Vector2(-s * 0.3, 0), top + Vector2(-s * 0.18, 0), top + Vector2(s * 0.18, 0), base + Vector2(s * 0.34, 0)])
+	O.part(ci, stem, {"clair": ec(g, "chair"), "ombre": ec(g, "chair_ombre"), "reflet": Color.WHITE}, 1.0, 1.0, 0.6)
+	var cap := PackedVector2Array()
+	for i in 15:
+		var u := PI + PI * i / 14.0
+		cap.append(top + Vector2(cos(u) * s * 1.15, sin(u) * s * 0.7))
+	cap.append(top + Vector2(s * 1.0, s * 0.2))
+	cap.append(top + Vector2(-s * 1.0, s * 0.2))
+	var lum := ec(g, "champi_lueur")
+	O.part(ci, cap, {"clair": ec(g, "chair").lerp(lum, 0.35), "ombre": ec(g, "chair_ombre").lerp(lum, 0.2), "reflet": Color.WHITE}, 1.0, 1.0, 0.7)
+	# Lamelles et taches qui luisent.
+	ci.draw_line(top + Vector2(-s * 0.95, s * 0.16), top + Vector2(s * 0.95, s * 0.16), Color(lum, 0.9), maxf(1.0, s * 0.14), true)
+	for k in 3:
+		ci.draw_circle(top + Vector2((k - 1) * s * 0.45, -s * 0.28 - (k % 2) * s * 0.12), s * 0.11, Color(lum.lightened(0.3), 0.9))

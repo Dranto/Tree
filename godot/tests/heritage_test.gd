@@ -1,7 +1,8 @@
 ## Test des héritages des gardiens (scripts/heritage.gd) : la grappe de la Mère-Ronce sous la cendre
 ## tant qu'elle n'est pas vaincue, son nœud exalté (New Game+), un seul nœud clé d'héritage à la fois
 ## (deux après la Flétrissure), drapeaux gardés d'un cycle à l'autre, partie d'avant les héritages,
-## Fouet de la Mère (modificateur d'attaque « fouet_mere »).
+## Fouet de la Mère (modificateur d'attaque « fouet_mere »), et (jalon 15 H) les héritages des vraies formes
+## de la descente, les greffes d'étage (« min_etage ») et l'emplacement de couronne par étage fait.
 ## Lancer : tools/godot.sh --headless -s res://tests/heritage_test.gd
 extends SceneTree
 
@@ -44,6 +45,7 @@ func _run() -> void:
 	_test_attack()
 	_test_all_guardians()
 	_test_finale_arms()
+	_test_etages()
 	print("RÉSULTAT %s" % ("tout est bon" if failures == 0 else "%d échec(s)" % failures))
 	quit(1 if failures > 0 else 0)
 
@@ -213,3 +215,111 @@ func _cluster_flags() -> Array:
 		if n["heritage"] and not n["requires_flag"] in out:
 			out.append(n["requires_flag"])
 	return out
+
+
+## Gardien d'étage -> [branche, clé du nœud clé] (data/branches/<branche>.json › clusters › etage_<id>).
+const VRAIES_FORMES := {
+	"etage1_mycelium": "reseau_fils", "etage1_nymphe": "eclosion_nymphe",
+	"etage2_rhizome": "rhizome_sans_fin", "etage2_harfang": "cendre_harfang",
+	"etage3_buveur": "buveur_nappe", "etage3_socle": "socle_roche", "etage4_racine": "pivot_fletrissure",
+}
+
+
+func _test_etages() -> void:
+	print("Héritages des vraies formes (jalon 15 H)")
+	var Etages = root.get_node("Etages")
+	var Cycles = root.get_node("Cycles")
+	var other := {}
+	for flag in VRAIES_FORMES:
+		var n := _node("key:" + VRAIES_FORMES[flag])
+		check(not n.is_empty() and n["type"] == "keystone" and n["heritage"], "%s : un nœud clé d'héritage « %s »" % [flag, VRAIES_FORMES[flag]])
+		if n.is_empty():
+			continue
+		other = n
+		var hf: String = flag + "_heritage"
+		check(n["requires_flag"] == hf, "%s : verrouillé par %s (%s)" % [flag, hf, n["requires_flag"]])
+		check(n["effects"].size() >= 2 and str(n["desc"]) != "", "%s : effets et fiche" % flag)
+		var ring: float = n["pos"].length() / 110.0
+		check(ring >= 1.7, "%s : pas de nouvelle grappe aux anneaux 0,4-1,6 (anneau %.1f)" % [flag, ring])
+		game.flags = {}
+		check(game.lock_reason(n["id"], {0: true}) != "", "%s : sous la cendre tant que la vraie forme vit" % flag)
+		var id: String = flag.split("_", true, 1)[1]
+		var floor_n := int(flag.substr(5, 1))
+		Heritage.on_etage_defeated(game.flags, floor_n, id)
+		check(game.flags.get(hf, false) and game.flags.get(hf) == game.flags.get(Heritage.etage_flag(floor_n, id)), "%s : la victoire pose %s" % [flag, hf])
+		check(game.lock_reason(n["id"], {0: true}) == "", "%s : ouvert une fois la vraie forme vaincue" % flag)
+	check(game.tree.nodes.size() <= 950, "l'arbre reste sous la borne de 950 nœuds (%d)" % game.tree.nodes.size())
+	# Un seul nœud clé d'héritage à la fois, étages et régions confondus.
+	var rose := _node("c:ronce:heritage:m7")
+	var myc := _node("key:reseau_fils")
+	game.flags = {Heritage.flag("ronce"): true, Heritage.etage_flag(1, "mycelium"): true}
+	check(game.lock_reason(myc["id"], {0: true, rose["id"]: true}) != "", "l'héritage d'une vraie forme compte dans la limite")
+	check(game.lock_reason(myc["id"], {0: true}) == "", "et s'ouvre seul")
+	# Drapeaux : gardés d'un cycle à l'autre, retrouvés au chargement.
+	var f := {"etage1_mycelium": true, "etage1_larve": true}
+	Heritage.on_etage_defeated(f, 1, "mycelium")
+	var kept: Dictionary = Cycles.kept_flags(f)
+	check(kept.has("etage1_mycelium_heritage") and not kept.has("etage1_mycelium"), "l'héritage passe au cycle suivant, le drapeau du gardien non")
+	var old := {"etage3_socle": true}
+	Heritage.sync(old, 1, Regions.ids())
+	check(old.get("etage3_socle_heritage", false) and not old.has("etage3_buveur_heritage"), "partie d'avant : l'héritage du gardien vaincu seul")
+	var ng := {}
+	Heritage.sync(ng, 2, Regions.ids())
+	var all := true
+	for flag in VRAIES_FORMES:
+		all = all and ng.get(flag + "_heritage", false)
+	check(all, "cycle 2 : tous les héritages (la descente a été finie)")
+	check(Heritage.worn_regions(game.tree, {myc["id"]: true}).is_empty(), "les bras de la Flétrissure ne lisent que les héritages de région")
+	game.flags = {}
+
+	print("Greffes d'étage (min_etage)")
+	var grafts: Dictionary = load("res://scripts/content.gd").grafts()
+	var per := {}
+	for id in grafts:
+		var m := int(grafts[id].get("min_etage", 0))
+		if m > 0:
+			per[m] = int(per.get(m, 0)) + 1
+	check(per.get(1, 0) >= 3 and per.get(1, 0) <= 4 and per.get(2, 0) >= 3 and per.get(2, 0) <= 4 and per.get(3, 0) >= 3 and per.get(3, 0) <= 4 and per.get(4, 0) >= 1, "3 ou 4 greffes par étage, une au fond (%s)" % [per])
+	var elites: Array = []
+	for id in grafts:
+		if int(grafts[id].get("min_etage", 0)) > 0 and "elite" in grafts[id]["sources"]:
+			elites.append(id)
+	game.graft_inventory = []
+	game.grafts_on_ground = {}
+	game.etage_max = 0
+	var seen_early := false
+	for i in 80:
+		if game.roll_graft("elite") in elites:
+			seen_early = true
+	check(not seen_early, "avant d'avoir atteint l'étage, aucune greffe d'étage n'est tirée")
+	game.etage_max = 3
+	var seen := {}
+	for i in 400:
+		seen[game.roll_graft("elite")] = true
+	var n_seen := 0
+	for id in elites:
+		if seen.has(id):
+			n_seen += 1
+	check(n_seen == elites.size(), "une fois l'étage atteint, elles sortent des élites (%d sur %d)" % [n_seen, elites.size()])
+	var floors: Dictionary = load("res://scripts/content.gd").etages()["etages"]
+	var fixed_ok := true
+	for n in floors:
+		var cfg: Dictionary = floors[n].get("gardiens_cfg", {})
+		for g in cfg:
+			var gid := str(cfg[g].get("greffe", ""))
+			fixed_ok = fixed_ok and gid != "" and grafts.has(gid) and "boss" in grafts[gid]["sources"] and int(grafts[gid].get("min_etage", 0)) == int(n)
+	check(fixed_ok, "chaque vraie forme donne la greffe de son étage")
+	game.etage_max = 0
+
+	print("Couronne : un emplacement par étage fait")
+	var cr: Dictionary = load("res://scripts/content.gd").crown()
+	check(int(cr.get("per_etage", 0)) == 1, "crown.json › per_etage = 1")
+	game.flags = {}
+	var base: int = game.crown_size(game.flags)
+	var goals: int = game.etages_with_goals()
+	check(goals >= 3, "au moins trois étages ont un gardien (%d)" % goals)
+	game.flags[Etages.flag(1, "mycelium")] = true
+	check(game.crown_size(game.flags) == base, "un seul gardien de l'étage vaincu : pas encore d'emplacement")
+	game.flags[Etages.flag(1, "nymphe")] = true
+	check(game.etages_done(game.flags) == 1 and game.crown_size(game.flags) == base + 1, "l'étage I fait : +1 emplacement")
+	game.flags = {}

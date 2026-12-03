@@ -107,7 +107,9 @@ static func colors(m: String) -> Array:
 func setup(a) -> void:
 	arena = a
 	main = a.main
-	mat = material_of(str(a.region))
+	# Une arène peut imposer sa matière (etage_arene.gd : celle de sa chambre).
+	var forced = a.get("eclat_material")
+	mat = str(forced) if forced is String and forced != "" else material_of(str(a.region))
 	rng.seed = 4242 + str(a.region).hash() % 1000
 	arena.add_child(self)
 	over = Over.new()
@@ -793,6 +795,6 @@ static func glyph(ci: CanvasItem, m: String, base: Vector2, up: Vector2, h: floa
 
 ## Triangle plein, ignoré s'il est dégénéré (trop petit pour se voir).
 static func _tri(ci: CanvasItem, a: Vector2, b: Vector2, c: Vector2, col: Color) -> void:
-	if absf((b - a).cross(c - a)) < 0.5 or col.a <= 0.0:
+	if absf((b - a).cross(c - a)) < 2.0 or col.a <= 0.0:
 		return
 	ci.draw_colored_polygon(PackedVector2Array([a, b, c]), col)

@@ -67,6 +67,11 @@ func _run() -> void:
 			game.flags[Regions.heart_part_flag(id, i)] = true
 		game.flags[Regions.ending_flag(id)] = true
 		game.flags["points_%s_boss" % id] = true
+	# La descente (jalon 15) donne un emplacement de couronne par étage fait.
+	var etages = root.get_node("Etages")
+	for n in range(1, etages.LAST + 1):
+		for id in etages.requirements(n):
+			game.flags[etages.flag(n, str(id))] = true
 	for k in ["finale_ouverte", "finale_vaincue", ENDING, "obj_boss", "sanctuaire_ronce", "autel_ronce_1",
 			"renaissance", "stat_morts", "elites_tuees", "seve_perdue", "stat_finale_fin"]:
 		game.flags[k] = true if k != "renaissance" else "ronce"

@@ -21,7 +21,7 @@ const PIXEL_TOLERANCE := 24
 const MAX_DIFF_RATIO := 0.0005
 
 ## Chaque scénario est une partie lancée dans un processus neuf (l'état global repart de zéro).
-const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre"]
+const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe"]
 const GalleryScript = preload("res://tests/visual/gallery.gd")
 const CharteScript = preload("res://tests/visual/charte.gd")
 const HerosScript = preload("res://tests/visual/galerie_heros.gd")
@@ -35,6 +35,7 @@ const ValleeScript = preload("res://tests/visual/vallee.gd")
 const ForetScript = preload("res://tests/visual/foret.gd")
 const FinaleScript = preload("res://tests/visual/finale.gd")
 const BordScript = preload("res://tests/visual/bord.gd")
+const HumusScript = preload("res://tests/visual/humus.gd")
 const FrontieresScript = preload("res://tests/visual/frontieres.gd")
 const CycleScript = preload("res://tests/visual/cycle.gd")
 const CycleUiScript = preload("res://tests/visual/cycle_ui.gd")
@@ -42,6 +43,7 @@ const TextesScript = preload("res://tests/visual/textes.gd")
 const PaysagesScript = preload("res://tests/visual/paysages.gd")
 const DemoScript = preload("res://tests/visual/demo.gd")
 const BestiaireScript = preload("res://tests/visual/bestiaire.gd")
+const NappeScript = preload("res://tests/visual/nappe.gd")
 const Demo = preload("res://scripts/demo.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Orb = preload("res://scripts/orb.gd")
@@ -172,6 +174,8 @@ func _ready() -> void:
 			await FinaleScript.new().run(self)
 		"bord":
 			await BordScript.new().run(self)
+		"humus":
+			await HumusScript.new().run(self)
 		"paysages":
 			await PaysagesScript.new().run(self)
 		"menus":
@@ -198,6 +202,8 @@ func _ready() -> void:
 			await CycleScript.new().run(self)
 		"cycle_ui":
 			await CycleUiScript.new().run(self)
+		"nappe":
+			await NappeScript.new().run(self)
 		"textes", "textes_en":
 			await TextesScript.new().run(self)
 		"barre":
