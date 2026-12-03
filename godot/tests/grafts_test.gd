@@ -64,7 +64,7 @@ func _run() -> void:
 
 	print("Données")
 	var grafts := Content.grafts()
-	check(grafts.size() >= 20 and grafts.size() <= 80 and not grafts.has("greffe_test") and not grafts.has("_doc"), "%d greffes de Ronce, de Spore et de Vent, plus de greffe d'essai" % grafts.size())
+	check(grafts.size() >= 20 and grafts.size() <= 100 and not grafts.has("greffe_test") and not grafts.has("_doc"), "%d greffes de Ronce, de Spore et de Vent, plus de greffe d'essai" % grafts.size())
 	var with_play := 0
 	for id in grafts:
 		for e in grafts[id]["effects"]:
@@ -93,7 +93,7 @@ func _run() -> void:
 		if str(n["type"]) == "graft":
 			slots += 1
 	check(slots == 0, "plus aucun emplacement de greffe dans l'arbre")
-	check(game.crown_max() >= 12 and game.crown_max() <= 16, "la couronne compte %d emplacements en fin d'aventure" % game.crown_max())
+	check(game.crown_max() >= 12 and game.crown_max() <= 20, "la couronne compte %d emplacements en fin d'aventure" % game.crown_max())
 
 	print("Points hors niveau")
 	var got: Array = []

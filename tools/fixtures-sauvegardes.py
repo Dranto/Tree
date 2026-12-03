@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Régénère godot/tests/fixtures/saves/sauvegarde_v1.json … v9.json (test de migration, migration_test.gd).
+"""Régénère godot/tests/fixtures/saves/sauvegarde_v1.json … v10.json (test de migration, migration_test.gd).
 
 Chaque fichier reprend le FORMAT que le jeu écrivait à cette version (voir l'historique de
 godot/scripts/save_game.gd), avec un contenu reconnaissable. Les fichiers sont versionnés dans le dépôt :
@@ -102,6 +102,15 @@ def make():
                                   "crown": ["greffe_ecorce", "greffe_sillage", "", "", "", "greffe_mere"], "plan": "ronce:4:3"}, {}, {}]})
     d["world"]["ground_grafts"] = []
     out[9] = d
+    # v10 (la descente, jalon 15) : premier cycle, puits ouvert, le héros au deuxième étage, le troisième atteint.
+    d = base(10, 90, {"plan_arbre": "ronce:4:3", "finale_vaincue": True, "puits_ouvert": True, "etage1_essai": True},
+             ["ronce:1:1", "ronce:2:2", "c:ronce-spore:dard:d1"] + CLOUD)
+    d["game"].update({"cycle": 1, "crown_kept": 0, "etage": 2, "etage_max": 3})
+    d["tree"].update({"choices": {}, "inventory": ["greffe_ecorce"], "crown": ["greffe_ecorce", "", "", ""], "active_build": 0,
+                      "builds": [{"allocated": ["ronce:1:1", "ronce:2:2", "c:ronce-spore:dard:d1"] + CLOUD, "choices": {},
+                                  "crown": ["greffe_ecorce", "", "", ""], "plan": "ronce:4:3"}, {}, {}]})
+    d["world"]["ground_grafts"] = []
+    out[10] = d
     return out
 
 

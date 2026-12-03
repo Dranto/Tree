@@ -9,6 +9,8 @@ const TREE_TO_WORLD := 2.1
 const Ground = preload("res://scripts/ground.gd")
 const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
+const EtageMap = preload("res://scripts/etage_map.gd")
+const EtageGreffe = preload("res://scripts/etage_greffe.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
@@ -77,7 +79,8 @@ var world_fx
 var screen_fx
 ## Moments forts : impact frames, caméra, ralenti (moments.gd).
 var moments
-## Signatures visuelles des attaques du héros (skill_fx.gd).
+## Signatures visuelles des attaques du héros (skill_fx.gd). Moitié du dessus : au-dessus des acteurs,
+## sous les projectiles (les menaces restent devant).
 var skill_fx: SkillFx
 ## Attaque de base : signatures (fouet, fourche, ricochet…) et zones au sol (ronces vives, traînée),
 ## voir attack_fx.gd. C'est le nœud du dessus ; son jumeau du sol est sous les acteurs.
@@ -132,6 +135,10 @@ var all_hearts: Array = []
 var finale
 ## Fruit de la graine du New Game+ (cycle_fruit.gd), après la fin de l'aventure.
 var cycle_fruit
+## Descente sous les racines (jalon 15, etage_map.gd) : carte de l'étage en cours et puits de la surface.
+var etage_map
+## Épreuve de la Greffe tenue (étage II, etage_greffe.gd).
+var etage_greffe
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
@@ -250,6 +257,10 @@ func _ready() -> void:
 	# Souffle (difficulté dynamique, assist.gd) : jamais pour les robots ni les bancs, dont les
 	# mesures doivent rester comparables.
 	Assist.disabled = autotest or build_bot != null or benchmark
+	# Verrou de phase des boss : coupé pour les tests (lancés par « -s », ils achèvent un boss d'un coup)
+	# et les bancs ; les robots d'aventure et de zone le rallument.
+	var args := OS.get_cmdline_args()
+	Difficulty.phase_lock_off = autotest or benchmark or "-s" in args or "--script" in args
 	Assist.reset()
 	if autotest:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://autotest"))
@@ -284,7 +295,8 @@ func _ready() -> void:
 	DecorBake.install(flora)
 	orbs_layer = Node2D.new()
 	add_child(orbs_layer)
-	# Signatures des attaques du héros : une moitié sous les acteurs, l'autre au-dessus des projectiles.
+	# Signatures des attaques du héros : une moitié sous les acteurs, l'autre au-dessus des acteurs mais sous
+	# les projectiles.
 	var sfx_pair := SkillFx.make_pair()
 	add_child(sfx_pair[0])
 	skill_fx = sfx_pair[1]
@@ -311,9 +323,11 @@ func _ready() -> void:
 	player.position = bench_origin
 	actors_layer.add_child(player)
 	projectiles_layer = Node2D.new()
-	add_child(projectiles_layer)
 	add_child(skill_fx)
 	add_child(attack_fx)
+	# Les menaces devant les effets du héros (retour du 2e testeur) : projectiles et annonces des
+	# boss (boss_base.gd › overlay) passent au-dessus des signatures de compétences et d'attaques.
+	add_child(projectiles_layer)
 	fx = Fx.new()
 	fx.main = self
 	add_child(fx)
@@ -419,6 +433,15 @@ func _ready() -> void:
 	move_child(finale, actors_layer.get_index())
 	if focus_region() == "finale":
 		arena = finale
+	# La descente (jalon 15) : la carte des étages, hors du carré du monde, et le puits de la surface.
+	etage_map = EtageMap.new()
+	etage_map.main = self
+	add_child(etage_map)
+	move_child(etage_map, actors_layer.get_index())
+	etage_greffe = EtageGreffe.new()
+	etage_greffe.main = self
+	add_child(etage_greffe)
+	move_child(etage_greffe, actors_layer.get_index())
 	_place_sanctuaries()
 	_place_replay_stones()
 	_place_steles()
@@ -460,6 +483,8 @@ func _ready() -> void:
 			hud.banner(Loc.t("Sauvegarde illisible (%s) : nouvelle partie.") % SaveGame.last_error)
 	if not loaded:
 		Game.reset()
+		# « -- --etage=N » : la partie commence à cet étage (SaveGame.apply le fait après un chargement).
+		etage_map.resume()
 	else:
 		player.reset_physics_interpolation()
 		cam.reset_smoothing()
@@ -623,11 +648,14 @@ func _physics_process(delta: float) -> void:
 	# La musique suit la vie du sol sous le joueur ; sous la graine, celle de la finale
 	# (data/audio.json › regions › finale, la musique du monde tant qu'elle n'est pas écrite).
 	var under := underground()
-	if under:
-		Music.set_mood(finale.music_life(), "finale")
-	elif quest_ui != null and quest_ui.world_ending.active:
-		# La fin jouée dans le monde : la musique du générique (data/audio.json › regions › generique).
+	if quest_ui != null and quest_ui.world_ending.active and not (finale != null and finale.holds(player.position)):
+		# La fin jouée dans le monde (ou au fond) : la musique du générique (data/audio.json › regions › generique).
 		Music.set_mood(1.0, "generique")
+	elif in_etage():
+		# Étages : la musique de l'étage (data/etages.json › musique ; la finale en attendant).
+		Music.set_mood(0.3, str(Etages.value("musique", "finale")))
+	elif under:
+		Music.set_mood(finale.music_life(), "finale")
 	else:
 		Music.set_mood(ground.life_at(player.position), Regions.region_at(player.position))
 	# Présence enrichie Steam : la région du héros (sans effet sans Steam).
@@ -681,6 +709,8 @@ func _physics_process(delta: float) -> void:
 			player.position = bench_origin + side * (absf(u - 1800.0) - 900.0)
 		if bench_scene == "zones":
 			player.position = _bench_zones_pos()
+		if bench_scene.begins_with("etage") and in_etage():
+			_bench_etage_step()
 		while bench_scene == "" and enemies.size() < BENCH_ENEMIES:
 			_spawn_enemy()
 	_rebuild_grid()
@@ -900,18 +930,29 @@ func active_arena():
 			return a
 	if finale != null and finale.in_combat():
 		return finale
+	if etage_map != null and etage_map.built > 0:
+		return etage_map.active_arena()
 	return null
 
 
-## Vrai quand le joueur est sous la graine (arène de la finale, hors du carré du monde).
+## Vrai quand le joueur est sous la graine (arène de la finale ou étage de la descente, hors du carré
+## du monde).
 func underground() -> bool:
-	return finale != null and player != null and finale.holds(player.position)
+	return player != null and ((finale != null and finale.holds(player.position)) or in_etage())
 
 
-## Borne une position au monde carré (± world_half) ; sous la graine, l'arène de la finale la tient.
+## Vrai quand le joueur est dans un étage de la descente (etage_map.gd).
+func in_etage() -> bool:
+	return etage_map != null and player != null and etage_map.holds(player.position)
+
+
+## Borne une position au monde carré (± world_half) ; sous la graine, l'arène de la finale la tient ;
+## dans un étage, ses salles et couloirs.
 func clamp_to_world(pos: Vector2) -> Vector2:
 	if finale != null and finale.holds(pos):
 		return pos
+	if etage_map != null and etage_map.holds(pos):
+		return etage_map.keep_inside(pos, player.radius if player != null else 0.0)
 	if demo_wall != null:
 		pos = Demo.keep_inside(pos, player.radius if player != null else 0.0)
 	return pos.clamp(Vector2(-world_half, -world_half), Vector2(world_half, world_half))
@@ -919,6 +960,8 @@ func clamp_to_world(pos: Vector2) -> Vector2:
 
 ## Position à montrer sur la carte du monde : sous la graine, la brèche à son pied.
 func map_position(pos: Vector2) -> Vector2:
+	if etage_map != null and etage_map.holds(pos):
+		return etage_map.WELL
 	return finale.descent_point() if finale != null and finale.holds(pos) else pos
 
 
@@ -1224,6 +1267,8 @@ func spawn_projectile(pos: Vector2, vel: Vector2, damage: float, pierce: int, si
 ## « branch » : branche de l'arbre d'où vient le coup (« ronce » pour les épines, la Couronne
 ## d'épines et les compétences de Ronce), pour les résistances des ennemis de région.
 func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void:
+	# Loi « nuit » (etage_nuit.gd) : un coup porté éclaire un instant.
+	Nuit.add_light(e.position, Nuit.HIT_LIGHT[0], Nuit.HIT_LIGHT[1])
 	var s: Dictionary = Game.stats
 	var dmg := base * branch_factor(e, branch)
 	# Un ennemi ébloui (Aube) est plus souvent frappé en critique.
@@ -1453,6 +1498,8 @@ func player_died() -> void:
 			if h.reset_siege():
 				reset = "coeur"
 				Assist.note_heart_fail(h.flag)
+		if etage_greffe != null and etage_greffe.reset_siege():
+			reset = "coeur"
 	for e in enemies:
 		if is_instance_valid(e):
 			e.queue_free()
@@ -1495,7 +1542,7 @@ func player_died() -> void:
 	# Où attend la sève montrée par l'écran : là où il est tombé, devant l'arène, ou la flaque d'avant.
 	var where := "ancienne" if keep_old else ("arene" if reset == "boss" else "chute")
 	hud.show_death({"place": spot.place if spot != null else "de la Graine", # i18n: non (lieu jamais affiché)
-		 "dropped": dropped, "lost": lost, "reset": reset, "where": where})
+		 "dropped": dropped, "lost": lost, "reset": reset, "where": where, "points": Game.points})
 	# Les annonces de l'endroit où il est tombé n'ont plus lieu d'être.
 	hud.drop_combat_banners()
 	request_autosave()
@@ -1606,6 +1653,9 @@ func current_sanctuary():
 
 ## Point de renaissance : centre du sanctuaire courant (la graine sans sanctuaire).
 func respawn_point() -> Vector2:
+	# Dans un étage, on renaît au pied de son puits (le gardien se rendort, etage_arene.gd).
+	if in_etage():
+		return etage_map.landing()
 	var s = current_sanctuary()
 	return s.position if s != null else Vector2.ZERO
 
@@ -1867,6 +1917,8 @@ func _finish_benchmark() -> void:
 			_bp("BENCHMARK tour des régions, %.0f s, %d images, %d à-coups de plus de %.0f ms" % [bench_clock - BENCH_WARMUP, n, bench_hitches.size(), HITCH_MS])
 		"boss":
 			_bp("BENCHMARK combat du boss, %.0f s, %d images (arène : %s)" % [bench_clock - BENCH_WARMUP, n, arena.state])
+		var sc when sc.begins_with("etage"):
+			_bp("BENCHMARK étage %d (%s), %.0f s, %d images, %d Flétris, décor : %d carreaux (%.1f Mo), %d éléments" % [etage_map.built, str(Etages.value("loi", "")), bench_clock - BENCH_WARMUP, n, enemies.size(), etage_map.decor.tiles.size(), etage_map.decor.tile_bytes / 1048576.0, etage_map.decor.decor.size()])
 		_:
 			_bp("BENCHMARK %d Flétris, %.0f s, %d images" % [BENCH_ENEMIES, bench_time, n])
 	_bp("BENCHMARK temps par image : moyen %.2f ms (%.1f images/s), 99e centile %.2f ms, pire %.2f ms" % [avg, 1000.0 / maxf(avg, 0.001), p99, worst])
@@ -1924,6 +1976,26 @@ func _set_direct_to_screen(on: bool) -> void:
 
 
 
+## Banc d'un étage (« --bench-scene=etage1 », 2, 3 ; jalon 15) : le héros fait le tour de l'anneau des
+## chambres à vitesse constante (chambres et couloirs), BENCH_ETAGE_ENEMIES Flétris autour de lui (ceux de
+## la surface en attendant les ennemis d'étage), sous la loi de l'étage.
+const BENCH_ETAGE_ENEMIES := 30
+const BENCH_ETAGE_SPEED := 220.0
+
+
+func _bench_etage_step() -> void:
+	var c: Vector2 = etage_map.ORIGIN
+	var ring := float((Etages.value("carte", {}) as Dictionary).get("rayon_anneau", 1150.0))
+	var a := bench_clock * BENCH_ETAGE_SPEED / maxf(ring, 1.0) - PI * 0.5
+	player.position = etage_map.keep_inside(c + Vector2.from_angle(a) * ring, player.radius)
+	var kinds := [0, 1, 3, 9]
+	var i := 0
+	while enemies.size() < BENCH_ETAGE_ENEMIES and i < 8:
+		i += 1
+		var q: Vector2 = etage_map.keep_inside(player.position + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(260.0, 520.0), 20.0)
+		spawn_enemy_at(q, kinds[rng.randi() % kinds.size()])
+
+
 ## Bancs du boss et du Cœur : vrai quand les cuissons de l'approche sont finies (voir BENCH_PREP_MAX). Les
 ## autres bancs commencent tout de suite.
 ## Le Cœur : la préparation du monde du jeu (world_preload.gd : Flétris de la région, décor, fonds du bord),
@@ -1931,10 +2003,15 @@ func _set_direct_to_screen(on: bool) -> void:
 ## les cuisent ; le banc, qui pose le héros au Cœur dès la première image, mesurait ces cuissons (les 8
 ## premières secondes) et les Flétris cuits à froid au lieu du siège.
 func bench_prepared() -> bool:
-	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur" and resume_from == ""):
+	if _bench_prep_done or (bench_scene != "boss" and bench_scene != "coeur" and not bench_scene.begins_with("etage") and resume_from == ""):
 		return true
 	# La finale (finale_arena.gd) lance son combat tout de suite : le banc ne l'attend pas.
 	var busy := false
+	if bench_scene.begins_with("etage"):
+		# Étage : les carreaux du décor autour du héros et les atlas des régions des chambres.
+		busy = etage_map == null or etage_map.built <= 0 or not etage_map.decor.all_baked() or DecorBake.pending()
+		_bench_calm = 0 if busy else _bench_calm + 1
+		busy = _bench_calm < BENCH_PREP_CALM
 	if bench_scene == "coeur" or (bench_scene == "" and resume_from != ""):
 		# Le bord prépare une tuile par image : il est prêt quand rien n'a été mis en cuisson depuis
 		# BENCH_PREP_CALM images.
@@ -1944,6 +2021,8 @@ func bench_prepared() -> bool:
 			busy = (world_preload != null and not world_preload.done) or (world_edge != null and world_edge.pending() > 0) or DecorBake.pending()
 			_bench_calm = 0 if busy else _bench_calm + 1
 		busy = _bench_calm < BENCH_PREP_CALM
+	elif bench_scene.begins_with("etage"):
+		pass
 	elif arena != null and arena.has_method("bake_pending"):
 		busy = arena.bake_pending() or (world_edge != null and world_edge.pending() > 0) or DecorBake.pending()
 	if not busy or _bench_prep_frames >= BENCH_PREP_MAX:
@@ -1961,6 +2040,8 @@ func _benchmark_setup() -> void:
 			# Durées par défaut : le siège dure 30 s, puis la purification ; le boss, 60 s de combat.
 			bench_time = 36.0 if bench_scene == "coeur" else 60.0
 			autotest_boss = bench_scene == "boss"
+			if bench_scene.begins_with("etage"):
+				Etages.forced = clampi(int(bench_scene.substr(5)), 1, Etages.LAST)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bench-time="):
 			bench_time = maxf(1.0, float(a.substr(13)))

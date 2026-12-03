@@ -229,7 +229,8 @@
         "dead": {"shape": "chip", "color": "#6a5a48", "alpha": 0.55, "vel": [4.0, 12.0], "sway": [8.0, 3.0], "size": [1.4, 2.8]},
         "alive": {"shape": "chip", "color": "#d8c890", "alpha": 0.85, "vel": [5.0, 10.0], "sway": [9.0, 3.0], "size": [1.4, 3.0]}
       },
-      "boss": {"eveil": "racine_boss_eveil", "phase": "racine_boss_phase", "mort": "racine_boss_mort", "exalte": "racine_boss_phase"}
+      "boss": {"eveil": "racine_boss_eveil", "phase": "racine_boss_phase", "mort": "racine_boss_mort", "exalte": "racine_boss_phase"},
+      "hand_track": {"tonique": "do", "mode": "phrygien", "_doc": "Morceau de l'Ancien pétrifié fait par Antoine (racine.wav, 170 BPM) : do mineur, mesuré sur le fichier le 2/12 (do, mib, fa, sol, lab, sib tenus ; le 808 joue do, réb, sol, lab ; ni ré ni la). Pas le do dorien de la zone (réb et lab, non ré et la) : les bruitages s'accordent sur le morceau pendant qu'il joue (harmony.gd)."}
     },
     "finale": {
       "hand_track": {"tonique": "ré", "mode": "dorien", "_doc": "breakcore.mp3 (la Flétrissure) : les notes blanches (ré dorien, la mineur), mesuré sur le fichier le 28/11."},
@@ -264,6 +265,155 @@
         "alive": {"shape": "glow", "color": "#ffe6a8", "alpha": 0.85, "vel": [3.0, -18.0], "sway": [12.0, 4.0], "size": [1.4, 3.4]}
       },
       "boss": {"eveil": "finale_boss_eveil", "phase": "finale_boss_phase", "mort": "finale_boss_mort", "exalte": "finale_boss_phase"}
+    },
+    "mycelium": {
+      "_doc": "Mycélium (vraie forme de l'Amanite-Mère) : variation PROVISOIRE de amanitemere.wav (tools/musiques-descente.py), même tonalité.",
+      "hand_track": {"tonique": "la", "mode": "ionien"}
+    },
+    "nymphe": {
+      "_doc": "Nymphe (vraie forme de la Phalène de verre) : variation PROVISOIRE de aube.wav, même tonalité.",
+      "hand_track": {"tonique": "fa#", "mode": "eolien"}
+    },
+    "rhizome": {
+      "_doc": "Rhizome (vraie forme de la Mère-Ronce) : variation PROVISOIRE de ronce.wav, même tonalité.",
+      "hand_track": {"tonique": "la", "mode": "eolien"}
+    },
+    "harfang_terre": {
+      "_doc": "Harfang terré : variation PROVISOIRE de harfang.wav, même tonalité.",
+      "hand_track": {"tonique": "mi", "mode": "dorien"}
+    },
+    "buveur": {
+      "_doc": "Buveur de nappe (vraie forme du Saule) : variation PROVISOIRE de seve.wav, même tonalité.",
+      "hand_track": {"tonique": "sol", "mode": "eolien"}
+    },
+    "socle": {
+      "_doc": "Socle (vraie forme de l'Ancien pétrifié) : rendu PROVISOIRE de ancien-theme.mid (do mineur, 165 BPM), en attendant le morceau d'Antoine.",
+      "hand_track": {"tonique": "do", "mode": "eolien"}
+    },
+    "racine_fletrissure": {
+      "_doc": "Racine de la Flétrissure (le fond) : variation PROVISOIRE de breakcore.mp3 (ré dorien), en attendant un morceau neuf.",
+      "hand_track": {"tonique": "ré", "mode": "dorien"},
+      "boss": {"eveil": "finale_boss_eveil", "phase": "finale_boss_phase", "mort": "finale_boss_mort"}
+    },
+    "humus": {
+      "_doc": "Étage I, L'humus (jalon 15, ambiance PROVISOIRE de la descente, tâche M) : la musique du marais de spores (même gamme, fa# phrygien) étouffée sous terre : couche sombre et combat aux percussions d'eau, goutte et bulle sous le bourdon. Antoine la remplacera.",
+      "music": {
+        "seed": 211,
+        "key": 4,
+        "mode": "phrygien",
+        "roots": [0, 1, -2, 1],
+        "roots_b": [-4, -2, 3, 1],
+        "qualities": ["m", "M", "m", "M", "M", "m", "M", "M"],
+        "dark": {"pad_tone": "reed", "chord": [0, 3, 6, 10], "pad": 0.45, "pad_lp": 390.0, "drone": 0.4, "bell": 0.13, "bell_ratio": 1.41, "texture": 0.2},
+        "combat": {"kit": "water", "kick": "x.....x...x.....", "snare": "....x..o....x...", "hat": ".x.x.x.x.x.x.x.x", "bass": [0, null, 0, 3, null, 7, 10, 7]},
+        "layers": ["sombre", "combat"]
+      },
+      "bed": {
+        "seed": 217,
+        "dead": {
+          "wind": 0.3,
+          "wind_lp": 245.0,
+          "gust": 0.4,
+          "rumble": 0.3,
+          "events": [{"kind": "bubble", "rate": 0.5, "vol": 0.35}, {"kind": "drip", "rate": 0.2, "vol": 0.25}]
+        },
+        "alive": {
+          "wind": 0.3,
+          "wind_lp": 245.0,
+          "gust": 0.4,
+          "rumble": 0.3,
+          "events": [{"kind": "bubble", "rate": 0.5, "vol": 0.35}, {"kind": "drip", "rate": 0.2, "vol": 0.25}]
+        }
+      },
+      "ambience": {
+        "butterflies": 0,
+        "dead": {"shape": "glow", "color": "poison/sombre", "alpha": 0.5, "vel": [4.0, -14.0], "sway": [10.0, 3.0], "size": [1.6, 3.4]},
+        "alive": {"shape": "glow", "color": "poison/sombre", "alpha": 0.5, "vel": [4.0, -14.0], "sway": [10.0, 3.0], "size": [1.6, 3.4]}
+      }
+    },
+    "galeries": {
+      "_doc": "Étage II, Les galeries (ambiance PROVISOIRE, tâche M) : la forêt pétrifiée (do dorien) sous la roche : bourdon plus grave, grincements et coups de pic qui résonnent, couche sombre et combat aux blocs de bois. Les murs qui se ferment sonnent par murs_ferment (synth.gd).",
+      "music": {
+        "seed": 223,
+        "key": -2,
+        "mode": "dorien",
+        "roots": [0, -7, -2, -5],
+        "roots_b": [3, -2, -7, -5],
+        "qualities": ["m", "M", "M", "m", "M", "M", "M", "7"],
+        "dark": {"pad_tone": "bow", "chord": [0, 7, 12, 14], "pad": 0.45, "pad_lp": 390.0, "drone": 0.42, "bell": 0.14, "bell_ratio": 1.5, "texture": 0.15},
+        "combat": {"kit": "wood", "kick": "x..x....x..x....", "bass": [0, 0, 7, 0, 0, 0, 10, 7]},
+        "layers": ["sombre", "combat"]
+      },
+      "bed": {
+        "seed": 229,
+        "dead": {
+          "wind": 0.4,
+          "wind_lp": 210.0,
+          "gust": 0.5,
+          "rumble": 0.3,
+          "events": [{"kind": "creak", "rate": 0.4, "vol": 0.35}, {"kind": "knock", "rate": 0.15, "vol": 0.25}, {"kind": "drip", "rate": 0.3, "vol": 0.3}]
+        },
+        "alive": {
+          "wind": 0.4,
+          "wind_lp": 210.0,
+          "gust": 0.5,
+          "rumble": 0.3,
+          "events": [{"kind": "creak", "rate": 0.4, "vol": 0.35}, {"kind": "knock", "rate": 0.15, "vol": 0.25}, {"kind": "drip", "rate": 0.3, "vol": 0.3}]
+        }
+      },
+      "ambience": {
+        "butterflies": 0,
+        "dead": {"shape": "chip", "color": "#6a5a48", "alpha": 0.55, "vel": [4.0, 12.0], "sway": [8.0, 3.0], "size": [1.4, 2.8]},
+        "alive": {"shape": "chip", "color": "#6a5a48", "alpha": 0.55, "vel": [4.0, 12.0], "sway": [8.0, 3.0], "size": [1.4, 2.8]}
+      }
+    },
+    "nappe": {
+      "_doc": "Étage III, La nappe (ambiance PROVISOIRE, tâche M) : la vallée de Sève (mib lydien) sous l'eau : couche sombre, gouttes et bulles, rumeur grave de la marée. Antoine la remplacera.",
+      "music": {
+        "seed": 233,
+        "key": 1,
+        "mode": "lydien",
+        "roots": [0, 2, -8, -3],
+        "roots_b": [-5, 2, -3, -1],
+        "qualities": ["M", "M", "m", "m", "M", "M", "m", "m"],
+        "dark": {"pad_tone": "organ", "chord": [0, 4, 7, 11], "pad": 0.45, "pad_lp": 525.0, "drone": 0.35, "bell": 0.17, "bell_ratio": 3.0, "texture": 0.1},
+        "combat": {"kit": "water", "kick": "x.......x.......", "snare": "....o.......x...", "hat": "..x...x...x...xx", "bass": [0, null, 7, null, 11, null, 7, 4]},
+        "layers": ["sombre", "combat"]
+      },
+      "bed": {
+        "seed": 239,
+        "dead": {"wind": 0.2, "wind_lp": 280.0, "stream": 0.3, "events": [{"kind": "drip", "rate": 0.3, "vol": 0.3}], "rumble": 0.3},
+        "alive": {"wind": 0.2, "wind_lp": 280.0, "stream": 0.3, "events": [{"kind": "drip", "rate": 0.3, "vol": 0.3}], "rumble": 0.3}
+      },
+      "ambience": {
+        "butterflies": 0,
+        "dead": {"shape": "drop", "color": "seve/sombre", "alpha": 0.5, "vel": [1.0, 34.0], "sway": [4.0, 4.0], "size": [1.6, 2.8]},
+        "alive": {"shape": "drop", "color": "seve/sombre", "alpha": 0.5, "vel": [1.0, 34.0], "sway": [4.0, 4.0], "size": [1.6, 2.8]}
+      }
+    },
+    "fond": {
+      "_doc": "Le fond, sous la Flétrissure (ambiance PROVISOIRE, tâche M) : la finale (sib phrygien) en plus lourd et plus lent ; le boss du fond (racine_fletrissure) a son morceau.",
+      "music": {
+        "seed": 241,
+        "key": -4,
+        "mode": "phrygien",
+        "roots": [0, 1, -4, -3],
+        "roots_b": [1, 0, -4, -1],
+        "qualities": ["m", "M", "M", "dim", "M", "m", "M", "dim"],
+        "dark": {"chord": [0, 3, 6, 10], "pad": 0.5, "pad_lp": 337.5, "drone": 0.45, "bell": 0.21, "bell_ratio": 1.41, "texture": 0.22},
+        "combat": {"kit": "taiko", "kick": "x..x..x.x..x..x.", "hat": "x.x.x.x.x.x.x.x.", "bass": [0, 0, 3, 0, 6, 0, 3, 1]},
+        "layers": ["sombre", "combat"]
+      },
+      "bed": {
+        "seed": 247,
+        "dead": {"wind": 0.2, "wind_lp": 175.0, "rumble": 0.65, "events": [{"kind": "drip", "rate": 0.3, "vol": 0.3}, {"kind": "creak", "rate": 0.1, "vol": 0.25}]},
+        "alive": {"wind": 0.2, "wind_lp": 175.0, "rumble": 0.65, "events": [{"kind": "drip", "rate": 0.3, "vol": 0.3}, {"kind": "creak", "rate": 0.1, "vol": 0.25}]}
+      },
+      "ambience": {
+        "butterflies": 0,
+        "dead": {"shape": "glow", "color": "#5a3a4a", "alpha": 0.45, "vel": [2.0, -10.0], "sway": [8.0, 3.0], "size": [1.4, 3.2]},
+        "alive": {"shape": "glow", "color": "#5a3a4a", "alpha": 0.45, "vel": [2.0, -10.0], "sway": [8.0, 3.0], "size": [1.4, 3.2]}
+      }
     },
     "generique": {
       "_doc": "Fin et générique joués dans le monde (world_ending.gd) : seule la couche lumineuse, qui reprend le thème du monde (flûte) sur des accords clairs.",

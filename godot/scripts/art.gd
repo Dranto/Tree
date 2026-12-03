@@ -558,6 +558,48 @@ const AIR_ETAT := {
 	"fletri": {"vignette": 0.55, "haut": 0.04, "bas": 0.20, "rayons": 0.0},
 	"ravive": {"vignette": 0.30, "haut": 0.10, "bas": 0.10, "rayons": 0.025},
 }
+## Étages de la descente (jalon 15, data/etages.json › palette) : terre (la masse hors des salles), sol
+## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). Palettes d'attente
+## du socle : la planche des étages (jalon 15 D) donnera les vraies.
+const ETAGES := {
+	# Clés du décor des chambres (etage_decor.gd, world_art/etage_paint.gd) : croûte de la lèvre, strates de la
+	# paroi (haut, bas), fissures, terre du dessus, racines, fils (mycélium), chair et chapeau des champignons,
+	# lueur des champignons phosphorescents, nuit (loi « nuit », etage_nuit.gd), yeux des Flétris dans le noir.
+	"gris": {"terre": Color("141210"), "sol": Color("3a3632"), "trait": Color("0b0a09"), "lueur": Color("e6dfcc"),
+		"croute": Color("2e2925"), "strate_haut": Color("3a3430"), "strate_bas": Color("1e1a18"), "fissure": Color("0e0c0b"),
+		"dessus": Color("191613"), "racine": Color("3b302a"), "racine_ombre": Color("1f1915"), "racine_reflet": Color("6b5c50"),
+		"fil": Color("d8d2c6"), "chair": Color("cfc6b6"), "chair_ombre": Color("7d7468"), "chapeau": Color("8a8078"),
+		"chapeau_ombre": Color("4a433e"), "champi_lueur": Color("bfe8f0"), "nuit": Color("050404"), "yeux": Color("f2a24a"),
+		"eau": Color("3d4446"), "eau_fond": Color("1a1e20"), "eau_reflet": Color("c9ccc6"), "vase": Color("23211e")},
+	# L'humus (planche D, palette d'attente) : terre noire, racines de la graine, fils blancs, chapeaux violets et
+	# pâles, lueur bleutée des champignons ; yeux des Flétris en braise.
+	"humus": {"terre": Color("110c08"), "sol": Color("3b3026"), "trait": Color("0a0705"), "lueur": Color("f0dfb4"),
+		"croute": Color("2a2119"), "strate_haut": Color("3a2c22"), "strate_bas": Color("1a130e"), "fissure": Color("0c0806"),
+		"dessus": Color("16100b"), "racine": Color("4a3628"), "racine_ombre": Color("241912"), "racine_reflet": Color("8a6c52"),
+		"fil": Color("f2eee4"), "chair": Color("e9e1d0"), "chair_ombre": Color("8d8273"), "chapeau": Color("7c4aa6"),
+		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a")},
+	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
+	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
+		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
+		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines.
+		"eau": Color("3f6a70"), "eau_fond": Color("0f262d"), "eau_reflet": Color("d6f1f0"), "vase": Color("1d2a2b"),
+		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
+		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
+	# Le fond : la nappe qui y monte avec la Racine (phases 4 et 5, etage_racine_lois.gd) est une eau de cendre,
+	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise.
+	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0"),
+		"eau": Color("4a3630"), "eau_fond": Color("1c1012"), "eau_reflet": Color("f0b27a"), "vase": Color("261a1a"),
+		"roche": Color("4a3e3c"), "roche_clair": Color("6e5f5a"), "mousse": Color("4d4a40"), "mousse_clair": Color("7a7464"),
+		"racine": Color("3e2a22"), "racine_clair": Color("6e4c3a"), "pale": Color("d8c6b0"), "algue": Color("3a2e28")},
+}
+
+
+## Couleur d'un étage : etc("humus", "sol") ; une palette inconnue prend « gris ».
+static func etc(palette: String, cle: String) -> Color:
+	var p: Dictionary = ETAGES.get(palette, ETAGES["gris"])
+	return p.get(cle, ETAGES["gris"].get(cle, Color.MAGENTA))
+
+
 ## Lumière commune du monde (comme Ink.LIGHT) : elle vient d'en haut à gauche ; les ombres portées partent
 ## à l'opposé, vers le bas à droite (même direction que world_art/outils.gd › SHADOW_DIR).
 const LUMIERE_DIR := Vector2(-0.55, -0.83)
@@ -893,11 +935,16 @@ static func _ember(ci, p: Vector2, s: float, col: Color) -> void:
 #   {"type": "anneau", "centre": Vector2, "interieur": float, "rayon": float, "debut": float, "fin": float}
 #     (bande entre deux cercles, de l'angle « debut » à « fin » en radians, toujours ouverte : la
 #     brèche est le chemin sûr ; elle se remplit de l'intérieur vers l'extérieur)
+## Crochet de la loi « nuit » (etage_nuit.gd › _on_telegraph) : appelé à chaque annonce dessinée.
+static var night_hook := Callable()
 const ANNONCE_CLIGNOTE := 0.75   ## à partir de cette progression, le contour clignote
 
 ## Dessine une attaque annoncée. progression : 0 → 1 pendant l'annonce. frappe : -1 tant que le coup
 ## n'est pas parti, puis 0 → 1 pendant l'éclair. t : temps (pour le clignotement).
 static func telegraph(ci: CanvasItem, forme: Dictionary, progression: float, frappe := -1.0, t := 0.0) -> void:
+	# Loi « nuit » de l'humus (etage_nuit.gd) : l'annonce est aussi redessinée par-dessus le noir.
+	if night_hook.is_valid():
+		night_hook.call(ci, forme, progression, frappe)
 	var danger := c("danger")
 	if frappe >= 0.0:
 		var k := clampf(frappe, 0.0, 1.0)

@@ -127,6 +127,13 @@ const SOUNDS := {
 		{"inst": "drum", "f0": 70.0, "f1": 40.0, "dur": 0.5, "vol": 0.7},
 		{"wave": "grain", "dur": 0.55, "delay": 0.05, "att": 0.1, "density": 70.0, "grain": 0.03, "cut": [300.0, 900.0], "res": 0.75, "vol": 0.55},
 		{"inst": "pluck", "f0": 73.4, "notes": [7, 3, 0], "step": 0.08, "dur": 0.5, "tone": 0.2, "vol": 0.45}]},
+	# Murs des galeries (étage II, etage_murs.gd) : deux temps avant la mesure, les racines frémissent
+	# dans l'argile (grincement de bois, terre qui s'émiette), une note grave de violoncelle (dans la gamme).
+	"murs_ferment": {"peak": 0.55, "verb": 0.35, "room": 0.7, "layers": [
+		{"wave": "grain", "dur": 1.1, "att": 0.25, "density": 55.0, "grain": 0.03, "cut": [260.0, 820.0], "res": 0.8, "vol": 0.6, "decay": 1.2},
+		{"wave": NOISE, "dur": 1.2, "att": 0.4, "filter": "lp", "cut": [140.0, 360.0], "vol": 0.55, "decay": 1.0},
+		{"wave": "grain", "dur": 0.6, "delay": 0.5, "att": 0.01, "density": 160.0, "grain": 0.008, "cut": [1500.0, 700.0], "res": 0.4, "vol": 0.3, "decay": 2.0},
+		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 1.3, "att": 0.35, "cut": 700.0, "vol": 0.28}]},
 	# Volée d'épines : une salve d'épines qui sifflent en partant, l'arc de ronce qui vibre.
 	"volee": {"peak": 0.5, "verb": 0.1, "room": 0.35, "layers": [
 		{"inst": "pluck", "f0": 110.0, "dur": 0.4, "tone": 0.45, "damp": 0.48, "vol": 0.55},
@@ -739,7 +746,7 @@ const SOUNDS := {
 	# (Sfx.boss_region). Demande d'Antoine (29/11) : les bruitages d'un boss sur les instruments et le thème de
 	# son morceau. Chaque coup garde son claquement (on sent toujours le coup), et prend une note brève de
 	# l'instrument du boss, en quinte ou à l'unisson, rendue sur la tonique de son morceau (la pour la Mère-Ronce et
-	# l'Amanite-Mère, mi pour le Harfang, sol pour le Saule, fa# pour la Phalène, ré pour la Flétrissure et Racine, sans morceau) : Sfx l'accorde sur la tonique ou la quinte du morceau, et
+	# l'Amanite-Mère, mi pour le Harfang, sol pour le Saule, fa# pour la Phalène, do pour l'Ancien pétrifié, ré pour la Flétrissure) : Sfx l'accorde sur la tonique ou la quinte du morceau, et
 	# une rafale de coups passe de l'une à l'autre (Harmony.shifts_in_key) : les coups jouent avec la musique.
 	# L'annonce (un coup va partir) devient un appel de l'instrument du boss, sur la tonique et la quinte.
 	# Chaque version est mise au niveau (énergie totale) du son qu'elle remplace : la baisse des combats de boss
@@ -826,20 +833,20 @@ const SOUNDS := {
 		{"wave": SINE, "f0": 92.50, "f1": 92.50, "dur": 0.9, "att": 0.2, "vol": 0.35},
 		{"inst": "mallet", "kind": "bell", "f0": 185.00, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.25},
 		{"wave": NOISE, "dur": 0.8, "att": 0.6, "filter": "hp", "cut": [2000.0, 6000.0], "vol": 0.18}]},
-	# Racine (forêt pétrifiée, bois et pierre) : un coup de taiko, du gravier, le marimba grave.
+	# Racine (forêt pétrifiée, bois et pierre) : un coup de taiko, du gravier, le marimba grave (sur le do de son morceau).
 	"impact@boss_racine": {"peak": 0.46, "verb": 0.12, "room": 0.45, "variants": 3, "layers": [
 		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "lp", "cut": [1500.0, 400.0], "vol": 0.6, "res": 0.3, "decay": 2.2},
 		{"inst": "drum", "f0": 140.0, "f1": 60.0, "dur": 0.14, "vol": 0.55, "noise": 0.35, "cut": 900.0},
 		{"wave": "grain", "dur": 0.08, "att": 0.005, "density": 200.0, "grain": 0.006, "cut": 900.0, "res": 0.4, "vol": 0.4},
-		{"inst": "mallet", "kind": "marimba", "f0": 146.83, "notes": [0], "step": 0.0, "dur": 0.4, "vol": 0.38}]},
+		{"inst": "mallet", "kind": "marimba", "f0": 130.81, "notes": [0], "step": 0.0, "dur": 0.4, "vol": 0.38}]},
 	"critique@boss_racine": {"peak": 0.46, "verb": 0.24, "room": 0.55, "variants": 2, "layers": [
 		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "lp", "cut": [1800.0, 400.0], "vol": 0.6, "res": 0.3, "decay": 2.0},
 		{"inst": "drum", "f0": 120.0, "f1": 50.0, "dur": 0.2, "vol": 0.6, "noise": 0.4, "cut": 800.0},
-		{"inst": "mallet", "kind": "marimba", "f0": 146.83, "notes": [0, 7, 12], "step": 0.04, "dur": 0.6, "vol": 0.5},
-		{"inst": "tone", "tone": "cello", "f0": 73.42, "notes": [0], "step": 0.0, "dur": 0.5, "vol": 0.3}]},
+		{"inst": "mallet", "kind": "marimba", "f0": 130.81, "notes": [0, 7, 12], "step": 0.04, "dur": 0.6, "vol": 0.5},
+		{"inst": "tone", "tone": "cello", "f0": 65.41, "notes": [0], "step": 0.0, "dur": 0.5, "vol": 0.3}]},
 	"annonce@boss_racine": {"peak": 0.53, "verb": 0.35, "room": 0.8, "layers": [
-		{"inst": "tone", "tone": "cello", "f0": 73.42, "notes": [0, 7], "step": 0.0, "dur": 0.9, "vol": 0.5},
-		{"wave": SINE, "f0": 73.42, "f1": 73.42, "dur": 0.9, "att": 0.2, "vol": 0.4},
+		{"inst": "tone", "tone": "cello", "f0": 65.41, "notes": [0, 7], "step": 0.0, "dur": 0.9, "vol": 0.5},
+		{"wave": SINE, "f0": 65.41, "f1": 65.41, "dur": 0.9, "att": 0.2, "vol": 0.4},
 		{"inst": "drum", "f0": 80.0, "f1": 45.0, "dur": 0.35, "vol": 0.5, "delay": 0.0},
 		{"inst": "drum", "f0": 80.0, "f1": 45.0, "dur": 0.35, "vol": 0.6, "delay": 0.55},
 		{"wave": "grain", "dur": 0.7, "att": 0.3, "density": 90.0, "grain": 0.012, "cut": [500.0, 1100.0], "res": 0.5, "vol": 0.3}]},

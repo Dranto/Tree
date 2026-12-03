@@ -14,6 +14,8 @@ var main
 func run(runner) -> void:
 	r = runner
 	main = r.main
+	# La fin à la surface (parties d'avant la descente du jalon 15) : la descente est coupée ici.
+	Etages.override_active = false
 	main.autotest = false
 	main.spawn_timer = 1.0e9
 	var p = main.player
@@ -187,6 +189,7 @@ func run(runner) -> void:
 	main.ground.finish_waves()
 	await r._frames(3)
 	await r._shot("fin_monde", "jeu")
+	Etages.override_active = null
 
 
 ## Place le joueur (tourné vers « look »), redessine les poses figées, puis capture l'écran de jeu.

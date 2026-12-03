@@ -339,7 +339,7 @@ msgstr "L'attaque saute d'ennemi empoisonné en ennemi empoisonné : +{v} saut(s
 
 #. data/attack.json › mods › secousse › name
 #. data/branches/racine.json › racine › clusters › massue › nodes › m5 › name
-#. scripts/options_panel.gd:153
+#. scripts/options_panel.gd:154
 msgid "Secousse"
 msgstr "Secousse"
 
@@ -1022,6 +1022,31 @@ msgstr "Lueur douce"
 #. data/branches/aube.json › aube › clusters › eclats › nodes › a1 › name
 msgid "Graines dorées"
 msgstr "Graines dorées"
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › name
+msgid "Héritage de la Nymphe"
+msgstr "Héritage de la Nymphe"
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › nodes › k › desc
+msgid "Tu éclos comme la Nymphe : tes coups critiques te rendent l'esquive plus vite, mais ta coque est plus fragile. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu éclos comme la Nymphe : tes coups critiques te rendent l'esquive plus vite, mais ta coque est plus fragile. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › nodes › k › effects › text
+#. data/branches/vent.json › vent › originals › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
+msgstr "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › nodes › k › name
+#. data/branches/spore.json › spore › clusters › toxines › nodes › t1 › name
+#. data/skills.json › eclosion › name
+#. data/skills.json › eclosion › short
+msgid "Éclosion"
+msgstr "Éclosion"
+
+#. data/branches/aube.json › aube › clusters › etage_nymphe › requires_text
+msgid "vaincs la Nymphe sous la terre."
+msgstr "vaincs la Nymphe sous la terre."
 
 #. data/branches/aube.json › aube › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
@@ -2209,6 +2234,43 @@ msgstr "Maîtrise des épines"
 msgid "Échardes enracinantes"
 msgstr "Échardes enracinantes"
 
+#. data/branches/racine.json › racine › clusters › etage_racine › name
+msgid "Héritage de la Racine de la Flétrissure"
+msgstr "Héritage de la Racine de la Flétrissure"
+
+#. data/branches/racine.json › racine › clusters › etage_racine › nodes › k › desc
+msgid "Tu portes le pivot de la Flétrissure fendu : tes coups et ta zone grandissent, mais ta vie maximale fond. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu portes le pivot de la Flétrissure fendu : tes coups et ta zone grandissent, mais ta vie maximale fond. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/racine.json › racine › clusters › etage_racine › nodes › k › name
+msgid "Pivot de la Flétrissure"
+msgstr "Pivot de la Flétrissure"
+
+#. data/branches/racine.json › racine › clusters › etage_racine › requires_text
+msgid "vaincs la Racine de la Flétrissure, tout au fond."
+msgstr "vaincs la Racine de la Flétrissure, tout au fond."
+
+#. data/branches/racine.json › racine › clusters › etage_socle › name
+msgid "Héritage du Socle"
+msgstr "Héritage du Socle"
+
+#. data/branches/racine.json › racine › clusters › etage_socle › nodes › k › desc
+msgid "Tu tiens comme le Socle : ton armure grandit et un coup reçu fait jaillir des éclats de roche, mais tu bouges plus lentement. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu tiens comme le Socle : ton armure grandit et un coup reçu fait jaillir des éclats de roche, mais tu bouges plus lentement. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/racine.json › racine › clusters › etage_socle › nodes › k › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, des éclats de roche jaillissent : dégâts autour de toi égaux à {0} × ton armure en points (au plus toutes les {1} s)."
+msgstr "Quand un coup te touche, des éclats de roche jaillissent : dégâts autour de toi égaux à {0} × ton armure en points (au plus toutes les {1} s)."
+
+#. data/branches/racine.json › racine › clusters › etage_socle › nodes › k › name
+msgid "Roche-mère"
+msgstr "Roche-mère"
+
+#. data/branches/racine.json › racine › clusters › etage_socle › requires_text
+msgid "vaincs le Socle sous la terre."
+msgstr "vaincs le Socle sous la terre."
+
 #. data/branches/racine.json › racine › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu réduit la recharge des pieux de {0} s (au plus deux fois par seconde)."
@@ -3007,6 +3069,31 @@ msgstr "Échardes fourchues"
 #. data/branches/ronce.json › ronce › clusters › epines › nodes › e9 › name
 msgid "Échardes ricochantes"
 msgstr "Échardes ricochantes"
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › name
+msgid "Héritage du Rhizome"
+msgstr "Héritage du Rhizome"
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › nodes › k › desc
+msgid "Tu ressors toujours plus loin, comme le Rhizome : tes épines piquent bien plus fort et chaque ennemi vaincu te nourrit, mais tu es moins vif. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu ressors toujours plus loin, comme le Rhizome : tes épines piquent bien plus fort et chaque ennemi vaincu te nourrit, mais tu es moins vif. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › nodes › k › effects › text
+#. data/branches/seve.json › seve › clusters › etage_buveur › nodes › k › effects › text
+#. data/branches/seve.json › seve › originals › effects › text
+#. data/grafts.json › greffe_gorge_buveur › effects › text
+#. data/grafts.json › greffe_polypore › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
+msgstr "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › nodes › k › name
+msgid "Rhizome sans fin"
+msgstr "Rhizome sans fin"
+
+#. data/branches/ronce.json › ronce › clusters › etage_rhizome › requires_text
+msgid "vaincs le Rhizome sous la terre."
+msgstr "vaincs le Rhizome sous la terre."
 
 #. data/branches/ronce.json › ronce › clusters › fouet › complete › name
 msgid "Lanière complète"
@@ -4231,6 +4318,23 @@ msgstr "Sang vert"
 msgid "Liber"
 msgstr "Liber"
 
+#. data/branches/seve.json › seve › clusters › etage_buveur › name
+msgid "Héritage du Buveur de nappe"
+msgstr "Héritage du Buveur de nappe"
+
+#. data/branches/seve.json › seve › clusters › etage_buveur › nodes › k › desc
+msgid "Tu bois comme le Buveur de nappe : ta vie maximale grandit et chaque ennemi vaincu te rend de la sève, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu bois comme le Buveur de nappe : ta vie maximale grandit et chaque ennemi vaincu te rend de la sève, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/seve.json › seve › clusters › etage_buveur › nodes › k › name
+#. data/grafts.json › greffe_gorge_buveur › name
+msgid "Gorge du Buveur"
+msgstr "Gorge du Buveur"
+
+#. data/branches/seve.json › seve › clusters › etage_buveur › requires_text
+msgid "vaincs le Buveur de nappe sous la terre."
+msgstr "vaincs le Buveur de nappe sous la terre."
+
 #. data/branches/seve.json › seve › clusters › heritage › complete › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Chaque ennemi vaincu réduit la recharge de la Fontaine de sève de {0} s (au plus deux fois par seconde)."
@@ -4825,11 +4929,6 @@ msgstr "Chaque ennemi vaincu réduit la recharge de la Liane buveuse de {0} s."
 
 #. data/branches/seve.json › seve › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
-msgstr "Chaque ennemi vaincu te rend {0} % de ta vie maximale (au plus trois fois par seconde)."
-
-#. data/branches/seve.json › seve › originals › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Le soin reçu à pleine vie s'amasse ({0} %) : à {1} % de ta vie maximale, il éclate en onde de sève (×{2} la réserve)."
 msgstr "Le soin reçu à pleine vie s'amasse ({0} %) : à {1} % de ta vie maximale, il éclate en onde de sève (×{2} la réserve)."
 
@@ -5176,6 +5275,27 @@ msgstr "Amanite séculaire"
 #. data/branches/spore.json › spore › clusters › coeur › nodes › h4n › name
 msgid "Mycélium fin"
 msgstr "Mycélium fin"
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › name
+msgid "Héritage du Mycélium"
+msgstr "Héritage du Mycélium"
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › nodes › k › desc
+msgid "Tu prolonges le réseau du Mycélium : ton poison pèse bien plus lourd et un ennemi qui meurt empoisonné éclate en spores, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu prolonges le réseau du Mycélium : ton poison pèse bien plus lourd et un ennemi qui meurt empoisonné éclate en spores, mais tu frappes moins vite. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › nodes › k › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un ennemi empoisonné qui meurt éclate en spores autour de lui (×{0} dégâts, au plus deux fois par seconde)."
+msgstr "Un ennemi empoisonné qui meurt éclate en spores autour de lui (×{0} dégâts, au plus deux fois par seconde)."
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › nodes › k › name
+msgid "Réseau de fils"
+msgstr "Réseau de fils"
+
+#. data/branches/spore.json › spore › clusters › etage_mycelium › requires_text
+msgid "vaincs le Mycélium sous la terre."
+msgstr "vaincs le Mycélium sous la terre."
 
 #. data/branches/spore.json › spore › clusters › graines › complete › name
 msgid "Graines complètes"
@@ -5634,12 +5754,6 @@ msgstr "Toxines complètes"
 #. data/branches/spore.json › spore › clusters › toxines › name
 msgid "Toxines"
 msgstr "Toxines"
-
-#. data/branches/spore.json › spore › clusters › toxines › nodes › t1 › name
-#. data/skills.json › eclosion › name
-#. data/skills.json › eclosion › short
-msgid "Éclosion"
-msgstr "Éclosion"
 
 #. data/branches/spore.json › spore › clusters › toxines › nodes › t2 › name
 msgid "Venin concentré"
@@ -6442,6 +6556,28 @@ msgstr "Graines du vent"
 msgid "Remous"
 msgstr "Remous"
 
+#. data/branches/vent.json › vent › clusters › etage_harfang › name
+msgid "Héritage du Harfang terré"
+msgstr "Héritage du Harfang terré"
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › nodes › k › desc
+msgid "Tu cours au sol comme le Harfang terré : tes esquives lèvent un souffle de cendre qui blesse et repousse, et tu files plus vite, mais ta vie est plus courte. Nœud clé d'héritage : un seul porté à la fois."
+msgstr "Tu cours au sol comme le Harfang terré : tes esquives lèvent un souffle de cendre qui blesse et repousse, et tu files plus vite, mais ta vie est plus courte. Nœud clé d'héritage : un seul porté à la fois."
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › nodes › k › effects › text
+#. data/grafts.json › greffe_plume_brulee › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive lève un souffle de cendre autour de toi (×{0} dégâts de zone, au plus toutes les {1} s)."
+msgstr "Chaque esquive lève un souffle de cendre autour de toi (×{0} dégâts de zone, au plus toutes les {1} s)."
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › nodes › k › name
+msgid "Cendre du Harfang"
+msgstr "Cendre du Harfang"
+
+#. data/branches/vent.json › vent › clusters › etage_harfang › requires_text
+msgid "vaincs le Harfang terré sous la terre."
+msgstr "vaincs le Harfang terré sous la terre."
+
 #. data/branches/vent.json › vent › clusters › graines › name
 #. data/branches/vent.json › vent › clusters › graines › nodes › a1 › name
 msgid "Graines fendues"
@@ -6865,11 +7001,6 @@ msgstr "Quand tu es touché, une rafale repousse tes agresseurs (au plus toutes 
 
 #. data/branches/vent.json › vent › originals › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
-msgstr "Un coup critique réduit la recharge de l'esquive de {0} s (au plus trois fois par seconde)."
-
-#. data/branches/vent.json › vent › originals › effects › text
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Un ennemi vaincu fait naître une petite tornade (au plus toutes les {0} s)."
 msgstr "Un ennemi vaincu fait naître une petite tornade (au plus toutes les {0} s)."
 
@@ -7216,6 +7347,7 @@ msgid "Rejeton"
 msgstr "Rejeton"
 
 #. data/enemies.json › kinds › sangsue_vase › name
+#. data/grafts.json › greffe_sangsue_vase › name
 msgid "Sangsue de vase"
 msgstr "Sangsue de vase"
 
@@ -7254,6 +7386,185 @@ msgstr "Tireur d'épines"
 #. data/enemies.json › kinds › traine_vase › name
 msgid "Traîne-vase"
 msgstr "Traîne-vase"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › nom
+msgid "Le Mycélium"
+msgstr "Le Mycélium"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
+#. data/etages.json › etages › 2 › gardiens_cfg › rhizome › phases
+#. data/regions/aube.json › aube › boss › phases
+#. data/regions/aube.json › aube › boss › phases_exaltees
+#. … et 10 autres
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1}"
+msgstr "Phase {0} sur {1}"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la terre crève"
+msgstr "Phase {0} sur {1} : la terre crève"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : le réseau s'emballe"
+msgstr "Phase {0} sur {1} : le réseau s'emballe"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les mains de fils"
+msgstr "Phase {0} sur {1} : les mains de fils"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › mycelium › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : tout le réseau s'allume"
+msgstr "Phase {0} sur {1} : tout le réseau s'allume"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › nom
+msgid "La Nymphe"
+msgstr "La Nymphe"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : elle éteint le masque"
+msgstr "Phase {0} sur {1} : elle éteint le masque"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : l'éclosion"
+msgstr "Phase {0} sur {1} : l'éclosion"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la coque se fend"
+msgstr "Phase {0} sur {1} : la coque se fend"
+
+#. data/etages.json › etages › 1 › gardiens_cfg › nymphe › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : les ailes de verre"
+msgstr "Phase {0} sur {1} : les ailes de verre"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › nom
+msgid "Le Harfang terré"
+msgstr "Le Harfang terré"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : il creuse"
+msgstr "Phase {0} sur {1} : il creuse"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : il reprend son envol"
+msgstr "Phase {0} sur {1} : il reprend son envol"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la cendre suit les galeries"
+msgstr "Phase {0} sur {1} : la cendre suit les galeries"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › harfang › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : la cendre tombe"
+msgstr "Phase {0} sur {1} : la cendre tombe"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › rhizome › nom
+msgid "Le Rhizome"
+msgstr "Le Rhizome"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › rhizome › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : il gagne la chambre voisine"
+msgstr "Phase {0} sur {1} : il gagne la chambre voisine"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › rhizome › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : il perce plus loin"
+msgstr "Phase {0} sur {1} : il perce plus loin"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › rhizome › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : il étreint"
+msgstr "Phase {0} sur {1} : il étreint"
+
+#. data/etages.json › etages › 2 › gardiens_cfg › rhizome › phases
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Phase {0} sur {1} : le cœur à découvert"
+msgstr "Phase {0} sur {1} : le cœur à découvert"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › nom
+msgid "Le Buveur de nappe"
+msgstr "Le Buveur de nappe"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Deux vagues"
+msgstr "Deux vagues"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Il boit la nappe"
+msgstr "Il boit la nappe"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "La liane-sangsue"
+msgstr "La liane-sangsue"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Le saule se gorge"
+msgstr "Le saule se gorge"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › buveur › phases
+msgid "Tout est bu"
+msgstr "Tout est bu"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › nom
+msgid "Le Socle"
+msgstr "Le Socle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Il se lève"
+msgstr "Il se lève"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La dalle se soulève"
+msgstr "La dalle se soulève"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "La roche dort"
+msgstr "La roche dort"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les mains en cercle"
+msgstr "Les mains en cercle"
+
+#. data/etages.json › etages › 3 › gardiens_cfg › socle › phases
+msgid "Les épaules affleurent"
+msgstr "Les épaules affleurent"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › nom
+msgid "La Racine de la Flétrissure"
+msgstr "La Racine de la Flétrissure"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nappe monte"
+msgstr "La nappe monte"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "La nuit de l'humus"
+msgstr "La nuit de l'humus"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Le pivot s'éveille"
+msgstr "Le pivot s'éveille"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les galeries se ferment"
+msgstr "Les galeries se ferment"
+
+#. data/etages.json › etages › 4 › gardiens_cfg › racine › phases
+msgid "Les six bras"
+msgstr "Les six bras"
 
 #. data/finale.json › boss › name
 #. scripts/finale_arena.gd:94
@@ -7424,6 +7735,14 @@ msgstr "Cœur de saule"
 msgid "Le cocon s'épaissit d'une écorce dure."
 msgstr "Le cocon s'épaissit d'une écorce dure."
 
+#. data/grafts.json › greffe_coque_chrysalide › desc
+msgid "Un éclat de verre de la Nymphe : il garde la lumière de ceux qui frappent."
+msgstr "Un éclat de verre de la Nymphe : il garde la lumière de ceux qui frappent."
+
+#. data/grafts.json › greffe_coque_chrysalide › name
+msgid "Coque de chrysalide"
+msgstr "Coque de chrysalide"
+
 #. data/grafts.json › greffe_couronne › desc
 msgid "La volée d'épines part dans toutes les directions."
 msgstr "La volée d'épines part dans toutes les directions."
@@ -7477,6 +7796,19 @@ msgstr "Ce que ton attaque abat éclate en épines."
 msgid "Graine éclatée"
 msgstr "Graine éclatée"
 
+#. data/grafts.json › greffe_eclat_socle › desc
+msgid "Un éclat du Socle : lourd, il tient debout à ta place."
+msgstr "Un éclat du Socle : lourd, il tient debout à ta place."
+
+#. data/grafts.json › greffe_eclat_socle › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Quand un coup te touche, un éclat de roche jaillit autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+msgstr "Quand un coup te touche, un éclat de roche jaillit autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+
+#. data/grafts.json › greffe_eclat_socle › name
+msgid "Éclat de roche-mère"
+msgstr "Éclat de roche-mère"
+
 #. data/grafts.json › greffe_eclat_verre › desc
 msgid "Ton attaque se brise en rayons sur le premier ennemi."
 msgstr "Ton attaque se brise en rayons sur le premier ennemi."
@@ -7517,6 +7849,14 @@ msgstr "L'Essaim saute plus loin et plus souvent."
 #. data/grafts.json › greffe_essaim_double › name
 msgid "Essaim jumeau"
 msgstr "Essaim jumeau"
+
+#. data/grafts.json › greffe_fil_mycelium › desc
+msgid "Un fil tiré du réseau qui couvait sous l'Amanite : le poison court plus loin."
+msgstr "Un fil tiré du réseau qui couvait sous l'Amanite : le poison court plus loin."
+
+#. data/grafts.json › greffe_fil_mycelium › name
+msgid "Fil de mycélium"
+msgstr "Fil de mycélium"
 
 #. data/grafts.json › greffe_fleur_fanee › desc
 msgid "Ce qui a fané pique encore : tes critiques font saigner, tes coups empoisonnent."
@@ -7561,6 +7901,10 @@ msgstr "Un gland lourd qui donne du poids à chaque coup."
 msgid "Gland"
 msgstr "Gland"
 
+#. data/grafts.json › greffe_gorge_buveur › desc
+msgid "Ce que la nappe a bu, elle te le rend : la sève déborde."
+msgstr "Ce que la nappe a bu, elle te le rend : la sève déborde."
+
 #. data/grafts.json › greffe_graine › desc
 msgid "Une graine enfouie depuis toujours, qui refuse de mourir."
 msgstr "Une graine enfouie depuis toujours, qui refuse de mourir."
@@ -7595,6 +7939,14 @@ msgstr "Ce qui tombe nourrit le sol, et le sol retient ceux qui restent."
 msgid "Un ennemi vaincu fait jaillir des racines qui immobilisent ses voisins ({0} s, au plus une fois par seconde)."
 msgstr "Un ennemi vaincu fait jaillir des racines qui immobilisent ses voisins ({0} s, au plus une fois par seconde)."
 
+#. data/grafts.json › greffe_ilot_flottant › desc
+msgid "Une motte de racines qui flotte : on s'y tient les pieds secs."
+msgstr "Une motte de racines qui flotte : on s'y tient les pieds secs."
+
+#. data/grafts.json › greffe_ilot_flottant › name
+msgid "Îlot flottant"
+msgstr "Îlot flottant"
+
 #. data/grafts.json › greffe_lichen › desc
 msgid "Ton corps se couvre de lichen : chaque coup reçu le fait fumer de spores."
 msgstr "Ton corps se couvre de lichen : chaque coup reçu le fait fumer de spores."
@@ -7607,6 +7959,14 @@ msgstr "Quand un coup te touche, le lichen libère un nuage de spores autour de 
 #. data/grafts.json › greffe_lichen › name
 msgid "Lichen"
 msgstr "Lichen"
+
+#. data/grafts.json › greffe_luciole_captive › desc
+msgid "Elle éclaire à peine, mais les sèves s'approchent d'elle."
+msgstr "Elle éclaire à peine, mais les sèves s'approchent d'elle."
+
+#. data/grafts.json › greffe_luciole_captive › name
+msgid "Luciole captive"
+msgstr "Luciole captive"
 
 #. data/grafts.json › greffe_lueur › desc
 msgid "Ton attaque éblouit parfois l'ennemi touché."
@@ -7705,6 +8065,22 @@ msgstr "Pieux : +{0} pieux."
 msgid "Pieu double"
 msgstr "Pieu double"
 
+#. data/grafts.json › greffe_pivot_fletri › desc
+msgid "Le pivot de la Flétrissure, fendu : six bras de moins à craindre."
+msgstr "Le pivot de la Flétrissure, fendu : six bras de moins à craindre."
+
+#. data/grafts.json › greffe_pivot_fletri › name
+msgid "Éclat du pivot"
+msgstr "Éclat du pivot"
+
+#. data/grafts.json › greffe_plume_brulee › desc
+msgid "La cendre du Harfang terré : elle se lève à chaque esquive."
+msgstr "La cendre du Harfang terré : elle se lève à chaque esquive."
+
+#. data/grafts.json › greffe_plume_brulee › name
+msgid "Plume brûlée"
+msgstr "Plume brûlée"
+
 #. data/grafts.json › greffe_plume_vive › desc
 msgid "Ton esquive lâche une salve de ton attaque tout autour de toi."
 msgstr "Ton esquive lâche une salve de ton attaque tout autour de toi."
@@ -7712,6 +8088,14 @@ msgstr "Ton esquive lâche une salve de ton attaque tout autour de toi."
 #. data/grafts.json › greffe_plume_vive › name
 msgid "Plume vive"
 msgstr "Plume vive"
+
+#. data/grafts.json › greffe_polypore › desc
+msgid "Il pousse sur ce qui tombe : chaque ennemi vaincu te nourrit un peu."
+msgstr "Il pousse sur ce qui tombe : chaque ennemi vaincu te nourrit un peu."
+
+#. data/grafts.json › greffe_polypore › name
+msgid "Polypore des profondeurs"
+msgstr "Polypore des profondeurs"
 
 #. data/grafts.json › greffe_prisme › desc
 msgid "Le prisme tire un rayon de plus et dure un peu plus longtemps."
@@ -7725,6 +8109,14 @@ msgstr "Prisme : +{0} rayon à chaque tir."
 #. data/grafts.json › greffe_prisme › name
 msgid "Prisme taillé"
 msgstr "Prisme taillé"
+
+#. data/grafts.json › greffe_racine_aveugle › desc
+msgid "Elle cherche l'eau dans le noir et trouve ton sang."
+msgstr "Elle cherche l'eau dans le noir et trouve ton sang."
+
+#. data/grafts.json › greffe_racine_aveugle › name
+msgid "Racine aveugle"
+msgstr "Racine aveugle"
 
 #. data/grafts.json › greffe_racine_profonde › desc
 msgid "Une racine qui plonge sous la roche, plus vieille que la forêt."
@@ -7747,6 +8139,14 @@ msgstr "Racines voraces : rayon ×{0}."
 msgid "Racines rampantes"
 msgstr "Racines rampantes"
 
+#. data/grafts.json › greffe_rhizome_ruban › desc
+msgid "Un bout du corps sans fin : il ressort toujours un peu plus loin."
+msgstr "Un bout du corps sans fin : il ressort toujours un peu plus loin."
+
+#. data/grafts.json › greffe_rhizome_ruban › name
+msgid "Ruban de rhizome"
+msgstr "Ruban de rhizome"
+
 #. data/grafts.json › greffe_rosee › desc
 msgid "Chaque coup critique te soigne un peu."
 msgstr "Chaque coup critique te soigne un peu."
@@ -7767,6 +8167,10 @@ msgstr "Rosée d'arrière-saison"
 #. data/grafts.json › greffe_sang_vif › desc
 msgid "Les coups critiques ouvrent des plaies."
 msgstr "Les coups critiques ouvrent des plaies."
+
+#. data/grafts.json › greffe_sangsue_vase › desc
+msgid "Elle se gorge à ta place et te rend un peu de ce qu'elle boit."
+msgstr "Elle se gorge à ta place et te rend un peu de ce qu'elle boit."
 
 #. data/grafts.json › greffe_seconde_floraison › desc
 msgid "La ronce refleurit au troisième passage : tes attaques s'ouvrent comme des pétales."
@@ -7885,6 +8289,14 @@ msgstr "Quand un coup te touche, tu récupères {0} % de ta vie maximale (au plu
 #. data/grafts.json › greffe_sureau › name
 msgid "Sureau"
 msgstr "Sureau"
+
+#. data/grafts.json › greffe_terrier_vide › desc
+msgid "Un trou qui n'a plus d'habitant : tu y glisses plus vite."
+msgstr "Un trou qui n'a plus d'habitant : tu y glisses plus vite."
+
+#. data/grafts.json › greffe_terrier_vide › name
+msgid "Terrier vide"
+msgstr "Terrier vide"
 
 #. data/grafts.json › greffe_tournoyante › desc
 msgid "Le fouet balaie tout autour de toi."
@@ -8017,17 +8429,6 @@ msgstr "Autel de la lueur"
 #. data/regions/aube.json › aube › boss › name
 msgid "La Phalène de verre"
 msgstr "La Phalène de verre"
-
-#. data/regions/aube.json › aube › boss › phases
-#. data/regions/aube.json › aube › boss › phases_exaltees
-#. data/regions/racine.json › racine › boss › phases
-#. data/regions/racine.json › racine › boss › phases_exaltees
-#. data/regions/ronce.json › ronce › boss › phases
-#. data/regions/ronce.json › ronce › boss › phases_exaltees
-#. … et 6 autres
-#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
-msgid "Phase {0} sur {1}"
-msgstr "Phase {0} sur {1}"
 
 #. data/regions/aube.json › aube › boss › phases
 #. data/regions/aube.json › aube › boss › phases_exaltees
@@ -8776,7 +9177,7 @@ msgid " (sans effet sur : %s)"
 msgstr " (sans effet sur : %s)"
 
 #. scripts/attack.gd:1292
-#. scripts/options_panel.gd:433
+#. scripts/options_panel.gd:439
 msgid ", "
 msgstr ", "
 
@@ -8867,11 +9268,11 @@ msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:638
+#. scripts/boss_base.gd:669
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:763
+#. scripts/boss_base.gd:797
 msgid "Entravée"
 msgstr "Entravée"
 
@@ -8902,7 +9303,7 @@ msgstr "Souris"
 
 #. scripts/controls_text.gd:123
 #. scripts/controls_text.gd:8
-#. scripts/settings.gd:517
+#. scripts/settings.gd:522
 msgid "Clic droit"
 msgstr "Clic droit"
 
@@ -8916,7 +9317,7 @@ msgid "Se déplacer"
 msgstr "Se déplacer"
 
 #. scripts/controls_text.gd:126
-#. scripts/settings.gd:131
+#. scripts/settings.gd:134
 #. scripts/settings.gd:60
 msgid "Automatique"
 msgstr "Automatique"
@@ -8927,13 +9328,13 @@ msgstr "L'attaque de base part toute seule sur l'ennemi visé"
 
 #. scripts/controls_text.gd:127
 #. scripts/controls_text.gd:144
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence principale 1"
 msgstr "Compétence principale 1"
 
 #. scripts/controls_text.gd:128
 #. scripts/controls_text.gd:145
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence principale 2"
 msgstr "Compétence principale 2"
 
@@ -8944,13 +9345,13 @@ msgstr "Compétences secondaires"
 
 #. scripts/controls_text.gd:130
 #. scripts/controls_text.gd:147
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 msgid "Esquive"
 msgstr "Esquive"
 
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 #. scripts/tree_ui.gd:2314
 #. scripts/tree_ui.gd:2333
 #. scripts/tree_ui.gd:2361
@@ -8959,7 +9360,7 @@ msgstr "Arbre de vie"
 
 #. scripts/controls_text.gd:132
 #. scripts/controls_text.gd:150
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 msgid "Statistiques (maintenir)"
 msgstr "Statistiques (maintenir)"
 
@@ -8968,39 +9369,39 @@ msgid "Viser (sinon, la cible la plus proche)"
 msgstr "Viser (sinon, la cible la plus proche)"
 
 #. scripts/controls_text.gd:149
-#. scripts/settings.gd:93
+#. scripts/settings.gd:96
 #. scripts/world_map.gd:172
 #. scripts/world_map.gd:238
 msgid "Carte"
 msgstr "Carte"
 
 #. scripts/controls_text.gd:151
-#. scripts/settings.gd:94
+#. scripts/settings.gd:97
 msgid "Réserve de compétences"
 msgstr "Réserve de compétences"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Ctrl"
 msgstr "Ctrl"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Entrée"
 msgstr "Entrée"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Espace"
 msgstr "Espace"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Maj"
 msgstr "Maj"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Retour arrière"
 msgstr "Retour arrière"
 
@@ -9010,12 +9411,12 @@ msgid "Échap"
 msgstr "Échap"
 
 #. scripts/controls_text.gd:36
-#. scripts/settings.gd:521
+#. scripts/settings.gd:526
 msgid "Souris %d"
 msgstr "Souris %d"
 
 #. scripts/controls_text.gd:7
-#. scripts/settings.gd:516
+#. scripts/settings.gd:521
 msgid "Clic gauche"
 msgstr "Clic gauche"
 
@@ -9043,43 +9444,55 @@ msgstr "Clic droit : marcher jusqu'au point   ·   %s   ·   %s : esquive"
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr "%s : se déplacer   ·   %s   ·   %s : esquive"
 
-#. scripts/death_screen.gd:102
+#. scripts/death_screen.gd:107
 msgid "%s sève t'attend devant l'arène."
 msgstr "%s sève t'attend devant l'arène."
 
-#. scripts/death_screen.gd:104
+#. scripts/death_screen.gd:109
 msgid "%s sève t'attend toujours au sol."
 msgstr "%s sève t'attend toujours au sol."
 
-#. scripts/death_screen.gd:106
+#. scripts/death_screen.gd:111
 msgid "%s sève t'attend là où tu es tombé."
 msgstr "%s sève t'attend là où tu es tombé."
 
-#. scripts/death_screen.gd:107
+#. scripts/death_screen.gd:112
 msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
 msgstr "Reprends-la avant de retomber, sinon tu risques de la perdre."
 
-#. scripts/death_screen.gd:109
+#. scripts/death_screen.gd:114
 msgid "%s sève d'une chute précédente est perdue."
 msgstr "%s sève d'une chute précédente est perdue."
 
-#. scripts/death_screen.gd:112
+#. scripts/death_screen.gd:117
 msgid "Le gardien se rendort : le combat recommence."
 msgstr "Le gardien se rendort : le combat recommence."
 
-#. scripts/death_screen.gd:113
+#. scripts/death_screen.gd:118
 msgid "Le siège du Cœur recommence."
 msgstr "Le siège du Cœur recommence."
 
-#. scripts/death_screen.gd:115
+#. scripts/death_screen.gd:122
+msgid "Un point d'arbre attend d'être placé."
+msgstr "Un point d'arbre attend d'être placé."
+
+#. scripts/death_screen.gd:123
+msgid "%s points d'arbre attendent d'être placés."
+msgstr "%s points d'arbre attendent d'être placés."
+
+#. scripts/death_screen.gd:124
+msgid "Ouvre l'Arbre de vie (%s) avant de repartir."
+msgstr "Ouvre l'Arbre de vie (%s) avant de repartir."
+
+#. scripts/death_screen.gd:126
 msgid "Ton arbre, tes greffes et tes points sont gardés."
 msgstr "Ton arbre, tes greffes et tes points sont gardés."
 
-#. scripts/death_screen.gd:124
+#. scripts/death_screen.gd:142
 msgid "Tombé"
 msgstr "Tombé"
 
-#. scripts/death_screen.gd:131
+#. scripts/death_screen.gd:149
 msgid "Tu renais au sanctuaire."
 msgstr "Tu renais au sanctuaire."
 
@@ -9125,6 +9538,22 @@ msgstr "Enragé !"
 msgid "Sous terre"
 msgstr "Sous terre"
 
+#. scripts/etage_arene.gd:232
+msgid "Phase %d sur %d"
+msgstr "Phase %d sur %d"
+
+#. scripts/etage_greffe.gd:246
+msgid "La greffe"
+msgstr "La greffe"
+
+#. scripts/etage_greffe.gd:247
+msgid "Reviens à la greffe : elle se défait"
+msgstr "Reviens à la greffe : elle se défait"
+
+#. scripts/etage_greffe.gd:247
+msgid "Tiens la greffe : %d mesures"
+msgstr "Tiens la greffe : %d mesures"
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr "Phase 2 sur 3"
@@ -9141,53 +9570,53 @@ msgstr "Sève −%d"
 msgid "étourdi"
 msgstr "étourdi"
 
-#. scripts/game.gd:333
-#. scripts/game.gd:380
+#. scripts/game.gd:374
+#. scripts/game.gd:421
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:650
+#. scripts/game.gd:691
 msgid "Dans le jeu complet."
 msgstr "Dans le jeu complet."
 
-#. scripts/game.gd:662
+#. scripts/game.gd:703
 msgid "Couvert de cendre : %s"
 msgstr "Couvert de cendre : %s"
 
-#. scripts/game.gd:662
+#. scripts/game.gd:703
 msgid "un évènement du monde doit le libérer."
 msgstr "un évènement du monde doit le libérer."
 
-#. scripts/game.gd:671
+#. scripts/game.gd:712
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "Tu portes déjà l'héritage d'un gardien : « %s »."
 
-#. scripts/game.gd:681
+#. scripts/game.gd:722
 msgid "Demande la compétence « %s »."
 msgstr "Demande la compétence « %s »."
 
-#. scripts/game.gd:684
+#. scripts/game.gd:725
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible avec « %s »."
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 msgid "Autel ravivé"
 msgstr "Autel ravivé"
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 msgid "Boss vaincu"
 msgstr "Boss vaincu"
 
-#. scripts/game.gd:72
+#. scripts/game.gd:78
 #. scripts/region_ui.gd:63
 msgid "Cœur purifié"
 msgstr "Cœur purifié"
 
-#. scripts/game.gd:73
+#. scripts/game.gd:79
 msgid "Objectif accompli"
 msgstr "Objectif accompli"
 
-#. scripts/game.gd:73
+#. scripts/game.gd:79
 msgid "Secret découvert"
 msgstr "Secret découvert"
 
@@ -9243,250 +9672,254 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1420
+#. scripts/main.gd:1465
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:459
-#. scripts/save_game.gd:150
-#. scripts/save_game.gd:211
+#. scripts/main.gd:482
+#. scripts/save_game.gd:158
+#. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:460
+#. scripts/main.gd:483
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
-#. scripts/options_panel.gd:121
+#. scripts/options_panel.gd:122
 msgid "Volume général"
 msgstr "Volume général"
 
-#. scripts/options_panel.gd:122
+#. scripts/options_panel.gd:123
 msgid "Musique"
 msgstr "Musique"
 
-#. scripts/options_panel.gd:123
+#. scripts/options_panel.gd:124
 msgid "Effets"
 msgstr "Effets"
 
-#. scripts/options_panel.gd:124
+#. scripts/options_panel.gd:125
 msgid "Ambiance"
 msgstr "Ambiance"
 
-#. scripts/options_panel.gd:128
+#. scripts/options_panel.gd:129
 msgid "Plein écran"
 msgstr "Plein écran"
 
-#. scripts/options_panel.gd:133
+#. scripts/options_panel.gd:134
 msgid "Afficher les glyphes de touches (tutoriel)"
 msgstr "Afficher les glyphes de touches (tutoriel)"
 
-#. scripts/options_panel.gd:137
+#. scripts/options_panel.gd:138
 msgid "Chiffres de dégâts"
 msgstr "Chiffres de dégâts"
 
-#. scripts/options_panel.gd:143
+#. scripts/options_panel.gd:144
 msgid "Zoom de la caméra"
 msgstr "Zoom de la caméra"
 
-#. scripts/options_panel.gd:149
+#. scripts/options_panel.gd:150
 msgid "Réduire les effets (secousse, micro-pause, particules)"
 msgstr "Réduire les effets (secousse, micro-pause, particules)"
 
-#. scripts/options_panel.gd:156
-#. scripts/options_panel.gd:158
-#. scripts/options_panel.gd:558
+#. scripts/options_panel.gd:157
+#. scripts/options_panel.gd:159
+#. scripts/options_panel.gd:564
 #. scripts/settings.gd:29
 #. scripts/settings.gd:74
 msgid "Aucun"
 msgstr "Aucun"
 
-#. scripts/options_panel.gd:156
+#. scripts/options_panel.gd:157
 msgid "Éclats lumineux"
 msgstr "Éclats lumineux"
 
-#. scripts/options_panel.gd:157
-#. scripts/options_panel.gd:159
-#. scripts/options_panel.gd:266
-#. scripts/options_panel.gd:267
-#. scripts/options_panel.gd:559
-#. scripts/options_panel.gd:560
+#. scripts/options_panel.gd:158
+#. scripts/options_panel.gd:160
+#. scripts/options_panel.gd:272
+#. scripts/options_panel.gd:273
+#. scripts/options_panel.gd:565
+#. scripts/options_panel.gd:566
 #. … et 1 autres
 msgid "Aucune"
 msgstr "Aucune"
 
-#. scripts/options_panel.gd:157
+#. scripts/options_panel.gd:158
 msgid "Micro-pauses"
 msgstr "Micro-pauses"
 
-#. scripts/options_panel.gd:162
+#. scripts/options_panel.gd:163
 msgid "Contraste renforcé"
 msgstr "Contraste renforcé"
 
-#. scripts/options_panel.gd:166
+#. scripts/options_panel.gd:168
+msgid "Nuit plus claire (étages de la descente)"
+msgstr "Nuit plus claire (étages de la descente)"
+
+#. scripts/options_panel.gd:172
 msgid "Taille du texte"
 msgstr "Taille du texte"
 
-#. scripts/options_panel.gd:170
+#. scripts/options_panel.gd:176
 msgid "Mode daltonien"
 msgstr "Mode daltonien"
 
-#. scripts/options_panel.gd:178
+#. scripts/options_panel.gd:184
 msgid "Langue"
 msgstr "Langue"
 
-#. scripts/options_panel.gd:179
+#. scripts/options_panel.gd:185
 msgid "Langue du système"
 msgstr "Langue du système"
 
-#. scripts/options_panel.gd:186
+#. scripts/options_panel.gd:192
 msgid "Difficulté"
 msgstr "Difficulté"
 
-#. scripts/options_panel.gd:193
+#. scripts/options_panel.gd:199
 msgid "Déplacement"
 msgstr "Déplacement"
 
-#. scripts/options_panel.gd:200
+#. scripts/options_panel.gd:206
 msgid "Visée"
 msgstr "Visée"
 
-#. scripts/options_panel.gd:207
+#. scripts/options_panel.gd:213
 msgid "Rafales"
 msgstr "Rafales"
 
-#. scripts/options_panel.gd:211
+#. scripts/options_panel.gd:217
 msgid "Mettre en pause quand la fenêtre perd le focus"
 msgstr "Mettre en pause quand la fenêtre perd le focus"
 
-#. scripts/options_panel.gd:217
+#. scripts/options_panel.gd:223
 msgid "Commandes des compétences"
 msgstr "Commandes des compétences"
 
-#. scripts/options_panel.gd:227
+#. scripts/options_panel.gd:233
 msgid "Principale 2, mode MOBA"
 msgstr "Principale 2, mode MOBA"
 
-#. scripts/options_panel.gd:237
+#. scripts/options_panel.gd:243
 msgid "Commandes du jeu"
 msgstr "Commandes du jeu"
 
-#. scripts/options_panel.gd:259
+#. scripts/options_panel.gd:265
 msgid "Manette"
 msgstr "Manette"
 
-#. scripts/options_panel.gd:262
+#. scripts/options_panel.gd:268
 msgid "Glyphes"
 msgstr "Glyphes"
 
-#. scripts/options_panel.gd:266
+#. scripts/options_panel.gd:272
 msgid "Vibration"
 msgstr "Vibration"
 
-#. scripts/options_panel.gd:289
+#. scripts/options_panel.gd:295
 msgid "Stick gauche : marcher. Stick droit : viser (lâché, la visée va à la cible la plus proche). Start : pause. A valide et B revient dans les menus ; LB et RB changent d'onglet."
 msgstr "Stick gauche : marcher. Stick droit : viser (lâché, la visée va à la cible la plus proche). Start : pause. A valide et B revient dans les menus ; LB et RB changent d'onglet."
 
-#. scripts/options_panel.gd:292
+#. scripts/options_panel.gd:298
 msgid "Rétablir les commandes par défaut"
 msgstr "Rétablir les commandes par défaut"
 
-#. scripts/options_panel.gd:299
+#. scripts/options_panel.gd:305
 msgid "Retour"
 msgstr "Retour"
 
-#. scripts/options_panel.gd:427
+#. scripts/options_panel.gd:433
 msgid "%s (ou %s)"
 msgstr "%s (ou %s)"
 
-#. scripts/options_panel.gd:433
+#. scripts/options_panel.gd:439
 msgid " (ou %s)"
 msgstr " (ou %s)"
 
-#. scripts/options_panel.gd:442
+#. scripts/options_panel.gd:448
 msgid "Appuie sur un bouton de la manette pour : %s (Start ou Échap : annuler)."
 msgstr "Appuie sur un bouton de la manette pour : %s (Start ou Échap : annuler)."
 
-#. scripts/options_panel.gd:444
+#. scripts/options_panel.gd:450
 msgid "Appuie sur un bouton ou une gâchette de la manette pour : %s (Start ou Échap : annuler, %s : aucun)."
 msgstr "Appuie sur un bouton ou une gâchette de la manette pour : %s (Start ou Échap : annuler, %s : aucun)."
 
-#. scripts/options_panel.gd:446
+#. scripts/options_panel.gd:452
 msgid "Appuie sur une touche pour : %s (Échap : annuler)."
 msgstr "Appuie sur une touche pour : %s (Échap : annuler)."
 
-#. scripts/options_panel.gd:448
+#. scripts/options_panel.gd:454
 msgid "Appuie sur une touche pour la compétence principale 2 en mode MOBA (Échap : annuler)."
 msgstr "Appuie sur une touche pour la compétence principale 2 en mode MOBA (Échap : annuler)."
 
-#. scripts/options_panel.gd:450
+#. scripts/options_panel.gd:456
 msgid "Appuie sur une touche ou un bouton de la souris pour : %s (Échap : annuler, Retour arrière : aucune)."
 msgstr "Appuie sur une touche ou un bouton de la souris pour : %s (Échap : annuler, Retour arrière : aucune)."
 
-#. scripts/options_panel.gd:495
+#. scripts/options_panel.gd:501
 msgid "%s est déjà utilisée : %s."
 msgstr "%s est déjà utilisée : %s."
 
-#. scripts/options_panel.gd:500
+#. scripts/options_panel.gd:506
 msgid "%s est déjà utilisée par une autre commande."
 msgstr "%s est déjà utilisée par une autre commande."
 
-#. scripts/options_panel.gd:538
+#. scripts/options_panel.gd:544
 msgid "%s est déjà utilisé : %s."
 msgstr "%s est déjà utilisé : %s."
 
-#. scripts/options_panel.gd:61
-#. scripts/settings.gd:870
+#. scripts/options_panel.gd:62
+#. scripts/settings.gd:880
 msgid "Affichage"
 msgstr "Affichage"
 
-#. scripts/options_panel.gd:61
+#. scripts/options_panel.gd:62
 msgid "Commandes"
 msgstr "Commandes"
 
-#. scripts/options_panel.gd:61
+#. scripts/options_panel.gd:62
 msgid "Jeu"
 msgstr "Jeu"
 
-#. scripts/options_panel.gd:61
+#. scripts/options_panel.gd:62
 msgid "Son"
 msgstr "Son"
 
-#. scripts/options_panel.gd:626
+#. scripts/options_panel.gd:632
 msgid "Les dangers, les élites et le butin changent de teinte ; les zones d'attaque annoncées sont hachurées."
 msgstr "Les dangers, les élites et le butin changent de teinte ; les zones d'attaque annoncées sont hachurées."
 
-#. scripts/options_panel.gd:628
+#. scripts/options_panel.gd:634
 msgid "Textes secondaires et filets plus marqués, zones de danger plus opaques."
 msgstr "Textes secondaires et filets plus marqués, zones de danger plus opaques."
 
-#. scripts/options_panel.gd:630
+#. scripts/options_panel.gd:636
 msgid "La taille du texte s'applique aux écrans ouverts ensuite."
 msgstr "La taille du texte s'applique aux écrans ouverts ensuite."
 
-#. scripts/options_panel.gd:641
+#. scripts/options_panel.gd:647
 msgid "Coupées"
 msgstr "Coupées"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 1"
 msgstr "Compétence secondaire 1"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 2"
 msgstr "Compétence secondaire 2"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 3"
 msgstr "Compétence secondaire 3"
 
-#. scripts/options_panel.gd:68
+#. scripts/options_panel.gd:69
 msgid "Compétence secondaire 4"
 msgstr "Compétence secondaire 4"
 
-#. scripts/options_panel.gd:80
+#. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
-#. scripts/settings.gd:873
+#. scripts/settings.gd:883
 #. scripts/title.gd:74
 msgid "Options"
 msgstr "Options"
@@ -9582,31 +10015,31 @@ msgstr "sanctuaire %s"
 msgid "de la Graine"
 msgstr "de la Graine"
 
-#. scripts/save_game.gd:215
+#. scripts/save_game.gd:228
 msgid "fichier illisible ou d'un autre format"
 msgstr "fichier illisible ou d'un autre format"
 
-#. scripts/save_game.gd:219
+#. scripts/save_game.gd:232
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 
-#. scripts/settings.gd:131
+#. scripts/settings.gd:134
 msgid "PlayStation (croix, rond…)"
 msgstr "PlayStation (croix, rond…)"
 
-#. scripts/settings.gd:131
+#. scripts/settings.gd:134
 msgid "Xbox (A B X Y)"
 msgstr "Xbox (A B X Y)"
 
-#. scripts/settings.gd:152
+#. scripts/settings.gd:155
 msgid "Clavier (Z Q S D)"
 msgstr "Clavier (Z Q S D)"
 
-#. scripts/settings.gd:152
+#. scripts/settings.gd:155
 msgid "Clic droit (MOBA)"
 msgstr "Clic droit (MOBA)"
 
-#. scripts/settings.gd:152
+#. scripts/settings.gd:155
 msgid "Suivre le curseur"
 msgstr "Suivre le curseur"
 
@@ -9626,60 +10059,60 @@ msgstr "Large"
 msgid "Rapproché"
 msgstr "Rapproché"
 
-#. scripts/settings.gd:419
-#. scripts/settings.gd:921
+#. scripts/settings.gd:424
+#. scripts/settings.gd:931
 msgid "compétence %d"
 msgstr "compétence %d"
 
-#. scripts/settings.gd:421
+#. scripts/settings.gd:426
 msgid "compétence principale 2 (MOBA)"
 msgstr "compétence principale 2 (MOBA)"
 
-#. scripts/settings.gd:431
+#. scripts/settings.gd:436
 msgid "le menu"
 msgstr "le menu"
 
-#. scripts/settings.gd:504
+#. scripts/settings.gd:509
 msgid "Clic G"
 msgstr "Clic G"
 
-#. scripts/settings.gd:505
+#. scripts/settings.gd:510
 msgid "Clic D"
 msgstr "Clic D"
 
-#. scripts/settings.gd:506
+#. scripts/settings.gd:511
 msgid "Clic M"
 msgstr "Clic M"
 
-#. scripts/settings.gd:518
+#. scripts/settings.gd:523
 msgid "Clic milieu"
 msgstr "Clic milieu"
 
-#. scripts/settings.gd:519
+#. scripts/settings.gd:524
 msgid "Bouton 4"
 msgstr "Bouton 4"
 
-#. scripts/settings.gd:520
+#. scripts/settings.gd:525
 msgid "Bouton 5"
 msgstr "Bouton 5"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche bas"
 msgstr "Flèche bas"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche droite"
 msgstr "Flèche droite"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche gauche"
 msgstr "Flèche gauche"
 
-#. scripts/settings.gd:563
+#. scripts/settings.gd:568
 msgid "Flèche haut"
 msgstr "Flèche haut"
 
-#. scripts/settings.gd:564
+#. scripts/settings.gd:569
 msgid "Tab"
 msgstr "Tab"
 
@@ -9711,119 +10144,119 @@ msgstr "Normale"
 msgid "Très grande"
 msgstr "Très grande"
 
-#. scripts/settings.gd:785
+#. scripts/settings.gd:795
 msgid "L'attaque de base part toute seule vers la souris, même sans ennemi."
 msgstr "L'attaque de base part toute seule vers la souris, même sans ennemi."
 
-#. scripts/settings.gd:786
+#. scripts/settings.gd:796
 msgid "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 msgstr "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 
-#. scripts/settings.gd:794
+#. scripts/settings.gd:804
 msgid "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 msgstr "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 
-#. scripts/settings.gd:796
+#. scripts/settings.gd:806
 msgid "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 msgstr "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 
-#. scripts/settings.gd:797
+#. scripts/settings.gd:807
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 
-#. scripts/settings.gd:870
+#. scripts/settings.gd:880
 msgid "Menu"
 msgstr "Menu"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:881
 msgid "Stick D"
 msgstr "Stick D"
 
-#. scripts/settings.gd:871
+#. scripts/settings.gd:881
 msgid "Stick G"
 msgstr "Stick G"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Carré"
 msgstr "Carré"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Croix"
 msgstr "Croix"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Rond"
 msgstr "Rond"
 
-#. scripts/settings.gd:872
+#. scripts/settings.gd:882
 msgid "Triangle"
 msgstr "Triangle"
 
-#. scripts/settings.gd:873
+#. scripts/settings.gd:883
 msgid "Partage"
 msgstr "Partage"
 
-#. scripts/settings.gd:875
+#. scripts/settings.gd:885
 msgid "Croix bas"
 msgstr "Croix bas"
 
-#. scripts/settings.gd:875
+#. scripts/settings.gd:885
 msgid "Croix gauche"
 msgstr "Croix gauche"
 
-#. scripts/settings.gd:875
+#. scripts/settings.gd:885
 msgid "Croix haut"
 msgstr "Croix haut"
 
-#. scripts/settings.gd:876
+#. scripts/settings.gd:886
 msgid "Croix droite"
 msgstr "Croix droite"
 
-#. scripts/settings.gd:876
+#. scripts/settings.gd:886
 msgid "Palette 1"
 msgstr "Palette 1"
 
-#. scripts/settings.gd:876
+#. scripts/settings.gd:886
 msgid "Palette 2"
 msgstr "Palette 2"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Palette 3"
 msgstr "Palette 3"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Palette 4"
 msgstr "Palette 4"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Stick droit"
 msgstr "Stick droit"
 
-#. scripts/settings.gd:877
+#. scripts/settings.gd:887
 msgid "Stick gauche"
 msgstr "Stick gauche"
 
-#. scripts/settings.gd:878
+#. scripts/settings.gd:888
 msgid "Croix directionnelle"
 msgstr "Croix directionnelle"
 
-#. scripts/settings.gd:888
+#. scripts/settings.gd:898
 msgid "Bouton %d"
 msgstr "Bouton %d"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Aller à droite"
 msgstr "Aller à droite"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Aller à gauche"
 msgstr "Aller à gauche"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Avancer"
 msgstr "Avancer"
 
-#. scripts/settings.gd:92
+#. scripts/settings.gd:95
 msgid "Reculer"
 msgstr "Reculer"
 
@@ -10571,31 +11004,31 @@ msgstr "LÉGENDE"
 msgid "M ou Échap : fermer"
 msgstr "M ou Échap : fermer"
 
-#. scripts/world_preload.gd:103
+#. scripts/world_preload.gd:104
 msgid "Les Flétris"
 msgstr "Les Flétris"
 
-#. scripts/world_preload.gd:104
+#. scripts/world_preload.gd:105
 msgid "Le décor"
 msgstr "Le décor"
 
-#. scripts/world_preload.gd:105
+#. scripts/world_preload.gd:106
 msgid "Les lieux"
 msgstr "Les lieux"
 
-#. scripts/world_preload.gd:106
+#. scripts/world_preload.gd:107
 msgid "La faune"
 msgstr "La faune"
 
-#. scripts/world_preload.gd:107
+#. scripts/world_preload.gd:108
 msgid "Le bord du monde"
 msgstr "Le bord du monde"
 
-#. scripts/world_preload.gd:108
+#. scripts/world_preload.gd:109
 msgid "La musique"
 msgstr "La musique"
 
-#. scripts/world_preload.gd:109
+#. scripts/world_preload.gd:110
 msgid "Les couleurs"
 msgstr "Les couleurs"
 

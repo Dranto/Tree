@@ -126,10 +126,11 @@ func _run() -> void:
 	boss.take_damage(boss.max_hp * 0.3, false)
 	# Plancher de vie pendant l'attente : le changement de phase attend la fin de l'attaque en cours,
 	# et les coups automatiques du héros pouvaient l'achever avant (échec intermittent en CI, 1/12).
+	# Limite de 2400 images : une attaque longue du boss (Aube au cycle 2) dépassait les 900 par défaut sur un runner chargé (3/12).
 	check(await _until(func():
 		if is_instance_valid(boss):
 			boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
-		return is_instance_valid(boss) and boss.phase >= 3), "sous 33 % de vie : phase 3")
+		return is_instance_valid(boss) and boss.phase >= 3, 2400), "sous 33 % de vie : phase 3")
 	# Seuls les boss dont la phase 3 appelle arena.start_shrink resserrent l'arène : Ronce, Spore et
 	# Sève. Le Harfang (tempête) et la Phalène (pluie de lumière) gardent leur arène entière.
 	if arena.region in SHRINKING_REGIONS:
@@ -211,6 +212,18 @@ func _run() -> void:
 	var points: int = game.points
 	# Avec son morceau (la Mère-Ronce), elle charge jusqu'au drop, invulnérable.
 	await _until(func(): return not boss.music_waiting(), 300)
+	# Verrou de phase (coupé pour les tests, rallumé ici) : un coup énorme s'arrête au seuil de la phase 2,
+	# et la phase suivante attend que la phase en cours ait duré min_time secondes de combat.
+	var D = main.Difficulty
+	D.phase_lock_off = false
+	boss.phase_time = 0.0
+	boss.take_damage(boss.max_hp + 1.0, false)
+	var lim: float = float(boss.phase_limits[0])
+	check(not boss.dead and boss.hp / boss.max_hp < lim and boss.hp / boss.max_hp > lim - 0.01, "verrou : un coup énorme s'arrête juste sous le seuil de la phase 2 (%.3f)" % (boss.hp / boss.max_hp))
+	check(boss.phase_for(boss.hp / boss.max_hp) == 1, "verrou : pas de phase 2 avant min_time secondes de combat")
+	boss.phase_time = D.phase_lock_min_time()
+	check(boss.phase_for(0.0) == 2, "verrou : ensuite une phase à la fois")
+	D.phase_lock_off = true
 	boss.take_damage(boss.max_hp + 1.0, false)
 	check(boss.dead and game.flags.get(arena.region + "_boss_vaincu", false) == true, "boss vaincu : drapeau posé")
 	check(game.points == points + 2, "2 points d'arbre gagnés")
