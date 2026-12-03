@@ -194,6 +194,9 @@ func _put(flora, reg: String, rm: Dictionary, pick: Array, kind: String, r: Rand
 
 
 func _spawn(flora, reg: String, sort: String, size: float, p: Vector2, r: RandomNumberGenerator, placed: Array, foot: float):
+	# Une cuvette de la nappe (relief des données, etage_maree.gd) reste dégagée.
+	if Maree.keeps_clear(p, foot * 0.5):
+		return null
 	for o in placed:
 		if p.distance_to(o.position) < (foot + o.get_meta("foot")) * 0.45:
 			return null

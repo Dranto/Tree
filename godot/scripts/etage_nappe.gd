@@ -8,7 +8,9 @@
 ## - Au-dessus : ce qui sort de l'eau : roseaux blanchis par le noir, champignons phosphorescents, colonnes
 ##   de roche, et sur la grande île de chaque chambre l'objet de sa région noyé par la nappe (ronces en
 ##   arceaux, vieille souche, amanites noyées, massettes et nénuphars, pierres levées, cristaux d'aube) ;
-##   un peu de vie : poissons aveugles sous l'eau, lueurs qui flottent au-dessus.
+##   un peu de vie : poissons aveugles sous l'eau, ombres de grands poissons dans l'eau profonde (elles
+##   fuient le héros et plongent), lueurs qui flottent au-dessus, et à marée haute le reflet du gardien
+##   de surface de chaque chambre (etage_nappe_reflets.gd).
 ##
 ## Perf : le décor fixe est dessiné une fois, en morceaux de CHUNK px (le rendu écarte ceux hors de
 ## l'écran) ; la vie (quelques poissons, lueurs) est redessinée à chaque image près du héros seulement.
@@ -20,6 +22,8 @@ const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 
 const CHUNK := 640.0
 const FISH := 6
+const SHADOWS := 3
+const Reflets = preload("res://scripts/etage_nappe_reflets.gd")
 const MOTES := 14
 
 var law
@@ -30,17 +34,26 @@ var _count := 0
 var _premul := CanvasItemMaterial.new()
 var _life: Node2D
 var _fish: Array = []
+var _shadows: Array = []
 var _motes: Array = []
 var t := 0.0
 ## Hasard de la vie (reproductible : les captures restent les mêmes).
 var _rng := RandomNumberGenerator.new()
+## Hasard des ombres de poissons (à part : la vie d'avant garde son hasard).
+var _rng_shadow := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	if law == null:
 		return
 	_rng.seed = 11 if under else 23
+	_rng_shadow.seed = 31
 	_premul.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	if not under:
+		# Sur l'eau, avant le reste du décor du dessus : les reflets des gardiens de surface.
+		var refl = Reflets.new()
+		refl.law = law
+		add_child(refl)
 	_build()
 	if DisplayServer.get_name() == "headless":
 		for n in _chunks.values():
@@ -85,6 +98,9 @@ func _extent(item: Dictionary) -> float:
 
 
 func _add(pos: Vector2, item: Dictionary) -> void:
+	# Rien ne sort de l'eau dans une cuvette des données (grande marée basse) : on la voit dégagée.
+	if not under and item["f"] in ["roseaux", "lueurs", "colonne", "arbre_noye"] and Maree.keeps_clear(pos, 10.0):
+		return
 	item["at"] = pos
 	item["id"] = _count
 	_count += 1
@@ -868,6 +884,7 @@ func _process(delta: float) -> void:
 		return
 	if under:
 		_step_fish(delta, p)
+		_step_shadows(delta, p)
 	else:
 		_step_motes(delta, p)
 	_life.queue_redraw()
@@ -898,6 +915,42 @@ func _step_fish(delta: float, p: Vector2) -> void:
 		f["ph"] += delta * (6.0 if away.length() > 110.0 else 14.0)
 
 
+## Ombres de grands poissons sous la surface, dans l'eau profonde seulement : elles dérivent lentement ;
+## le héros qui approche (ou s'élance) les fait fuir d'un coup de queue, et elles plongent hors de vue.
+func _step_shadows(delta: float, p: Vector2) -> void:
+	var rng := _rng_shadow
+	var dashing: bool = law.map.main.player.get("dash_time") != null and law.map.main.player.dash_time > 0.0
+	while _shadows.size() < SHADOWS:
+		_shadows.append({"pos": Vector2.INF, "dir": Vector2.RIGHT, "goal": Vector2.ZERO, "s": rng.randf_range(0.9, 1.4), "ph": rng.randf() * TAU, "k": 0.0, "flee": 0.0})
+	for f in _shadows:
+		if f["pos"] == Vector2.INF or f["pos"].distance_to(p) > 1000.0 or (f["flee"] > 0.0 and f["k"] <= 0.01):
+			# Réapparaît loin du héros, dans l'eau profonde (sinon attend).
+			var q := p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(380.0, 760.0)
+			f["pos"] = q if law.depth(q) > 0.3 else Vector2.INF
+			f["k"] = 0.0
+			f["flee"] = 0.0
+			f["goal"] = Vector2.ZERO
+			if f["pos"] == Vector2.INF:
+				continue
+		var deep: bool = law.depth(f["pos"]) > 0.25
+		var away: Vector2 = f["pos"] - p
+		if f["flee"] <= 0.0 and (away.length() < 230.0 or (dashing and away.length() < 340.0)):
+			f["flee"] = 1.0
+			law.add_ripple(f["pos"], 0.5)
+		if f["flee"] > 0.0:
+			f["dir"] = f["dir"].slerp(away.normalized(), clampf(delta * 6.0, 0.0, 1.0)).normalized()
+			f["pos"] += f["dir"] * 230.0 * delta
+			f["k"] = move_toward(f["k"], 0.0, delta * 1.4)
+			f["ph"] += delta * 16.0
+			continue
+		f["k"] = move_toward(f["k"], 1.0 if deep else 0.0, delta * 0.6)
+		if f["goal"] == Vector2.ZERO or f["pos"].distance_to(f["goal"]) < 30.0 or law.depth(f["goal"]) <= 0.25:
+			f["goal"] = f["pos"] + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(120.0, 300.0)
+		f["dir"] = f["dir"].slerp((f["goal"] - f["pos"]).normalized(), clampf(delta * 0.8, 0.0, 1.0)).normalized()
+		f["pos"] += f["dir"] * 26.0 * f["s"] * delta
+		f["ph"] += delta * 2.5
+
+
 func _step_motes(delta: float, p: Vector2) -> void:
 	var rng := _rng
 	while _motes.size() < MOTES:
@@ -911,6 +964,9 @@ func _step_motes(delta: float, p: Vector2) -> void:
 
 func _draw_life() -> void:
 	if under:
+		for f in _shadows:
+			if f["pos"] != Vector2.INF and f["k"] > 0.02:
+				_draw_shadow(_life, f)
 		for f in _fish:
 			if f["k"] > 0.02:
 				_draw_fish(_life, f)
@@ -936,3 +992,18 @@ func _draw_fish(ci: CanvasItem, f: Dictionary) -> void:
 	var tn := (tail - p).normalized().orthogonal()
 	ci.draw_colored_polygon(PackedVector2Array([tail, tail - d * s * 0.7 + tn * s * 0.5, tail - d * s * 0.5, tail - d * s * 0.7 - tn * s * 0.5]), Color(_pal("pale").darkened(0.25), 0.65 * al))
 	ci.draw_line(p + d * s * 0.9, tail, Color(_pal("eau_reflet"), 0.4 * al), 1.0, true)
+
+
+## Ombre d'un grand poisson, sous l'eau : une forme sombre et floue (deux lavis), la queue qui ondule.
+func _draw_shadow(ci: CanvasItem, f: Dictionary) -> void:
+	var p: Vector2 = f["pos"]
+	var d: Vector2 = f["dir"]
+	var n := d.orthogonal()
+	var s: float = 24.0 * f["s"]
+	var sway: float = sin(f["ph"]) * 0.3
+	var col := _pal("trait").lerp(_pal("eau_fond"), 0.35)
+	for layer in 2:
+		var g := 1.0 + 0.25 * (1 - layer)
+		var tail := p - d * s * 1.7 + n * sway * s
+		var body := PackedVector2Array([p + d * s * 1.1 * g, p + d * s * 0.3 + n * s * 0.42 * g, tail + n * s * 0.1, tail - d * s * 0.55 + n * s * 0.4 * g, tail - d * s * 0.4, tail - d * s * 0.55 - n * s * 0.4 * g, tail - n * s * 0.1, p + d * s * 0.3 - n * s * 0.42 * g])
+		ci.draw_colored_polygon(body, Color(col, (0.16 if layer == 0 else 0.3) * f["k"]))
