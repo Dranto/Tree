@@ -22,6 +22,7 @@
 			"gardiens": ["mycelium", "nymphe"],
 			"loi": "nuit",
 			"palette": "humus",
+			"musique": "humus",
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -40,6 +41,7 @@
 		"2": { "heritages": ["rhizome", "harfang"],
 			"loi": "murs",
 			"palette": "galeries",
+			"musique": "galeries",
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
 			"gardiens": ["rhizome", "harfang"],
 			"chambres": [
@@ -60,6 +62,7 @@
 		"3": { "heritages": ["buveur", "socle"],
 			"loi": "maree",
 			"palette": "nappe",
+			"musique": "nappe",
 			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
 			"gardiens_cfg": {
@@ -79,6 +82,7 @@
 		},
 		"4": { "heritages": ["racine"],
 			"palette": "fond",
+			"musique": "fond",
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.2, "haute": 0.75, "ralenti": 0.6},
 			"carte": {
 				"rayon_anneau": 1080.0,
