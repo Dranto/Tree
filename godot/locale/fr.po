@@ -9137,6 +9137,18 @@ msgstr "Enragé !"
 msgid "Sous terre"
 msgstr "Sous terre"
 
+#. scripts/etage_greffe.gd:246
+msgid "La greffe"
+msgstr "La greffe"
+
+#. scripts/etage_greffe.gd:247
+msgid "Reviens à la greffe : elle se défait"
+msgstr "Reviens à la greffe : elle se défait"
+
+#. scripts/etage_greffe.gd:247
+msgid "Tiens la greffe : %d mesures"
+msgstr "Tiens la greffe : %d mesures"
+
 #. scripts/finale_arena.gd:96
 msgid "Phase 2 sur 3"
 msgstr "Phase 2 sur 3"
@@ -9255,17 +9267,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1454
+#. scripts/main.gd:1461
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:475
+#. scripts/main.gd:482
 #. scripts/save_game.gd:158
 #. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:476
+#. scripts/main.gd:483
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 

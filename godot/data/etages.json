@@ -34,6 +34,8 @@
 			"loi": "murs",
 			"palette": "galeries",
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
+			"epreuve": "greffe",
+			"greffe": {"mesures": 8, "zone": 175.0, "bouches_max": 3, "base": 3, "grand_des": 3},
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
