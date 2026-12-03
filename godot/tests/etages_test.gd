@@ -134,8 +134,6 @@ func _descent() -> void:
 	check(not em.rift_open(), "les gardiens vaincus mais pas la larve : pas de faille")
 	game.flags[etages.flag(1, "larve")] = true
 	check(em.rift_open(), "gardiens et larve vaincus : la faille est ouverte")
-	for id in ["mycelium", "nymphe", "larve"]:
-		game.flags.erase(etages.flag(1, id))
 
 	print("Sauvegarde dans un étage")
 	var data: Dictionary = m.get_node("/root/SaveGame").capture(m)

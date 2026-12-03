@@ -175,7 +175,10 @@ func _run() -> void:
 	check(bool(game.flags.get("etage1_larve", false)), "le drapeau etage1_larve est posé (%d s)" % int(t0 / 60))
 	await _frames(3)
 	check(not L.active and L.body == null, "la larve a disparu")
-	check(m.etage_map.rift_open(), "l'étage est fait : la faille s'ouvre")
+	check(not m.etage_map.rift_open() or etages.requirements(1).size() == 1, "les gardiens de l'étage I restent à vaincre (la larve n'est qu'une des épreuves)")
+	for g in etages.value("gardiens", [], 1):
+		game.flags[etages.flag(1, str(g))] = true
+	check(m.etage_map.rift_open(), "gardiens et larve vaincus : la faille s'ouvre")
 	await _frames(30)
 	check(not L.active, "elle ne revient pas")
 
