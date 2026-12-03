@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-708 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+714 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -109,8 +109,11 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `loading_screen.gd` < Control : Écran de chargement « Herbier » : papier sombre, nom du jeu, étape en cours et filet d'or qui se remplit, avec une feuille qui se balance au bout.
 - `loc.gd` `Loc` < RefCounted : Traduction (jalon 12 A) : accès aux catalogues gettext de godot/locale/ et nombres selon la langue.
 - `lost_sap.gd` < Node2D : Sève perdue : l'expérience non dépensée laissée au sol là où le Porte-Graine est tombé.
-- `main.gd` [~2100 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
+- `main.gd` [~2200 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
 - `marsh_puddles.gd` < Node2D : Flaques de vase toxique du marais de Spore (répandues par le Traîne-vase, enemy_behaviors/puddler.gd).
+- `masque_avant.gd` < Node2D : Masque d'avant posé dans le monde (masques.gd) : un masque fendu de Porte-Graine d'avant, à demi couché dans l'herbe ou la terre, qui luit faiblement par sa fente ;…
+- `masques.gd` `Masques` < RefCounted : Masques d'avant (secrets, data/masques.json) : données, drapeaux et pose des dix masques fendus des Porte-Graine d'avant, en surface et dans les étages.
+- `masques_graine.gd` < Node2D : Masques d'avant au sanctuaire de la Graine (masques.gd) : chaque masque ramassé s'y accroche à une pierre à la visite suivante ; à cinq, une greffe tombe ; à dix, se…
 - `moments.gd` [~1100 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
 - `move_marker.gd` < Node2D : Repère au sol de la destination du mode « moba » (clic droit) : dessiné sous les acteurs.
 - `music.gd` < Node : Musique dynamique en couches et ambiance sonore.
@@ -249,6 +252,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `commun.gd` < RefCounted : Outils partagés par les pistes de héros (planche des pistes, « Bestiaire d'herbier ») : palette selon la branche, aura de sève au sol, œil en amande, graine-lanterne.
 - `entour.gd` < RefCounted : Ce qui entoure l'Esprit masqué (états passagers, renaissance, barre de vie), dessiné à l'encre comme lui (30/11, suite de la direction B) : des cercles « au pinceau »…
 - `esprit.gd` < RefCounted : Porte-Graine : l'« Esprit masqué ».
+- `masques_avant.gd` < RefCounted : Masques d'avant : les dix masques fendus des Porte-Graine d'avant (secrets, data/masques.json), chacun avec un trait de sa zone, dessinés au code en DA Herbier.
 - `organique.gd` < RefCounted : Outils de dessin « organiques » de l'Esprit masqué (direction B « Galet de mousse », 30/11) : courbes lissées, contour irrégulier mais stable, encre à pression (épaisse…
 - `sylve.gd` < RefCounted : Piste A, « Esprit masqué » : un petit esprit de la forêt sous un masque de bois clair aux yeux de sève.
 
@@ -535,6 +539,8 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `legibility_test.gd` < SceneTree : Lisibilité (jalon 12 J) : taille minimale des textes à l'écran réel (12 px, Steam Deck compris) et contrôle de l'audit de l'interface qui la vérifie.
 - `lieux_test.gd` < SceneTree : Test des lieux (refonte du monde, vague 1 C) : les Cœurs, sanctuaires et autels vus de trois quarts.
 - `marais_test.gd` < SceneTree : Test de la région de Spore (jalon 7, tâche C) : géométrie, décor du marais (troncs pourris en obstacles, flaques au sol), apparitions, résistances, et chaque Flétri du…
+- `masques_captures.gd` < SceneTree : Captures des masques d'avant (secrets K), pour les joindre à une PR : planche des dix masques et du héros qui les porte, un masque caché près de sa trouvaille, les…
+- `masques_test.gd` < SceneTree : Test des masques d'avant (masques.gd, masque_avant.gd, masques_graine.gd) : données, place près d'une trouvaille, ramassage, accrochage aux pierres de la Graine, greffe…
 - `migration_test.gd` < SceneTree : Test de migration des sauvegardes (jalon 12 G) : un fichier d'exemple par version du format (tests/fixtures/saves/sauvegarde_v1.json … v10.json, faits par…
 - `moments_test.gd` < SceneTree : Test des moments forts (jalon Éclat, tâche A, scripts/moments.gd) : impact frames « encre » et « region », priorités (un moment plus fort remplace un plus faible,…
 - `morts_pics.gd` < SceneTree : Pics des morts en série (jalon Éclat B) : 40 Flétris tués d'un coup devant le héros, puis temps moyen et pire image pendant les 1,5 s qui suivent.

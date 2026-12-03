@@ -70,6 +70,7 @@ TESTS=(
   "etage_ennemis|--headless --fixed-fps 60|"
   "etage_greffe|--headless --fixed-fps 60|"
   "curiosite|--headless --fixed-fps 60|"
+  "masques|--headless --fixed-fps 60|"
   "curiosites_ronce|--headless --fixed-fps 60|"
   "curiosites_racine|--headless --fixed-fps 60|"
   "curiosites_vent|--headless --fixed-fps 60|"
