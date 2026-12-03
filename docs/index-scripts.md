@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-677 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+679 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -159,6 +159,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `tree_art.gd` [~1100 l.] < RefCounted : Dessin de l'Arbre de vie, dans la charte du jeu (Art, Anim) : fond, médaillons des nœuds, liens feuillus, icônes des nœuds et petites animations (sève, éclosion,…
 - `tree_builds.gd` < PanelContainer : Builds enregistrés, sur l'écran de l'Arbre de vie (en haut à droite, à la place du résumé) : un panneau, pas un écran.
 - `tree_grafts.gd` [~700 l.] < PanelContainer : Couronne de greffes, sur l'écran de l'Arbre de vie (en bas à gauche) : indépendante des nœuds.
+- `tree_hero.gd` < PanelContainer : Panneau « Héros » de l'Arbre de vie : le Porte-Graine tel que le build le fait, et ce que changerait le nœud survolé.
 - `tree_legend.gd` < Control : Légende des formes de nœuds de l'Arbre de vie (jalon 14.5 L) : un petit cartouche d'herbier en bas à droite de l'écran de l'arbre.
 - `tree_pad.gd` < Control : Arbre de vie à la manette (jalon 11) : enfant de tree_ui.gd, actif quand la dernière entrée vient d'une manette (Settings.pad_active()).
 - `tree_panels.gd` [~800 l.] < Control : Outils de l'écran de l'Arbre de vie : recherche, chemin au survol, aperçu des statistiques, résumé du build, mode plan et annulation.
@@ -560,6 +561,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `tree_captures.gd` < SceneTree : Captures de l'Arbre de vie entier (jalon 9, tâche F : arbre à 900 nœuds), pour une PR : vue d'ensemble (zoom d'ouverture), un secteur au zoom moyen, l'anneau extérieur…
 - `tree_eclat_anim.gd` < SceneTree : GIF du jalon Éclat G : apprendre un petit nœud, un nœud clé, oublier, poser une greffe, basculer de build.
 - `tree_fingerprint.gd` < SceneTree : Empreinte de l'Arbre de vie : nombre de nœuds par branche, md5 des nœuds, des liens et des grappes, temps de construction.
+- `tree_hero_test.gd` < SceneTree : Test du panneau « Héros » de l'Arbre de vie (scripts/tree_hero.gd) : il s'ouvre à la place du résumé et des builds, montre l'apparence du build, et au survol d'un nœud,…
 - `tree_originals_test.gd` < SceneTree : Nœuds originaux (jalon 11, skill_tree.gd › _enliven) : proportion de petits nœuds, jamais plus de deux petits nœuds d'affilée, mutations générées qui ne coupent aucun…
 - `tree_pan_probe.gd` < SceneTree : Sonde : compare l'arbre pendant un déplacement / zoom (image en cache déplacée) à l'arbre au repos.
 - `tree_ui_test.gd` < SceneTree : Contrôles de lisibilité de l'écran de l'Arbre de vie, à la résolution de la fenêtre : à l'ouverture, en vue moyenne et en vue proche, aucun libellé hors de l'écran ni…

@@ -243,6 +243,15 @@ func _scenario_combat() -> void:
 	main.tree_ui.toggle()
 	await _frames(10)
 	await _shot("arbre_progression")
+	# Panneau « Héros » (tree_hero.gd) : le héros du build, puis l'aperçu d'un nœud lointain.
+	main.tree_ui.panels.set_hero_visible(true)
+	await _frames(3)
+	await _shot("arbre_heros", "arbre")
+	_hover(_hero_far_node())
+	await _frames(3)
+	await _shot("arbre_heros_survol", "arbre")
+	_hover(-1)
+	main.tree_ui.panels.set_hero_visible(false)
 
 
 ## Le jeu, l'arbre (avec la couronne de greffes : quatorze greffes trouvées, deux posées, la fiche
@@ -276,7 +285,10 @@ func _scenario_resolution() -> void:
 	if not main.tree_ui.panels.visible or not main.tree_ui.panels.builds_panel.visible or main.tree_ui.picture_caption != "":
 		failures += 1
 		print("ÉCHEC arbre_image_%s : les outils de l'arbre ne sont pas revenus après l'image" % tag)
-	main.tree_ui.panels.set_builds_visible(false)
+	main.tree_ui.panels.set_hero_visible(true)
+	await _frames(3)
+	await _shot("arbre_heros_" + tag, "arbre")
+	main.tree_ui.panels.set_hero_visible(false)
 	main.tree_ui.toggle()
 	main.queue_free()
 	get_tree().paused = false
@@ -1902,6 +1914,15 @@ func _hover(id: int) -> void:
 	if id >= 0:
 		ui.mouse = ui.to_screen(Game.tree.nodes[id]["pos"])
 	ui.queue_redraw()
+
+
+## Premier nœud de l'anneau 8 (hors frontière) qu'un chemin peut atteindre : son aperçu fait monter la tenue.
+func _hero_far_node() -> int:
+	var panels = main.tree_ui.panels
+	for n in Game.tree.nodes:
+		if int(n.get("ring", 0)) == 8 and int(n.get("border", -1)) < 0 and not Game.allocated.has(n["id"]) and panels.planner.route_to(n["id"]).size() > 1:
+			return n["id"]
+	return -1
 
 
 func _first_neighbor_of_root() -> int:
