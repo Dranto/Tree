@@ -15,7 +15,7 @@ func step(e, delta: float, dir: Vector2, dist: float, slow: float) -> void:
 		if e.state_t <= 0.0:
 			e.state = ""
 			e.cd = float(data["cooldown"]) * e.cd_mult
-			Puddles.of(e.main).add(e, e.position, float(data["puddle_radius"]), float(data["puddle_life"]),
+			Puddles.of(e.main).add(e, e.position, float(data["puddle_radius"]), _life(e),
 				float(data["puddle_dps"]) * e.damage_scale, int(data.get("max_puddles", 4)))
 		return
 	# Il ne répand sa vase que près du joueur (à l'écran) : loin, il rampe seulement.
@@ -30,3 +30,9 @@ func step(e, delta: float, dir: Vector2, dist: float, slow: float) -> void:
 func draw_attack(e, k: float, _hit: float) -> void:
 	if e.state == "windup":
 		Art.telegraph(e.gc, {"type": "cercle", "centre": Vector2.ZERO, "rayon": float(e.data["puddle_radius"])}, k, -1.0, e.t)
+
+
+## Durée de la flaque : sous la loi de la marée (étage III), plus longue à marée basse.
+func _life(e) -> float:
+	var life := float(e.data["puddle_life"])
+	return e.main.etage_foes.puddle_life(life) if e.main.in_etage() else life

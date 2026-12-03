@@ -15,13 +15,21 @@
 		"chambres": [],
 		"gardiens": [],
 		"epreuve": "",
-		"ennemis": {}
+		"ennemis": {
+			"_doc": "Ennemis d'étage (scripts/etage_foes.gd) : peuplement de chaque chambre à l'arrivée, puis apparitions hors de l'écran. menace = max(plancher, facteur × menace au fond d'une région). sortes : poids par chambre (id de région), sinon ceux de regions/<id>.json › spawn. lumieres (nuit) et eau (maree) : effets de loi.",
+			"actif": true, "peuplement": 2, "par_chambre": 4, "plafond": 16, "intervalle": 2.4, "salve": 1,
+			"distance": [720, 1700], "part_region": 0.85, "menace_plancher": 1.5, "menace_facteur": 1.2,
+			"sortes": {},
+			"lumieres": {"luciole_rayon": 170, "luciole_pas": 0.2, "sporule_rayon": 230, "sporule_duree": 1.6},
+			"eau": {"sangsue_vitesse": 0.7, "trainee_basse": 1.6, "trainee_haute": 0.5}
+		}
 	},
 	"etages": {
 		"1": { "heritages": ["mycelium", "nymphe"],
 			"gardiens": ["mycelium", "nymphe"],
 			"loi": "nuit",
 			"palette": "humus",
+			"ennemis": {"menace_plancher": 1.5, "menace_facteur": 1.2, "plafond": 14},
 			"musique": "humus",
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
@@ -41,6 +49,7 @@
 		"2": { "heritages": ["rhizome", "harfang"],
 			"loi": "murs",
 			"palette": "galeries",
+			"ennemis": {"menace_plancher": 1.9, "menace_facteur": 1.4, "plafond": 18},
 			"musique": "galeries",
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
 			"epreuve": "greffe",
@@ -64,9 +73,12 @@
 		"3": { "heritages": ["buveur", "socle"],
 			"loi": "maree",
 			"palette": "nappe",
+			"ennemis": {"menace_plancher": 2.3, "menace_facteur": 1.6, "plafond": 22},
 			"musique": "nappe",
 			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
+			"epreuve": "remontee",
+			"remontee": {"depart": "vent", "etapes": ["puits"], "maree_min": 0.6},
 			"gardiens_cfg": {
 				"buveur": {"script": "res://scripts/boss_buveur.gd", "greffe": "greffe_gorge_buveur", "nom": "Le Buveur de nappe", "chambre": "seve", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#3f8f98",
 					"phases": ["Il boit la nappe", "La liane-sangsue", "Deux vagues", "Le saule se gorge", "Tout est bu"]},
@@ -84,6 +96,7 @@
 		},
 		"4": { "heritages": ["racine"],
 			"palette": "fond",
+			"ennemis": {"menace_plancher": 2.7, "menace_facteur": 1.8, "plafond": 16},
 			"musique": "fond",
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.2, "haute": 0.75, "ralenti": 0.6},
 			"carte": {
