@@ -16,6 +16,7 @@ const Flora = preload("res://scripts/flora.gd")
 const Wind = preload("res://scripts/wind.gd")
 const O = preload("res://scripts/world_art/outils.gd")
 const SolVent = preload("res://scripts/world_bake/sol/vent.gd")
+const HarfangOmbre = preload("res://scripts/harfang_ombre.gd")
 
 var flora
 ## Identifiant de la région et réglages de son décor (« decor » du fichier de la région).
@@ -91,6 +92,32 @@ func spawn() -> void:
 		w.region = region
 		w.cfg = wind
 		flora.add_child(w)
+	_details()
+
+
+## Détails vivants des plateaux (sans récompense) : l'ombre du Harfang qui survole le plateau avant son
+## combat (harfang_ombre.gd, « ombre ») et le cairn près de la Cime qui gagne une pierre à chaque cycle
+## du New Game+ (« cairn_cycles » : dist et angle, comme les repères).
+func _details() -> void:
+	var main = flora.get_parent()
+	if cfg.has("ombre") and main != null and main.has_method("in_boss_fight"):
+		var o := HarfangOmbre.new()
+		o.main = main
+		o.region = region
+		o.cfg = cfg["ombre"]
+		flora.add_child(o)
+	var cc: Dictionary = cfg.get("cairn_cycles", {})
+	if not cc.is_empty():
+		var c := CairnCycles.new()
+		c.position = Vector2.from_angle(Regions.angle_of(region) + float(cc.get("angle", 0.0))) * float(cc.get("dist", 2200.0))
+		c.size = 1.0
+		c.tree_seed = 4321
+		var cy = flora.get_node_or_null("/root/Cycles") if flora.is_inside_tree() else null
+		c.cycle = cy.current() if cy != null else 1
+		c.alive = flora.ground.life_at(c.position) > flora.ALIVE
+		flora.add_obstacle(c)
+		flora.trees_parent.add_child(c)
+		flora._add_tree(c)
 
 
 # --- Dessin des plateaux (refonte du monde, vague 2 P3) ---
@@ -392,3 +419,42 @@ class Dolmen extends Flora.DecorTree:
 			O.tuft(self, Vector2(-h * 0.15, -h * 0.8), 9.0, herbe["clair"], herbe["ombre"], tree_seed + 9)
 			for i in 5:
 				O.flower(self, Vector2((i - 2) * h * 0.2, -4.0 + (h * -0.82 if i == 2 else 0.0)), 2.4, P.pal(etat, "fleur" if i % 2 else "fleur_2"), P.pal(etat, "fleur_coeur"), i * 1.1)
+
+
+## Cairn des cycles (près du sanctuaire de la Cime, « decor › cairn_cycles ») : quatre pierres plates à
+## la première aventure, une de plus à chaque cycle du New Game+ (Cycles.current), jusqu'à quinze. Solide.
+class CairnCycles extends Flora.DecorTree:
+	const BASE := 4
+	const MAX := 15
+	var radius := 15.0
+	var cycle := 1
+
+	func stones() -> int:
+		return mini(MAX, BASE + maxi(0, cycle - 1))
+
+	func _paint() -> void:
+		var r := RandomNumberGenerator.new()
+		r.seed = tree_seed
+		var etat := P.etat_of(self)
+		var st: Dictionary = P.pal(etat, "pierre")
+		var n := stones()
+		O.cast_shadow(self, Vector2.ZERO, 32.0, 10.0 + 6.0 * n, 0.36)
+		var y := 0.0
+		var top := Vector2.ZERO
+		var side := SolVent.side()
+		for i in n:
+			var u := float(i) / MAX
+			var rx := (17.0 - 9.0 * u) * r.randf_range(0.9, 1.1)
+			var ry := (4.6 - 1.6 * u) * r.randf_range(0.85, 1.1)
+			var c := Vector2(side * 4.0 * u * u + r.randf_range(-1.6, 1.6), -y - ry)
+			O.part(self, O.blob(c, rx, ry, float(i) * 2.9, 0.14, 16, r.randf_range(-0.14, 0.14)), st, 1.2, 1.0, 0.5)
+			if i % 3 == 1:
+				O.poly(self, O.blob(c + Vector2(-rx * 0.3, -ry * 0.3), rx * 0.25, ry * 0.4, c.x, 0.3, 8), Color(P.pal(etat, "lichen"), 0.75))
+			y += ry * 1.5
+			top = c + Vector2(0, -ry)
+		# La pierre du dernier cycle, plus claire : on voit qu'elle vient d'être posée.
+		if n > BASE:
+			O.poly(self, O.blob(top + Vector2(0, 2.5), 6.0, 1.6, 3.0, 0.1, 10), Color(st["reflet"], 0.55))
+		var herbe: Dictionary = P.pal(etat, "herbe")
+		for i in 2:
+			O.tuft(self, Vector2((i * 2 - 1) * 15.0, 2.0), 9.0, herbe["clair"], herbe["ombre"], tree_seed + i, etat != "ravive")
