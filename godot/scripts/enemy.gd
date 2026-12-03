@@ -854,7 +854,7 @@ func _over_step(delta := 0.0) -> void:
 		_over_clock -= delta
 		if _over_clock > 0.0 or not _on_screen():
 			return
-		_over_clock = maxf(_over_clock + over_period, 0.0)
+		_over_clock = maxf(_over_clock + over_period * (2.0 if lod_level() >= 1 else 1.0), 0.0)
 	_over_dirty = live
 	_over_hit = false
 	_over.queue_redraw()
@@ -867,9 +867,10 @@ func _redraw_sprite(delta: float, busy: bool) -> void:
 	var fc: Array = Sprites.facing(face, _side)
 	var flip: bool = fc[0] != _side
 	if (busy or flip or fc[2] != _look or _body_clock <= 0.0) and _on_screen():
-		_body_clock += SPRITE_PERIOD
+		var period := SPRITE_PERIOD * (2.0 if lod_level() >= 2 and not elite else 1.0)
+		_body_clock += period
 		if _body_clock < 0.0:
-			_body_clock = SPRITE_PERIOD
+			_body_clock = period
 		_side = fc[0]
 		_tilt = fc[1]
 		_look = fc[2]
@@ -1028,8 +1029,97 @@ func _mid() -> Vector2:
 	return Vector2(0, (_top_y() + Sprites.FEET * radius) * 0.5)
 
 
+## Niveau de détail des Flétris selon leur nombre (étude du 2/12, docs/performances.md, choix d'Antoine) :
+## 0 : tout ; 1 : états en un seul appel de rendu par Flétri (sans lissage des traits), redessinés
+## deux fois moins souvent, trois gouttes de saignement au plus ; 2 : un point de couleur par état
+## au-dessus de la tête, et l'image du corps redessinée 12 fois par seconde. Posé par main.gd selon le
+## nombre de Flétris, en jeu et au banc seulement (0 dans les tests et les captures) ; lod_force
+## (« -- --lod=N ») le fixe.
+const LOD_1 := 60
+const LOD_2 := 90
+## Écart avant de remonter d'un niveau (évite de basculer à chaque Flétri qui naît ou meurt).
+const LOD_HYST := 8
+
+
+static func lod_for(n: int, current: int) -> int:
+	var up := 2 if n > LOD_2 else (1 if n > LOD_1 else 0)
+	if up >= current:
+		return up
+	# Redescendre seulement nettement sous le seuil.
+	if current == 2 and n > LOD_2 - LOD_HYST:
+		return 2
+	if current >= 1 and n > LOD_1 - LOD_HYST:
+		return 1
+	return up
+static var lod := 0
+static var lod_force := _lod_arg()
+
+
+static func _lod_arg() -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lod="):
+			return int(a.substr(6))
+	return -1
+
+static var _lod_batch = null
+
+
+static func lod_level() -> int:
+	return lod if lod_force < 0 else lod_force
+
+
 func _draw_over(ci: CanvasItem) -> void:
-	# États : le motif de l'élément de chaque effet (charte, § 3).
+	var level := lod_level()
+	if level >= 2:
+		_draw_over_pips(ci)
+		return
+	if level >= 1:
+		if _lod_batch == null:
+			_lod_batch = DrawBatch.new()
+		_lod_batch.clear()
+		_draw_states(_lod_batch, 3)
+		_lod_batch.flush(ci)
+	else:
+		_draw_states(ci, 1000)
+	if guard_time > 0.0:
+		_draw_guarded(ci)
+	if elite:
+		_draw_elite_over(ci)
+	_draw_bar(ci)
+
+
+## Niveau 2 : un point par état (couleur de l'élément, liseré d'encre) au-dessus de la tête.
+func _draw_over_pips(ci: CanvasItem) -> void:
+	var els: Array = []
+	if root_time > 0.0:
+		els.append("racine")
+	if poison_time > 0.0:
+		els.append("poison")
+	if dazzle_time > 0.0:
+		els.append("lumiere")
+	if not bleed_stacks.is_empty():
+		els.append("saignement")
+	if not els.is_empty():
+		if _lod_batch == null:
+			_lod_batch = DrawBatch.new()
+		_lod_batch.clear()
+		var y := _top_y() - 4.0
+		var step := 7.0
+		var x0 := -step * (els.size() - 1) / 2.0
+		for i in els.size():
+			var c := Vector2(x0 + i * step, y)
+			_lod_batch.disc(c, 3.6, Art.c("contour"), 10)
+			_lod_batch.disc(c, 2.6, Art.ec(els[i], "clair"), 10)
+		_lod_batch.flush(ci)
+	if guard_time > 0.0:
+		_draw_guarded(ci)
+	if elite:
+		_draw_elite_over(ci)
+	_draw_bar(ci)
+
+
+## États : le motif de l'élément de chaque effet (charte, § 3). max_drops : gouttes de saignement au plus.
+func _draw_states(ci, max_drops: int) -> void:
 	var mid := _mid()
 	if root_time > 0.0:
 		Art.status(ci, "racine", mid, radius, t)
@@ -1040,14 +1130,10 @@ func _draw_over(ci: CanvasItem) -> void:
 	if not bleed_stacks.is_empty():
 		Art.status(ci, "saignement", mid, radius, t * 1.25)
 		# Une goutte par piqûre, en arc au-dessus de la tête.
-		for i in bleed_stacks.size():
-			var a := -PI / 2.0 + (i - (bleed_stacks.size() - 1) / 2.0) * 0.4
+		var n := mini(bleed_stacks.size(), max_drops)
+		for i in n:
+			var a := -PI / 2.0 + (i - (n - 1) / 2.0) * 0.4
 			Art._drop(ci, Vector2.from_angle(a) * radius * 1.15 + (Vector2(0, _top_y() + radius) if mid != Vector2.ZERO else Vector2.ZERO), maxf(1.8, radius * 0.11), Art.ec("saignement", "clair"))
-	if guard_time > 0.0:
-		_draw_guarded(ci)
-	if elite:
-		_draw_elite_over(ci)
-	_draw_bar(ci)
 
 
 ## Barre de vie (et bouclier d'écorce) : seulement quand il est entamé.

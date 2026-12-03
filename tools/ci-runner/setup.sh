@@ -10,7 +10,10 @@
 # Chaque runner a aussi ses propres cœurs (CPUAffinity) : un banc de performance n'est pas faussé
 # par un test visuel voisin.
 #
-# RUNNERS : nombre de runners (par défaut : un pour CORES_PAR_RUNNER cœurs logiques).
+# RUNNERS : nombre de runners (par défaut : un pour CORES_PAR_RUNNER cœurs logiques). Avec plus de
+# runners que de tranches de cœurs, les runners se partagent les tranches (runner 5 avec runner 1…) :
+# chaque job voit toujours CORES_PAR_RUNNER cœurs (nproc), un job seul va aussi vite, et la file
+# d'attente disparaît ; deux jobs sur la même tranche vont chacun moins vite.
 # RUNNER_TOKEN : jeton d'inscription à usage unique (Settings > Actions > Runners > New self-hosted
 # runner, ou l'API registration-token), valable une heure. Il n'est écrit nulle part.
 set -euo pipefail
@@ -37,7 +40,7 @@ tgz=/opt/actions-runner-$ver.tgz
 
 for i in $(seq 1 "$RUNNERS"); do
   user="runner$i"
-  first=$(( (i - 1) * CORES_PAR_RUNNER ))
+  first=$(( ((i - 1) * CORES_PAR_RUNNER) % (CORES - CORES % CORES_PAR_RUNNER) ))
   last=$(( first + CORES_PAR_RUNNER - 1 ))
   echo "== $user (cœurs $first-$last)"
   id "$user" >/dev/null 2>&1 || useradd -m -s /bin/bash "$user"
