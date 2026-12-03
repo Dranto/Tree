@@ -151,6 +151,8 @@ var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
 var altars: Array = []
+## Trouvailles de surface (curiosite.gd, regions/<id>.json › curiosites).
+var curiosites: Array = []
 ## Vrai pendant un combat de boss : plus aucun Flétri ne naît autour du joueur.
 var spawn_paused := false
 var spawn_timer := 1.5
@@ -459,6 +461,7 @@ func _ready() -> void:
 	add_child(rewards_layer)
 	move_child(rewards_layer, actors_layer.get_index())
 	altars = Altar.spawn_all(self, rewards_layer)
+	curiosites = Curiosite.spawn_regions(self, rewards_layer)
 	# Démo : la ronce épaisse qui ferme les autres régions, au-dessus des acteurs (le héros passe
 	# dessous sans jamais la traverser) ; le sceau de la graine pulse après la fin de la démo.
 	if Demo.active():

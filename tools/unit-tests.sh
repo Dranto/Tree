@@ -69,6 +69,7 @@ TESTS=(
   "etages|--headless --fixed-fps 60|"
   "etage_ennemis|--headless --fixed-fps 60|"
   "etage_greffe|--headless --fixed-fps 60|"
+  "curiosite|--headless --fixed-fps 60|"
   "etage_nuit|--headless --fixed-fps 60|"
   "etage_maree|--headless --fixed-fps 60|"
   "etage_remontee|--headless --fixed-fps 60|"
