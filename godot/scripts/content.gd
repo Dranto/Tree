@@ -38,7 +38,7 @@ const ACTIONS := {
 	"overflow": ["ratio", "threshold", "radius", "factor"],
 }
 ## Sources possibles d'une greffe (champ « sources » de grafts.json).
-const GRAFT_SOURCES := ["autel", "boss", "secret", "elite", "quete"]
+const GRAFT_SOURCES := ["autel", "boss", "secret", "elite", "quete", "curiosite"]
 ## Dessins possibles d'une greffe (champ « shape » de grafts.json, GraftPickup.draw_shape) ; les quatre
 ## derniers sont ceux des greffes de cycle du New Game+.
 const GRAFT_SHAPES := ["feuille", "epine", "racine", "fleur", "coeur", "fruit", "fanee", "cerne", "pepin"]

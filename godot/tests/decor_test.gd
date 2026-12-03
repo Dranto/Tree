@@ -62,13 +62,15 @@ func _run() -> void:
 	root.add_child(old_layer)
 	root.add_child(old)
 	Compose.enabled = true
-	var same: bool = old.bushes.size() == flora.bushes.size()
+	# Les haies des trouvailles (curiosites/haie.gd) s'ajoutent après le semis : mises à part.
+	var sown: Array = flora.bushes.filter(func(b): return not b.has_meta("curiosite"))
+	var same: bool = old.bushes.size() == sown.size()
 	if same:
 		for i in old.bushes.size():
-			if old.bushes[i].position != flora.bushes[i].position or old.bushes[i].radius != flora.bushes[i].radius:
+			if old.bushes[i].position != sown[i].position or old.bushes[i].radius != sown[i].radius:
 				same = false
 				break
-	check(same, "les obstacles n'ont pas bougé (%d / %d)" % [flora.bushes.size(), old.bushes.size()])
+	check(same, "les obstacles n'ont pas bougé (%d / %d)" % [sown.size(), old.bushes.size()])
 	var p0 := Vector2(1300, -240)
 	check(old.push_out(p0, 20.0) == flora.push_out(p0, 20.0), "push_out inchangé")
 	old.free()

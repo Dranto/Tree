@@ -60,6 +60,10 @@
   "secrets": [
     {"id": "racine", "name": "La racine profonde", "dist": 2450, "side": -0.94, "points": 1, "graft": "greffe_racine_profonde"}
   ],
+  "curiosites": [
+    {"id": "racine_mandragore", "sorte": "mandragore", "dist": 1350, "side": -0.72, "points": 1, "graft": "greffe_mandragore", "terrier": {"dist": 1380, "side": -0.42}},
+    {"id": "racine_bosquet", "sorte": "bosquet", "dist": 2750, "side": 0.66, "points": 1, "graft": "greffe_bosquet", "rayon": 200}
+  ],
   "heart": {
     "name": "Cœur des cernes",
     "zone": 250.0,

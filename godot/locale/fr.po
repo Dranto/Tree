@@ -7654,6 +7654,19 @@ msgstr "La lance d'aube revient plus vite."
 msgid "Aube lente"
 msgstr "Aube lente"
 
+#. data/grafts.json › greffe_belier › desc
+msgid "Une souche cachée derrière la haie qu'un Chargeur a brisée."
+msgstr "Une souche cachée derrière la haie qu'un Chargeur a brisée."
+
+#. data/grafts.json › greffe_belier › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive bouscule les ennemis autour de toi (×{0} dégâts de zone, au plus une fois par seconde)."
+msgstr "Chaque esquive bouscule les ennemis autour de toi (×{0} dégâts de zone, au plus une fois par seconde)."
+
+#. data/grafts.json › greffe_belier › name
+msgid "Bélier d'épines"
+msgstr "Bélier d'épines"
+
 #. data/grafts.json › greffe_bise › desc
 msgid "Tes coups prennent de l'élan quand tu bouges."
 msgstr "Tes coups prennent de l'élan quand tu bouges."
@@ -7661,6 +7674,14 @@ msgstr "Tes coups prennent de l'élan quand tu bouges."
 #. data/grafts.json › greffe_bise › name
 msgid "Bise"
 msgstr "Bise"
+
+#. data/grafts.json › greffe_bosquet › desc
+msgid "Le fruit des quatre arbres de pierre qui ont repris leurs feuilles."
+msgstr "Le fruit des quatre arbres de pierre qui ont repris leurs feuilles."
+
+#. data/grafts.json › greffe_bosquet › name
+msgid "Fruit du bosquet"
+msgstr "Fruit du bosquet"
 
 #. data/grafts.json › greffe_bourgeon › desc
 msgid "Un bourgeon qui ne cesse de repousser."
@@ -7670,6 +7691,14 @@ msgstr "Un bourgeon qui ne cesse de repousser."
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Le soin reçu à pleine vie s'amasse : à {0} % de ta vie maximale, le bourgeon éclot en onde de sève (×{1} la réserve)."
 msgstr "Le soin reçu à pleine vie s'amasse : à {0} % de ta vie maximale, le bourgeon éclot en onde de sève (×{1} la réserve)."
+
+#. data/grafts.json › greffe_bouture_saule › desc
+msgid "La bouture du Saule exsangue, qui a grandi à chaque sanctuaire ravivé."
+msgstr "La bouture du Saule exsangue, qui a grandi à chaque sanctuaire ravivé."
+
+#. data/grafts.json › greffe_bouture_saule › name
+msgid "Bouture du Saule"
+msgstr "Bouture du Saule"
 
 #. data/grafts.json › greffe_cerf_volant › desc
 msgid "L'appel d'air s'ouvre sur toi, plus large."
@@ -7872,6 +7901,19 @@ msgstr "Chaque coup critique fait saigner la cible ({0} % des dégâts du coup p
 msgid "Fleur fanée"
 msgstr "Fleur fanée"
 
+#. data/grafts.json › greffe_fouisseur › desc
+msgid "Tombée du nid de la petite bête des terriers, qu'on a suivie à travers les galeries."
+msgstr "Tombée du nid de la petite bête des terriers, qu'on a suivie à travers les galeries."
+
+#. data/grafts.json › greffe_fouisseur › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Chaque esquive fait jaillir la terre autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+msgstr "Chaque esquive fait jaillir la terre autour de toi (×{0} dégâts, au plus toutes les {1} s)."
+
+#. data/grafts.json › greffe_fouisseur › name
+msgid "Griffe du Fouisseur"
+msgstr "Griffe du Fouisseur"
+
 #. data/grafts.json › greffe_fruit_graine › desc
 msgid "Le fruit tombé de la graine, au cycle suivant : chaque victoire te nourrit."
 msgstr "Le fruit tombé de la graine, au cycle suivant : chaque victoire te nourrit."
@@ -7914,6 +7956,7 @@ msgid "La graine ancienne te garde en vie"
 msgstr "La graine ancienne te garde en vie"
 
 #. data/grafts.json › greffe_graine › effects › text
+#. data/grafts.json › greffe_graine_noyee › effects › text
 #. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
 msgid "Un coup mortel te laisse à {0} points de vie, invulnérable {1} s (une fois toutes les {2} minutes)."
 msgstr "Un coup mortel te laisse à {0} points de vie, invulnérable {1} s (une fois toutes les {2} minutes)."
@@ -7921,6 +7964,18 @@ msgstr "Un coup mortel te laisse à {0} points de vie, invulnérable {1} s (une 
 #. data/grafts.json › greffe_graine › name
 msgid "Graine ancienne"
 msgstr "Graine ancienne"
+
+#. data/grafts.json › greffe_graine_noyee › desc
+msgid "La graine que la marée portait de chambre en chambre."
+msgstr "La graine que la marée portait de chambre en chambre."
+
+#. data/grafts.json › greffe_graine_noyee › effects › label
+msgid "La graine noyée te garde en vie"
+msgstr "La graine noyée te garde en vie"
+
+#. data/grafts.json › greffe_graine_noyee › name
+msgid "Graine noyée"
+msgstr "Graine noyée"
 
 #. data/grafts.json › greffe_halo › desc
 msgid "L'aurore s'ouvre plus loin."
@@ -7968,6 +8023,14 @@ msgstr "Elle éclaire à peine, mais les sèves s'approchent d'elle."
 msgid "Luciole captive"
 msgstr "Luciole captive"
 
+#. data/grafts.json › greffe_lucioles › desc
+msgid "Les six lucioles égarées, réunies au bord du puits."
+msgstr "Les six lucioles égarées, réunies au bord du puits."
+
+#. data/grafts.json › greffe_lucioles › name
+msgid "Lanterne des lucioles"
+msgstr "Lanterne des lucioles"
+
 #. data/grafts.json › greffe_lueur › desc
 msgid "Ton attaque éblouit parfois l'ennemi touché."
 msgstr "Ton attaque éblouit parfois l'ennemi touché."
@@ -7979,6 +8042,35 @@ msgstr "La première lumière du monde : tes coups trouvent la faille."
 #. data/grafts.json › greffe_lumiere_premiere › name
 msgid "Lumière première"
 msgstr "Lumière première"
+
+#. data/grafts.json › greffe_mandragore › desc
+msgid "La racine qui ne sort que pour qui sait rester immobile."
+msgstr "La racine qui ne sort que pour qui sait rester immobile."
+
+#. data/grafts.json › greffe_mandragore › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Immobile, quand un coup te touche, des racines immobilisent les ennemis proches ({0} s, au plus toutes les {1} s)."
+msgstr "Immobile, quand un coup te touche, des racines immobilisent les ennemis proches ({0} s, au plus toutes les {1} s)."
+
+#. data/grafts.json › greffe_mandragore › name
+msgid "Mandragore timide"
+msgstr "Mandragore timide"
+
+#. data/grafts.json › greffe_maree_basse › desc
+msgid "Prise sur l'îlot que l'eau ne découvre qu'une fois toutes les quatre marées."
+msgstr "Prise sur l'îlot que l'eau ne découvre qu'une fois toutes les quatre marées."
+
+#. data/grafts.json › greffe_maree_basse › name
+msgid "Grande marée basse"
+msgstr "Grande marée basse"
+
+#. data/grafts.json › greffe_masques › desc
+msgid "Cinq masques d'avant, accrochés aux pierres de la Graine."
+msgstr "Cinq masques d'avant, accrochés aux pierres de la Graine."
+
+#. data/grafts.json › greffe_masques › name
+msgid "Souvenir des masques"
+msgstr "Souvenir des masques"
 
 #. data/grafts.json › greffe_mere › desc
 msgid "Ce qui tombe sous tes coups éclate en épines."
@@ -8027,6 +8119,22 @@ msgstr "Chaque ennemi enraciné projette des épines autour de lui (×{0} dégâ
 #. data/grafts.json › greffe_nid › name
 msgid "Nid de mûres"
 msgstr "Nid de mûres"
+
+#. data/grafts.json › greffe_nid_aine › desc
+msgid "Le cœur du plus vieux nid de ronces, qui dormait loin des chemins."
+msgstr "Le cœur du plus vieux nid de ronces, qui dormait loin des chemins."
+
+#. data/grafts.json › greffe_nid_aine › name
+msgid "Nid aîné"
+msgstr "Nid aîné"
+
+#. data/grafts.json › greffe_nid_harfang › desc
+msgid "Une plume du nid oublié, que l'accord des menhirs a découvert."
+msgstr "Une plume du nid oublié, que l'accord des menhirs a découvert."
+
+#. data/grafts.json › greffe_nid_harfang › name
+msgid "Nid du Harfang"
+msgstr "Nid du Harfang"
 
 #. data/grafts.json › greffe_oeil_tempete › desc
 msgid "Ce qui tombe sous tes coups se relève en tornade."
@@ -8080,6 +8188,14 @@ msgstr "La cendre du Harfang terré : elle se lève à chaque esquive."
 #. data/grafts.json › greffe_plume_brulee › name
 msgid "Plume brûlée"
 msgstr "Plume brûlée"
+
+#. data/grafts.json › greffe_plume_portee › desc
+msgid "La plume que le vent a menée à travers le plateau."
+msgstr "La plume que le vent a menée à travers le plateau."
+
+#. data/grafts.json › greffe_plume_portee › name
+msgid "Plume portée"
+msgstr "Plume portée"
 
 #. data/grafts.json › greffe_plume_vive › desc
 msgid "Ton esquive lâche une salve de ton attaque tout autour de toi."
@@ -8139,6 +8255,27 @@ msgstr "Racines voraces : rayon ×{0}."
 msgid "Racines rampantes"
 msgstr "Racines rampantes"
 
+#. data/grafts.json › greffe_rayon_devie › desc
+msgid "Un éclat de la porte de verre que le rayon a ouverte."
+msgstr "Un éclat de la porte de verre que le rayon a ouverte."
+
+#. data/grafts.json › greffe_rayon_devie › name
+msgid "Rayon dévié"
+msgstr "Rayon dévié"
+
+#. data/grafts.json › greffe_reflet › desc
+msgid "Ce qui reste du reflet sorti de la vitre : il frappe comme toi."
+msgstr "Ce qui reste du reflet sorti de la vitre : il frappe comme toi."
+
+#. data/grafts.json › greffe_reflet › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un coup critique tire une salve de ton attaque de base tout autour de toi ({0} traits, au plus toutes les {1} s)."
+msgstr "Un coup critique tire une salve de ton attaque de base tout autour de toi ({0} traits, au plus toutes les {1} s)."
+
+#. data/grafts.json › greffe_reflet › name
+msgid "Reflet vaincu"
+msgstr "Reflet vaincu"
+
 #. data/grafts.json › greffe_rhizome_ruban › desc
 msgid "Un bout du corps sans fin : il ressort toujours un peu plus loin."
 msgstr "Un bout du corps sans fin : il ressort toujours un peu plus loin."
@@ -8146,6 +8283,14 @@ msgstr "Un bout du corps sans fin : il ressort toujours un peu plus loin."
 #. data/grafts.json › greffe_rhizome_ruban › name
 msgid "Ruban de rhizome"
 msgstr "Ruban de rhizome"
+
+#. data/grafts.json › greffe_rond_chantant › desc
+msgid "Un champignon du cercle qui chante encore la phrase du marais."
+msgstr "Un champignon du cercle qui chante encore la phrase du marais."
+
+#. data/grafts.json › greffe_rond_chantant › name
+msgid "Rond chantant"
+msgstr "Rond chantant"
 
 #. data/grafts.json › greffe_rosee › desc
 msgid "Chaque coup critique te soigne un peu."
@@ -8164,6 +8309,14 @@ msgstr "Une goutte tombée tard, qui brille encore au deuxième passage."
 msgid "Rosée d'arrière-saison"
 msgstr "Rosée d'arrière-saison"
 
+#. data/grafts.json › greffe_ruisseau › desc
+msgid "Une goutte de la source cachée, au bout du filet d'eau."
+msgstr "Une goutte de la source cachée, au bout du filet d'eau."
+
+#. data/grafts.json › greffe_ruisseau › name
+msgid "Ruisseau remonté"
+msgstr "Ruisseau remonté"
+
 #. data/grafts.json › greffe_sang_vif › desc
 msgid "Les coups critiques ouvrent des plaies."
 msgstr "Les coups critiques ouvrent des plaies."
@@ -8179,6 +8332,14 @@ msgstr "La ronce refleurit au troisième passage : tes attaques s'ouvrent comme 
 #. data/grafts.json › greffe_seconde_floraison › name
 msgid "Seconde floraison"
 msgstr "Seconde floraison"
+
+#. data/grafts.json › greffe_seizieme › desc
+msgid "Derrière la porte qui ne s'ouvre qu'une mesure sur seize."
+msgstr "Derrière la porte qui ne s'ouvre qu'une mesure sur seize."
+
+#. data/grafts.json › greffe_seizieme › name
+msgid "Seizième mesure"
+msgstr "Seizième mesure"
 
 #. data/grafts.json › greffe_sentinelle › desc
 msgid "Planté dans le sol, chaque coup reçu te fait riposter tout autour de toi."
@@ -8277,6 +8438,19 @@ msgstr "Ce que ton attaque abat éclate en nuage de spores."
 msgid "Spore lourde"
 msgstr "Spore lourde"
 
+#. data/grafts.json › greffe_sporee_doree › desc
+msgid "La boule de spores qu'on a suivie sans la frapper jusqu'à son terrier."
+msgstr "La boule de spores qu'on a suivie sans la frapper jusqu'à son terrier."
+
+#. data/grafts.json › greffe_sporee_doree › effects › text
+#. {0}, {1}… : nombres du texte d'origine, remis au format de la langue.
+msgid "Un ennemi vaincu libère un petit nuage de spores (×{0} dégâts par seconde, {1} s ; au plus toutes les {2} s)."
+msgstr "Un ennemi vaincu libère un petit nuage de spores (×{0} dégâts par seconde, {1} s ; au plus toutes les {2} s)."
+
+#. data/grafts.json › greffe_sporee_doree › name
+msgid "Sporée dorée"
+msgstr "Sporée dorée"
+
 #. data/grafts.json › greffe_sureau › desc
 msgid "Le bois de sureau se referme sur la blessure."
 msgstr "Le bois de sureau se referme sur la blessure."
@@ -8361,6 +8535,14 @@ msgstr "Chaque coup de ton attaque repousse l'ennemi."
 #. data/grafts.json › greffe_vent_coupant › name
 msgid "Vent coupant"
 msgstr "Vent coupant"
+
+#. data/grafts.json › greffe_ver_luisant › desc
+msgid "Ce que le noir cachait derrière la fente de l'humus."
+msgstr "Ce que le noir cachait derrière la fente de l'humus."
+
+#. data/grafts.json › greffe_ver_luisant › name
+msgid "Ver luisant"
+msgstr "Ver luisant"
 
 #. data/grafts.json › greffe_vesse › desc
 msgid "Ton esquive laisse derrière toi un nuage de spores."
@@ -9672,17 +9854,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1477
+#. scripts/main.gd:1480
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:487
+#. scripts/main.gd:490
 #. scripts/save_game.gd:158
 #. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:488
+#. scripts/main.gd:491
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
@@ -10321,8 +10503,8 @@ msgid "Nœud notable"
 msgstr "Nœud notable"
 
 #. scripts/stats_card.gd:54
-#. scripts/tree_panels.gd:713
-#. scripts/tree_panels.gd:94
+#. scripts/tree_panels.gd:755
+#. scripts/tree_panels.gd:98
 msgid "Statistiques"
 msgstr "Statistiques"
 
@@ -10500,7 +10682,7 @@ msgid "Image enregistrée : %s"
 msgstr "Image enregistrée : %s"
 
 #. scripts/tree_builds.gd:57
-#. scripts/tree_panels.gd:98
+#. scripts/tree_panels.gd:102
 msgid "Builds"
 msgstr "Builds"
 
@@ -10594,6 +10776,88 @@ msgstr "Posée :"
 msgid "Retirée :"
 msgstr "Retirée :"
 
+#. scripts/tree_hero.gd:144
+msgid "Survole un nœud pour voir ce qu'il changerait."
+msgstr "Survole un nœud pour voir ce qu'il changerait."
+
+#. scripts/tree_hero.gd:146
+msgid "Ce que changerait le nœud"
+msgstr "Ce que changerait le nœud"
+
+#. scripts/tree_hero.gd:147
+msgid "Rien ne se voit : ce nœud agit sur les statistiques."
+msgstr "Rien ne se voit : ce nœud agit sur les statistiques."
+
+#. scripts/tree_hero.gd:190
+msgid "Sans branche"
+msgstr "Sans branche"
+
+#. scripts/tree_hero.gd:192
+msgid "palier %d"
+msgstr "palier %d"
+
+#. scripts/tree_hero.gd:192
+msgid "sans palier"
+msgstr "sans palier"
+
+#. scripts/tree_hero.gd:208
+msgid "Tenue : palier %d atteint, elle se renforce"
+msgstr "Tenue : palier %d atteint, elle se renforce"
+
+#. scripts/tree_hero.gd:210
+msgid "Tenue : retour au palier %d"
+msgstr "Tenue : retour au palier %d"
+
+#. scripts/tree_hero.gd:214
+msgid "Tenue : la branche %s domine"
+msgstr "Tenue : la branche %s domine"
+
+#. scripts/tree_hero.gd:217
+msgid "Tenue : %s s'y mêle"
+msgstr "Tenue : %s s'y mêle"
+
+#. scripts/tree_hero.gd:220
+msgid "Tenue : %s s'efface"
+msgstr "Tenue : %s s'efface"
+
+#. scripts/tree_hero.gd:224
+msgid "Arme : %s → %s"
+msgstr "Arme : %s → %s"
+
+#. scripts/tree_hero.gd:229
+msgid "Arme : + %s"
+msgstr "Arme : + %s"
+
+#. scripts/tree_hero.gd:232
+msgid "Arme : − %s"
+msgstr "Arme : − %s"
+
+#. scripts/tree_hero.gd:266
+msgid "Maintenant"
+msgstr "Maintenant"
+
+#. scripts/tree_hero.gd:267
+msgid "Avec ce nœud"
+msgstr "Avec ce nœud"
+
+#. scripts/tree_hero.gd:315
+#. scripts/world_map.gd:282
+msgid "Graine"
+msgstr "Graine"
+
+#. scripts/tree_hero.gd:316
+msgid "Anneau %d"
+msgstr "Anneau %d"
+
+#. scripts/tree_hero.gd:53
+#. scripts/tree_panels.gd:106
+msgid "Héros"
+msgstr "Héros"
+
+#. scripts/tree_hero.gd:68
+msgid "Au fil des paliers"
+msgstr "Au fil des paliers"
+
 #. scripts/tree_legend.gd:15
 msgid "Statistique"
 msgstr "Statistique"
@@ -10637,180 +10901,180 @@ msgstr "Croix : choisir   ·   %s : prendre, poser   ·   %s : retirer   ·   %s
 msgid "%s : apprendre   ·   %s : oublier   ·   Stick G : de nœud en nœud   ·   Stick D : curseur   ·   %s / %s : zoom   ·   %s : rechercher   ·   %s / %s : panneaux   ·   %s : fermer"
 msgstr "%s : apprendre   ·   %s : oublier   ·   Stick G : de nœud en nœud   ·   Stick D : curseur   ·   %s / %s : zoom   ·   %s : rechercher   ·   %s / %s : panneaux   ·   %s : fermer"
 
-#. scripts/tree_panels.gd:103
+#. scripts/tree_panels.gd:111
 msgid "Vue d'ensemble"
 msgstr "Vue d'ensemble"
 
-#. scripts/tree_panels.gd:113
+#. scripts/tree_panels.gd:121
 msgid "Valider le plan"
 msgstr "Valider le plan"
 
-#. scripts/tree_panels.gd:114
+#. scripts/tree_panels.gd:122
 msgid "Effacer"
 msgstr "Effacer"
 
-#. scripts/tree_panels.gd:397
+#. scripts/tree_panels.gd:410
 msgid "%d nœud(s) retiré(s) du plan"
 msgstr "%d nœud(s) retiré(s) du plan"
 
-#. scripts/tree_panels.gd:400
+#. scripts/tree_panels.gd:413
 msgid "%d nœud(s) ajouté(s) au plan"
 msgstr "%d nœud(s) ajouté(s) au plan"
 
-#. scripts/tree_panels.gd:407
+#. scripts/tree_panels.gd:420
 msgid "Il manque %d point(s) pour ce chemin de %d nœud(s). Le mode plan permet de le préparer."
 msgstr "Il manque %d point(s) pour ce chemin de %d nœud(s). Le mode plan permet de le préparer."
 
-#. scripts/tree_panels.gd:409
+#. scripts/tree_panels.gd:422
 msgid "%d nœuds appris d'un coup"
 msgstr "%d nœuds appris d'un coup"
 
-#. scripts/tree_panels.gd:419
+#. scripts/tree_panels.gd:432
 msgid "Nœud oublié : %d essence"
 msgstr "Nœud oublié : %d essence"
 
-#. scripts/tree_panels.gd:422
+#. scripts/tree_panels.gd:435
 msgid "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 msgstr "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 
-#. scripts/tree_panels.gd:424
+#. scripts/tree_panels.gd:437
 msgid "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 msgstr "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 
-#. scripts/tree_panels.gd:430
+#. scripts/tree_panels.gd:443
 msgid "Annulé : %s"
 msgstr "Annulé : %s"
 
-#. scripts/tree_panels.gd:444
+#. scripts/tree_panels.gd:457
 msgid "Plan validé : %d nœuds appris"
 msgstr "Plan validé : %d nœuds appris"
 
-#. scripts/tree_panels.gd:529
+#. scripts/tree_panels.gd:571
 msgid "  ·  clic droit pour l'oublier (%d essence)"
 msgstr "  ·  clic droit pour l'oublier (%d essence)"
 
-#. scripts/tree_panels.gd:529
+#. scripts/tree_panels.gd:571
 msgid "  ·  clic droit pour l'oublier (gratuit)"
 msgstr "  ·  clic droit pour l'oublier (gratuit)"
 
-#. scripts/tree_panels.gd:530
+#. scripts/tree_panels.gd:572
 msgid "Appris%s"
 msgstr "Appris%s"
 
-#. scripts/tree_panels.gd:536
+#. scripts/tree_panels.gd:578
 msgid "Après ce nœud :"
 msgstr "Après ce nœud :"
 
-#. scripts/tree_panels.gd:538
+#. scripts/tree_panels.gd:580
 msgid "Après tout le plan (%d nœuds) :"
 msgstr "Après tout le plan (%d nœuds) :"
 
-#. scripts/tree_panels.gd:540
+#. scripts/tree_panels.gd:582
 msgid "Après le plan et ce chemin (%d nœuds) :"
 msgstr "Après le plan et ce chemin (%d nœuds) :"
 
-#. scripts/tree_panels.gd:542
+#. scripts/tree_panels.gd:584
 msgid "Après ce chemin (%d nœuds) :"
 msgstr "Après ce chemin (%d nœuds) :"
 
-#. scripts/tree_panels.gd:547
+#. scripts/tree_panels.gd:589
 msgid "Dans le plan  ·  clic pour l'en retirer"
 msgstr "Dans le plan  ·  clic pour l'en retirer"
 
-#. scripts/tree_panels.gd:549
+#. scripts/tree_panels.gd:591
 msgid "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 msgstr "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 
-#. scripts/tree_panels.gd:552
+#. scripts/tree_panels.gd:594
 msgid "Clic pour apprendre (1 point)"
 msgstr "Clic pour apprendre (1 point)"
 
-#. scripts/tree_panels.gd:554
+#. scripts/tree_panels.gd:596
 msgid "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 msgstr "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 
-#. scripts/tree_panels.gd:556
+#. scripts/tree_panels.gd:598
 msgid "Pas de point disponible : monte de niveau"
 msgstr "Pas de point disponible : monte de niveau"
 
-#. scripts/tree_panels.gd:558
+#. scripts/tree_panels.gd:600
 msgid "Chemin de %d nœuds : il te manque %d point(s)"
 msgstr "Chemin de %d nœuds : il te manque %d point(s)"
 
-#. scripts/tree_panels.gd:634
+#. scripts/tree_panels.gd:676
 msgid "aucun"
 msgstr "aucun"
 
-#. scripts/tree_panels.gd:638
+#. scripts/tree_panels.gd:680
 msgid "%d trouvé(s)"
 msgstr "%d trouvé(s)"
 
-#. scripts/tree_panels.gd:644
+#. scripts/tree_panels.gd:686
 msgid "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 msgstr "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 
-#. scripts/tree_panels.gd:646
+#. scripts/tree_panels.gd:688
 msgid "Plan : %d nœuds, %d points. Il t'en manque %d."
 msgstr "Plan : %d nœuds, %d points. Il t'en manque %d."
 
-#. scripts/tree_panels.gd:648
+#. scripts/tree_panels.gd:690
 msgid "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 msgstr "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 
-#. scripts/tree_panels.gd:661
+#. scripts/tree_panels.gd:703
 msgid "Statistiques du build"
 msgstr "Statistiques du build"
 
-#. scripts/tree_panels.gd:662
+#. scripts/tree_panels.gd:704
 msgid "%d nœuds appris sur %d  ·  %d point(s) à placer"
 msgstr "%d nœuds appris sur %d  ·  %d point(s) à placer"
 
-#. scripts/tree_panels.gd:665
+#. scripts/tree_panels.gd:707
 msgid "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 msgstr "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 
-#. scripts/tree_panels.gd:667
+#. scripts/tree_panels.gd:709
 msgid "Branches"
 msgstr "Branches"
 
-#. scripts/tree_panels.gd:699
+#. scripts/tree_panels.gd:741
 msgid "Compétences"
 msgstr "Compétences"
 
-#. scripts/tree_panels.gd:701
+#. scripts/tree_panels.gd:743
 msgid "Aucune pour l'instant : elles viennent des nœuds clés."
 msgstr "Aucune pour l'instant : elles viennent des nœuds clés."
 
-#. scripts/tree_panels.gd:703
-#. scripts/tree_panels.gd:711
+#. scripts/tree_panels.gd:745
+#. scripts/tree_panels.gd:753
 msgid "  (plan)"
 msgstr "  (plan)"
 
-#. scripts/tree_panels.gd:705
+#. scripts/tree_panels.gd:747
 msgid "Nœuds clés"
 msgstr "Nœuds clés"
 
-#. scripts/tree_panels.gd:707
+#. scripts/tree_panels.gd:749
 msgid "Aucun pour l'instant."
 msgstr "Aucun pour l'instant."
 
-#. scripts/tree_panels.gd:75
+#. scripts/tree_panels.gd:79
 msgid "Rechercher : nom, statistique, effet…"
 msgstr "Rechercher : nom, statistique, effet…"
 
-#. scripts/tree_panels.gd:86
+#. scripts/tree_panels.gd:90
 msgid "Précédent"
 msgstr "Précédent"
 
-#. scripts/tree_panels.gd:87
+#. scripts/tree_panels.gd:91
 msgid "Suivant"
 msgstr "Suivant"
 
-#. scripts/tree_panels.gd:88
+#. scripts/tree_panels.gd:92
 msgid "Mode plan"
 msgstr "Mode plan"
 
-#. scripts/tree_panels.gd:92
+#. scripts/tree_panels.gd:96
 msgid "Annuler"
 msgstr "Annuler"
 
@@ -11000,10 +11264,6 @@ msgstr "Secret trouvé"
 #. scripts/world_map.gd:134
 msgid "Reste à trouver"
 msgstr "Reste à trouver"
-
-#. scripts/world_map.gd:282
-msgid "Graine"
-msgstr "Graine"
 
 #. scripts/world_map.gd:291
 msgid "Brèche"

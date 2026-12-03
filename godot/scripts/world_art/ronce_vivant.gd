@@ -4,9 +4,13 @@
 ##     de lui (plus fort à la ruée) et lâchent une feuille, ou un pétale d'églantine sur la terre ravivée ;
 ##   - les épines frémissent à l'annonce d'une attaque lourde : autour d'un Flétri qui arme son coup
 ##     (élite ou gros), le décor proche se tord par à-coups ;
-##   - un coup lourd fait pleuvoir des pétales des haies en fleur.
+##   - un coup lourd fait pleuvoir des pétales des haies en fleur ;
+##   - les ronces gardent la trace des charges, et près du sanctuaire de l'Épine une ronce enlace une
+##     arme brisée (ronce_details.gd).
 ## Dessin seul : balancement (life.push) et débris cuits (life.add_bit) ; rien n'est lu du hasard du jeu.
 extends RefCounted
+
+const Details = preload("res://scripts/world_art/ronce_details.gd")
 
 ## Sortes du Roncier qui s'écartent (objets de world_art/decor.gd posés par decor_compose.gd).
 const SOUPLES := ["haie", "buisson", "arbre", "grand_arbre"]
@@ -16,6 +20,9 @@ static var _warn_clock := 0.0
 
 
 static func react(life, kind: String, pos: Vector2, force: float) -> bool:
+	if kind == "charge":
+		Details.trace(life, pos)
+		return false
 	if kind != "heavy" and kind != "blast":
 		return false
 	# Pétales qui tombent des haies en fleur secouées par le coup.
@@ -29,6 +36,7 @@ static func react(life, kind: String, pos: Vector2, force: float) -> bool:
 
 
 static func ambient(life, delta: float) -> void:
+	Details.ensure(life)
 	var p = life.main.player
 	_clock -= delta
 	_warn_clock -= delta

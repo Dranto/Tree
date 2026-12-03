@@ -175,7 +175,22 @@ func build(n: int) -> void:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
 	_build_arenas(n)
+	_build_curiosites(n)
 	queue_redraw()
+
+
+## Trouvailles de l'étage n (etages.json › curiosites, curiosite.gd) ; celles de l'étage d'avant partent.
+var curiosites: Array = []
+
+
+func _build_curiosites(n: int) -> void:
+	for c in curiosites:
+		if is_instance_valid(c):
+			c.queue_free()
+	curiosites = []
+	if main == null:
+		return
+	curiosites = Curiosite.spawn_etage(main, self, n, self)
 
 
 ## Lois d'étage : « nuit » (humus) a son nœud ; les autres lois (G, T) se branchent ici.
