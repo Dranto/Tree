@@ -47,6 +47,8 @@ func setup() -> void:
 		b.tree_seed = rng.randi()
 		b.alive = f.ground.life_at(b.position) > Flora.ALIVE if f.ground != null else false
 		b.set_meta("angle", a)
+		# Obstacle d'une trouvaille, pas du décor semé (tests/decor_test.gd le met à part).
+		b.set_meta("curiosite", id)
 		f.add_decor(b)
 		f.add_obstacle(b)
 		bushes.append(b)
