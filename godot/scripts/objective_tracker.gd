@@ -5,11 +5,14 @@
 ##
 ## Glyphe de la carte (jalon 14.5, lot O : un testeur n'a pas trouvé la carte ni la finale) : à côté
 ## de la feuille, la touche de la carte et une petite carte pliée, sans phrase ni pause :
+## - « carte_debut » : au début de l'aventure, dès les premiers pas faits (étape « bouger » du
+##   tutoriel) et tant qu'aucune région n'est purifiée ; s'efface après HINT_MAX secondes d'affichage
+##   ou dès que la carte s'ouvre ;
 ## - « carte » : la première fois qu'une région est purifiée ; s'efface après HINT_MAX secondes
 ##   d'affichage ou dès que la carte s'ouvre ;
 ## - « carte_finale » : quand la brèche de la finale s'ouvre ; reste jusqu'à l'ouverture de la carte
 ##   ou jusqu'à ce que le joueur arrive près de la brèche (HINT_FOUND).
-## Drapeaux « tuto_carte » et « tuto_carte_finale » (Game.flags, sauvegarde) ; réglage « Afficher les
+## Drapeaux « tuto_carte_debut », « tuto_carte » et « tuto_carte_finale » (Game.flags, sauvegarde) ; réglage « Afficher les
 ## aides » (Settings.show_hints) : coupe tout.
 extends Control
 
@@ -20,9 +23,10 @@ const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
 const Glyphs = preload("res://scripts/tutorial_glyphs.gd")
 const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
+const HINT_START := "carte_debut"
 const HINT_REGION := "carte"
 const HINT_FINALE := "carte_finale"
-## Durée maximale d'affichage du glyphe « région purifiée » (s).
+## Durée maximale d'affichage des glyphes « début » et « région purifiée » (s).
 const HINT_MAX := 20.0
 ## Le joueur arrive à moins de cette distance de la brèche : il l'a trouvée, le glyphe s'en va.
 const HINT_FOUND := 700.0
@@ -59,29 +63,38 @@ func _process(delta: float) -> void:
 	if _check <= 0.0:
 		_check = 0.25
 		_followed = Objectives.followed()
-		hint = hint_due()
+		var due := hint_due()
+		if due != hint:
+			hint_shown = 0.0
+		hint = due
 	var show := _hint_can_show()
-	if show and hint == HINT_REGION:
+	if show and (hint == HINT_REGION or hint == HINT_START):
 		hint_shown += delta
 		if hint_shown > HINT_MAX:
-			Game.flags[Glyphs.flag(HINT_REGION)] = true
+			Game.flags[Glyphs.flag(hint)] = true
 			hint = ""
 			show = false
 	hint_alpha = move_toward(hint_alpha, 1.0 if show else 0.0, delta * (2.5 if show else 4.0))
 	queue_redraw()
 
 
-## Glyphe de la carte dû maintenant : HINT_FINALE, HINT_REGION ou "".
+## Glyphe de la carte dû maintenant : HINT_FINALE, HINT_REGION, HINT_START ou "".
 static func hint_due() -> String:
 	if not Settings.show_hints:
 		return ""
 	var f := Game.flags
 	if bool(f.get(Objectives.FINALE_OPEN, false)) and not bool(f.get(Objectives.FINALE_WON, false)) and not Glyphs.done(HINT_FINALE):
 		return HINT_FINALE
-	if not Glyphs.done(HINT_REGION):
-		for reg in Regions.ids():
-			if bool(f.get(Regions.boss_flag(reg), false)):
-				return HINT_REGION
+	var purified := false
+	for reg in Regions.ids():
+		if bool(f.get(Regions.boss_flag(reg), false)):
+			purified = true
+			break
+	if purified:
+		return HINT_REGION if not Glyphs.done(HINT_REGION) else ""
+	# Début de l'aventure : après les premiers pas, pour ne pas montrer deux touches à la fois.
+	if Glyphs.done("bouger") and not Glyphs.done(HINT_START):
+		return HINT_START
 	return ""
 
 
@@ -90,6 +103,8 @@ static func map_opened() -> void:
 	var due := hint_due()
 	if due != "":
 		Game.flags[Glyphs.flag(due)] = true
+	# Qui ouvre la carte connaît sa touche : le glyphe du début n'a plus lieu d'être.
+	Game.flags[Glyphs.flag(HINT_START)] = true
 	# Une finale ouverte sans glyphe vu : la région purifiée est apprise du même coup.
 	if due == HINT_FINALE and not Glyphs.done(HINT_REGION):
 		Game.flags[Glyphs.flag(HINT_REGION)] = true

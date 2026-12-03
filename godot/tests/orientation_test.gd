@@ -47,6 +47,21 @@ func _run() -> void:
 	var tr = q.tracker
 	var vein = q.vein
 
+	print("Début de l'aventure : la touche de la carte")
+	check(Tracker.hint_due() == "", "avant les premiers pas, pas de glyphe de la carte (celui de « bouger » passe d'abord)")
+	game.flags["tuto_bouger"] = true
+	check(Tracker.hint_due() == Tracker.HINT_START, "après les premiers pas, le glyphe de la carte est dû")
+	await _frames(30)
+	check(not tr.leaf_at().is_empty() and tr.visible_hint() == Tracker.HINT_START, "au point de départ, il se montre à côté de la feuille")
+	tr.hint_shown = Tracker.HINT_MAX + 0.1
+	await _frames(3)
+	check(Tracker.hint_due() == "" and bool(game.flags.get("tuto_carte_debut", false)), "montré assez longtemps, il s'en va pour de bon")
+	game.flags.erase("tuto_carte_debut")
+	check(Tracker.hint_due() == Tracker.HINT_START, "(remis pour la suite)")
+	Tracker.map_opened()
+	check(bool(game.flags.get("tuto_carte_debut", false)) and Tracker.hint_due() == "", "ouvrir la carte l'apprend : il ne revient plus")
+	await _frames(5)
+
 	print("Une région purifiée : le glyphe de la carte")
 	game.flags[Rg.boss_flag("ronce")] = true
 	game.flags[Rg.heart_flag("ronce")] = true
