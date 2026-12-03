@@ -166,7 +166,12 @@ func _finish(m) -> void:
 	check(steps >= int(g.measure_seconds() * 60.0 * (float(g._cfg("mesures")) - 0.5)), "il faut bien huit mesures")
 	check(bool(game.flags.get("etage2_greffe", false)), "le drapeau etage2_greffe est posé")
 	check(g.spawned.is_empty() and murs.holds.is_empty(), "la vague s'efface, les portes sont relâchées")
-	check(m.etage_map.rift_open(), "la faille de l'étage II s'ouvre")
+	check(not m.etage_map.rift_open() or etages.requirements(2).size() == 1, "les gardiens de l'étage II restent à vaincre")
+	game.flags[etages.WELL_OPEN] = true
+	for n in [1, 2]:
+		for id in etages.requirements(n):
+			game.flags[etages.flag(n, str(id))] = true
+	check(m.etage_map.rift_open(), "la greffe et les gardiens faits, la faille de l'étage II s'ouvre")
 	check(not g.wanted() and g.state == "prise", "l'épreuve est faite")
 	g.step(1.0)
 	check(g.progress >= float(g._cfg("mesures")), "une greffe prise le reste")
