@@ -147,7 +147,8 @@ func _nid(m) -> void:
 	await _frames(3)
 	check(n.state == "vague", "marcher sur ses racines le réveille")
 	await _frames(int(60 * 0.4 * 5))
-	check(n.young.size() >= 3, "il pond des Rejetons (%d)" % n.young.size())
+	# Compter les pontes, pas les vivants : un Rejeton peut déjà être tombé (coups du héros, autres tests).
+	check(n.laid >= 3 and not n.young.is_empty(), "il pond des Rejetons (%d)" % n.laid)
 	# Mourir le rendort.
 	m.player_died()
 	await _frames(3)

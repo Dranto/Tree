@@ -20,6 +20,8 @@ var wave := 0
 var to_lay := 0
 var timer := 0.0
 var young: Array = []
+## Rejetons pondus depuis le réveil (vivants ou non).
+var laid := 0
 ## Morts du héros au réveil : une mort de plus le rendort.
 var deaths_at := 0
 ## Annonce de ponte (0 → 1), pour le dessin.
@@ -121,6 +123,7 @@ func tick(delta: float, dist: float) -> void:
 func _wake() -> void:
 	state = "vague"
 	wave = 0
+	laid = 0
 	deaths_at = int(main.get("deaths")) if main.get("deaths") != null else 0
 	if main.get("fx") != null:
 		main.fx.ring(position, 30.0, roots_radius() + 30.0, 0.7, Art.bc("braise"), 4.0)
@@ -144,6 +147,7 @@ func _lay() -> void:
 	var pwr: float = main.threat(at) if main.has_method("threat") else 1.0
 	var e = main.spawn_enemy_kind("rejeton", at, pwr)
 	if e != null:
+		laid += 1
 		young.append(e)
 
 
