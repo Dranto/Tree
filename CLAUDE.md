@@ -27,7 +27,7 @@ Chercher d'abord dans l'index, puis ouvrir la partie utile (`grep -n`, puis `sed
 | Descente (jalon 15) | `etages.gd` (autoload `Etages`, `data/etages.json`), `etage_map.gd` (carte d'étage, puits, lois), `etage_decor.gd` + `world_art/etage_paint.gd` (décor des chambres), lois `etage_nuit.gd` (« nuit », classe `Nuit`, I), `etage_murs.gd` (autoload `Murs`, II) + détails `etage_galeries.gd`, `etage_maree.gd` (« maree », classe `Maree`, III) + décor `etage_nappe.gd`, `data/README.md` › Étages ; gardiens : `etage_arene.gd`, `vraie_forme.gd` (`VraieForme`, 5 phases sur la musique), `boss_part.gd`, `boss_<id>.gd` |
 | Textes | `locale/*.po`, `tools/i18n.sh` ; aucun texte en dur hors traduction |
 | Perf | `docs/performances.md` (40 Ko, lire par section), `tools/bench.sh`, `tools/perf-profile.sh` |
-| CI | `docs/ci.md`, `.github/workflows/` |
+| CI | `docs/ci.md`, `docs/ci-runners.md` (nos runners, variable `CI_RUNS_ON`), `.github/workflows/` |
 
 ## Tester (sans écran, dans le conteneur)
 
