@@ -36,6 +36,18 @@ func enter(m, parent: Node) -> void:
 		m.big_enemies.append(self)
 
 
+## Inscrite dans main.big_enemies (frappable) ou non : une trouvaille loin du héros retire ses cibles,
+## pour ne pas allonger les recherches d'ennemis (main.enemies_near) dans tout le monde.
+func set_active(on: bool) -> void:
+	if dead or main == null or not ("big_enemies" in main):
+		return
+	var has: bool = main.big_enemies.has(self)
+	if on and not has:
+		main.big_enemies.append(self)
+	elif not on and has:
+		main.big_enemies.erase(self)
+
+
 ## Retire la cible des ennemis (elle ne se libère pas).
 func leave() -> void:
 	dead = true

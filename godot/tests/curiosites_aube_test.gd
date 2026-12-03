@@ -104,7 +104,9 @@ func _rayon(m) -> void:
 	await _frames(2)
 	check([c.solution(0), c.solution(1), c.solution(2)] == [7, 1, 6], "une seule solution (crans 7, 1, 6)")
 	check(c.chain == [0] and not c.done, "au départ, le rayon s'arrête au premier cristal")
-	check(c.targets.size() == 3 and c.targets.all(func(t): return m.big_enemies.has(t)), "trois cristaux frappables")
+	check(c.targets.size() == 3 and c.targets.all(func(t): return not m.big_enemies.has(t)), "héros loin : les cristaux ne sont pas dans les recherches d'ennemis")
+	c.tick(0.0, 500.0)
+	check(c.targets.all(func(t): return m.big_enemies.has(t)), "héros proche : trois cristaux frappables")
 	var n0: int = c.notch[0]
 	c.gap[0] = 1.0
 	m.player_hit_enemy(c.targets[0], 1.0)

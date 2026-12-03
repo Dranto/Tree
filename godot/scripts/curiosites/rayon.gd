@@ -30,6 +30,8 @@ const TURN_TIME := 0.16
 const CHARGE := 0.9
 ## Distance au-delà de laquelle le lieu ne se redessine plus à chaque image.
 const REDRAW_DIST := 1100.0
+## Les cristaux ne sont des cibles (main.big_enemies) qu'à moins de ACTIVE_DIST px du héros.
+const ACTIVE_DIST := 900.0
 
 var steps := 8
 ## Cran de chaque cristal, angle montré (il rattrape le cran) et temps depuis le dernier cran.
@@ -168,6 +170,9 @@ func _first_hit(from: Vector2, dir: Vector2, skip: int) -> Dictionary:
 
 
 func tick(delta: float, dist: float) -> void:
+	for c in targets:
+		if is_instance_valid(c):
+			c.set_active(dist < ACTIVE_DIST)
 	for i in gap.size():
 		gap[i] += delta
 	# Le héros ne traverse pas les cristaux ni la porte.

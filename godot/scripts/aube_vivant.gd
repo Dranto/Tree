@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 	var m = _main()
 	var want := 0.0
 	if m != null and m.get("player") != null and m.get("world_fx") != null and not Settings.reduce_effects:
-		if Regions.region_at(m.player.position) == region and float(m.world_fx.rest_t) > REST_AFTER:
+		if float(m.world_fx.rest_t) > REST_AFTER and Regions.region_at(m.player.position) == region:
 			want = 1.0
 	var was := glow
 	glow = move_toward(glow, want, delta * (0.5 if want > 0.0 else 1.5))
