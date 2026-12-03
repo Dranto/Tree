@@ -1475,6 +1475,28 @@
       }
     },
     {
+      "id": "etage_nymphe",
+      "name": "Héritage de la Nymphe",
+      "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 1)",
+      "ring": 4.4,
+      "angle": 0.3,
+      "entry": ["k"],
+      "requires_flag": "etage1_nymphe_heritage",
+      "requires_text": "vaincs la Nymphe sous la terre.",
+      "nodes": [
+        {
+          "id": "k", "type": "keystone", "key": "eclosion_nymphe", "heritage": true,
+          "name": "Éclosion", "at": [0, 0],
+          "desc": "Tu éclos comme la Nymphe : tes coups critiques te rendent l'esquive plus vite, mais ta coque est plus fragile. Nœud clé d'héritage : un seul porté à la fois.",
+          "effects": [
+            {"stat": "crit", "op": "add", "value": 0.12},
+            {"stat": "max_hp", "op": "more", "value": 0.88},
+            {"on": "crit", "do": "reduce_cooldown", "target": "dash", "value": 0.3, "cooldown": 0.3, "text": "Un coup critique réduit la recharge de l'esquive de 0,3 s (au plus trois fois par seconde)."}
+          ]
+        }
+      ]
+    },
+    {
       "id": "heritage",
       "name": "Héritage de la Phalène",
       "theme": "Ce que la Flétrissure avait donné à la Phalène de verre, repris à sa mort : ses rayons brisés, ses ailes de verre (scripts/heritage.gd)",

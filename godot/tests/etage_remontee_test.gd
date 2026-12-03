@@ -67,14 +67,21 @@ func _run() -> void:
 	m.etage_map.go_to(3)
 	await _frames(3)
 	check(m.etage_map.trial == null, "drapeau posé : l'épreuve n'est plus montée")
-	for g in etages.value("gardiens", [], 3):
-		game.flags[etages.flag(3, str(g))] = true
+	_others_done()
 	check(etages.done(3) and m.etage_map.rift_open(), "épreuve et gardiens faits : la faille est ouverte")
 	m.queue_free()
 	await _frames(2)
 	game.reset()
 	print("RÉSULTAT : %s" % ("tout est bon" if failures == 0 else "%d échec(s)" % failures))
 	quit(1 if failures > 0 else 0)
+
+
+## Les gardiens de l'étage III et ceux des étages d'au-dessus sont vaincus (la faille demande tout le chemin).
+func _others_done() -> void:
+	for k in range(1, 4):
+		for id in etages.requirements(k):
+			if not (k == 3 and str(id) == "remontee"):
+				game.flags[etages.flag(k, str(id))] = true
 
 
 func _wet_point(em, law) -> Vector2:
@@ -147,8 +154,8 @@ func _play(m, em, tr, law) -> void:
 	await _frames(120)
 	check(bool(game.flags.get(etages.flag(3, "remontee"), false)), "drapeau etage3_remontee posé")
 	check(not etages.done(3) or etages.requirements(3).size() == 1, "l'épreuve ne suffit pas quand l'étage a des gardiens")
-	for g in etages.value("gardiens", [], 3):
-		game.flags[etages.flag(3, str(g))] = true
+	check(not em.rift_open() or etages.requirements(3).size() == 1, "la faille attend les gardiens")
+	_others_done()
 	check(etages.done(3) and em.rift_open(), "épreuve et gardiens faits : étage fait, faille ouverte")
 	await _frames(2)
 	check(em.trial == null or not is_instance_valid(em.trial) or em.trial.is_queued_for_deletion(), "l'épreuve se démonte")

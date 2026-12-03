@@ -16,6 +16,8 @@ OUT="$ROOT/godot/tests/unit-out"
 GODOT="$ROOT/tools/godot.sh"
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 2)}"
 LIMIT="${LIMIT:-600}"   # secondes au plus par test
+# Tests longs (plus de 6 minutes en CI sur un runner rapide, 1,5 fois plus sur un lent) : plus de marge.
+declare -A LONG_LIMIT=([finale@cycle2]=900 [finale]=900 [arenes]=900)
 
 # nom|options de Godot (avant -s)|arguments du test (après --)
 TESTS=(
@@ -53,6 +55,8 @@ TESTS=(
   "seve_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "aube_musique|--headless --fixed-fps 60|"
   "aube_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
+  "racine_musique|--headless --fixed-fps 60|"
+  "racine_musique@cycle2|--headless --fixed-fps 60|--cycle=2"
   "rythme|--headless --fixed-fps 60|"
   "objectif_arrivee|--headless --fixed-fps 60|"
   "esquive_mesure|--headless --fixed-fps 60|"
@@ -66,8 +70,13 @@ TESTS=(
   "etage_maree|--headless --fixed-fps 60|"
   "etage_remontee|--headless --fixed-fps 60|"
   "etage_arene|--headless --fixed-fps 60|"
+  "vraie_forme_harfang|--headless --fixed-fps 60|"
+  "vraie_forme_rhizome|--headless --fixed-fps 60|"
+  "vraie_forme_mycelium|--headless --fixed-fps 60|"
+  "vraie_forme_nymphe|--headless --fixed-fps 60|"
   "vraie_forme_buveur|--headless --fixed-fps 60|"
   "vraie_forme_socle|--headless --fixed-fps 60|"
+  "vraie_forme_racine|--headless --fixed-fps 60|"
   "cycle_monsters|--headless --fixed-fps 60|"
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"
@@ -197,7 +206,7 @@ run_one() {
   mkdir -p "$data"
   local t0=$SECONDS code
   # shellcheck disable=SC2086
-  XDG_DATA_HOME="$data" timeout -k 10 "$LIMIT" "$GODOT" $opts -s "res://tests/${file}_test.gd" ${args:+-- $args} \
+  XDG_DATA_HOME="$data" timeout -k 10 "${LONG_LIMIT[$name]:-$LIMIT}" "$GODOT" $opts -s "res://tests/${file}_test.gd" ${args:+-- $args} \
     >"$OUT/$name.log" 2>&1
   code=$?
   # Une erreur de script fait échouer le test même si son code de sortie est 0.

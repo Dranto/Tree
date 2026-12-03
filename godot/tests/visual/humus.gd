@@ -23,6 +23,9 @@ func run(runner) -> void:
 	Game.etage_max = 1
 	var em = main.etage_map
 	em.go_to(1)
+	# Les gardiens (Mycélium, Nymphe) dorment dans leurs chambres : la scène montre l'étage, pas leur combat.
+	for a in em.arenas:
+		a.frozen = true
 	main.screen_fx.fade(Color(0, 0, 0), 0.0, 0.0, 0.01)
 	var spore: Dictionary = em.room("spore")
 	var north: Vector2 = spore["pos"] + Vector2(0, -spore["r"] * 0.3)

@@ -169,10 +169,11 @@ func build(n: int) -> void:
 	# Loi de l'étage II (murs en mesure) : portes de racines dans les couloirs (etage_murs.gd) ; avant le
 	# décor commun, dont la cuisson appelle extra_paint.
 	Murs.attach(self, n)
+	# La marée aussi, pour la même raison (le lit de la nappe est cuit dans les carreaux).
+	_mount_law(n)
 	if decor != null:
 		decor.build(n)
 	_set_law(str(Etages.value("loi", "", n)))
-	_mount_law(n)
 	_build_arenas(n)
 	queue_redraw()
 
@@ -194,6 +195,8 @@ func _set_law(loi: String) -> void:
 func extra_paint(ci: CanvasItem, rect: Rect2, _g: Dictionary) -> void:
 	if Murs.active() and Murs.art != null and is_instance_valid(Murs.art):
 		Murs.art.paint_extra(ci, rect)
+	if law != null and is_instance_valid(law) and law.has_method("paint_extra"):
+		law.paint_extra(ci, rect)
 
 
 ## Arènes des gardiens de l'étage n (etages.json › gardiens_cfg), sous les personnages comme celles

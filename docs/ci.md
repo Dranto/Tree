@@ -8,7 +8,7 @@ Ce qui tourne sur chaque PR vers `develop`, combien de temps, et comment fusionn
 | --- | --- | --- | --- |
 | Banc de performance | 4 (jeu 1600×900, jeu 1280×800, pics + six régions, pics à six régions + finale) | ≈ 4 min | le jeu (`godot/` hors `godot/tests/`, sauf `tests/regions/`), les outils du banc |
 | Tests visuels | 5 parts + rapport | ≈ 4 min | tout sauf la documentation |
-| Tests de logique | 2 parts | ≈ 4 min | tout sauf la documentation |
+| Tests de logique | 3 parts | ≈ 4 min | tout sauf la documentation |
 | Builds | 2 (jeu, démo ; Windows puis Linux) | ≈ 4 min | le jeu hors `godot/tests/` et `steam/` |
 | Arbre de vie | 1 | ≈ 2 min | tout sauf la documentation |
 
@@ -32,7 +32,7 @@ au même moment font donc attendre quelques jobs.
 
 - Tests visuels : `SHARD=k/5 tools/visual-tests.sh`, répartition selon `WEIGHT` (durée de chaque
   scénario) dans `tools/visual-tests.sh`. Ajouter le poids d'un nouveau scénario long.
-- Tests de logique : `SHARD=k/2 tools/unit-tests.sh`, répartition selon `WEIGHT` dans
+- Tests de logique : `SHARD=k/3 tools/unit-tests.sh`, répartition selon `WEIGHT` dans
   `tools/unit-tests.sh` ; les plus longs sont aussi lancés en premier. Un test sans poids compte 10 s.
   Les contrôles de traduction (`tools/i18n.sh`) tournent dans la part 1.
 
@@ -61,6 +61,23 @@ ne peut pas supprimer `ci-refs/<branche>` ensuite : la branche reste, et le run 
 
 Là où le stockage des artefacts de GitHub est joignable (poste d'Antoine), `tools/refs-from-ci.sh`
 sans option copie les captures changées du dernier run du commit courant, à committer soi-même.
+
+Jobs Linux sur nos propres machines (variable `CI_RUNS_ON`) : `docs/ci-runners.md`.
+
+## Artefacts (2/12)
+
+Le stockage des artefacts est gratuit en dépôt public, facturé en privé (≈ 68 Go produits par jour
+et 836 Go gardés le 2/12, surtout des captures). D'où :
+
+- **Tests visuels** : une part réussie ne publie que ses listes (`*.txt`, `*.md`, gardées 1 jour) ;
+  les captures ne sont publiées que si la part échoue ou sur demande de références (3 jours).
+  L'artefact « tests-visuels » (`rapport.html`) n'existe que si une part a échoué, ou sur lancement
+  manuel. `tools/refs-from-ci.sh` n'a besoin que des captures changées, donc d'une part en échec.
+- **Builds** : gardés 5 jours sur une PR, 14 jours sur `develop`.
+- **Tests de logique** : journaux gardés 5 jours.
+- **Steam sous Windows** (machine Windows de GitHub) : sur `develop`, à la main, ou sur une PR qui
+  touche à GodotSteam ou à l'export (`steam-fetch.sh`, `export.sh`, `steam_bridge.gd`,
+  `steam.json`, `export_presets.cfg`, `project.godot`, `build.yml`) ; l'étiquette `steam` le force.
 
 ## Fusionner par lots
 
