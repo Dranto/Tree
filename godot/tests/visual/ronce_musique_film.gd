@@ -6,7 +6,8 @@
 ## Les moments sont imprimés (« FILM »). Rien n'est comparé : c'est un outil. Lancer avec --write-movie.
 ## « -- --region=spore » : le même film pour l'Amanite-Mère (tools/amanite-film.sh), « -- --region=vent »
 ## pour le Harfang (tools/harfang-film.sh), « -- --region=seve » pour le Saule exsangue (tools/saule-film.sh),
-## « -- --region=aube » pour la Phalène de verre (tools/phalene-film.sh).
+## « -- --region=aube » pour la Phalène de verre (tools/phalene-film.sh), « -- --region=racine » pour
+## l'Ancien pétrifié (tools/ancien-film.sh).
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")

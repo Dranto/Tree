@@ -637,6 +637,12 @@ class Runtime extends Node:
 					_keep[reg] = true
 					B.in_view[reg] = true
 					B.request(reg)
+		# Les chambres d'un étage de la descente (etage_decor.gd) : le décor de leurs régions.
+		for reg in flora.extra_regions:
+			if not B.atlases.has(reg):
+				_keep[reg] = true
+				B.in_view[reg] = true
+				B.request(reg)
 
 	## Régions du champ de la caméra (et un peu au-delà) : demandées, gardées en mémoire.
 	func _want() -> void:
@@ -649,6 +655,8 @@ class Runtime extends Node:
 				var p := c + Vector2((i - 2) * 0.5 * half.x, (j - 2) * 0.5 * half.y)
 				var reg := Regions.region_weighted(p)
 				keep[reg if reg != "" else COMMUN] = true
+		for reg in flora.extra_regions:
+			keep[reg] = true
 		for reg in keep:
 			if B.atlases.has(reg):
 				B.atlases[reg].last_used = Time.get_ticks_msec()
