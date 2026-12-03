@@ -28,7 +28,10 @@
     "alive_mix": 0.85,
     "alive_mix_purified": 0.35
   },
-  "decor": {"kind": "plateau", "seed": 21, "rocks": 64, "grass": 320, "clear_center": 340.0, "clear_seed": 560.0},
+  "decor": {"kind": "plateau", "seed": 21, "rocks": 64, "grass": 320, "clear_center": 340.0, "clear_seed": 560.0,
+    "_doc_details": "Détails vivants (decor_plateau.gd › _details) : « ombre » = l'ombre du Harfang qui survole le plateau tant qu'il n'est pas vaincu (harfang_ombre.gd : « every » [min, max] s entre deux passages, « speed » px/s, « span » envergure px) ; « cairn_cycles » = le cairn près de la Cime qui gagne une pierre par cycle du New Game+.",
+    "ombre": {"every": [35.0, 70.0], "speed": 420.0, "span": 360.0},
+    "cairn_cycles": {"dist": 2050.0, "angle": -0.2}},
   "wind": {
     "_doc": "Rafales : direction du vent dominant (« angle », en radians, depuis l'axe de la région), calme entre deux rafales (secondes, de … à …), annonce (« warn », les traînées se lèvent), durée d'une rafale, poussée sur le joueur (px/s au plus fort) et accélération des projectiles (px/s²). Réglable et coupable dans les options (Settings.wind).",
     "angle": 1.75,
@@ -64,6 +67,12 @@
     {"id": "vent_2", "name": "Autel de la girouette", "dist": 1340, "side": -0.75, "points": 1, "graft": "greffe_girouette"},
     {"id": "vent_3", "name": "Autel de l'alizé", "dist": 2020, "side": 0.72, "points": 1, "graft": "greffe_alize"},
     {"id": "vent_4", "name": "Autel du cerf-volant", "dist": 2620, "side": -0.5, "points": 1, "graft": "greffe_cerf_volant"}
+  ],
+  "curiosites": [
+    {"id": "vent_plume", "sorte": "plume", "dist": 1150, "side": -0.25, "points": 1, "graft": "greffe_plume_portee",
+      "trajet": [[-80, -70], [-170, -30], [-260, -110], [-360, -80], [-460, -156]]},
+    {"id": "vent_menhirs", "sorte": "menhirs", "dist": 2500, "side": -0.72, "points": 1, "graft": "greffe_nid_harfang",
+      "menhirs": [[0, -130], [113, 65], [-113, 65]], "tenue": 32, "clairiere": 230}
   ],
   "secrets": [
     {"id": "vent", "name": "Le souffle ancien", "dist": 2400, "side": -0.95, "points": 1, "graft": "greffe_souffle_ancien"}
