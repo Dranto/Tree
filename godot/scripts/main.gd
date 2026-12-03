@@ -11,6 +11,7 @@ const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
 const EtageMap = preload("res://scripts/etage_map.gd")
 const EtageFoes = preload("res://scripts/etage_foes.gd")
+const EtageGreffe = preload("res://scripts/etage_greffe.gd")
 const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
@@ -139,6 +140,8 @@ var cycle_fruit
 var etage_map
 ## Ennemis d'étage : peuplement, apparitions et effet de la loi (etage_foes.gd).
 var etage_foes
+## Épreuve de la Greffe tenue (étage II, etage_greffe.gd).
+var etage_greffe
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
 var replay_stones: Array = []
@@ -440,6 +443,10 @@ func _ready() -> void:
 	etage_map.main = self
 	add_child(etage_map)
 	move_child(etage_map, actors_layer.get_index())
+	etage_greffe = EtageGreffe.new()
+	etage_greffe.main = self
+	add_child(etage_greffe)
+	move_child(etage_greffe, actors_layer.get_index())
 	_place_sanctuaries()
 	_place_replay_stones()
 	_place_steles()
@@ -1501,6 +1508,8 @@ func player_died() -> void:
 			if h.reset_siege():
 				reset = "coeur"
 				Assist.note_heart_fail(h.flag)
+		if etage_greffe != null and etage_greffe.reset_siege():
+			reset = "coeur"
 	for e in enemies:
 		if is_instance_valid(e):
 			e.queue_free()

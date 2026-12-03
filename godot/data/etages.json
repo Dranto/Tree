@@ -30,6 +30,7 @@
 			"loi": "nuit",
 			"palette": "humus",
 			"ennemis": {"menace_plancher": 1.5, "menace_facteur": 1.2, "plafond": 14},
+			"musique": "humus",
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
 				{"id": "racine", "region": "racine"},
@@ -49,7 +50,10 @@
 			"loi": "murs",
 			"palette": "galeries",
 			"ennemis": {"menace_plancher": 1.9, "menace_facteur": 1.4, "plafond": 18},
+			"musique": "galeries",
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
+			"epreuve": "greffe",
+			"greffe": {"mesures": 8, "zone": 175.0, "bouches_max": 3, "base": 3, "grand_des": 3},
 			"gardiens": ["rhizome", "harfang"],
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
@@ -70,6 +74,7 @@
 			"loi": "maree",
 			"palette": "nappe",
 			"ennemis": {"menace_plancher": 2.3, "menace_facteur": 1.6, "plafond": 22},
+			"musique": "nappe",
 			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
 			"gardiens_cfg": {
@@ -90,6 +95,7 @@
 		"4": { "heritages": ["racine"],
 			"palette": "fond",
 			"ennemis": {"menace_plancher": 2.7, "menace_facteur": 1.8, "plafond": 16},
+			"musique": "fond",
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.2, "haute": 0.75, "ralenti": 0.6},
 			"carte": {
 				"rayon_anneau": 1080.0,
