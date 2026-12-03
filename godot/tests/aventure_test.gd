@@ -98,6 +98,8 @@ var cycle_n := 1
 ## « --etage=N » (N ≥ 1, jalon 15) : la descente seule, d'une partie neuve posée à l'étage N (Etages.forced)
 ## jusqu'au fond et à la fin de l'aventure, sans jouer la surface.
 var etage_n := 0
+## Secondes au plus pour tenir la greffe de l'étage II.
+const GREFFE_MAX := 240
 var etages
 ## La descente a été jouée (du puits de la surface ou de l'étage imposé jusqu'au fond).
 var _descente_done := false
@@ -651,6 +653,8 @@ func _descente() -> bool:
 		guard += 1
 		var em = main.etage_map
 		var from: int = game.etage
+		if from == 2 and not game.flags.get(etages.flag(2, "greffe"), false) and main.etage_greffe.wanted():
+			await _greffe()
 		if from > 0 and not em.rift_open() and em.trial != null and is_instance_valid(em.trial):
 			await _epreuve(em)
 		if from > 0 and not em.rift_open():
@@ -672,6 +676,22 @@ func _descente() -> bool:
 		await _reload("à l'étage %d" % game.etage)
 		check(game.etage == from + 1 and main.in_etage(), "étage %d : la reprise y ramène le héros" % game.etage)
 	return game.etage == etages.FOND
+
+
+## Épreuve de la Greffe tenue (étage II) : le robot se tient dans la zone, la vie pleine, jusqu'à ce que la
+## greffe prenne (huit mesures, au plus GREFFE_MAX secondes).
+func _greffe() -> void:
+	var g = main.etage_greffe
+	print("AVENTURE %4d s  étage 2 : la Greffe tenue" % int(t))
+	bot.hold = true
+	for i in 60 * GREFFE_MAX:
+		if game.flags.get(etages.flag(2, "greffe"), false):
+			break
+		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
+		main.player.position = g.hold_point()
+		await _frames(1)
+	bot.hold = false
+	check(game.flags.get(etages.flag(2, "greffe"), false), "étage 2 : la greffe a pris")
 
 
 func _finale_blocked() -> bool:

@@ -126,10 +126,11 @@ func _run() -> void:
 	boss.take_damage(boss.max_hp * 0.3, false)
 	# Plancher de vie pendant l'attente : le changement de phase attend la fin de l'attaque en cours,
 	# et les coups automatiques du héros pouvaient l'achever avant (échec intermittent en CI, 1/12).
+	# Limite de 2400 images : une attaque longue du boss (Aube au cycle 2) dépassait les 900 par défaut sur un runner chargé (3/12).
 	check(await _until(func():
 		if is_instance_valid(boss):
 			boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
-		return is_instance_valid(boss) and boss.phase >= 3), "sous 33 % de vie : phase 3")
+		return is_instance_valid(boss) and boss.phase >= 3, 2400), "sous 33 % de vie : phase 3")
 	# Seuls les boss dont la phase 3 appelle arena.start_shrink resserrent l'arène : Ronce, Spore et
 	# Sève. Le Harfang (tempête) et la Phalène (pluie de lumière) gardent leur arène entière.
 	if arena.region in SHRINKING_REGIONS:
