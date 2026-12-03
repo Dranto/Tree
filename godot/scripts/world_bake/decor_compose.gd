@@ -182,6 +182,10 @@ static func clearings(reg: String) -> Dictionary:
 	for s in Regions.def(reg).get("secrets", []):
 		if s is Dictionary and s.has("dist"):
 			lieux.append([Regions.place(reg, s), 85.0, 1.0])
+	# Trouvailles (curiosite.gd) qui demandent de la place : « clairiere » = rayon dégagé (0 : rien).
+	for s in Regions.def(reg).get("curiosites", []):
+		if s is Dictionary and s.has("dist") and float(s.get("clairiere", 0.0)) > 0.0:
+			lieux.append([Regions.place(reg, s), float(s["clairiere"]), 1.0])
 	var boss := Regions.section(reg, "boss")
 	if not boss.is_empty():
 		lieux.append([Regions.arena_center(reg), float(boss.get("arena", {}).get("radius", 470.0)) + 60.0, 1.0])
