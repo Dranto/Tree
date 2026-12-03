@@ -2,9 +2,9 @@
 ##
 ## Appelé par ronce_vivant.gd : trace() à chaque charge vue par le monde vivant (react « charge »),
 ## ensure() de loin en loin quand le héros est dans la région. Deux nœuds, créés à la demande :
-##   - Traces (sous le calque du sol du monde vivant) : tiges couchées et brisées le long du couloir
+##   - Traces (juste sous le calque du sol du monde vivant) : tiges couchées et brisées le long du couloir
 ##     de la charge, qui se relèvent en TRACE_TIME secondes ; au plus TRACE_MAX bouts de couloir ;
-##     redessiné deux fois par seconde tant qu'il en reste ;
+##     trois appels de dessin, redessinés au plus quatre fois par seconde ;
 ##   - Arme (dans le calque trié du décor) : dessin fixe, redessiné seulement quand la terre revit
 ##     autour (une églantine s'ouvre alors sur la ronce).
 extends RefCounted
@@ -26,9 +26,12 @@ static var _arme: Arme = null
 
 ## Une charge vue en « pos » (pieds du Flétri) : un bout de couloir de plus.
 static func trace(life, pos: Vector2) -> void:
-	if not is_instance_valid(_traces) or _traces.get_parent() != life:
+	# Sous le monde vivant, à côté de lui (et non dedans : son matériau ne vaut que pour son atlas).
+	var host: Node = life.get_parent() if life.get_parent() != null else life
+	if not is_instance_valid(_traces) or _traces.get_parent() != host:
 		_traces = Traces.new()
-		life.add_child(_traces)
+		host.add_child(_traces)
+		host.move_child(_traces, life.get_index())
 	_traces.add(pos)
 
 
@@ -45,12 +48,15 @@ static func ensure(life) -> void:
 	m.flora.trees_parent.add_child(_arme)
 
 
-## Tiges couchées le long des couloirs de charge.
+## Tiges couchées le long des couloirs de charge. Trois appels de dessin en tout (bandes de terre
+## tassée, traits d'encre, tiges), redessinés au plus quatre fois par seconde.
 class Traces extends Node2D:
 	## {a, b, t, seed}
 	var segs: Array = []
 	var _clock := 0.0
 	var _last_t := -100.0
+	var _dirty := false
+	var _next_draw := 0.0
 
 	func add(pos: Vector2) -> void:
 		var now := _clock
@@ -65,20 +71,31 @@ class Traces extends Node2D:
 		segs.append({"a": from, "b": pos, "t": now, "seed": hash(Vector2i(pos))})
 		while segs.size() > TRACE_MAX:
 			segs.pop_front()
-		queue_redraw()
+		_dirty = true
+		if _clock >= _next_draw:
+			_next_draw = _clock + 0.25
+			_dirty = false
+			queue_redraw()
 
 	func _process(delta: float) -> void:
 		_clock += delta
-		if segs.is_empty():
+		if segs.is_empty() or _clock < _next_draw:
 			return
-		if fmod(_clock, 0.5) < delta:
-			segs = segs.filter(func(s): return _clock - s["t"] < TRACE_TIME)
-			queue_redraw()
+		# Nouvelle trace : au plus quatre fois par seconde ; sinon la trace pâlit une fois par seconde.
+		_next_draw = _clock + (0.25 if _dirty else 1.0)
+		_dirty = false
+		segs = segs.filter(func(s): return _clock - s["t"] < TRACE_TIME)
+		queue_redraw()
 
 	func _draw() -> void:
 		var ink := Art.c("contour")
 		var stem := Art.c("decor").lerp(Art.c("or"), 0.35)
-		var thorn := Art.ec("epine", "sombre")
+		var band_pts := PackedVector2Array()
+		var band_cols := PackedColorArray()
+		var ink_pts := PackedVector2Array()
+		var ink_cols := PackedColorArray()
+		var stem_pts := PackedVector2Array()
+		var stem_cols := PackedColorArray()
 		for s in segs:
 			var age: float = (_clock - s["t"]) / TRACE_TIME
 			# Couchées tout de suite, elles se relèvent lentement : la trace pâlit puis s'efface.
@@ -92,25 +109,51 @@ class Traces extends Node2D:
 			var r := RandomNumberGenerator.new()
 			r.seed = s["seed"]
 			# Le couloir foulé : une bande de terre tassée, plus sombre.
-			draw_line(a - dir * 6.0, b + dir * 6.0, Color(ink, 0.16 * alpha), 30.0)
+			band_pts.append_array(PackedVector2Array([a - dir * 6.0, b + dir * 6.0]))
+			band_cols.append(Color(ink, 0.16 * alpha))
 			var n := maxi(1, int(a.distance_to(b) / 16.0))
 			for i in n:
 				var p := a.lerp(b, (i + r.randf()) / n)
 				for side: float in [-1.0, 1.0]:
-					# Tiges rabattues de part et d'autre du couloir, couchées dans le sens de la charge.
+					# Tiges rabattues de part et d'autre du couloir, couchées dans le sens de la charge,
+					# avec une épine qui pointe.
 					var root := p + nrm * side * r.randf_range(12.0, 20.0)
 					var lay := (dir * 0.8 + nrm * side * r.randf_range(0.2, 0.6)).normalized()
-					var l := r.randf_range(14.0, 24.0) * (1.0 - 0.4 * age)
-					var tip := root + lay * l
-					draw_line(root, tip, Color(ink, 0.7 * alpha), 3.6)
-					draw_line(root, tip, Color(stem, 0.9 * alpha), 2.0)
+					var tip := root + lay * r.randf_range(14.0, 24.0) * (1.0 - 0.4 * age)
 					var m := root.lerp(tip, 0.6)
-					draw_colored_polygon(PackedVector2Array([m + lay * 1.2, m + lay.orthogonal() * side * 3.5, m - lay * 1.2]), Color(thorn, alpha))
+					ink_pts.append_array(PackedVector2Array([root, tip]))
+					ink_cols.append(Color(ink, 0.7 * alpha))
+					stem_pts.append_array(PackedVector2Array([root, tip, m, m + lay.orthogonal() * side * 4.0]))
+					stem_cols.append(Color(stem, 0.9 * alpha))
+					stem_cols.append(Color(stem.darkened(0.3), 0.9 * alpha))
 				# Un éclat de tige cassée au milieu du couloir, de loin en loin.
 				if r.randf() < 0.35:
 					var q := p + nrm * r.randf_range(-5.0, 5.0)
 					var d2 := Vector2.from_angle(r.randf() * TAU)
-					draw_line(q - d2 * 3.5, q + d2 * 3.5, Color(stem.darkened(0.2), 0.8 * alpha), 1.6)
+					stem_pts.append_array(PackedVector2Array([q - d2 * 3.5, q + d2 * 3.5]))
+					stem_cols.append(Color(stem.darkened(0.2), 0.8 * alpha))
+		if band_pts.is_empty():
+			return
+		# Un seul lot de triangles (sommets colorés) pour tout : bandes, puis encre, puis tiges.
+		var pts := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
+		_quads(pts, cols, idx, band_pts, band_cols, 30.0)
+		_quads(pts, cols, idx, ink_pts, ink_cols, 3.6)
+		_quads(pts, cols, idx, stem_pts, stem_cols, 2.0)
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols)
+
+	## Chaque paire de points devient un trait épais (deux triangles) de la couleur du trait.
+	static func _quads(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, lines: PackedVector2Array, lc: PackedColorArray, w: float) -> void:
+		for i in lc.size():
+			var a: Vector2 = lines[i * 2]
+			var b: Vector2 = lines[i * 2 + 1]
+			var n := (b - a).orthogonal().normalized() * w * 0.5 if a.distance_squared_to(b) > 0.01 else Vector2(0, w * 0.5)
+			var base := pts.size()
+			pts.append_array(PackedVector2Array([a + n, b + n, b - n, a - n]))
+			for k in 4:
+				cols.append(lc[i])
+			idx.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
 
 
 ## Une épée brisée plantée de biais, une ronce qui l'enlace, la pointe tombée à côté.
