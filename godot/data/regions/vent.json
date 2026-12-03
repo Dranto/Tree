@@ -72,7 +72,7 @@
     {"id": "vent_plume", "sorte": "plume", "dist": 1150, "side": -0.25, "points": 1, "graft": "greffe_plume_portee",
       "trajet": [[-80, -70], [-170, -30], [-260, -110], [-360, -80], [-460, -156]]},
     {"id": "vent_menhirs", "sorte": "menhirs", "dist": 2500, "side": -0.72, "points": 1, "graft": "greffe_nid_harfang",
-      "menhirs": [[0, -130], [113, 65], [-113, 65]], "tenue": 32}
+      "menhirs": [[0, -130], [113, 65], [-113, 65]], "tenue": 32, "clairiere": 230}
   ],
   "secrets": [
     {"id": "vent", "name": "Le souffle ancien", "dist": 2400, "side": -0.95, "points": 1, "graft": "greffe_souffle_ancien"}
