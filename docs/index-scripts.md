@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-679 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+682 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -696,6 +696,10 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 
 - `sol_mesure.gd` < SceneTree : Mesures et captures du prototype du sol en trois couches (refonte du monde, vague 0 P).
 
+## godot/tests/planche_sprites/
+
+- `scene.gd` < Node : Planche des sprites de la surface : chaque chose que le jeu dessine en surface (héros, Flétris et élites, boss et leurs phases, formes guéries, faune, lieux,…
+
 ## godot/tests/regions/
 
 - `boss_essai.gd` < BossBase : Boss minimal de la région factice des tests (tests/regions/essai.json) : un rond qui annonce une onde autour de lui toutes les deux secondes, et deux phases.
@@ -806,6 +810,8 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `perf-profile.sh` : Profil du banc de jeu : temps passé dans chaque _process, _physics_process et _draw.
 - `perf_instrument.py` : Instrumente une copie du projet pour le profil du banc (tools/perf-profile.sh).
 - `phalene-film.sh` : Film du combat contre la Phalène de verre sur son morceau (tests/visual/ronce_musique_film.gd, --region=aube) : approche, charge, drop, les phases, mort ; Movie Maker…
+- `planche-sprites.py` : Assemble la planche des sprites de la surface à partir des rendus de godot/tests/planche_sprites/scene.gd (un PNG par élément + manifeste.json) : une bande par section…
+- `planche-sprites.sh` : Planche de tous les sprites de la surface (héros, Flétris et élites, boss et phases, formes guéries, faune, lieux, projectiles, décor ; en annexe les vraies formes de…
 - `refs-from-ci.sh` : Références visuelles prises dans la CI : copie dans godot/tests/visual/reference/ les captures que les tests visuels de la CI ont trouvées changées (diff, absente,…
 - `ronce-film.sh` : Film du combat contre la Mère-Ronce sur son morceau (tests/visual/ronce_musique_film.gd) : approche, charge, drop, les phases, mort ; Movie Maker de Godot (image et son…
 - `rythme-film.sh` : Films muets des combats de boss pour voir le rythme à l'image (jalon Vitrine V1, tests/visual/rythme_film.gd) : Movie Maker de Godot (image et son calés), coupé au…

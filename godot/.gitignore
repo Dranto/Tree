@@ -11,4 +11,5 @@ tests/unit-out/
 # GodotSteam (facultatif), posé par tools/steam-fetch.sh : jamais dans le dépôt.
 addons/godotsteam/
 tests/bestiaire/out/
+tests/planche_sprites/out/
 tests/paysages/out/
