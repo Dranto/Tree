@@ -16,6 +16,8 @@ const BeatPulse = preload("res://scripts/beat_pulse.gd")
 static var _clock := 0.0
 ## Dernier temps de la musique entendu (coassements).
 static var _beat := -1
+## Tirage propre aux coassements (ne dérange pas celui du monde vivant).
+static var _rng := RandomNumberGenerator.new()
 ## Portée du héros pour les crapauds et les libellules.
 const CROA_DIST := 460.0
 const LIB_DIST := 280.0
@@ -79,13 +81,14 @@ static func _croak(life) -> void:
 	if b == _beat:
 		return
 	_beat = b
-	if b % 2 != 0 or life.rng.randf() > 0.6:
+	# Pendant un combat de boss, la vallée se tait.
+	if b % 2 != 0 or BeatPulse.active() or _rng.randf() > 0.6:
 		return
 	var p: Vector2 = life.main.player.position
 	var best = null
 	for a in life.fauna:
 		if a["sp"] == "grenouille" and a["state"] == "repos" and a["pos"].distance_to(p) < CROA_DIST:
-			if best == null or life.rng.randf() < 0.4:
+			if best == null or _rng.randf() < 0.4:
 				best = a
 	if best == null:
 		return
