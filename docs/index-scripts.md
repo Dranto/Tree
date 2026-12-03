@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-675 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+677 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -64,7 +64,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `effect_actions.gd` < RefCounted : Actions que les effets déclenchés peuvent lancer (champ « do » dans res://data/).
 - `effects.gd` < RefCounted : Moteur d'effets : transforme les effets des nœuds appris (lus dans res://data/) en statistiques, compétences et réactions aux évènements du jeu.
 - `encre_fx.gd` < RefCounted : Encre et pigment des signatures (vague B de l'étude graphique, 1/12) : les effets des attaques et des compétences quittent le cercle parfait et l'aplat numérique pour…
-- `enemy.gd` [~1300 l.] < Node2D : Les Flétris : créatures de cendre qui traquent le Porte-Graine.
+- `enemy.gd` [~1400 l.] < Node2D : Les Flétris : créatures de cendre qui traquent le Porte-Graine.
 - `enemy_blast.gd` < Node2D : Poche de spores laissée par un Boursouflé à sa mort : un cercle s'annonce au sol, puis elle éclate.
 - `enemy_remains.gd` [~1000 l.] < Node2D : Ce qui reste d'un Flétri purifié : sa silhouette meurt selon l'élément du coup final (jalon Éclat B), puis une pousse de vie sort du sol à sa place et se fond dans la…
 - `enemy_thorn.gd` < Node2D : Épine tirée par un Tireur d'épines (ou une élite épineuse), ou boule de cendre crachée par un Cracheur de cendre (look = "cendre") : vole en ligne droite et blesse le…
