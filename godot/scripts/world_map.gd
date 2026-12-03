@@ -1,6 +1,8 @@
 ## Carte du monde (touche M), dessinée par le code : terre ravivée, le secteur de chaque région (Ronce, Spore,
 ## Vent…), sanctuaires, autels et secrets trouvés, Cœur et arène de chaque région, position du joueur et objectif ;
-## le boss d'une région vaincu, ce qui y reste à trouver (sanctuaires, autels, secret) paraît, cerclé de pointillés.
+## trouvailles (curiosite.gd : vues en signe creux, résolues en plein) et masques d'avant ramassés ; le boss d'une
+## région vaincu, ce qui y reste à trouver (sanctuaires, autels, secret, trouvailles, masques) paraît, cerclé de
+## pointillés. Sous terre, la même carte montre l'étage où l'on est (_draw_etage).
 ## La légende et l'avancement de chaque région sont lus dans data/regions/<id>.json et les drapeaux de la partie :
 ## une région ajoutée par ses fichiers apparaît d'elle-même. Le jeu est en pause tant qu'elle est ouverte
 ## (voir quest_ui.gd).
@@ -18,6 +20,10 @@ const TEX_SIZE := 160
 const SANCTUARY_COLOR := Color("9ad7ff")
 const ALTAR_COLOR := Color("f2d06b")
 var SECRET_COLOR: Color = Art.c("butin")
+## Trouvailles (curiosite.gd) : crosse de fougère verte ; masques d'avant (groupe « masque ») : ivoire.
+var CURIO_COLOR: Color = Art.c("accent")
+var MASK_COLOR: Color = Art.c("joueur")
+const MASK_GROUP := "masque"
 const DEAD := Color(0.17, 0.16, 0.18)
 const ALIVE := Color(0.33, 0.6, 0.27)
 
@@ -108,6 +114,9 @@ func _build_legend() -> void:
 	for c in _legend.get_children():
 		_legend.remove_child(c)
 		c.queue_free()
+	if _etage() > 0:
+		_build_etage_legend(_etage())
+		return
 	_legend_row(["land", Color("5c9a45"), Loc.t("Terre ravivée"), ""])
 	for reg in Regions.ids():
 		var sub := RegionUi.summary(reg)
@@ -127,27 +136,41 @@ func _build_legend() -> void:
 		# Secrets et lieux restants : seulement quand la carte en montre (un secret trouvé, un boss vaincu),
 		# pour garder la légende courte au début.
 		if e[0] == "altar":
-			var shown := _secrets_and_remaining()
-			if shown[0]:
-				_legend_row(["secret", SECRET_COLOR, Loc.t("Secret trouvé"), ""])
-			if shown[1]:
-				_legend_row(["remaining", ALTAR_COLOR, Loc.t("Reste à trouver"), Loc.t("région purifiée")])
+			_found_rows(0)
 
 
-## [un secret paraît sur la carte, un lieu restant y paraît] : d'après les régions ouvertes.
-func _secrets_and_remaining() -> Array:
-	var secret := false
-	var remaining := false
-	for reg in Regions.ids():
-		if not Demo.region_open(reg):
+## Lignes de la légende pour ce qui se trouve en plus (secrets, trouvailles, masques) et ce qui reste :
+## seulement les signes que la carte montre (étage 0 : la surface), pour garder la légende courte.
+func _found_rows(etage: int) -> void:
+	var shown := shown_kinds(etage)
+	for e in [["secret", SECRET_COLOR, Loc.t("Secret trouvé")], ["curio", CURIO_COLOR, Loc.t("Trouvaille")], ["mask", MASK_COLOR, Loc.t("Masque d'avant")]]:
+		if shown.has(e[0]):
+			_legend_row([e[0], e[1], e[2], ""])
+	if shown.has("remaining"):
+		_legend_row(["remaining" if etage == 0 else "remaining_curio", ALTAR_COLOR if etage == 0 else CURIO_COLOR, Loc.t("Reste à trouver"), ""])
+
+
+## Signes que la carte montre à cet étage (0 : la surface) parmi « secret », « curio », « mask » et
+## « remaining » (un lieu restant, cerclé de pointillés).
+func shown_kinds(etage: int) -> Dictionary:
+	var out := {}
+	if main == null:
+		return out
+	for e in _spot_kinds():
+		if e[1] == "sanctuary" or e[1] == "altar":
+			if etage == 0 and not out.has("remaining"):
+				for n in main.get_tree().get_nodes_in_group(e[0]):
+					if _spot_state(n, e, etage) == 2:
+						out["remaining"] = true
+						break
 			continue
-		var p := RegionUi.progress(reg)
-		if remaining_shown(reg):
-			remaining = remaining or not RegionUi.complete(reg)
-			secret = secret or p["secrets"][1] > 0
-		elif p["secrets"][0] > 0:
-			secret = true
-	return [secret, remaining]
+		for n in main.get_tree().get_nodes_in_group(e[0]):
+			var st := _spot_state(n, e, etage)
+			if st > 0:
+				out[e[1]] = true
+			if st == 2:
+				out["remaining"] = true
+	return out
 
 
 func _legend_row(e: Array) -> void:
@@ -208,7 +231,8 @@ func open() -> void:
 	pending_reveal = []
 	_build_legend()
 	_layout()
-	_rebuild_texture()
+	if _etage() == 0:
+		_rebuild_texture()
 	_refresh_goal()
 	visible = true
 	queue_redraw()
@@ -257,11 +281,22 @@ func to_map(p: Vector2, view_size: Vector2) -> Vector2:
 
 
 func draw_edge(v: Control) -> void:
+	# Sous terre, pas de bord du monde : la terre de l'étage remplit le cadre (_draw_etage).
+	if _etage() > 0:
+		return
 	WorldEdge.draw_map_frame(v, Rect2(Vector2.ZERO, v.size), world_rect(v.size))
 
 
 func draw_map(v: Control) -> void:
-	if main == null or not is_instance_valid(main) or _tex == null:
+	if main == null or not is_instance_valid(main):
+		return
+	if _etage() > 0:
+		UiAudit.begin("carte")
+		UiAudit.text("carte", Rect2(Vector2(40, 36), Vector2(70, 36)), Loc.t("Carte"), "titre")
+		_draw_etage(v, _etage())
+		UiAudit.scan_controls("carte", self)
+		return
+	if _tex == null:
 		return
 	UiAudit.begin("carte")
 	UiAudit.text("carte", Rect2(Vector2(40, 36), Vector2(70, 36)), Loc.t("Carte"), "titre")
@@ -293,19 +328,8 @@ func draw_map(v: Control) -> void:
 	# Sanctuaires, autels et secrets du monde (groupes « sanctuaire », « autel » et « secret ») : ce qui
 	# est trouvé est plein. Une fois le boss d'une région vaincu, ce qui y reste à trouver (pour qui veut
 	# tout raviver) paraît aussi : un signe creux dans un cercle d'encre en pointillés.
-	for e in [["sanctuaire", "sanctuary", SANCTUARY_COLOR], ["autel", "altar", ALTAR_COLOR], ["secret", "secret", SECRET_COLOR]]:
-		for n in main.get_tree().get_nodes_in_group(e[0]):
-			var reg := Regions.region_at(n.position)
-			if not Demo.region_open(reg):
-				continue
-			var found := bool(Game.flags.get(e[0] + "_" + str(n.get("id")), false))
-			var left := not found and remaining_shown(reg)
-			if not found and not left and e[0] != "sanctuaire":
-				continue
-			var at := to_map(n.position, s)
-			if left:
-				draw_remaining(v, at, t, _reveal_k(reg))
-			draw_glyph(v, e[1], at, e[2], found, 1.0)
+	# Les trouvailles (vues : signe creux ; résolues : plein) et les masques d'avant (ramassés) aussi.
+	_draw_spots(v, 0, func(p): return to_map(p, s))
 
 	# Les Cœurs et l'arène de chaque région : l'arène est scellée tant qu'un Cœur vit, ouverte ensuite,
 	# et son sceau brisé une fois le boss vaincu.
@@ -489,6 +513,153 @@ func _text(v: Control, font: Font, pos: Vector2, s: String, color: Color) -> voi
 	UiAudit.draw_text(v, "carte", font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color, v.get_global_transform())
 
 
+## Étage de la descente où se tient le héros (etage_map.gd), 0 en surface (et dans le creux de la finale).
+func _etage() -> int:
+	if main == null or not is_instance_valid(main) or not main.has_method("in_etage") or not main.in_etage():
+		return 0
+	return int(main.etage_map.built)
+
+
+## Les lieux à trouver : [groupe, signe, couleur, préfixe du drapeau, suffixe du drapeau « vu » ("" : aucun)].
+func _spot_kinds() -> Array:
+	return [
+		["sanctuaire", "sanctuary", SANCTUARY_COLOR, "sanctuaire_", ""],
+		["autel", "altar", ALTAR_COLOR, "autel_", ""],
+		["secret", "secret", SECRET_COLOR, "secret_", ""],
+		[Curiosite.GROUP, "curio", CURIO_COLOR, "curio_", "_vu"],
+		[MASK_GROUP, "mask", MASK_COLOR, "masque_", ""],
+	]
+
+
+## Ce que la carte montre d'un lieu « n » de la sorte « e » à l'étage donné : 0 rien, 1 son signe (plein
+## s'il est trouvé, creux s'il est seulement vu ou s'il s'agit d'un sanctuaire), 2 un lieu qui reste à
+## trouver (creux, cerclé de pointillés) : la région purifiée, ou l'étage fait.
+func _spot_state(n: Node, e: Array, etage: int) -> int:
+	var at = n.get("etage")
+	if (int(at) if at != null else 0) != etage:
+		return 0
+	if etage == 0 and not Demo.region_open(Regions.region_at(n.position)):
+		return 0
+	var id := str(n.get("id"))
+	if bool(Game.flags.get(e[3] + id, false)):
+		return 1
+	if (remaining_shown(Regions.region_at(n.position)) if etage == 0 else Etages.done(etage)):
+		return 2
+	if e[4] != "" and bool(Game.flags.get(e[3] + id + e[4], false)):
+		return 1
+	return 1 if e[1] == "sanctuary" else 0
+
+
+## Les lieux de l'étage (0 : la surface) sur la carte ; « to » passe d'une position du monde au cadre.
+func _draw_spots(v: Control, etage: int, to: Callable) -> void:
+	for e in _spot_kinds():
+		for n in main.get_tree().get_nodes_in_group(e[0]):
+			var st := _spot_state(n, e, etage)
+			if st == 0:
+				continue
+			var at: Vector2 = to.call(n.position)
+			if st == 2:
+				draw_remaining(v, at, t, _reveal_k(Regions.region_at(n.position)) if etage == 0 else 1.0)
+			draw_glyph(v, e[1], at, e[2], bool(Game.flags.get(e[3] + str(n.get("id")), false)), 1.0)
+
+
+## Passage d'une position de l'étage monté au cadre : l'étage entier (etage_map.extent) le remplit.
+func etage_to_map(p: Vector2, view_size: Vector2) -> Vector2:
+	var m = main.etage_map
+	return view_size * 0.5 + (p - m.ORIGIN) * (view_size.x * 0.5 / maxf(float(m.extent), 400.0))
+
+
+## Sous terre, la carte montre l'étage où l'on est (jalon 15) : la terre, les chambres et leurs couloirs
+## à l'encre, le puits de lumière au centre, la faille une fois ouverte, le sceau de chaque gardien (brisé
+## quand il est vaincu), les trouvailles et masques de l'étage (restants cerclés une fois l'étage fait), le héros.
+func _draw_etage(v: Control, n: int) -> void:
+	var m = main.etage_map
+	var s := v.size
+	var font := UiTheme.font(true)
+	var pal := str(m.palette)
+	var k := s.x * 0.5 / maxf(float(m.extent), 400.0)
+	var to := func(p): return etage_to_map(p, s)
+	var ink := Art.etc(pal, "trait")
+	var soil := Art.etc(pal, "sol")
+	var glow := Art.etc(pal, "lueur")
+	_name_rects.clear()
+	v.draw_rect(Rect2(Vector2.ZERO, s), Art.etc(pal, "terre"))
+	# Grain de la terre : quelques points fixes, pour que le fond ne soit pas un aplat.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1500 + n
+	for i in 140:
+		var q := Vector2(rng.randf() * s.x, rng.randf() * s.y)
+		v.draw_circle(q, rng.randf_range(0.6, 1.8), Color(soil, 0.35))
+	# Les galeries : un trait d'encre, puis la terre foulée par-dessus.
+	for pass_ in 2:
+		var col := ink if pass_ == 0 else soil
+		var grow := 7.0 if pass_ == 0 else 0.0
+		for co in m.corridors:
+			var a: Vector2 = to.call(co["a"])
+			var b: Vector2 = to.call(co["b"])
+			v.draw_line(a, b, col, float(co["w"]) * k + grow)
+			v.draw_circle(a, (float(co["w"]) * k + grow) * 0.5, col)
+			v.draw_circle(b, (float(co["w"]) * k + grow) * 0.5, col)
+		for rm in m.rooms:
+			v.draw_circle(to.call(rm["pos"]), float(rm["r"]) * k + grow * 0.5, col)
+	# Chaque chambre : un fil de la teinte de sa région et son nom.
+	for rm in m.rooms:
+		var reg := str(rm["region"])
+		if rm["kind"] != "chambre" or reg == "" or not Regions.ids().has(reg):
+			continue
+		var c: Vector2 = to.call(rm["pos"])
+		var r := float(rm["r"]) * k
+		var tint := RegionUi.tint(reg)
+		v.draw_arc(c, r - 4.0, 0.0, TAU, 48, Color(tint, 0.6), 2.0)
+		var label := RegionUi.short_name(reg)
+		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_PX).x
+		_text(v, font, c + Vector2(-w * 0.5, r - 12.0), label, Color(tint.lightened(0.3), 0.95))
+	# Le puits de lumière (remonte à la surface) et la faille au nord (descend), une fois ouverte.
+	var wc: Vector2 = to.call(m.ORIGIN)
+	v.draw_circle(wc, float(m.SHAFT_RADIUS) * k * 1.6, Color(glow, 0.12))
+	draw_glyph(v, "well", wc, glow, true, 1.0)
+	if m.rift_open():
+		var rc: Vector2 = to.call(m.rift_point())
+		draw_embers(v, rc, t, 0.8)
+		draw_glyph(v, "rift", rc, Color("e0675e"), true, 1.0)
+	# Les gardiens : un sceau dans leur chambre, brisé et vert une fois vaincus.
+	for a in m.arenas:
+		if not is_instance_valid(a):
+			continue
+		var ac: Vector2 = to.call(a.room_pos)
+		if bool(Game.flags.get(Etages.flag(n, a.guardian), false)):
+			draw_glyph(v, "arena", ac, Color("7fd36b"), true, 1.0)
+			draw_seal(v, ac, Color("7fd36b"), 1.0)
+		else:
+			draw_seal(v, ac, Color(str(a.cfg.get("couleur", "#e0675e"))).lightened(0.15), 0.0)
+	_draw_spots(v, n, to)
+	draw_glyph(v, "player", to.call(main.player.position), Color.WHITE, true, 1.0, main.player.aim.angle())
+	v.draw_rect(Rect2(Vector2.ZERO, s), Color(UiTheme.GOLD, 0.5), false, 2.0)
+
+
+const ROMAN := ["", "I", "II", "III"]
+
+
+## La légende sous terre : l'étage et son avancement, puis ses signes.
+func _build_etage_legend(n: int) -> void:
+	var p := RegionUi.etage_progress(n)
+	var parts: Array = []
+	if p["gardiens"][1] > 0:
+		parts.append((Loc.t("%d / %d gardien") if p["gardiens"][1] == 1 else Loc.t("%d / %d gardiens")) % p["gardiens"])
+	if p["fait"]:
+		parts.append_array(RegionUi.found_parts(p))
+	var title := Loc.t("Le fond") if n >= Etages.FOND or n >= ROMAN.size() else Loc.t("Étage %s") % ROMAN[n]
+	var pal := str(main.etage_map.palette)
+	_legend_row(["etage", Art.etc(pal, "sol").lightened(0.25), title, " · ".join(parts)])
+	_legend_row(["well", Art.etc(pal, "lueur"), Loc.t("Puits de lumière"), Loc.t("s'y tenir remonte à la surface")])
+	if main.etage_map.rift_open():
+		_legend_row(["rift", Color("e0675e"), Loc.t("Faille"), Loc.t("s'y tenir descend plus bas")])
+	if p["gardiens"][1] > 0:
+		_legend_row(["seal", Color("e0675e"), Loc.t("Gardien"), Loc.t("son sceau se brise quand il tombe")])
+	_found_rows(n)
+	_legend_row(["player", Color.WHITE, Loc.t("Toi"), ""])
+
+
 ## Avancée (0 à 1) de l'animation d'une région qui reverdit sur la carte ; 1 sans animation.
 func _reveal_k(reg: String) -> float:
 	if not _reveal.has(reg):
@@ -620,6 +791,51 @@ func draw_glyph(ci: CanvasItem, kind: String, c: Vector2, color: Color, filled: 
 		"remaining":
 			draw_remaining(ci, c, 0.0, 1.0, 10.5)
 			draw_glyph(ci, "altar", c + Vector2(0, 0.5), color, false, k)
+		"remaining_curio":
+			draw_remaining(ci, c, 0.0, 1.0, 10.5)
+			draw_glyph(ci, "curio", c, color, false, k * 0.85)
+		"curio":
+			# Une crosse de fougère : la trouvaille, curiosité qui se déroule.
+			var pts := PackedVector2Array()
+			for i in 15:
+				var u := float(i) / 14.0
+				var a := -PI * 0.5 + u * TAU * 1.35
+				pts.append(c + Vector2(1.0, -1.5) * k + Vector2.from_angle(a) * (7.5 - 6.0 * u) * k)
+			pts.insert(0, c + Vector2(-2.0, 9.0) * k)
+			ci.draw_polyline(pts, dark, 4.5 if filled else 3.5)
+			ci.draw_polyline(pts, color if filled else Color(color, 0.7), 2.4 if filled else 1.4)
+			if filled:
+				ci.draw_circle(pts[pts.size() - 1], 2.0 * k, color)
+		"mask":
+			# Un masque fendu d'avant : ovale, deux yeux en amande, une fêlure.
+			var pts := PackedVector2Array()
+			for i in 16:
+				var a := TAU * i / 16.0
+				pts.append(c + Vector2(cos(a) * 7.5, sin(a) * 9.5) * k)
+			var line := pts.duplicate()
+			line.append(pts[0])
+			if filled:
+				ci.draw_colored_polygon(pts, color)
+				ci.draw_polyline(line, dark, 1.5)
+			else:
+				ci.draw_polyline(line, dark, 3.5)
+				ci.draw_polyline(line, color, 1.5)
+			var eye := dark if filled else color
+			for sx in [-1.0, 1.0]:
+				ci.draw_line(c + Vector2(sx * 1.4, -2.4) * k, c + Vector2(sx * 5.0, -1.2) * k, eye, 1.8)
+			ci.draw_polyline(PackedVector2Array([c + Vector2(1.5, -8.0) * k, c + Vector2(0.2, -4.5) * k, c + Vector2(1.6, -1.0) * k, c + Vector2(0.0, 3.0) * k]), eye, 1.2)
+		"well":
+			ci.draw_circle(c, 10.0 * k, Color(color, 0.25))
+			ci.draw_arc(c, 8.0 * k, 0.0, TAU, 24, dark, 4.0)
+			ci.draw_arc(c, 8.0 * k, 0.0, TAU, 24, color, 2.0)
+			ci.draw_circle(c, 3.0 * k, color)
+		"rift":
+			var pts := PackedVector2Array([c + Vector2(-2, -10) * k, c + Vector2(2, -4) * k, c + Vector2(-2, 1) * k, c + Vector2(2, 6) * k, c + Vector2(0, 10) * k])
+			ci.draw_polyline(pts, dark, 5.0)
+			ci.draw_polyline(pts, color, 2.5)
+		"etage":
+			ci.draw_circle(c, 8.0 * k, Color(color, 0.35))
+			ci.draw_arc(c, 8.0 * k, 0.0, TAU, 24, Color(color, 0.85), 1.5)
 		"heart":
 			ci.draw_circle(c, 9.0 * k, dark)
 			ci.draw_circle(c, 6.5 * k, color)
