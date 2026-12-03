@@ -15,6 +15,9 @@
 ## décrits est fait d'office (le socle se joue avant que les vagues suivantes les ajoutent).
 extends Node
 
+## Un gardien d'étage est vaincu (etage_arene.gd) : héritages, succès… Son drapeau est déjà posé.
+signal guardian_defeated(n: int, id: String)
+
 const PATH := "res://data/etages.json"
 ## Étages : 1 à LAST - 1 ; LAST est le fond (la racine de la Flétrissure, la vraie fin).
 const FOND := 4

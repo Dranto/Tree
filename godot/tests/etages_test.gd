@@ -69,7 +69,7 @@ func _reading() -> void:
 	check(str(etages.value("loi", "", 1)) == "nuit" and str(etages.value("loi", "", 2)) == "murs" and str(etages.value("loi", "", 3)) == "maree", "lois : nuit, murs en mesure, marée")
 	check((etages.value("chambres", [], 1) as Array).size() == 6, "six chambres à l'étage I")
 	var c4: Dictionary = etages.value("carte", {}, 4)
-	check(float(c4.get("rayon_anneau", -1)) == 0.0 and float(c4.get("largeur_couloir", 0)) > 0.0, "le fond change une partie de « carte », le reste vient de « defaut »")
+	check(float(c4.get("rayon_anneau", -1)) > 0.0 and float(c4.get("largeur_couloir", 0)) > 0.0 and (etages.value("chambres", [], 4) as Array).size() == 1, "le fond : un anneau et une chambre, celle de la Racine")
 	check(str(etages.value("inconnue", "x", 2)) == "x", "clé absente : la valeur par défaut")
 	var d := {"defaut": {"a": 1, "m": {"x": 1, "y": 2}}, "etages": {"2": {"a": 5, "m": {"y": 7}}}}
 	check(etages.resolve(d, "a", 0, 1) == 1 and etages.resolve(d, "a", 0, 2) == 5, "un étage remplace la valeur de « defaut »")
@@ -128,10 +128,14 @@ func _descent() -> void:
 	check(em.holds(between) and em._inside(m.clamp_to_world(between), m.player.radius - 1.0), "le héros ne sort pas des salles et couloirs")
 	var mid: Vector2 = (em.ORIGIN + ch["pos"]) * 0.5
 	check(m.clamp_to_world(mid) == mid, "un couloir se parcourt")
-	check(not em.rift_open(), "étage I : l'épreuve de la larve est à faire, la faille reste fermée")
+	check(not em.rift_open(), "gardiens et épreuve de l'étage I à faire : pas de faille")
+	game.flags[etages.flag(1, "mycelium")] = true
+	game.flags[etages.flag(1, "nymphe")] = true
+	check(not em.rift_open(), "les gardiens vaincus mais pas la larve : pas de faille")
 	game.flags[etages.flag(1, "larve")] = true
-	check(em.rift_open(), "étage I : la larve vaincue, la faille s'ouvre")
-	game.flags.erase(etages.flag(1, "larve"))
+	check(em.rift_open(), "gardiens et larve vaincus : la faille est ouverte")
+	for id in ["mycelium", "nymphe", "larve"]:
+		game.flags.erase(etages.flag(1, id))
 
 	print("Sauvegarde dans un étage")
 	var data: Dictionary = m.get_node("/root/SaveGame").capture(m)
@@ -164,10 +168,12 @@ func _descent() -> void:
 	print("Le fond et la fin")
 	var signals := []
 	game.etage_entered.connect(func(n): signals.append(n))
+	check(etages.requirements(4) == ["racine"], "le fond attend la Racine")
+	game.flags[etages.flag(4, "racine")] = true
 	em.go_to(etages.FOND)
-	check(signals == [4] and em.built == 4 and em.rooms.size() == 1, "le fond : une seule grande salle")
+	check(signals == [4] and em.built == 4 and not em.room("racine").is_empty(), "le fond : la chambre de la Racine")
 	await _frames(3)
-	check(bool(game.flags.get(etages.FOND_WON, false)), "le fond sans gardien décrit est fait (la racine viendra en vague 2)")
+	check(bool(game.flags.get(etages.FOND_WON, false)), "la Racine vaincue : le fond est fait")
 	check(m.get_node("/root/Objectives").epilogue_due(), "la fin de l'aventure est due au fond")
 	var we = m.quest_ui.world_ending
 	var started: bool = await _stand(m, em.landing(), func(): return we.active, 60 * 7)

@@ -1,0 +1,31 @@
+# Fiche de repères de racine.wav (l'Ancien pétrifié, boss de Racine), morceau d'Antoine (2/12).
+# 170 BPM, 4/4 : mesures de 1,4118 s, la mesure 1 commence au début du fichier (52 mesures, 73,4 s ;
+# le morceau s'arrête à la fin de la 48, 49-52 ne sont que sa queue). Le thème MIDI de départ
+# (ancien-theme.mid) était à 165 BPM : le morceau, lui, est à 170 (mesuré sur la batterie).
+# Gamme mesurée le 2/12 (notes tenues au-dessus de do4, batterie écartée) : do, mib, fa, sol, lab, sib ;
+# le 808 tient do et réb (et sol, lab dans le grave), ni ré ni la. hand_track do phrygien
+# (audio.json › racine) : pas le do dorien de la zone (réb et lab, non ré et la).
+# Analyse du 2/12 (énergie par bande, coups de batterie et ressemblance des mesures) :
+#   1-8 la nappe seule (la caisse s'annonce doucement à 6-8) ; 9-15 le 808 entre, sans batterie (do,
+#   réb, sol, lab) ; 16 la montée : le 808 se coupe au troisième temps, la batterie entre en roulement ;
+#   17-31 partie A (phrases de 8 : 25-31 = 17-23 ; à la 24 le 808 se coupe un instant) ; 32 le fill de
+#   grosses caisses ; 33-48 partie B, plus lourde (grosse caisse en demi-temps appuyé, moins de
+#   charlestons ; phrases de 8 : 41-48 = 33-40), puis le morceau s'arrête et résonne (49-52).
+#   Deux parties : la phase 3 rejoue la montée (15-16), puis A et B d'affilée.
+bpm: 170
+mesure: 4/4
+debut: 0.0
+approche: 1-8           # la nappe, sous l'ambiance du monde, de plus en plus forte à mesure qu'on
+approche_boucle: 1-8    # approche de la clairière, puis en boucle tant qu'on n'est pas entré
+intro: 16               # à l'entrée : la montée d'avant le drop, pendant qu'il s'arrache à la roche
+boucle_1: 17-24         # le drop : le combat (phase 1), partie A
+drop_1: 31-32           # la fin de la phrase et le fill de grosses caisses : passage en phase 2
+boucle_2: 33-40         # partie B, plus lourde
+drop_2: 15-16           # le 808 seul et la montée, comme le tout premier drop : passage en phase 3
+boucle_3: 17-48         # A puis B, 32 mesures
+drop_3: 31-32           # phase exaltée (New Game+, cycle 2 et plus)
+boucle_4: 33-48
+fin: 48-52              # à sa mort : la dernière mesure, l'arrêt et la queue
+bande_kick: 70-150
+bande_caisse: 1500-5000
+bande_charleston: 8000-14000

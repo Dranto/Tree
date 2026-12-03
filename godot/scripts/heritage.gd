@@ -8,6 +8,11 @@ class_name Heritage
 ## reste ouvert, contrairement au drapeau du boss lui-même. Une partie d'avant les héritages les
 ## retrouve au chargement (sync, appelé par save_game.gd › apply).
 ##
+## Les vraies formes de la descente (jalon 15, tâche H) font de même : le gardien d'un étage vaincu
+## (drapeau Etages.flag(n, id), « etage<n>_<id> ») pose « etage<n>_<id>_heritage », qui ouvre son nœud clé
+## dans l'arbre (grappe d'un seul nœud, data/branches/<branche>.json › clusters › etage_<id>). Le drapeau
+## d'héritage suit la même règle que les autres : gardé d'un cycle à l'autre, retrouvé au chargement.
+##
 ## Nœuds clés d'héritage (« heritage »: true sur un nœud clé de grappe) : on n'en porte qu'un à la
 ## fois, deux après la Flétrissure (« Six bras », lu dans l'infobulle de la graine et ses rayons aux
 ## couleurs des six branches ; data/tree.json › heritage). Game.lock_reason les ferme au-delà.
@@ -47,6 +52,16 @@ static func on_boss_defeated(flags: Dictionary, region: String, exalted: bool) -
 		flags[exalted_flag(region)] = true
 
 
+## Drapeau de l'héritage de la vraie forme « id » de l'étage n (« etage1_mycelium_heritage »).
+static func etage_flag(n: int, id: String) -> String:
+	return "etage%d_%s%s" % [n, id, SUFFIX]
+
+
+## Un gardien de la descente vient de tomber : son nœud clé d'héritage s'ouvre.
+static func on_etage_defeated(flags: Dictionary, n: int, id: String) -> void:
+	flags[etage_flag(n, id)] = true
+
+
 ## La Flétrissure vient de tomber.
 static func on_finale_defeated(flags: Dictionary) -> void:
 	flags[FINALE_FLAG] = true
@@ -61,6 +76,29 @@ static func sync(flags: Dictionary, cycle: int, regions: Array) -> void:
 			flags[flag(id)] = true
 	if flags.get("finale_vaincue", false) or cycle >= 2:
 		flags[FINALE_FLAG] = true
+	# Vraies formes de la descente : un gardien d'étage déjà vaincu (ou la descente finie, cycle 2 et
+	# après) ouvre son héritage.
+	var floors = Content.etages().get("etages", {})
+	if not floors is Dictionary:
+		return
+	for n in floors:
+		var f = floors[n]
+		if not f is Dictionary:
+			continue
+		var ids: Array = []
+		if f.get("gardiens_cfg") is Dictionary:
+			ids.append_array(f["gardiens_cfg"].keys())
+		if f.get("heritages") is Array:
+			for g in f["heritages"]:
+				if not str(g) in ids:
+					ids.append(str(g))
+		if f.get("gardiens") is Array:
+			for g in f["gardiens"]:
+				if not str(g) in ids:
+					ids.append(str(g))
+		for g in ids:
+			if flags.get("etage%s_%s" % [n, g], false) or cycle >= 2:
+				flags[etage_flag(int(n), str(g))] = true
 
 
 ## Régions dont un nœud clé d'héritage est appris (« allocated » : ensemble des nœuds appris).
@@ -72,7 +110,7 @@ static func worn_regions(tree, allocated: Dictionary) -> Array:
 			continue
 		var n: Dictionary = tree.nodes[int(id)]
 		var fl := str(n.get("requires_flag", ""))
-		if n.get("heritage", false) and fl.ends_with(SUFFIX):
+		if n.get("heritage", false) and fl.ends_with(SUFFIX) and not fl.begins_with("etage"):
 			var r := fl.trim_suffix(SUFFIX)
 			if not r in out:
 				out.append(r)
