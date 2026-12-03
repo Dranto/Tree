@@ -112,7 +112,7 @@ func _details() -> void:
 		c.position = Vector2.from_angle(Regions.angle_of(region) + float(cc.get("angle", 0.0))) * float(cc.get("dist", 2200.0))
 		c.size = 1.0
 		c.tree_seed = 4321
-		var cy = flora.get_node_or_null("/root/Cycles") if flora.is_inside_tree() else null
+		var cy = flora.get_node_or_null("/root/Cycles") if flora.is_inside_tree() else null # i18n: non
 		c.cycle = cy.current() if cy != null else 1
 		c.alive = flora.ground.life_at(c.position) > flora.ALIVE
 		flora.add_obstacle(c)
