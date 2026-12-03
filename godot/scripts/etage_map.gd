@@ -22,6 +22,7 @@ const Regions = preload("res://scripts/regions.gd")
 const FinaleArena = preload("res://scripts/finale_arena.gd")
 const EtageArene = preload("res://scripts/etage_arene.gd")
 const EtageDecor = preload("res://scripts/etage_decor.gd")
+const EtageRemontee = preload("res://scripts/etage_remontee.gd")
 
 ## Centre des étages : hors du monde, au nord (le creux de la finale est au sud), assez loin pour que
 ## l'écran le plus large ne voie jamais le bord du monde.
@@ -244,6 +245,7 @@ var law: Node = null
 
 
 func _mount_law(n: int) -> void:
+	_mount_trial(n)
 	var loi := str(Etages.value("loi", "", n)) if n > 0 else ""
 	if law != null and is_instance_valid(law):
 		if law.get_meta("loi", "") == loi and law.get_meta("etage", 0) == n:
@@ -258,6 +260,26 @@ func _mount_law(n: int) -> void:
 		law.set_meta("loi", loi)
 		law.set_meta("etage", n)
 		add_child(law)
+
+
+## Épreuve de l'étage (etages.json › epreuve) en cours : « remontee » (etage_remontee.gd, III), tant que
+## son drapeau n'est pas posé.
+var trial: Node2D = null
+
+
+func _mount_trial(n: int) -> void:
+	var id := str(Etages.value("epreuve", "", n)) if n > 0 else ""
+	var want: bool = id == "remontee" and not bool(Game.flags.get(Etages.flag(n, id), false))
+	if trial != null and is_instance_valid(trial):
+		if want and trial.get_meta("etage", 0) == n:
+			return
+		trial.queue_free()
+		remove_child(trial)
+	trial = null
+	if want:
+		trial = EtageRemontee.new(self)
+		trial.set_meta("etage", n)
+		add_child(trial)
 
 
 ## Chambre d'id donné (vague 1 : décor, épreuves, gardiens), {} sinon.
@@ -290,6 +312,11 @@ func keep_inside(pos: Vector2, r := 0.0) -> Vector2:
 	if built <= 0:
 		return pos
 	return Murs.keep_out(_keep_in(pos, r), r)
+
+
+## Comme keep_inside, sans les racines des galeries : les salles et couloirs seuls (le Scarabée perce-écorce traverse les murs).
+func keep_in_rooms(pos: Vector2, r := 0.0) -> Vector2:
+	return _keep_in(pos, r) if built > 0 else pos
 
 
 func _keep_in(pos: Vector2, r: float) -> Vector2:
