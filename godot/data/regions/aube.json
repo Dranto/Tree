@@ -58,6 +58,10 @@
   "secrets": [
     {"id": "aube", "name": "La lumière première", "dist": 2350, "side": -0.95, "points": 1, "graft": "greffe_lumiere_premiere"}
   ],
+  "curiosites": [
+    {"id": "aube_rayon", "sorte": "rayon", "dist": 1350, "side": 0.75, "rayon": 160, "points": 1, "graft": "greffe_rayon_devie", "depart": [3, 5, 2]},
+    {"id": "aube_reflet", "sorte": "reflet", "dist": 2500, "side": -0.75, "rayon": 90, "points": 1, "graft": "greffe_reflet"}
+  ],
   "heart": {
     "name": "Cœur de l'aurore",
     "zone": 240.0,
