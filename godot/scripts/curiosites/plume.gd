@@ -50,11 +50,6 @@ var body: Node2D
 var wing: Node2D
 
 
-class Bloc extends RefCounted:
-	var position := Vector2.ZERO
-	var radius := 0.0
-
-
 class Body extends Node2D:
 	var owner_curio
 
@@ -89,11 +84,18 @@ func setup() -> void:
 	else:
 		add_child(body)
 	add_child(wing)
-	if main != null and main.get("flora") != null:
-		var b := Bloc.new()
-		b.position = position
-		b.radius = CAIRN_R
-		main.flora.add_obstacle(b)
+
+
+## Le cairn arrête le héros (pas un obstacle du décor : flora.bushes reste celui du décor cuit).
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if main == null or main.get("player") == null:
+		return
+	var p = main.player
+	var d: Vector2 = p.position - position
+	var m: float = CAIRN_R + p.radius
+	if d.length_squared() < m * m:
+		p.position = position + (d.normalized() if d.length() > 0.01 else Vector2.DOWN) * m
 
 
 func restore() -> void:

@@ -32,11 +32,6 @@ var reveal := 0.0
 var _etat := ""
 
 
-class Bloc extends RefCounted:
-	var position := Vector2.ZERO
-	var radius := 0.0
-
-
 class Body extends Node2D:
 	var owner_curio
 	var index := 0
@@ -65,16 +60,27 @@ func setup() -> void:
 			add_child(b)
 		s["body"] = b
 		stones.append(s)
-		if main != null and main.get("flora") != null:
-			var o := Bloc.new()
-			o.position = position + s["pos"]
-			o.radius = RADIUS
-			main.flora.add_obstacle(o)
 	if layer != null:
 		tree_exiting.connect(func():
 			for s in stones:
 				if is_instance_valid(s["body"]):
 					s["body"].queue_free())
+
+
+## Les menhirs arrêtent le héros (pas un obstacle du décor : flora.bushes reste celui du décor cuit).
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if main == null or main.get("player") == null:
+		return
+	var p = main.player
+	if p.position.distance_to(position) > 400.0:
+		return
+	for s in stones:
+		var c: Vector2 = position + s["pos"]
+		var d: Vector2 = p.position - c
+		var m: float = RADIUS + p.radius
+		if d.length_squared() < m * m:
+			p.position = c + (d.normalized() if d.length() > 0.01 else Vector2.DOWN) * m
 
 
 func restore() -> void:
