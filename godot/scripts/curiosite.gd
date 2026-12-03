@@ -106,8 +106,9 @@ static func create(e: Dictionary) -> Curiosite:
 ## Place en surface : comme les autels (altar.gd › position_of), hors des buissons si « libre » n'est
 ## pas faux (une sorte qui se cache dans un roncier le demande).
 static func surface_position(e: Dictionary, reg: String, m = null) -> Vector2:
-	var ang: float = Regions.angle_of(reg) + float(e.get("side", 0.0)) * Regions.half_width()
-	var p := Vector2.from_angle(ang) * float(e.get("dist", 1500.0))
+	var spot := e.duplicate()
+	spot["dist"] = float(e.get("dist", 1500.0))
+	var p := Regions.place(reg, spot)
 	var h := Regions.WORLD_HALF - 200.0
 	p = p.clamp(Vector2(-h, -h), Vector2(h, h))
 	if bool(e.get("libre", true)) and m != null and m.get("flora") != null:
