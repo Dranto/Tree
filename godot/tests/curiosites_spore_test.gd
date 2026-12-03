@@ -169,7 +169,7 @@ func _sporee(m) -> void:
 	await _frames(int(60 * c.BURST_TIME) + 5)
 	check(c.state == "pose" and c.at_reed == 0, "elle renaît au premier roseau")
 	# Un tir parti vers elle : elle éclate aussi.
-	m.player.position = c.position + c.ball + Vector2(-300, 0)
+	m.player.position = c.position + c.ball + Vector2(-180, 0)
 	await _frames(2)
 	m.player.shot_dir = Vector2.RIGHT
 	m.player.since_shot = 0.0

@@ -18,7 +18,7 @@ const HOVER := 30.0
 const BALL_R := 11.0
 const HIT_DASH := 38.0
 const HIT_ANGLE := 0.16
-const HIT_RANGE := 360.0
+const HIT_RANGE := 220.0
 ## Perdue de vue : retour au départ.
 const LOST := 950.0
 const LOST_TIME := 14.0
@@ -41,6 +41,7 @@ var _since_shot := -1.0
 var etat := "fletri"
 var _etat_timer := 0.0
 var _fond: Node2D
+var _boule: Node2D
 
 
 func setup() -> void:
@@ -52,6 +53,10 @@ func setup() -> void:
 	_fond.sporee = self
 	_fond.show_behind_parent = true
 	add_child(_fond)
+	_boule = Boule.new()
+	_boule.sporee = self
+	_boule.z_index = 1
+	add_child(_boule)
 	ball = path[0]
 	_update_etat()
 
@@ -107,7 +112,7 @@ func tick(delta: float, _dist: float) -> void:
 	if state in ["pose", "vol"] and _struck(hero, d):
 		_burst()
 	_since_shot = float(main.player.get("since_shot")) if main.player.get("since_shot") != null else 10.0
-	queue_redraw()
+	_redraw()
 
 
 ## Frappée : un tir qui vient de partir vers elle (à portée), ou une ruée qui la traverse.
@@ -174,6 +179,11 @@ func _spores(at: Vector2, n: int, spread: float) -> void:
 		life.add_bit("spore", at, HOVER, v, life.rng.randf_range(-6.0, 12.0), Color(Art.c("butin").lightened(0.2), 0.85), 0.7, 1.8, 0.6)
 
 
+func _redraw() -> void:
+	if _boule != null:
+		_boule.queue_redraw()
+
+
 func _update_etat_slow(delta: float) -> void:
 	_etat_timer -= delta
 	if _etat_timer <= 0.0:
@@ -196,20 +206,20 @@ func on_solved() -> void:
 	ball = terrier()
 	_spores(position + terrier(), 8, 40.0)
 	_update_etat()
-	queue_redraw()
+	_redraw()
 
 
 func restore() -> void:
 	state = "terrier"
 	ball = terrier()
 	_update_etat()
-	queue_redraw()
+	_redraw()
 
 
 # --- Dessin ---
 
 ## La boule dorée (au-dessus du décor) : chevelue de spores, qui respire ; dans le terrier une fois rentrée.
-func _draw() -> void:
+func draw_ball(ci: CanvasItem) -> void:
 	if state == "eclate":
 		return
 	var breathe := Anim.breathe(t, 0.08)
@@ -217,21 +227,29 @@ func _draw() -> void:
 	if state == "terrier":
 		# Une lueur dorée au fond du terrier.
 		var b := 0.5 + 0.5 * sin(t * TAU / Anim.DUREE["respiration"])
-		draw_circle(terrier() + Vector2(0, -6), 14.0, Color(gold, 0.15 + 0.1 * b))
-		draw_circle(terrier() + Vector2(0, -6), 5.0, Color(gold.lightened(0.3), 0.6 + 0.2 * b))
+		ci.draw_circle(terrier() + Vector2(0, -6), 14.0, Color(gold, 0.15 + 0.1 * b))
+		ci.draw_circle(terrier() + Vector2(0, -6), 5.0, Color(gold.lightened(0.3), 0.6 + 0.2 * b))
 		return
 	var bob := sin(t * 3.1) * 4.0
 	var lift := HOVER + bob + (sin(clampf(travel, 0.0, 1.0) * PI) * 24.0 if state == "vol" else 0.0)
 	var c := ball + Vector2(0, -lift)
-	draw_colored_polygon(Art.ellipse(ball + Vector2(0, 2), 10.0, 4.0, 14), Color(Art.c("contour"), 0.2))
-	draw_circle(c, BALL_R * 2.4 * breathe, Color(gold, 0.22))
-	draw_circle(c, BALL_R * breathe, gold.darkened(0.1))
-	draw_circle(c + Vector2(-2.5, -2.5), BALL_R * 0.55, gold.lightened(0.35))
-	Art.outline(self, Art.ellipse(c, BALL_R * breathe, BALL_R * breathe, 16), Color(Art.c("contour"), 0.6), Art.TRAIT_FIN)
+	ci.draw_colored_polygon(Art.ellipse(ball + Vector2(0, 2), 10.0, 4.0, 14), Color(Art.c("contour"), 0.2))
+	ci.draw_circle(c, BALL_R * 2.4 * breathe, Color(gold, 0.22))
+	ci.draw_circle(c, BALL_R * breathe, gold.darkened(0.1))
+	ci.draw_circle(c + Vector2(-2.5, -2.5), BALL_R * 0.55, gold.lightened(0.35))
+	Art.outline(ci, Art.ellipse(c, BALL_R * breathe, BALL_R * breathe, 16), Color(Art.c("contour"), 0.6), Art.TRAIT_FIN)
 	for i in 8:
 		var a := TAU * i / 8.0 + t * 0.6
 		var p := c + Vector2.from_angle(a) * BALL_R * (1.3 + 0.25 * sin(t * 4.0 + i))
-		draw_circle(p, 1.3, Color(gold.lightened(0.45), 0.8))
+		ci.draw_circle(p, 1.3, Color(gold.lightened(0.45), 0.8))
+
+
+## La boule, au-dessus du décor (elle vole devant les roseaux et les chapeaux).
+class Boule extends Node2D:
+	var sporee
+
+	func _draw() -> void:
+		sporee.draw_ball(self)
 
 
 ## Roseaux du chemin et terrier : dessinés une fois, repris quand l'état de la terre change.

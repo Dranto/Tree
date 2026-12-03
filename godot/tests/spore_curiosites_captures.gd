@@ -55,6 +55,10 @@ func _run() -> void:
 	await _shot("spore_curio_rond_tronc")
 	# La sporée au premier roseau, puis en vol, puis au terrier.
 	await _go(sporee.position + Vector2(-260, 60))
+	for e in main.enemies:
+		e.queue_free()
+	sporee._reset()
+	await _frames(20)
 	await _shot("spore_curio_sporee_pose")
 	main.player.position = sporee.position + sporee.ball + Vector2(-150, 0)
 	await _frames(40)
