@@ -365,6 +365,32 @@ class Scree extends Petrified:
 			O.part(self, pts, st, 0.8, 1.0, 0.5)
 			if e == "ravive" and i % 2 == 0:
 				moss(p + Vector2(rr * 0.1, -rr * 0.2), rr * 0.6, rr * 0.25, p.x)
+		if posmod(tree_seed, 5) == 0:
+			fossil(st)
+
+	## Une dalle sur cinq garde l'empreinte d'une feuille fossile : le contour et les nervures en creux.
+	func fossil(st: Dictionary) -> void:
+		var r := RandomNumberGenerator.new()
+		r.seed = tree_seed + 1
+		var s := size
+		var c := Vector2(r.randf_range(-6.0, 6.0), r.randf_range(2.0, 5.0)) * s
+		var rr := 8.5 * s
+		O.poly(self, Ink.oval(c + Vector2(rr * 0.25, rr * 0.3), rr * 1.1, rr * 0.5, 12), Color(0.04, 0.02, 0.03, 0.25))
+		O.part(self, Ink.lumpy(c, rr, rr * 0.55, 12, 0.1, 5.0, c.x), st, 0.9, 1.0, 0.4)
+		var a := r.randf_range(-0.6, 0.6) + (PI if r.randf() < 0.5 else 0.0)
+		var l := rr * 1.3
+		var b := c - Vector2.from_angle(a) * l * 0.5
+		var groove := Color(st["ombre"], 0.75)
+		var leaf := Ink.leaf(b, a, l, l * 0.42, 0.04)
+		leaf.append(leaf[0])
+		self.draw_polyline(leaf, groove, 0.8, true)
+		var d := Vector2.from_angle(a)
+		self.draw_line(b, b + d * l * 0.95, groove, 0.7, true)
+		for k in 3:
+			var q := b + d * l * (0.3 + 0.2 * k)
+			for sgn in [-1.0, 1.0]:
+				self.draw_line(q, q + (d * 0.5 + d.orthogonal() * sgn * 0.8) * l * 0.16, groove, 0.5, true)
+		self.draw_polyline(Ink.leaf(b + Vector2(-0.5, -0.5), a, l, l * 0.42, 0.04), Color(st["reflet"], 0.35), 0.5, true)
 
 
 ## Racines en arceaux (lisières) : deux ou trois racines sorties de terre qui s'arquent et replongent,
