@@ -104,7 +104,8 @@ func _prowl(delta: float, dist: float) -> void:
 		return
 	prowler = null
 	prowl_wait -= delta
-	if prowl_wait > 0.0 or dist > 900.0 or dist < ring() + 20.0 or not main.has_method("spawn_enemy_kind"):
+	# Pas pendant un combat de boss (ni quand plus rien ne doit naître), et seulement tout près.
+	if prowl_wait > 0.0 or dist > 650.0 or dist < ring() + 20.0 or main.get("spawn_paused") == true or not main.has_method("spawn_enemy_kind"):
 		return
 	# À côté de la clairière, jamais dans le dos de la haie : le héros doit l'attirer pour qu'elle serve.
 	var side: float = (main.player.position - position).angle() + PI * 0.5

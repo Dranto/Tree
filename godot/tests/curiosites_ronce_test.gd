@@ -85,6 +85,10 @@ func _haie(m) -> void:
 	# Le rôdeur : un Chargeur apparaît à côté quand le héros approche.
 	m.player.position = h.position + Vector2(h.ring() + 200.0, 0)
 	await _frames(3)
+	check(not is_instance_valid(h.prowler), "aucun rôdeur quand plus rien ne doit naître (combat de boss)")
+	m.spawn_paused = false
+	await _frames(3)
+	m.spawn_paused = true
 	check(is_instance_valid(h.prowler) and h.prowler.behavior == "charger", "un Chargeur rôde près")
 	_clear(m)
 	h.prowl_wait = 1.0e6

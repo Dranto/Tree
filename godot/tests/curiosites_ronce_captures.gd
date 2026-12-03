@@ -47,6 +47,9 @@ func _run() -> void:
 	var h = _find("ronce_haie")
 	var out := Vector2.from_angle(0.9)
 	_place(h.position + out * (h.ring() + 150.0))
+	main.spawn_paused = false
+	await _physics(3)
+	main.spawn_paused = true
 	await _physics(40)
 	if is_instance_valid(h.prowler):
 		h.prowler.position = h.position + out.rotated(-0.9) * 300.0
