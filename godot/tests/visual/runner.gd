@@ -263,8 +263,10 @@ func _scenario_resolution() -> void:
 	var tag := _res_tag()
 	await _frames(60)
 	await _shot("jeu_" + tag, "jeu")
-	# Greffes de la première aventure seulement (les greffes de cycle du New Game+ ne changent pas ces images).
-	var ids: Array = Content.grafts().keys().filter(func(id): return int(Content.grafts()[id].get("min_cycle", 1)) < 2)
+	# Greffes de la première aventure seulement, hors trouvailles (ni les greffes de cycle du New Game+ ni celles des
+	# trouvailles ne changent ces images).
+	var ids: Array = Content.grafts().keys().filter(func(id): return int(Content.grafts()[id].get("min_cycle", 1)) < 2 \
+			and not "curiosite" in Content.grafts()[id].get("sources", []))
 	ids.sort()
 	for g in ids.slice(0, 14):
 		Game.give_graft(g)
@@ -424,8 +426,10 @@ func _langue_suite(tag: String, deck: bool) -> void:
 	main.quest_ui.close()
 	await _frames(2)
 	# Arbre : couronne de greffes (fiche d'une greffe), builds, résumé.
-	# Greffes de la première aventure seulement (les greffes de cycle du New Game+ ne changent pas ces images).
-	var ids: Array = Content.grafts().keys().filter(func(id): return int(Content.grafts()[id].get("min_cycle", 1)) < 2)
+	# Greffes de la première aventure seulement, hors trouvailles (ni les greffes de cycle du New Game+ ni celles des
+	# trouvailles ne changent ces images).
+	var ids: Array = Content.grafts().keys().filter(func(id): return int(Content.grafts()[id].get("min_cycle", 1)) < 2 \
+			and not "curiosite" in Content.grafts()[id].get("sources", []))
 	ids.sort()
 	for g in ids.slice(0, 14):
 		Game.give_graft(g)
@@ -533,8 +537,10 @@ func _scenario_manette() -> void:
 	UiAudit.scan_controls("options", main.pause_menu.options)
 	await _shot("manette_options_" + tag)
 	main.pause_menu.close()
-	# Greffes de la première aventure seulement (les greffes de cycle du New Game+ ne changent pas ces images).
-	var ids: Array = Content.grafts().keys().filter(func(id): return int(Content.grafts()[id].get("min_cycle", 1)) < 2)
+	# Greffes de la première aventure seulement, hors trouvailles (ni les greffes de cycle du New Game+ ni celles des
+	# trouvailles ne changent ces images).
+	var ids: Array = Content.grafts().keys().filter(func(id): return int(Content.grafts()[id].get("min_cycle", 1)) < 2 \
+			and not "curiosite" in Content.grafts()[id].get("sources", []))
 	ids.sort()
 	for g in ids.slice(0, 6):
 		Game.give_graft(g)
