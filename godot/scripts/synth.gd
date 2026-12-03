@@ -495,6 +495,18 @@ const SOUNDS := {
 		{"inst": "mallet", "kind": "glock", "f0": 440.0, "notes": [0, 7], "step": 0.0, "dur": 0.8, "vol": 0.45},
 		{"inst": "tone", "tone": "glass", "f0": 220.0, "dur": 0.4, "vol": 0.2},
 		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "bp", "cut": 2200.0, "res": 0.5, "vol": 0.25}]},
+	# Trouvailles d'Aube (curiosites/rayon.gd, reflet.gd) et détails vivants (aube_vivant.gd).
+	# Cristal du rayon dévié qui tourne d'un cran : un déclic de pierre et une note de verre.
+	"aube_cristal": {"peak": 0.3, "verb": 0.3, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.03, "att": 0.001, "filter": "bp", "cut": 1600.0, "res": 0.5, "vol": 0.5},
+		{"inst": "tone", "tone": "glass", "f0": 440.0, "notes": [0], "step": 0.0, "dur": 0.3, "delay": 0.02, "vol": 0.35}]},
+	# Le reflet sort de la vitre (ou y rentre) : des verres qui montent, un souffle.
+	"aube_reflet": {"peak": 0.4, "verb": 0.55, "room": 0.75, "layers": [
+		{"inst": "tone", "tone": "glass", "f0": 220.0, "notes": [0, 7, 12, 19], "step": 0.09, "dur": 0.7, "vol": 0.3},
+		{"wave": NOISE, "dur": 0.5, "att": 0.3, "filter": "bp", "cut": [900.0, 3200.0], "res": 0.4, "vol": 0.25, "decay": 2.5}]},
+	# Éclat de verre sous le pas : une petite note de glockenspiel, très douce.
+	"aube_tinte": {"peak": 0.14, "verb": 0.35, "room": 0.6, "variants": 3, "layers": [
+		{"inst": "mallet", "kind": "glock", "f0": 1318.5, "notes": [0], "step": 0.0, "dur": 0.3, "vol": 0.5}]},
 	# Aurore : l'aube éclate autour du héros : un accord de verres qui s'ouvre, des cloches, un grave.
 	"aube_nova": {"peak": 0.75, "verb": 0.45, "room": 0.75, "duck": 0.15, "layers": [
 		{"inst": "drum", "f0": 100.0, "f1": 50.0, "dur": 0.5, "vol": 0.7},
