@@ -66,6 +66,7 @@ TESTS=(
   "cycle_tint|--headless --fixed-fps 60|"
   "cycle_signs|--headless --fixed-fps 60|"
   "etages|--headless --fixed-fps 60|"
+  "etage_greffe|--headless --fixed-fps 60|"
   "etage_nuit|--headless --fixed-fps 60|"
   "etage_maree|--headless --fixed-fps 60|"
   "etage_arene|--headless --fixed-fps 60|"
