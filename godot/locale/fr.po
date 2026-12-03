@@ -9530,7 +9530,7 @@ msgctxt "élite : nom puis modificateurs"
 msgid "%s %s"
 msgstr "%s %s"
 
-#. scripts/enemy.gd:427
+#. scripts/enemy.gd:432
 msgid "Enragé !"
 msgstr "Enragé !"
 
@@ -9672,17 +9672,17 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/main.gd:1463
+#. scripts/main.gd:1475
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:482
+#. scripts/main.gd:487
 #. scripts/save_game.gd:158
 #. scripts/save_game.gd:224
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:483
+#. scripts/main.gd:488
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 

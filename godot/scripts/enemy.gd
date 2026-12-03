@@ -301,7 +301,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		if dazzle_time > 0.0:
 			slow *= DAZZLE_SLOW
+		var under: bool = main.in_etage()
+		if under:
+			main.etage_foes.before(self)
 		_behavior.step(self, delta, dir, dist, slow)
+		if under:
+			main.etage_foes.after(self, delta)
 		if elite:
 			_elite_step(delta, dist)
 	if guard_time > 0.0:
@@ -554,6 +559,8 @@ func take_damage(amount: float, crit: bool, dot := false) -> void:
 	if hp <= 0.0:
 		dead = true
 		_behavior.on_death(self)
+		if main.in_etage():
+			main.etage_foes.on_death(self)
 		if "remanent" in affixes:
 			_leave_afterblast()
 		_leave_remains(amount - maxf(before, 0.0), dot)
