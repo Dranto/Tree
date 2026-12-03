@@ -100,6 +100,9 @@ var cycle_n := 1
 var etage_n := 0
 ## Secondes au plus pour finir l'épreuve de la Larve aveugle (étage I).
 const LARVE_MAX := 240
+
+## Secondes au plus pour tenir la greffe de l'étage II.
+const GREFFE_MAX := 240
 var etages
 ## La descente a été jouée (du puits de la surface ou de l'étage imposé jusqu'au fond).
 var _descente_done := false
@@ -634,6 +637,9 @@ func _descente() -> bool:
 		var from: int = game.etage
 		if from == 1 and not game.flags.get(etages.flag(1, "larve"), false) and main.etage_larve.wanted():
 			await _larve()
+
+		if from == 2 and not game.flags.get(etages.flag(2, "greffe"), false) and main.etage_greffe.wanted():
+			await _greffe()
 		if from > 0 and not em.rift_open():
 			_block("étage %d : la faille vers l'étage suivant ne s'ouvre pas (à faire : %s)" % [from, str(etages.requirements(from))])
 			return false
@@ -674,6 +680,21 @@ func _larve() -> void:
 		await _frames(1)
 	bot.hold = false
 	check(game.flags.get(etages.flag(1, "larve"), false), "étage 1 : la Larve aveugle est menée sous le piège")
+
+## Épreuve de la Greffe tenue (étage II) : le robot se tient dans la zone, la vie pleine, jusqu'à ce que la
+## greffe prenne (huit mesures, au plus GREFFE_MAX secondes).
+func _greffe() -> void:
+	var g = main.etage_greffe
+	print("AVENTURE %4d s  étage 2 : la Greffe tenue" % int(t))
+	bot.hold = true
+	for i in 60 * GREFFE_MAX:
+		if game.flags.get(etages.flag(2, "greffe"), false):
+			break
+		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
+		main.player.position = g.hold_point()
+		await _frames(1)
+	bot.hold = false
+	check(game.flags.get(etages.flag(2, "greffe"), false), "étage 2 : la greffe a pris")
 
 
 func _finale_blocked() -> bool:
