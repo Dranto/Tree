@@ -62,7 +62,7 @@
   ],
   "curiosites": [
     {"id": "racine_mandragore", "sorte": "mandragore", "dist": 1350, "side": -0.72, "points": 1, "graft": "greffe_mandragore", "terrier": {"dist": 1380, "side": -0.42}},
-    {"id": "racine_bosquet", "sorte": "bosquet", "dist": 2750, "side": 0.66, "points": 1, "graft": "greffe_bosquet", "rayon": 200}
+    {"id": "racine_bosquet", "sorte": "bosquet", "dist": 2750, "side": 0.66, "points": 1, "graft": "greffe_bosquet", "rayon": 200, "clairiere": 240}
   ],
   "heart": {
     "name": "Cœur des cernes",
