@@ -616,6 +616,8 @@ func _setup_input() -> void:
 func _process(delta: float) -> void:
 	if benchmark:
 		_benchmark_frame(delta)
+	# Niveau de détail des Flétris selon leur nombre (enemy.gd › lod), en jeu et au banc.
+	Enemy.lod = Enemy.lod_for(enemies.size(), Enemy.lod) if catch_up_light else 0
 	_sprites_step()
 
 
