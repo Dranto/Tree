@@ -231,6 +231,11 @@ const SOUNDS := {
 		{"wave": SINE, "f0": 200.0, "f1": 520.0, "dur": 0.07, "att": 0.004, "vol": 0.5},
 		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "lp", "cut": [1200.0, 300.0], "vol": 0.4},
 		{"inst": "mallet", "kind": "marimba", "f0": 370.0, "notes": [0, 1], "step": 0.06, "dur": 0.35, "vol": 0.4, "delay": 0.05}]},
+	# Le rond qui chante (trouvaille, curiosites/rond.gd) : une note de marimba mouillée sur la tonique du marais
+	# (fa#), un souffle de flûte ; la trouvaille la joue elle-même sur chaque degré de la gamme de la zone.
+	"spore_rond": {"peak": 0.4, "verb": 0.35, "room": 0.6, "layers": [
+		{"inst": "mallet", "kind": "marimba", "f0": 370.0, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.55},
+		{"wave": SINE, "f0": 370.0, "f1": 370.0, "dur": 0.6, "att": 0.03, "vol": 0.16, "decay": 1.4}]},
 	# Réveil de l'Amanite-Mère : la clarinette grave en fa# phrygien, des bulles, un marimba sourd.
 	"spore_boss_eveil": {"peak": 0.82, "verb": 0.5, "room": 0.85, "duck": 0.6, "layers": [
 		{"inst": "bow", "f0": 92.5, "notes": [0, 1, 7], "dur": 1.2, "att": 0.5, "cut": 700.0, "vol": 0.4},
@@ -314,6 +319,10 @@ const SOUNDS := {
 	"seve_goutte": {"peak": 0.45, "verb": 0.3, "room": 0.5, "variants": 3, "layers": [
 		{"wave": SINE, "f0": 900.0, "f1": 420.0, "dur": 0.12, "att": 0.002, "vol": 0.7, "decay": 2.0},
 		{"inst": "mallet", "kind": "kalimba", "f0": 622.3, "notes": [0], "step": 0.0, "dur": 0.25, "vol": 0.3}]},
+	# Crapaud des sources (détail vivant de la vallée) : un « brrp » grave de gorge (mib), sur le temps.
+	"seve_coasse": {"peak": 0.3, "verb": 0.25, "room": 0.5, "variants": 2, "layers": [
+		{"wave": SQUARE, "f0": 155.6, "dur": 0.22, "att": 0.015, "duty": 0.3, "filter": "lp", "cut": 520.0, "vol": 0.45, "trem": [0.85, 24.0]},
+		{"wave": NOISE, "dur": 0.08, "att": 0.004, "filter": "bp", "cut": [700.0, 350.0], "res": 0.5, "vol": 0.18}]},
 	# Une pousse : arpège de kalimba (mib lydien) et feuilles qui se déplient.
 	"seve_pousse": {"peak": 0.48, "verb": 0.35, "room": 0.55, "layers": [
 		{"inst": "mallet", "kind": "kalimba", "f0": 311.1, "notes": [0, 4, 7, 11], "step": 0.06, "dur": 0.5, "vol": 0.45},
