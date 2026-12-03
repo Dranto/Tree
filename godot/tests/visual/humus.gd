@@ -26,6 +26,9 @@ func run(runner) -> void:
 	# Les gardiens (Mycélium, Nymphe) dorment dans leurs chambres : la scène montre l'étage, pas leur combat.
 	for a in em.arenas:
 		a.frozen = true
+	# La Larve aveugle (chambre de Racine) a son propre test : la scène montre le décor et la nuit.
+	main.etage_larve.stop()
+	main.etage_larve.set_physics_process(false)
 	main.screen_fx.fade(Color(0, 0, 0), 0.0, 0.0, 0.01)
 	var spore: Dictionary = em.room("spore")
 	var north: Vector2 = spore["pos"] + Vector2(0, -spore["r"] * 0.3)
