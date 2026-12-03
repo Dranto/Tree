@@ -16,6 +16,7 @@ extends Node2D
 
 const O = preload("res://scripts/world_art/outils.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
+const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 
 const CHUNK := 640.0
 const FISH := 6
@@ -24,6 +25,7 @@ const MOTES := 14
 var law
 var under := true
 var _chunks := {}
+var _count := 0
 ## Morceaux cuits : alpha prémultiplié (rendu d'un SubViewport transparent).
 var _premul := CanvasItemMaterial.new()
 var _life: Node2D
@@ -43,6 +45,12 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		for n in _chunks.values():
 			n.material = null
+	elif under and _tiles_ready():
+		# Le lit est cuit dans les carreaux du décor commun (etage_decor.gd, crochet extra_paint) : une
+		# couche plein écran de moins à chaque image.
+		_in_tiles = true
+		for n in _chunks.values():
+			n.visible = false
 	else:
 		_baking = true
 		_bake_all.call_deferred()
@@ -78,6 +86,8 @@ func _extent(item: Dictionary) -> float:
 
 func _add(pos: Vector2, item: Dictionary) -> void:
 	item["at"] = pos
+	item["id"] = _count
+	_count += 1
 	var e := _extent(item)
 	var lo := Vector2i(((pos - Vector2.ONE * e) / CHUNK).floor())
 	var hi := Vector2i(((pos + Vector2.ONE * e) / CHUNK).floor())
@@ -104,7 +114,44 @@ var _baking := false
 
 
 func baked() -> bool:
+	if _in_tiles:
+		return law.map.decor.all_baked()
 	return not _baking and _to_bake.is_empty()
+
+
+## Le lit va dans les carreaux cuits du décor commun ; false : il garde ses propres morceaux.
+var _in_tiles := false
+
+
+func _tiles_ready() -> bool:
+	var m = law.map
+	if m == null or m.get("decor") == null or not m.has_method("extra_paint"):
+		return false
+	LieuxBake.configure()
+	return LieuxBake.enabled
+
+
+## Dessine le lit dans le carreau rect du décor commun (ci : dessin en coordonnées du monde).
+func paint_into(ci: CanvasItem, rect: Rect2) -> void:
+	if not _in_tiles:
+		return
+	var seen := {}
+	var items: Array = []
+	var lo := Vector2i((rect.position / CHUNK).floor())
+	var hi := Vector2i((rect.end / CHUNK).floor())
+	for x in range(lo.x, hi.x + 1):
+		for y in range(lo.y, hi.y + 1):
+			var n = _chunks.get(Vector2i(x, y))
+			if n == null:
+				continue
+			for it in n.get_meta("items"):
+				if seen.has(it["id"]):
+					continue
+				seen[it["id"]] = true
+				var e := _extent(it)
+				if Rect2(it["at"] - Vector2.ONE * e, Vector2.ONE * e * 2.0).intersects(rect):
+					items.append(it)
+	_draw_items(ci, items)
 
 
 func _bake_all() -> void:
@@ -115,14 +162,18 @@ func _bake_all() -> void:
 		var batch: Array = []
 		for i in mini(6, _to_bake.size()):
 			var key: Vector2i = _to_bake.pop_back()
+			var n: Node2D = _chunks[key]
+			# Seulement la partie du morceau où quelque chose est dessiné : le dessus est clairsemé, et
+			# chaque pixel transparent d'une texture coûte encore en rendu logiciel.
+			var area := _used_rect(n)
+			n.set_meta("origin", area.position)
 			var vp := SubViewport.new()
-			vp.size = Vector2i(int(CHUNK), int(CHUNK))
+			vp.size = Vector2i(area.size.ceil())
 			vp.transparent_bg = true
 			vp.disable_3d = true
 			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 			var d := Node2D.new()
-			var n: Node2D = _chunks[key]
-			d.position = -n.get_meta("origin")
+			d.position = -area.position
 			d.draw.connect(_draw_items.bind(d, n.get_meta("items")))
 			vp.add_child(d)
 			add_child(vp)
@@ -134,10 +185,50 @@ func _bake_all() -> void:
 		for b in batch:
 			var img: Image = b[1].get_texture().get_image()
 			b[0].set_meta("tex", ImageTexture.create_from_image(img))
+			b[0].set_meta("strips", _strips(img))
 			b[0].set_meta("items", [])
 			b[0].queue_redraw()
 			b[1].queue_free()
 	_baking = false
+
+
+## Cases de STRIP px non vides d'une image cuite, réunies en bandes horizontales (Rect2 en pixels de
+## l'image) : le reste, transparent, n'est pas dessiné.
+const STRIP := 32
+
+
+static func _strips(img: Image) -> Array:
+	var out: Array = []
+	var w := img.get_width()
+	var h := img.get_height()
+	for y in range(0, h, STRIP):
+		var run := -1
+		var hh := mini(STRIP, h - y)
+		for x in range(0, w + STRIP, STRIP):
+			var full := false
+			if x < w:
+				full = not img.get_region(Rect2i(x, y, mini(STRIP, w - x), hh)).is_invisible()
+			if full and run < 0:
+				run = x
+			elif not full and run >= 0:
+				out.append(Rect2(run, y, mini(x, w) - run, hh))
+				run = -1
+	return out
+
+
+## Partie du morceau n couverte par ses objets (pixels entiers).
+func _used_rect(n: Node2D) -> Rect2:
+	var chunk := Rect2(n.get_meta("origin"), Vector2.ONE * CHUNK)
+	var r := Rect2()
+	var first := true
+	for it in n.get_meta("items"):
+		var e := _extent(it)
+		var b := Rect2(it["at"] - Vector2.ONE * e, Vector2.ONE * e * 2.0)
+		r = b if first else r.merge(b)
+		first = false
+	r = r.intersection(chunk)
+	var p := r.position.floor()
+	return Rect2(p, (r.end - p).ceil().max(Vector2.ONE))
 
 
 # --- Placement (reproductible) ---
@@ -256,7 +347,11 @@ func _bed_item(p: Vector2, rng: RandomNumberGenerator) -> void:
 
 func _draw_chunk(n: Node2D) -> void:
 	if n.has_meta("tex"):
-		n.draw_texture(n.get_meta("tex"), n.get_meta("origin"))
+		# Seulement les bandes où il y a quelque chose : même texture, un seul appel de rendu.
+		var tex: Texture2D = n.get_meta("tex")
+		var o: Vector2 = n.get_meta("origin")
+		for r: Rect2 in n.get_meta("strips"):
+			n.draw_texture_rect_region(tex, Rect2(o + r.position, r.size), r)
 	elif not _baking:
 		_draw_items(n, n.get_meta("items"))
 

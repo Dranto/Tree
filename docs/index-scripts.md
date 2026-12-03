@@ -74,7 +74,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `etage_map.gd` < Node2D : Carte des étages de la descente et puits (jalon 15 « Le puits », main.etage_map) : la carte compacte de l'étage en cours (six chambres en anneau autour du puits…
 - `etage_maree.gd` [~700 l.] `Maree` < Node2D : Loi de l'étage III « La nappe » (jalon 15, tâche T) : la marée, qui monte et descend sur la musique.
 - `etage_murs.gd` [~600 l.] < Node : Loi des galeries (étage II, data/etages.json › loi "murs", autoload « Murs ») : des racines ferment et rouvrent les couloirs en mesure.
-- `etage_nappe.gd` [~800 l.] < Node2D : Décor de l'étage III « La nappe » (jalon 15, tâche T), autour de l'eau de la marée (etage_maree.gd) : deux couches, sous l'eau (under) et au-dessus (le reste).
+- `etage_nappe.gd` [~900 l.] < Node2D : Décor de l'étage III « La nappe » (jalon 15, tâche T), autour de l'eau de la marée (etage_maree.gd) : deux couches, sous l'eau (under) et au-dessus (le reste).
 - `etage_nuit.gd` `Nuit` < CanvasLayer : Loi « nuit » de l'étage I, l'humus (jalon 15, tâche N) : le noir presque complet, ouvert par quelques sources de lumière, en une seule passe plein écran…
 - `etage_racine_lois.gd` < Node : Lois des étages mêlées au fond pendant le combat de la Racine de la Flétrissure (jalon 15 V4) : nuit, murs, marée, une par phase.
 - `etages.gd` < Node : Étages de la descente sous les racines (autoload « Etages », jalon 15 « Le puits ») : lecture de data/etages.json, déblocage des étages et vraie fin au fond.

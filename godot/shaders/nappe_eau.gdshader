@@ -51,6 +51,10 @@ void fragment() {
 	h += (sin(w.x * 0.21 + sin(w.y * 0.13) * 2.0) + sin(w.y * 0.17 + w.x * 0.05)) * 0.0045;
 	float d = water_h - h;
 	float fh = fwidth(h);
+	// Au sec au-dessus de la laisse (îlots, racines) : rien à dessiner.
+	if (h > high_h + 0.06 && d < 0.0) {
+		discard;
+	}
 	vec4 col = vec4(0.0);
 	if (d > 0.0) {
 		float deep = smoothstep(0.0, 0.42, d);
@@ -85,8 +89,12 @@ void fragment() {
 			if (r.z > 2.2) {
 				continue;
 			}
-			float dist = length((w - r.xy) * vec2(1.0, 1.3));
+			vec2 dv = (w - r.xy) * vec2(1.0, 1.3);
 			float rad = 6.0 + r.z * (34.0 + 26.0 * r.w);
+			if (dot(dv, dv) > (rad + 2.0) * (rad + 2.0)) {
+				continue;
+			}
+			float dist = length(dv);
 			float fade = (1.0 - r.z / 2.2) * r.w;
 			rip += (1.0 - smoothstep(0.0, 1.6, abs(dist - rad))) * fade;
 			rip += (1.0 - smoothstep(0.0, 1.2, abs(dist - rad * 0.62))) * fade * 0.5;
