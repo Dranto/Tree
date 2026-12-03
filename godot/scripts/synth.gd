@@ -231,6 +231,11 @@ const SOUNDS := {
 		{"wave": SINE, "f0": 200.0, "f1": 520.0, "dur": 0.07, "att": 0.004, "vol": 0.5},
 		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "lp", "cut": [1200.0, 300.0], "vol": 0.4},
 		{"inst": "mallet", "kind": "marimba", "f0": 370.0, "notes": [0, 1], "step": 0.06, "dur": 0.35, "vol": 0.4, "delay": 0.05}]},
+	# Le rond qui chante (trouvaille, curiosites/rond.gd) : une note de marimba mouillée sur la tonique du marais
+	# (fa#), un souffle de flûte ; la trouvaille la joue elle-même sur chaque degré de la gamme de la zone.
+	"spore_rond": {"peak": 0.4, "verb": 0.35, "room": 0.6, "layers": [
+		{"inst": "mallet", "kind": "marimba", "f0": 370.0, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.55},
+		{"wave": SINE, "f0": 370.0, "f1": 370.0, "dur": 0.6, "att": 0.03, "vol": 0.16, "decay": 1.4}]},
 	# Réveil de l'Amanite-Mère : la clarinette grave en fa# phrygien, des bulles, un marimba sourd.
 	"spore_boss_eveil": {"peak": 0.82, "verb": 0.5, "room": 0.85, "duck": 0.6, "layers": [
 		{"inst": "bow", "f0": 92.5, "notes": [0, 1, 7], "dur": 1.2, "att": 0.5, "cut": 700.0, "vol": 0.4},

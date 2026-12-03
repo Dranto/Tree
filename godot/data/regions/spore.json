@@ -59,6 +59,12 @@
   "secrets": [
     {"id": "spore", "name": "La truffe enfouie", "dist": 2350, "side": -0.95, "points": 1, "graft": "greffe_truffe"}
   ],
+  "curiosites": [
+    {"id": "spore_rond", "sorte": "rond", "dist": 2480, "side": -0.75, "rayon": 190, "clairiere": 260, "points": 1, "graft": "greffe_rond_chantant",
+     "phrase": [2, 4, 3, 1, 0], "ecoute": 300},
+    {"id": "spore_sporee", "sorte": "sporee", "dist": 1300, "side": 0.2, "points": 1, "graft": "greffe_sporee_doree",
+     "chemin": [[190, 160], [360, 260], [540, 260], [710, 340]], "fuite": 190}
+  ],
   "heart": {
     "name": "Cœur de moisissure",
     "zone": 240.0,
