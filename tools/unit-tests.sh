@@ -31,6 +31,7 @@ TESTS=(
   "aube|--headless --fixed-fps 60|"
   "borders|--headless|"
   "builds|--headless|"
+  "tree_hero|--headless --fixed-fps 60|"
   "partage|--headless|"
   "cycle|--headless|"
   "cycle_grafts|--headless --fixed-fps 60|"
