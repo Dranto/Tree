@@ -2557,11 +2557,17 @@ func tooltip_rect(lines: Array) -> Rect2:
 	var h: float = (places[-1][1] if not places.is_empty() else 0.0) + 12.0
 	w += 14.0
 	var pos := mouse + Vector2(18, 18)
-	if pos.x + w > size.x - MARGIN:
+	# Bord droit : celui de l'écran, ou celui du panneau ouvert à droite (Statistiques, Builds, Héros) quand
+	# la souris est à sa gauche : l'infobulle ne passe pas dessous.
+	var right := size.x - MARGIN
+	var panel_x: float = panels.right_panel_left() - get_global_rect().position.x if panels != null else INF
+	if mouse.x < panel_x:
+		right = minf(right, panel_x - 8.0)
+	if pos.x + w > right:
 		pos.x = mouse.x - w - 18.0
 	if pos.y + h > size.y - MARGIN:
 		pos.y = mouse.y - h - 18.0
-	pos.x = clampf(pos.x, MARGIN, maxf(MARGIN, size.x - MARGIN - w))
+	pos.x = clampf(pos.x, MARGIN, maxf(MARGIN, right - w))
 	pos.y = clampf(pos.y, HEADER_H + 6.0, maxf(HEADER_H + 6.0, size.y - MARGIN - h))
 	return Rect2(pos, Vector2(w, h))
 
