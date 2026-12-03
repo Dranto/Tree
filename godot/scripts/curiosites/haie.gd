@@ -35,10 +35,6 @@ func setup() -> void:
 	if f == null:
 		return
 	var r := ring()
-	# La clairière est nette : le décor composé qui y serait tombé s'en va (pas les obstacles ni les repères).
-	for d in f.decor_near(position, r - 12.0):
-		if not f.bushes.has(d) and not f.landmarks.has(d):
-			f.remove_tree(d)
 	var n := maxi(8, int(ceil(TAU * r / PAS)))
 	for i in n:
 		var a := TAU * i / n

@@ -58,8 +58,8 @@
     {"id": "ronce", "name": "La graine enfouie", "dist": 2380, "side": 0.95, "points": 1, "graft": "greffe_graine"}
   ],
   "curiosites": [
-    {"id": "ronce_haie", "sorte": "haie", "dist": 1200, "side": -0.5, "points": 1, "graft": "greffe_belier", "haie": 115, "rayon": 150},
-    {"id": "ronce_nid_aine", "sorte": "nid_aine", "dist": 2450, "side": 0.7, "points": 1, "graft": "greffe_nid_aine", "racines": 170, "vagues": [4, 6, 8], "rayon": 120}
+    {"id": "ronce_haie", "sorte": "haie", "dist": 1200, "side": -0.5, "points": 1, "graft": "greffe_belier", "haie": 115, "rayon": 150, "clairiere": 175},
+    {"id": "ronce_nid_aine", "sorte": "nid_aine", "dist": 2450, "side": 0.7, "points": 1, "graft": "greffe_nid_aine", "racines": 170, "vagues": [4, 6, 8], "rayon": 120, "clairiere": 210}
   ],
   "heart": {
     "name": "Cœur de flétrissure",

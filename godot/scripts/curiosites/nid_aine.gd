@@ -48,10 +48,6 @@ func roots_radius() -> float:
 
 func setup() -> void:
 	if main != null and main.get("flora") != null and main.flora.trees_parent != null:
-		# Place nette autour du nid : le décor composé qui le cacherait s'en va.
-		for d in main.flora.decor_near(position, 110.0):
-			if not main.flora.bushes.has(d) and not main.flora.landmarks.has(d):
-				main.flora.remove_tree(d)
 		body = Body.new()
 		body.nid = self
 		body.position = position
