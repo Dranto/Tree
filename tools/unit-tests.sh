@@ -71,6 +71,7 @@ TESTS=(
   "etage_greffe|--headless --fixed-fps 60|"
   "curiosite|--headless --fixed-fps 60|"
   "curiosites_aube|--headless --fixed-fps 60|"
+  "curiosites_seve|--headless --fixed-fps 60|"
   "etage_nuit|--headless --fixed-fps 60|"
   "etage_maree|--headless --fixed-fps 60|"
   "etage_remontee|--headless --fixed-fps 60|"

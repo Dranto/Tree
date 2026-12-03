@@ -59,6 +59,11 @@
   "secrets": [
     {"id": "seve", "name": "La source vive", "dist": 2550, "side": 0.92, "points": 1, "graft": "greffe_source_vive"}
   ],
+  "curiosites": [
+    {"id": "seve_ruisseau", "sorte": "ruisseau", "dist": 2460, "side": -0.748, "points": 1, "graft": "greffe_ruisseau", "vu": 260,
+     "chemin": [[170, 140], [280, 320], [180, 480], [230, 670], [430, 760], [380, 940], [570, 1060]]},
+    {"id": "seve_bouture", "sorte": "bouture", "dist": 3040, "side": -0.134, "points": 1, "graft": "greffe_bouture_saule", "vallee": "seve"}
+  ],
   "heart": {
     "name": "Cœur des sources",
     "zone": 250.0,
