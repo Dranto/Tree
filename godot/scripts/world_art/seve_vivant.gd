@@ -3,12 +3,24 @@
 ##   - un coup près d'un saule ou d'une liane vivants secoue ses rideaux : des gouttes en tombent ;
 ##   - un coup lourd près d'une source l'éclabousse ;
 ##   - au repos, les saules vivants proches s'égouttent, et une goutte ride de loin en loin une source.
+##   - les crapauds coassent sur le temps de la musique (un temps sur deux, un seul à la fois, son
+##     « seve_coasse » dans la gamme de la zone) ;
+##   - au-dessus d'une source vivante, les libellules proches suivent le héros (sans approcher assez
+##     pour fuir), puis restent là où il les laisse.
 ## Papillons et grenouilles : la faune commune de la région (data/feel.json › world › life › regions).
 extends RefCounted
 
 const DecorVallee = preload("res://scripts/decor_vallee.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
 static var _clock := 0.0
+## Dernier temps de la musique entendu (coassements).
+static var _beat := -1
+## Portée du héros pour les crapauds et les libellules.
+const CROA_DIST := 460.0
+const LIB_DIST := 280.0
+## Distance gardée par une libellule qui suit (au-delà de sa peur, feel.json › libellule › scare).
+const LIB_GARDE := 130.0
 
 
 static func _wet(t) -> bool:
@@ -34,6 +46,8 @@ static func react(life, kind: String, pos: Vector2, force: float) -> bool:
 
 
 static func ambient(life, delta: float) -> void:
+	_croak(life)
+	_dragonflies(life, delta)
 	_clock -= delta
 	if _clock > 0.0:
 		return
@@ -57,3 +71,41 @@ static func _drip(life, t, n: int) -> void:
 	for i in life._qty(n):
 		var at: Vector2 = t.position + Vector2(life.rng.randf_range(-wd, wd), life.rng.randf_range(-2.0, 4.0))
 		life.add_bit("goutte", at, h * life.rng.randf_range(0.5, 0.9), Vector2(life.rng.randf_range(-8.0, 8.0), 0.0), -10.0, life.col("seve", "eau"), 0.7, 0.9)
+
+
+## Un temps sur deux de la musique, un crapaud proche (au repos) coasse : sa gorge ride l'air.
+static func _croak(life) -> void:
+	var b := int(floor(Music.clock / BeatPulse.LOOP_BEAT))
+	if b == _beat:
+		return
+	_beat = b
+	if b % 2 != 0 or life.rng.randf() > 0.6:
+		return
+	var p: Vector2 = life.main.player.position
+	var best = null
+	for a in life.fauna:
+		if a["sp"] == "grenouille" and a["state"] == "repos" and a["pos"].distance_to(p) < CROA_DIST:
+			if best == null or life.rng.randf() < 0.4:
+				best = a
+	if best == null:
+		return
+	var at: Vector2 = best["pos"] + Vector2(best["face"] * 3.0, -5.0)
+	life.add_mark("ride", at, 0.45, life.col("seve", "eau"), 0.5, 1.2)
+	Sfx.play("seve_coasse", at)
+
+
+## Le héros au-dessus d'une source vivante : les libellules proches le suivent, à distance.
+static func _dragonflies(life, delta: float) -> void:
+	var p: Vector2 = life.main.player.position
+	var wet := false
+	for t in life.decor_near(p, 70.0):
+		if t.get_script() == DecorVallee.Spring and t.alive and p.distance_to(t.position) < 34.0 * t.size:
+			wet = true
+			break
+	if not wet:
+		return
+	for a in life.fauna:
+		if a["sp"] != "libellule" or a["state"] != "repos" or a["pos"].distance_to(p) > LIB_DIST:
+			continue
+		var around: Vector2 = p + Vector2.from_angle(a["seed"] + a["t"] * 0.5) * LIB_GARDE * Vector2(1.0, 0.8)
+		a["home"] = a["home"].lerp(around, minf(1.0, delta * 1.5))

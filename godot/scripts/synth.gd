@@ -314,6 +314,10 @@ const SOUNDS := {
 	"seve_goutte": {"peak": 0.45, "verb": 0.3, "room": 0.5, "variants": 3, "layers": [
 		{"wave": SINE, "f0": 900.0, "f1": 420.0, "dur": 0.12, "att": 0.002, "vol": 0.7, "decay": 2.0},
 		{"inst": "mallet", "kind": "kalimba", "f0": 622.3, "notes": [0], "step": 0.0, "dur": 0.25, "vol": 0.3}]},
+	# Crapaud des sources (détail vivant de la vallée) : un « brrp » grave de gorge (mib), sur le temps.
+	"seve_coasse": {"peak": 0.3, "verb": 0.25, "room": 0.5, "variants": 2, "layers": [
+		{"wave": SQUARE, "f0": 155.6, "dur": 0.22, "att": 0.015, "duty": 0.3, "filter": "lp", "cut": 520.0, "vol": 0.45, "trem": [0.85, 24.0]},
+		{"wave": NOISE, "dur": 0.08, "att": 0.004, "filter": "bp", "cut": [700.0, 350.0], "res": 0.5, "vol": 0.18}]},
 	# Une pousse : arpège de kalimba (mib lydien) et feuilles qui se déplient.
 	"seve_pousse": {"peak": 0.48, "verb": 0.35, "room": 0.55, "layers": [
 		{"inst": "mallet", "kind": "kalimba", "f0": 311.1, "notes": [0, 4, 7, 11], "step": 0.06, "dur": 0.5, "vol": 0.45},
