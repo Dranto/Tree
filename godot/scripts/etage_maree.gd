@@ -21,6 +21,15 @@
 ##   Maree.law()                     la loi montée (ou null) ; signaux law().rising / law().falling
 ##   Maree.hold(level) / release()   une vraie forme prend la main sur la marée (fixed), puis la rend
 ##   Maree.raise(id, pos, r, top)    relief posé par un boss (épaules du Socle), sans cuisson ; drop(id)
+##   Maree.cycle() -> float          marées écoulées depuis le montage (temps / période ; basses aux entiers)
+##   Maree.great_low() -> bool       la marée basse en cours (ou qui vient) est une « grande » (maree › grande)
+##   Maree.under_layer() -> Node2D   couche du décor sous l'eau (dessins que l'eau recouvre)
+##   Maree.keeps_clear(pos, r) -> bool  place prise par une cuvette des données (le décor l'évite)
+##
+## Grande marée basse (maree › grande : {toutes, basse}) : une marée sur « toutes » descend jusqu'à
+## « basse » au lieu de la basse ordinaire ; la bascule se fait à marée haute (rien ne saute). Relief
+## posé par les données : une trouvaille d'étage avec « creux » ({r, fond, ilot, haut}) creuse une
+## cuvette (fond plat jusqu'à 60 % du rayon) et y cache un haut-fond (îlot bas, hors de islands()).
 ##
 ## Dessin : une seule passe (shaders/nappe_eau.gdshader) sur les salles et couloirs, qui lit le relief
 ## cuit une fois dans une petite texture (calculée dans un fil à part au montage de l'étage).
@@ -88,6 +97,13 @@ var _blend := 0.0
 var _blend_from := 0.0
 ## Reliefs posés par les boss (raise / drop), id → forme d'îlot.
 var extras := {}
+## Relief des données (trouvailles à « creux ») : cuvettes, puis hauts-fonds cachés (cuits avec le reste).
+var hollows: Array = []
+var shoals: Array = []
+## Grande marée basse : réglage (maree › grande) et part de la basse ordinaire déjà remplacée (0 → 1).
+var great := {}
+var _great := 0.0
+const GREAT_BLEND := 1.5
 ## Rides : {pos, age, force}.
 var ripples: Array = []
 var _hero_ring := 0.0
@@ -182,6 +198,37 @@ static func drop(id: String) -> void:
 		m.extras.erase(id)
 
 
+## Marées écoulées depuis le montage de l'étage : temps de musique / période (basses aux entiers).
+static func cycle() -> float:
+	var m := law()
+	if m == null:
+		return 0.0
+	return m.beats / maxf(1.0, float(m.cfg.get("temps_montee", 16.0)) * 2.0)
+
+
+## La marée basse la plus proche (en cours, ou à venir si l'eau monte encore) est une grande marée basse.
+static func great_low() -> bool:
+	var m := law()
+	return m != null and m._is_great(cycle())
+
+
+## Place réservée par le relief des données (une cuvette et sa berge) : le décor n'y pose rien.
+static func keeps_clear(pos: Vector2, r := 0.0) -> bool:
+	var m := law()
+	if m == null:
+		return false
+	for h in m.hollows:
+		if pos.distance_to(h["pos"]) < h["r"] * 1.12 + r + 12.0:
+			return true
+	return false
+
+
+## Couche du décor sous l'eau : un nœud qu'on y ajoute est recouvert par l'eau à marée haute.
+static func under_layer() -> Node2D:
+	var m := law()
+	return m._decor if m != null else null
+
+
 # --- Montage ---
 
 func _init(etage_map = null) -> void:
@@ -191,9 +238,11 @@ func _init(etage_map = null) -> void:
 func _ready() -> void:
 	z_index = 0
 	cfg = Etages.value("maree", {}, map.built if map != null else 3)
+	great = cfg.get("grande", {})
 	_on = self
 	if map != null:
 		build_from(map.rooms, map.corridors, map.ORIGIN, map.extent)
+		_data_relief(map.built)
 	_decor = EtageNappe.new()
 	_decor.law = self
 	_decor.under = true
@@ -239,6 +288,26 @@ func build_from(rooms: Array, corridors: Array, origin: Vector2, extent: float) 
 					_grid[k] = PackedInt32Array()
 				_grid[k].append(i)
 	water_polys = walk_polygons(rooms, corridors)
+
+
+## Relief des trouvailles de l'étage n qui ont un « creux » : une cuvette et son haut-fond caché.
+func _data_relief(n: int) -> void:
+	hollows = []
+	shoals = []
+	for e in Etages.value("curiosites", [], n):
+		if not e is Dictionary or not e.get("creux") is Dictionary:
+			continue
+		var pos = Curiosite.etage_position(e, map)
+		if pos == null:
+			continue
+		add_hollow(pos, e["creux"])
+
+
+## Une cuvette en pos (cr : r, fond, ilot, haut) et son haut-fond au milieu (avant la cuisson).
+func add_hollow(pos: Vector2, cr: Dictionary) -> void:
+	hollows.append({"kind": "creux", "pos": pos, "r": float(cr.get("r", 110.0)), "fond": float(cr.get("fond", 0.04))})
+	if float(cr.get("ilot", 0.0)) > 0.0:
+		shoals.append({"kind": "ilot", "pos": pos, "r": float(cr["ilot"]), "top": float(cr.get("haut", 0.12)), "cache": true})
 
 
 ## Les îlots et racines de la nappe : un îlot au pied du puits (arrivée, lumière, faille), un pas
@@ -444,7 +513,17 @@ func covers(pos: Vector2) -> bool:
 
 ## Hauteur de l'eau (même échelle que le relief).
 func water_h() -> float:
-	return lerpf(float(cfg.get("basse", 0.18)), float(cfg.get("haute", 0.8)), _level)
+	var low := float(cfg.get("basse", 0.18))
+	if _great > 0.0:
+		low = lerpf(low, float(great.get("basse", low)), _great)
+	return lerpf(low, float(cfg.get("haute", 0.8)), _level)
+
+
+## La marée basse centrée sur le cycle round(x) est-elle une grande ? (une sur « toutes », la dernière
+## de chaque série : la première tombe après toutes - 1 marées ordinaires.)
+func _is_great(x: float) -> bool:
+	var every := int(great.get("toutes", 0))
+	return every > 0 and posmod(int(round(x)), every) == every - 1
 
 
 ## Relief en pos : le lit de la nappe, ou la forme la plus haute.
@@ -456,6 +535,23 @@ func ground(pos: Vector2) -> float:
 			h = maxf(h, shape_h(shapes[i], pos))
 	for id in extras:
 		h = maxf(h, shape_h(extras[id], pos))
+	if not hollows.is_empty():
+		h = _hollow_h(h, pos)
+	return h
+
+
+## Le relief des données : les cuvettes creusent, puis les hauts-fonds se posent au fond.
+func _hollow_h(h: float, pos: Vector2) -> float:
+	for s in hollows:
+		var off: Vector2 = pos - s["pos"]
+		var d := off.length()
+		if d < s["r"] * 1.12:
+			# Bord un peu irrégulier (pas un cercle tiré au compas).
+			var a := off.angle()
+			var rr: float = s["r"] * (1.0 + 0.07 * sin(3.0 * a + 1.3) + 0.04 * sin(5.0 * a + 0.4))
+			h = minf(h, lerpf(s["fond"], 1.0, smoothstep(rr * 0.6, rr, d)))
+	for s in shoals:
+		h = maxf(h, shape_h(s, pos))
 	return h
 
 
@@ -580,6 +676,10 @@ func _step(delta: float) -> void:
 	elif _blend > 0.0:
 		_blend = maxf(0.0, _blend - delta / BLEND)
 		lv = lerpf(lv, _blend_from, Anim.ease_in_out(_blend))
+	# Grande marée basse : la basse visée change à marée haute (où elle ne compte pas) ; une vraie forme
+	# qui tient la marée la ramène à l'ordinaire, en douceur.
+	var want := 1.0 if fixed < 0.0 and _is_great(beats / period) else 0.0
+	_great = move_toward(_great, want, delta / GREAT_BLEND) if delta > 0.0 else want
 	var up := u < 0.5 if fixed < 0.0 else lv >= _level
 	if fixed < 0.0 and up != _rising:
 		_rising = up
