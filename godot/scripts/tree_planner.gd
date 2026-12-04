@@ -147,6 +147,11 @@ static func with_mutations(tree, set: Dictionary, blocked: Dictionary = {}) -> D
 ## « set », hors de la démo) : les chemins les contournent. Une mutation n'est pas contournée : le chemin peut
 ## passer d'abord par le nœud qui donne sa compétence (can_learn_path le vérifie nœud après nœud).
 func blocked(set: Dictionary) -> Dictionary:
+	return locked_nodes(game, set)
+
+
+## Nœuds fermés à « set » (verrou de drapeau, exclusion, démo), sans planificateur (robots).
+static func locked_nodes(game, set: Dictionary) -> Dictionary:
 	var out := {}
 	if not game.has_method("lock_reason"):
 		return out

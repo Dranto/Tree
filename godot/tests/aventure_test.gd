@@ -27,9 +27,14 @@
 ## sauvegarde : tools/aventure.sh --sauver-fin='user://tests/fin_v{v}.json' (un passage du cycle 1 ; {v} =
 ## variante, {s} = graine).
 ##
-## La descente (jalon 15) : la finale vaincue, le robot attend que le puits s'ouvre, descend, passe chaque
-## étage par sa faille jusqu'au fond (une reprise à chaque étage), puis la fin se joue au fond.
-## « --etage=N » : la descente seule, d'une partie neuve posée à l'étage N (sans jouer la surface).
+## La descente (jalon 15) : la finale vaincue, le robot attend que le puits s'ouvre, descend, et dans
+## chaque étage joue l'épreuve (Larve, Greffe tenue, Remontée), marche de salle en salle jusqu'à chaque
+## gardien (la loi des murs donne le chemin à l'étage II) et combat les vraies formes (etage_arene.gd ›
+## bot_input : zones annoncées, tirs, obstacles ; il revient après chaque chute), passe la faille (une
+## reprise à chaque étage), bat la Racine au fond, puis la fin se joue au fond. Journal par gardien en fin
+## de passage (lignes « GARDIEN … » : temps de combat, morts, essais, dégâts reçus par geste).
+## « --etage=N » : la descente seule, posée à l'étage N (étages au-dessus comptés comme faits), avec le
+## héros de la sauvegarde de fin d'aventure (END_FIXTURE, niveau ~42) ; « --heros-neuf » : niveau 1.
 extends SceneTree
 
 
@@ -107,6 +112,9 @@ var etages
 ## La descente a été jouée (du puits de la surface ou de l'étage imposé jusqu'au fond).
 var _descente_done := false
 var from_path := ""
+## « --etage=N » : le héros est celui de la sauvegarde de fin d'aventure (END_FIXTURE : niveau, arbre,
+## greffes et couronne d'un joueur qui a fini la surface), sauf avec « --heros-neuf » (niveau 1).
+var fresh_hero := false
 var cycles
 var _next_data: Dictionary = {}
 var _next_n := 0
@@ -176,6 +184,8 @@ func _args() -> void:
 			save_end_to = a.trim_prefix("--sauver-fin=")
 		elif a.begins_with("--etage="):
 			etage_n = int(a.trim_prefix("--etage="))
+		elif a == "--heros-neuf":
+			fresh_hero = true
 
 
 ## Régions jouées : l'ordre demandé (ou ORDER), complété par les autres régions du monde.
@@ -257,11 +267,17 @@ func _run() -> void:
 			print("RÉSULTAT : %d échec(s)" % failures)
 			quit(1)
 			return
+	elif etage_n > 0 and not fresh_hero and FileAccess.file_exists(_end_fixture()):
+		await _hero_from_fixture()
 	else:
 		await _new_main()
 	etages = root.get_node("Etages")
 	if etage_n > 0:
-		# Descente seule : pas de région à jouer.
+		# Descente seule : pas de région à jouer. Les étages au-dessus de N sont comptés comme faits
+		# (gardiens et épreuve), sans quoi la faille de l'étage N ne s'ouvrirait pas.
+		for k in range(1, etage_n):
+			for id in etages.requirements(k):
+				game.flags[etages.flag(k, str(id))] = true
 		idx = order.size()
 		stop_after = "étage %d" % etage_n
 		_begin_finale()
@@ -291,6 +307,8 @@ func _run() -> void:
 		if _descente_due():
 			if not await _descente():
 				break
+			# Le délai de la finale ne compte que la fin, pas la descente (gardiens compris).
+			_finale_start = t
 			continue
 		if idx >= order.size():
 			if _finale_over():
@@ -333,8 +351,26 @@ func _on_next_cycle(n: int, data: Dictionary) -> void:
 
 ## La sauvegarde de fin d'aventure est chargée, le héros tient le fruit de la graine, la scène est
 ## rechargée au cycle suivant. Faux (et BLOCAGE) si le fruit n'est pas cueilli.
+func _end_fixture() -> String:
+	return (from_path if from_path != "" else END_FIXTURE).replace("{v}", str(variant if variant in [1, 2] else 2))
+
+
+## Descente seule (« --etage=N ») avec le héros d'une fin de surface : la sauvegarde de fin d'aventure,
+## sans le drapeau de la fin vue (elle se joue au fond depuis le jalon 15), posée à l'étage N.
+func _hero_from_fixture() -> void:
+	var src := _end_fixture()
+	# Le texte est gardé tel quel (les nombres entiers restent entiers) : seul le drapeau est ôté.
+	var text := FileAccess.get_file_as_string(src).replace("\"fin_aventure_vue\": true", "\"fin_aventure_vue\": false")
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	await _new_main(path)
+	print("Héros de fin de surface (%s) : niveau %d, %d nœuds, %d greffes" % [src, game.level, game.allocated.size(), game.graft_inventory.size()])
+
+
 func _begin_cycle() -> bool:
-	var src := (from_path if from_path != "" else END_FIXTURE).replace("{v}", str(variant if variant in [1, 2] else 2))
+	var src := _end_fixture()
 	if not FileAccess.file_exists(src):
 		print("  ÉCHEC pas de sauvegarde de fin d'aventure : %s (la fabriquer avec tools/aventure.sh --sauver-fin=…)" % src)
 		failures += 1
@@ -450,6 +486,8 @@ func _log_boss_phase() -> void:
 		return
 	_boss_phase = ph
 	var where: String = _region() if idx < order.size() else "finale"
+	if a.get("guardian") != null:
+		where = "étage %d %s" % [a.etage, a.guardian]
 	var exalted: bool = a.boss.has_method("is_exalted_phase") and a.boss.is_exalted_phase()
 	print("AVENTURE %4d s  boss %s : phase %d%s (cycle %d)" % [int(t), where, ph, " EXALTÉE" if exalted else "", game.cycle])
 	var seen: Array = _boss_phases.get(where, [])
@@ -661,6 +699,8 @@ func _descente() -> bool:
 
 		if from == 2 and not game.flags.get(etages.flag(2, "greffe"), false) and main.etage_greffe.wanted():
 			await _greffe()
+		if from > 0 and not await _gardiens(em):
+			return false
 		if from > 0 and not em.rift_open() and em.trial != null and is_instance_valid(em.trial):
 			await _epreuve(em)
 		if from > 0 and not em.rift_open():
@@ -681,7 +721,190 @@ func _descente() -> bool:
 		print("AVENTURE %4d s  étage %d (plus profond : %d)" % [int(t), game.etage, game.etage_max])
 		await _reload("à l'étage %d" % game.etage)
 		check(game.etage == from + 1 and main.in_etage(), "étage %d : la reprise y ramène le héros" % game.etage)
+	if game.etage == etages.FOND and not await _gardiens(main.etage_map):
+		return false
 	return game.etage == etages.FOND
+
+
+# --- Les vraies formes (gardiens d'étage, jalon 15 R) ---
+
+## Une image de jeu dans une séquence du robot (même suivi que la boucle principale).
+func _tick() -> void:
+	await physics_frame
+	if not paused:
+		t += DT
+	_track()
+
+
+## Chemin de salle en salle (centres des salles reliées par les couloirs de la carte) du héros
+## jusqu'au point « to ».
+func _route(em, to: Vector2) -> Array:
+	var nodes: Array = []
+	for rm in em.rooms:
+		nodes.append(rm["pos"])
+	var near := func(q: Vector2) -> int:
+		var bi := 0
+		for i in nodes.size():
+			if nodes[i].distance_squared_to(q) < nodes[bi].distance_squared_to(q):
+				bi = i
+		return bi
+	var from: int = near.call(main.player.position)
+	var goal: int = near.call(to)
+	var prev: Dictionary = {from: -1}
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var i: int = queue.pop_front()
+		if i == goal:
+			break
+		for co in em.corridors:
+			var j := -1
+			if co["a"].distance_to(nodes[i]) < 1.0:
+				j = near.call(co["b"])
+			elif co["b"].distance_to(nodes[i]) < 1.0:
+				j = near.call(co["a"])
+			if j >= 0 and not prev.has(j):
+				prev[j] = i
+				queue.append(j)
+	var out: Array = [to]
+	var k := goal
+	while prev.has(k) and prev[k] >= 0:
+		out.push_front(nodes[k])
+		k = prev[k]
+	return out
+
+
+## Le héros marche (sans téléportation) jusqu'à « to » de salle en salle ; s'arrête aussi dès qu'un
+## combat de gardien commence. Faux s'il n'y arrive pas en « limit » secondes.
+func _walk(em, to: Vector2, limit := 120.0) -> bool:
+	bot.route = _route(em, to)
+	var start := t
+	while t - start < limit:
+		if main.in_boss_fight() or main.player.position.distance_to(to) < 40.0:
+			break
+		await _tick()
+	bot.route = []
+	return main.in_boss_fight() or main.player.position.distance_to(to) < 40.0
+
+
+## Journal des gardiens : id -> {etage, temps (combat), morts, essais, vaincu, phases, cycle}.
+var gardiens_log: Dictionary = {}
+## Secondes de jeu au plus par gardien (tous ses essais) et essais au plus.
+const GARDIEN_MAX := 3600.0
+const GARDIEN_ESSAIS := 20
+
+
+## Les gardiens de l'étage monté, l'un après l'autre (ceux de « apres » d'abord) : le robot marche
+## jusqu'à la chambre, le gardien s'éveille, le combat se joue par arena.bot_input (esquive sur ses
+## annonces, coups sur ses parties frappables) ; à chaque chute, le héros renaît au pied du puits et
+## revient. Faux (et BLOCAGE) si un gardien n'est pas vaincu.
+func _gardiens(em) -> bool:
+	var n: int = game.etage
+	var guard := 0
+	while guard < 8:
+		guard += 1
+		var next = null
+		for a in em.arenas:
+			if is_instance_valid(a) and a.state != "vaincue" and a.ready_to_wake():
+				next = a
+				break
+		if next == null:
+			break
+		if not await _gardien(em, next):
+			return false
+	for a in em.arenas:
+		if is_instance_valid(a) and a.state != "vaincue":
+			_block("étage %d : le gardien %s ne s'éveille pas (après : %s)" % [n, a.guardian, str(a.cfg.get("apres", []))])
+			return false
+	return true
+
+
+## Dégâts reçus par geste du gardien, du plus lourd au plus léger (« percee 230, batterie 80 »).
+func _coups(rec: Dictionary) -> String:
+	var c: Dictionary = rec["coups"]
+	var keys: Array = c.keys()
+	keys.sort_custom(func(x, y): return c[x] > c[y])
+	return ", ".join(keys.map(func(k): return "%s %d" % [k, int(c[k])])) if not keys.is_empty() else "aucun"
+
+
+func _gardien(em, a) -> bool:
+	var id: String = a.guardian
+	var n: int = game.etage
+	var rec: Dictionary = {"etage": n, "temps": 0.0, "morts": 0, "essais": 0, "vaincu": false, "phases": [], "cycle": game.cycle, "niveau": game.level, "marche": 0.0, "coups": {}, "reveils": 0}
+	gardiens_log[id] = rec
+	print("AVENTURE %4d s  étage %d : gardien %s (niveau %d)" % [int(t), n, id, game.level])
+	var start := t
+	var deaths0: int = main.deaths
+	while t - start < GARDIEN_MAX and rec["essais"] < GARDIEN_ESSAIS:
+		if not is_instance_valid(a) or a.state == "vaincue":
+			break
+		# Un autre gardien s'est éveillé sur le chemin (sa chambre est traversée) : le combattre d'abord.
+		var other = main.active_arena()
+		if other != null and other != a and other.get("guardian") != null:
+			bot.route = []
+			if not await _gardien(em, other):
+				return false
+			continue
+		var w0 := t
+		if not main.in_boss_fight():
+			main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
+			if not await _walk(em, a.center):
+				rec["marche"] += t - w0
+				_block("étage %d : le robot n'arrive pas à la chambre du gardien %s (position %s, chambre %s)" % [n, id, main.player.position.round(), a.center.round()])
+				return false
+		rec["marche"] += t - w0
+		# Le gardien s'éveille dès que le héros est dans la chambre.
+		for i in 120:
+			if a.state == "combat":
+				break
+			await _tick()
+		if a.state != "combat" and rec["reveils"] < 5:
+			# Arrivé trop tôt (le combat perdu se refermait encore) : y retourner.
+			rec["reveils"] += 1
+			continue
+		if a.state != "combat":
+			_block("étage %d : le gardien %s ne s'éveille pas (état %s, à %d px)" % [n, id, a.state, int(main.player.position.distance_to(a.center))])
+			return false
+		rec["essais"] += 1
+		var f0 := t
+		var d0: int = main.deaths
+		var left := 1.0
+		var hp0: float = main.player.hp
+		while a.state == "combat" and main.deaths == d0 and t - start < GARDIEN_MAX:
+			# Hors de la chambre du gardien (il en a changé : le Rhizome) : de salle en salle jusqu'à lui.
+			var out: bool = main.player.position.distance_to(a.center) > a.radius + 40.0
+			if out and bot.route.is_empty():
+				bot.route = _route(em, a.center)
+			elif not out and not bot.route.is_empty():
+				bot.route = []
+			if is_instance_valid(a.boss):
+				left = a.boss.hp / a.boss.max_hp
+				var ph := int(a.boss.get("phase") if a.boss.get("phase") != null else 0)
+				if not ph in rec["phases"]:
+					rec["phases"].append(ph)
+				# Dégâts reçus, rangés par geste en cours du gardien (« batterie » entre deux gestes).
+				if main.player.hp < hp0 - 0.01:
+					var what: String = str(a.boss.attack) if str(a.boss.attack) != "" else "batterie"
+					rec["coups"][what] = float(rec["coups"].get(what, 0.0)) + hp0 - main.player.hp
+			hp0 = main.player.hp
+			await _tick()
+		bot.route = []
+		rec["temps"] += t - f0
+		if main.deaths != d0:
+			print("AVENTURE %4d s  étage %d : %s, le héros tombe (essai %d, %d s, vie du gardien %d %%, dégâts reçus %s)" % [int(t), n, id, rec["essais"], int(t - f0), int(100.0 * left), _coups(rec)])
+			# Renaissance au pied du puits : laisser le jeu la jouer.
+			for i in 180:
+				await _tick()
+	rec["morts"] = main.deaths - deaths0
+	rec["vaincu"] = is_instance_valid(a) and a.state == "vaincue"
+	print("AVENTURE %4d s  étage %d : %s %s en %d essai(s), %d s de combat, %d morts, dégâts reçus %s" % [int(t), n, id, "vaincu" if rec["vaincu"] else "PAS VAINCU", rec["essais"], int(rec["temps"]), rec["morts"], _coups(rec)])
+	if not rec["vaincu"]:
+		_block("étage %d : le gardien %s n'est pas vaincu (%d essais, %d s, %d morts, niveau %d)" % [n, id, rec["essais"], int(t - start), rec["morts"], game.level])
+		return false
+	check(game.flags.get(etages.flag(n, id), false), "étage %d : %s vaincu, drapeau posé" % [n, id])
+	# La greffe lâchée : le robot la ramasse (elle tombe au centre de la chambre).
+	for i in 120:
+		await _tick()
+	return true
 
 
 ## Épreuve de la Larve aveugle (étage I) : le robot marche jusqu'à l'autre côté du piège (bot_input de
@@ -968,6 +1191,10 @@ func _final() -> void:
 			print("  %-6s %4d s  niveau %2d → %2d  %2d morts  boss %3d s  %2d reprises  build %s%s" % [r, int(float(rp["fin"]) - float(rp["debut"])), rp["niveau_debut"], rp["niveau_fin"], rp["morts"], int(rp["boss"]), rp["reprises"], rp["build"], "  FORCÉE" if rp["forcee"] else ""])
 	if _finale_start >= 0.0:
 		print("  finale %4d s  %s" % [int(t - _finale_start), "vaincue" if game.flags.get("finale_vaincue", false) else "pas vaincue"])
+	for id in gardiens_log:
+		var g: Dictionary = gardiens_log[id]
+		print("  gardien %-9s étage %d  %4d s de combat  %2d morts  %2d essais  marche %3d s  phases %s  niveau %d  %s  dégâts : %s" % [id, g["etage"], int(g["temps"]), g["morts"], g["essais"], int(g["marche"]), "".join(g["phases"].map(func(p): return str(p))), g["niveau"], "vaincu" if g["vaincu"] else "PAS VAINCU", _coups(g)])
+		print("GARDIEN id=%s etage=%d cycle=%d variante=%d temps=%d morts=%d essais=%d niveau=%d vaincu=%s" % [id, g["etage"], g["cycle"], variant, int(g["temps"]), g["morts"], g["essais"], g["niveau"], g["vaincu"]])
 	if cycle_n >= 2:
 		var lines: Array = []
 		for r in order + ["finale"]:

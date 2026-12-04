@@ -9452,7 +9452,7 @@ msgstr ""
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:797
+#. scripts/boss_base.gd:802
 msgid "Entravée"
 msgstr ""
 
@@ -9719,7 +9719,7 @@ msgstr ""
 msgid "Sous terre"
 msgstr ""
 
-#. scripts/etage_arene.gd:232
+#. scripts/etage_arene.gd:337
 msgid "Phase %d sur %d"
 msgstr ""
 
@@ -10607,7 +10607,7 @@ msgid "Vide"
 msgstr ""
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:216
+#. scripts/tree_planner.gd:221
 msgid "%d nœud(s) appris"
 msgstr ""
 
@@ -11088,11 +11088,11 @@ msgstr ""
 msgid "Annuler"
 msgstr ""
 
-#. scripts/tree_planner.gd:218
+#. scripts/tree_planner.gd:223
 msgid "nœud oublié"
 msgstr ""
 
-#. scripts/tree_planner.gd:219
+#. scripts/tree_planner.gd:224
 msgid "modification du plan"
 msgstr ""
 
@@ -11104,15 +11104,15 @@ msgstr ""
 msgid "fletri cendre"
 msgstr ""
 
-#. scripts/tree_planner.gd:365
+#. scripts/tree_planner.gd:370
 msgid "%s : %s → %s"
 msgstr ""
 
-#. scripts/tree_planner.gd:374
+#. scripts/tree_planner.gd:379
 msgid "%s %%"
 msgstr ""
 
-#. scripts/tree_planner.gd:422
+#. scripts/tree_planner.gd:427
 msgid "frontière %s"
 msgstr ""
 
