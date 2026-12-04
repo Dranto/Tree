@@ -74,7 +74,11 @@ func _run() -> void:
 	await _frames(40)
 	_save("fente_ouverte")
 	var l = _find(em, "humus_lucioles")
-	var fly: Dictionary = l.flies[1]
+	# Celle de la chambre de la Nymphe, cachée dans le couloir voisin.
+	var fly: Dictionary = l.flies[0]
+	for fl in l.flies:
+		if fl["chambre"] == "aube":
+			fly = fl
 	await _at(fly["pos"] + Vector2(-220, 40))
 	_save("luciole_egaree")
 	# Les six ramenées (sans traverser les arènes des gardiens) : comme si le héros les avait prises.

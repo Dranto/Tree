@@ -137,10 +137,19 @@ func _lucioles(m) -> void:
 	if c == null or c.flies.size() != 6:
 		return
 	var ok := true
+	var hidden := 0
 	for f in c.flies:
 		var rm: Dictionary = em.room(f["chambre"])
-		ok = ok and f["pos"].distance_to(rm["pos"]) < float(rm["r"]) - 40.0
-	check(ok, "chacune perdue dans sa chambre")
+		if c.data.get("caches", {}).has(f["chambre"]):
+			# Chambre d'un gardien : cachée dans un couloir voisin, hors de toute chambre (pas d'arène).
+			hidden += 1
+			for other in em.rooms:
+				ok = ok and f["pos"].distance_to(other["pos"]) > float(other["r"]) + 40.0
+			ok = ok and em.keep_inside(f["pos"]).distance_to(f["pos"]) < 1.0
+		else:
+			ok = ok and f["pos"].distance_to(rm["pos"]) < float(rm["r"]) - 40.0
+	check(ok and hidden == 2, "une par chambre ; celles des gardiens cachées dans un couloir, hors des arènes")
+
 	check(is_equal_approx(Nuit.current.mask_gain, 1.0), "lanterne normale au départ")
 	for i in 2:
 		var f: Dictionary = c.flies[i]

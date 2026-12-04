@@ -500,6 +500,19 @@ Petits secrets et contenus facultatifs (plan du 3/12) : une énigme ou un défi 
 
 Une sorte surcharge `setup()` (préparer), `tick(delta, dist)` (son énigme à pas fixe, tant qu'elle n'est pas résolue), `on_solved()` (montrer ce qui change) et `restore()` (partie chargée déjà résolue : état final, sans récompense), dessine dans `_draw()` ou ses propres nœuds, et appelle `solve(at)` quand l'énigme est faite. Les trouvailles posées sont dans le groupe `curiosite` (`id`, `region`, `etage`) ; `main.curiosites` et `etage_map.curiosites` les gardent. Test : `tests/curiosite_test.gd`.
 
+### Masques d'avant
+
+`masques.json` : dix masques fendus de Porte-Graine d'avant (`scripts/masques.gd`, classe `Masques`), un par région de surface, un par étage (I à III) et un au fond. Chacun se ramasse au contact (`scripts/masque_avant.gd`), sans récompense propre, et s'accroche à une pierre du sanctuaire de la Graine à la visite suivante (`scripts/masques_graine.gd`). Dessins : `scripts/creature_art/heros/masques_avant.gd` (un par id, chacun avec un trait de sa zone).
+
+| Clé | Rôle |
+| --- | --- |
+| `contact` | Distance (px) à laquelle le héros ramasse un masque. |
+| `greffe`, `greffe_a` | Greffe qui tombe au pied des pierres quand `greffe_a` masques y sont accrochés (drapeau `masque_greffe`). |
+| `porter_a` | Masques accrochés qu'il faut pour en porter un : se tenir devant une pierre (place marquée par l'invite commune) fait porter ses masques l'un après l'autre, puis rend celui du build. Apparence seulement (`hero_look.gd › masque`, `esprit.gd`). |
+| `masques[]` | `id` (un dessin de `masques_avant.gd › IDS`), puis en surface `region`, `pres_de` (id d'une trouvaille de la région) et `ecart` [x, y] ; sous terre `etage` (1 à 3, 4 = le fond), `chambre` et `decalage` [x, y], `apres` (drapeau sans lequel il n'apparaît pas : `fond_vaincu`). `pierre` (région du gardien de la pierre, ou `fletrissure`) et `crochet` (0, 1 : deux masques au plus par pierre). |
+
+Drapeaux, tous gardés au New Game+ (`Cycles.KEEP_PREFIXES`) : `masque_<id>` (ramassé), `masque_<id>_pierre` (accroché), `masque_greffe`, `masque_porte` (id du masque porté, vide pour celui du build). Les masques posés sont dans le groupe `masque` (`id`, `etage`, 0 en surface) ; `main.masques` (surface), `etage_map.masques` (étage en cours). `check_data.gd` vérifie le fichier (`Masques.validate()`). Test : `tests/masques_test.gd` ; captures : `tests/masques_captures.gd`.
+
 ## Objectifs
 
 `objectives.json` : `{"objectives": [...]}`. Chaque objectif a un `id`, une `region` (sauf les objectifs communs, comme le premier nœud), un `title`, un `text`, `"main": true` pour la suite principale (ordre du fichier), une `condition`, éventuellement une `target` (cible de la veine de sève, de la feuille et de la carte) et une `reward` (`points` donnés une seule fois ; `text` n'est plus affiché). Un objectif est accompli dès que sa condition est vraie, dans n'importe quel ordre ; l'objectif en cours est le premier principal qui ne l'est pas, après la dernière étape marquée `"milestone": true` déjà accomplie (le Cœur, le boss) : un joueur qui purifie le Cœur avant d'avoir ravivé un sanctuaire n'est pas renvoyé en arrière, et l'étape sautée reste ouverte (« étape passée »). Les drapeaux qui finissent par `_vu` (autel ou secret seulement aperçu) ne comptent pas dans `flag_count`.

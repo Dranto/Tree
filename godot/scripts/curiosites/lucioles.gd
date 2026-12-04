@@ -2,6 +2,7 @@
 ##
 ## Entrée de etages.json › etages › 1 › curiosites : « chambre » « puits » et « decalage » (où tombe la
 ## greffe, au bord du puits). Facultatifs : « attrape » (px, distance où une luciole rejoint le héros),
+## « caches » (chambres des gardiens : la luciole se cache dans un couloir voisin, voir _hideout),
 ## « bord » (px du centre du puits où les lucioles s'y posent), « gain » (agrandissement de la lanterne
 ## par luciole). « vu » vaut 1 : la trouvaille compte comme vue (carte) à la première luciole prise,
 ## pas dès l'arrivée au puits. Avancée gardée dans les drapeaux « lucioles_humus_<chambre> » (pas « curio_ » : seule la
@@ -41,10 +42,34 @@ func setup() -> void:
 		var out: Vector2 = (rm["pos"] - _shaft).normalized()
 		var a := out.angle() + (0.7 if i % 2 == 0 else -0.7)
 		var home: Vector2 = rm["pos"] + Vector2.from_angle(a) * float(rm["r"]) * HOME
+		var hid = _hideout(map, rid)
+		if hid != null:
+			home = hid
 		var st := "suit" if bool(Game.flags.get(FLAG + rid, false)) else "perdue"
 		flies.append({"chambre": rid, "home": home, "pos": home if st == "perdue" else _hero_pos(), "etat": st, "i": i})
 		i += 1
 	_apply_gain()
+
+
+## Cachette hors de la chambre (« caches » : {chambre: [voisine, t]}) : dans le couloir de l'anneau vers
+## la voisine, au pied de sa paroi nord. Pour les chambres des gardiens : la prendre ne réveille personne.
+func _hideout(map, rid: String):
+	var caches = data.get("caches", {})
+	if not caches is Dictionary or not caches.has(rid):
+		return null
+	var c: Array = caches[rid]
+	var a: Dictionary = map.room(rid)
+	var b: Dictionary = map.room(str(c[0]))
+	if a.is_empty() or b.is_empty():
+		return null
+	var w := 190.0
+	for co in map.corridors:
+		if (co["a"].is_equal_approx(a["pos"]) and co["b"].is_equal_approx(b["pos"])) or (co["a"].is_equal_approx(b["pos"]) and co["b"].is_equal_approx(a["pos"])):
+			w = float(co["w"])
+	var n: Vector2 = (b["pos"] - a["pos"]).orthogonal().normalized()
+	if n.y > 0.0:
+		n = -n
+	return a["pos"].lerp(b["pos"], float(c[1]) if c.size() > 1 else 0.5) + n * w * 0.3
 
 
 func restore() -> void:

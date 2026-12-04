@@ -124,6 +124,8 @@ func _etage() -> void:
 	var e3 := {"id": "essai_perdu", "script": FAKE, "chambre": "nulle_part"}
 	var saved: Dictionary = etages._data.duplicate(true)
 	etages._data["etages"]["1"]["curiosites"] = [e1, e2, e3]
+	# L'étage II garde ses propres trouvailles (galeries) : vidées ici pour voir celles d'avant partir.
+	etages._data["etages"]["2"]["curiosites"] = []
 	var m = await _new_main(1)
 	var map = m.etage_map
 	var room: Dictionary = map.room("ronce")

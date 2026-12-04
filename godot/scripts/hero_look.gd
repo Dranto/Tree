@@ -2,7 +2,8 @@
 ##   voie  : part des nœuds appris dans chaque branche de l'Arbre (un nœud de frontière compte pour
 ##           moitié dans chacune de ses deux branches) : un build hybride mélange les tenues ;
 ##   evol  : palier atteint dans l'Arbre (anneaux des nœuds clés 4, 8 et 12) : la tenue se renforce ;
-##   forme, mods : l'attaque de base courante (attack.gd current()) : l'arme et ses ornements.
+##   forme, mods : l'attaque de base courante (attack.gd current()) : l'arme et ses ornements ;
+##   masque : masque d'avant porté à la place du masque du build ("" sinon ; masques.gd, cosmétique).
 ## Lu au changement de l'Arbre (achat, oubli, bascule de build) : player.gd compare la clé et relance
 ## la cuisson (hero_bake.gd) quand l'apparence change. Apparence seulement : rien ici ne touche au jeu.
 extends RefCounted
@@ -61,7 +62,7 @@ static func compute(nodes: Array, owned: Array, att: Dictionary) -> Dictionary:
 		if float(md[m]) > 0.0 and AttackScript.applies(m, forme):
 			mods.append(str(m))
 	mods.sort()
-	return {"voie": voie, "evol": EVOL[palier], "forme": forme, "mods": mods}
+	return {"voie": voie, "evol": EVOL[palier], "forme": forme, "mods": mods, "masque": Masques.worn()}
 
 
 ## Clé du corps (tenue seule) et de l'ensemble (tenue et arme) : deux apparences de même clé se
@@ -71,6 +72,8 @@ static func body_key(look: Dictionary) -> String:
 	var ks := v.keys()
 	ks.sort()
 	var s := "%.2f" % float(look.get("evol", 0.0))
+	if str(look.get("masque", "")) != "":
+		s += "|masque:" + str(look["masque"])
 	for b in ks:
 		s += "|%s:%.2f" % [b, v[b]]
 	return s

@@ -33,7 +33,7 @@
 			"musique": "humus",
 			"curiosites": [
 				{"id": "humus_fente", "sorte": "fente", "couloir": ["seve", "vent"], "t": 0.5, "decalage": [0, -86], "graft": "greffe_ver_luisant"},
-				{"id": "humus_lucioles", "sorte": "lucioles", "chambre": "puits", "decalage": [150, 110], "vu": 1, "graft": "greffe_lucioles"}
+				{"id": "humus_lucioles", "sorte": "lucioles", "chambre": "puits", "decalage": [150, 110], "vu": 1, "caches": {"spore": ["ronce", 0.5], "aube": ["racine", 0.5]}, "graft": "greffe_lucioles"}
 			],
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
@@ -58,6 +58,15 @@
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
 			"epreuve": "greffe",
 			"greffe": {"mesures": 8, "zone": 175.0, "bouches_max": 3, "base": 3, "grand_des": 3},
+			"curiosites": [
+				{"id": "etage2_seizieme", "sorte": "seizieme", "graft": "greffe_seizieme", "chambre": "seve", "decalage": [-118, 205]},
+				{"id": "etage2_fouisseur", "sorte": "fouisseur", "graft": "greffe_fouisseur", "chambre": "spore", "decalage": [70, 160],
+					"trous": [{"couloir": ["spore", "seve"], "t": 0.36, "decalage": [30, 0]}, {"couloir": ["spore", "seve"], "t": 0.66, "decalage": [-25, -10]},
+						{"chambre": "seve", "decalage": [140, -70]}, {"couloir": ["puits", "seve"], "t": 0.6, "decalage": [-35, 10]},
+						{"couloir": ["puits", "seve"], "t": 0.33, "decalage": [30, -5]}, {"chambre": "puits", "decalage": [-170, 70]},
+						{"couloir": ["puits", "aube"], "t": 0.4, "decalage": [0, 40]}, {"couloir": ["puits", "aube"], "t": 0.66, "decalage": [0, -35]},
+						{"chambre": "aube", "decalage": [-140, 130]}]}
+			],
 			"gardiens": ["rhizome", "harfang"],
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},
