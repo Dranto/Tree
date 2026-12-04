@@ -45,6 +45,9 @@ var _still := 0.0
 var _detour := 0.0
 var _detour_dir := Vector2.ZERO
 var _t := 0.0
+## Chemin imposé par le robot d'aventure (points à rejoindre l'un après l'autre : salles d'un étage),
+## suivi tant qu'aucun combat n'a lieu.
+var route: Array = []
 ## Vrai pendant une vérification du test : le robot ne joue plus et le jeu ne lui donne rien.
 var hold := false
 
@@ -191,7 +194,7 @@ func input(main, p) -> Dictionary:
 				best = d
 				target = e.position
 	var fight = main.active_arena()
-	if fight != null:
+	if fight != null and route.is_empty():
 		goal = "boss"
 		return fight.bot_input(p)
 	# Finale (sous la graine) : son robot mène à la graine puis au boss, ouverte ou en combat.
@@ -199,6 +202,16 @@ func input(main, p) -> Dictionary:
 	if fin != null and fin.state in ["ouverte", "combat"]:
 		goal = "finale"
 		return fin.bot_input(p)
+	if not route.is_empty():
+		while route.size() > 1 and p.position.distance_to(route[0]) < 50.0:
+			route.pop_front()
+		var to: Vector2 = route[0] - p.position
+		# Étage II : les portes de racines s'ouvrent et se ferment ; la loi donne le chemin ouvert.
+		if Murs.active():
+			to = Murs.steer(p.position, route[route.size() - 1]) - p.position
+		goal = "chemin (%d)" % route.size()
+		var mv0: Vector2 = _unstick(p, to.normalized() if to.length() > 8.0 else Vector2.ZERO)
+		return {"move": mv0.normalized() if mv0.length() > 0.05 else Vector2.ZERO, "aim": target, "dash": false}
 	var where = _goal_pos(main, p)
 	var hp_ratio: float = p.hp / Game.stats["max_hp"]
 	if hp_ratio < FLEE_BELOW:

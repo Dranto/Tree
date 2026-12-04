@@ -327,6 +327,12 @@ func hidden() -> bool:
 	return false
 
 
+## Sous terre ou en vol, le corps n'est pas là où on le voyait : pas de dégâts au contact (le Rhizome
+## plongé laissait une morsure invisible là où sa tête était sortie ; robot d'aventure, jalon 15 R).
+func contact_off() -> bool:
+	return hidden()
+
+
 func take_damage(amount: float, crit: bool, dot := false) -> void:
 	if hidden() and not dot:
 		return

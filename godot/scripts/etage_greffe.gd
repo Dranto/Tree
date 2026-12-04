@@ -442,4 +442,4 @@ func _draw_graft(k: float, b: float) -> void:
 		draw_circle(tip, 8.0 + 8.0 * bl + 2.0 * b, Color(Art.ec("seve", "clair"), 0.35 + 0.2 * b))
 		for i in 5:
 			var a := TAU * i / 5.0 + t * 0.2
-			draw_circle(tip + Vector2.from_angle(a) * (7.0 + 4.0 * bl), 3.5, Color(Art.ec("seve", "reflet"), 0.9))
+			draw_circle(tip + Vector2.from_angle(a) * (7.0 + 4.0 * bl), 3.5, Color(Art.ec("seve", "clair"), 0.9))

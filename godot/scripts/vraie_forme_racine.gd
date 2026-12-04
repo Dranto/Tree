@@ -774,13 +774,24 @@ func danger_time(pos: Vector2, margin := 26.0) -> float:
 		"poings":
 			if stage == "annonce" and pos.distance_to(fist_at) < POINGS["radius"] + margin:
 				best = minf(best, timer)
-			if fists_left > 0:
+			if fists_left > 0 and pos.distance_to(main.player.position) < POINGS["radius"] + margin:
 				# Les poings suivants tombent là où l'on se tient : ne pas rester sur place.
 				best = minf(best, wait + 0.6)
 		"balayage":
+			# Le rayon balaie le secteur d'un bord à l'autre : un point est touché quand il y arrive, et
+			# plus du tout une fois dépassé (se glisser derrière lui).
 			var to := pos - anchor
-			if to.length() < BALAYAGE["reach"] + margin and absf(angle_difference(aim.angle(), to.angle())) < BALAYAGE["arc"] * 0.5 + BALAYAGE["beam"] + margin / maxf(to.length(), 1.0):
-				best = minf(best, wait)
+			var half: float = BALAYAGE["arc"] * 0.5
+			var w: float = BALAYAGE["beam"] * 0.5 + margin / maxf(to.length(), 1.0)
+			var off := angle_difference(aim.angle(), to.angle())
+			if to.length() < BALAYAGE["reach"] + margin and absf(off) < half + w:
+				var k_pos: float = off * sweep_dir / BALAYAGE["arc"] + 0.5
+				var k_w: float = w / BALAYAGE["arc"]
+				var sweeping := stage == "frappe"
+				var k_now: float = sweep_k if sweeping else 0.0
+				var dur: float = stage_time if sweeping else (BALAYAGE_BEATS * beat_len() if _scored() else BALAYAGE["time"])
+				if k_pos + k_w >= k_now:
+					best = minf(best, wait + maxf(0.0, k_pos - k_w - k_now) * dur)
 		"percee":
 			if stage == "annonce" and (pos.distance_to(hole_out) < PERCEE["hole"] + margin or _in_line(pos, hole_out, hole_out + run_dir * PERCEE["length"], PERCEE["width"], margin)):
 				best = minf(best, timer)
@@ -812,6 +823,25 @@ func _clear_attacks() -> void:
 	pricks = []
 	if laws != null:
 		laws.clear()
+
+
+## Robot (etage_arene.gd › bot_input) : sous les poings (chacun tombe là où se tenait le héros un temps
+## et demi plus tôt), ne jamais s'arrêter ni revenir sur ses pas : tourner autour d'elle d'un même sens.
+func bot_move(p) -> Vector2:
+	if attack != "poings":
+		return Vector2.ZERO
+	# Autour du pivot, à portée de coup (un tour de ~1000 px : le poing tombe loin derrière).
+	var rel: Vector2 = p.position - anchor
+	var ring := clampf(radius + p.attack_range() * 0.6, radius + 60.0, arena.radius - 60.0)
+	var tangent := rel.orthogonal().normalized()
+	var radial := -rel.normalized() * clampf((rel.length() - ring) / 80.0, -1.0, 1.0)
+	return (tangent + radial).normalized()
+
+
+## Robot : le premier poing se fige trop tard pour le fuir à pied (0,36 s, rayon 76 px) : l'esquive au
+## moment où il tombe.
+func bot_dash(p) -> bool:
+	return attack == "poings" and stage == "annonce" and timer < 0.1 and p.position.distance_to(fist_at) < POINGS["radius"] + p.radius + 20.0
 
 
 ## Le robot tourne autour d'elle, hors du siphon quand il s'annonce.

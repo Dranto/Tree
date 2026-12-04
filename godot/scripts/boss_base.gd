@@ -289,7 +289,7 @@ func _physics_process(delta: float) -> void:
 	_projectiles_step(delta)
 	minions = minions.filter(func(e): return is_instance_valid(e) and not e.dead and not e.is_queued_for_deletion())
 	var p = main.player
-	if p.position.distance_to(anchor) < radius + p.radius:
+	if p.position.distance_to(anchor) < radius + p.radius and not contact_off():
 		p.take_hit(contact_damage * damage_scale, self)
 	if sync != null:
 		_follow_music(delta)
@@ -725,6 +725,11 @@ func draw_marks(_c: CanvasItem) -> void:
 
 func draw_overlay(_c: CanvasItem) -> void:
 	pass
+
+
+## Vrai quand le corps ne blesse pas au contact (vraie forme sous terre ou en vol : forme_galeries.gd).
+func contact_off() -> bool:
+	return false
 
 
 ## Temps avant qu'une attaque annoncée ou en cours touche ce point (INF si rien ne le menace).
