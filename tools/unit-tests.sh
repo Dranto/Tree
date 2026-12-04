@@ -22,6 +22,7 @@ declare -A LONG_LIMIT=([finale@cycle2]=900 [finale]=900 [arenes]=900)
 # nom|options de Godot (avant -s)|arguments du test (après --)
 TESTS=(
   "access|--headless|"
+  "play_time|--headless|"
   "stats|--headless --fixed-fps 60|"
   "souffle|--headless --fixed-fps 60|"
   "rich_text|--headless --fixed-fps 60|"

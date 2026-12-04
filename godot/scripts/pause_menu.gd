@@ -114,6 +114,8 @@ func open() -> void:
 	menu_panel.visible = true
 	options.visible = false
 	footer.text = tr("Niveau %d  ·  %d nœuds appris") % [Game.level, Game.allocated.size()]
+	if main != null and is_instance_valid(main):
+		footer.text += "  ·  " + Loc.play_time(main.elapsed)
 	# Démo finie : la liste de souhaits d'abord, c'est ce que la carte du monde invitait à faire.
 	(wishlist_button if wishlist_button != null and Demo.finished(Game.flags) else resume_button).grab_focus()
 	queue_redraw()
