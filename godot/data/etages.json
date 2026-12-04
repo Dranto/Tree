@@ -29,6 +29,8 @@
 			"gardiens": ["mycelium", "nymphe"],
 			"loi": "nuit",
 			"palette": "humus",
+			"epreuve": "larve",
+			"larve": {"chutes": 3, "vitesse_chasse": 250.0},
 			"ennemis": {"menace_plancher": 1.5, "menace_facteur": 1.2, "plafond": 14},
 			"musique": "humus",
 			"curiosites": [
