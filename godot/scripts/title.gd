@@ -145,6 +145,8 @@ func _update_note() -> void:
 			note = (tr("niveau %d · cycle %d · fin") if ended else tr("niveau %d · cycle %d")) % [lv, cy]
 		elif ended:
 			note = tr("niveau %d · fin") % lv
+		if float(sum.get("play_time", 0.0)) >= 60.0:
+			note += " · " + Loc.play_time(float(sum["play_time"]))
 		continue_button.set("note", note)
 
 

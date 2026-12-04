@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-733 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+740 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -161,7 +161,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `sprite_bake.gd` [~1000 l.] < RefCounted : Moteur de créatures : cuisson des dessins des Flétris en sprites (refonte des personnages, vague 1 A).
 - `stats_card.gd` < PanelContainer : Étiquette d'herbier des statistiques (jalon 14.5, lot S) : tant qu'on maintient la touche « Statistiques » (C par défaut, clic du stick gauche à la manette ;…
 - `steam_bridge.gd` < Node : Passerelle Steam (autoload « SteamBridge », jalon 12 D).
-- `synth.gd` [~1100 l.] < RefCounted : Synthèse sonore par le code : bruitages (ici) et musique (music_synth.gd, appelée par les fonctions music_* plus bas).
+- `synth.gd` [~1200 l.] < RefCounted : Synthèse sonore par le code : bruitages (ici) et musique (music_synth.gd, appelée par les fonctions music_* plus bas).
 - `synth_dsp.gd` < RefCounted : Briques de synthèse partagées par les bruitages (synth.gd) et la musique (music_synth.gd) : oscillateurs sans repliement, filtre d'état variable, réverbération,…
 - `target_marker.gd` < Node2D : Lisibilité de l'attaque automatique, dessinée au sol sous les acteurs
 - `title.gd` < Control : Écran titre, direction « Herbier » : une planche botanique gravée (papier brun, filets et vrilles d'or, arbre de vie dessiné au trait qui bruisse doucement).
@@ -574,6 +574,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `planner_captures.gd` < SceneTree : Captures des outils de planification de l'arbre, pour les joindre à une PR ou vérifier à l'œil.
 - `planner_test.gd` < SceneTree : Test des outils de planification de l'arbre (tree_planner.gd) : plus court chemin, coût, simulation sans effet de bord, annulation, recherche, résumé, plan sauvegardé…
 - `plateaux_test.gd` < SceneTree : Test de la région de Vent (jalon 7, tâche E) : géométrie et décor des hauts plateaux, rafales (poussée, projectiles, réglage des options), les quatre Flétris des…
+- `play_time_test.gd` < SceneTree : Test du temps de jeu affiché (chantier J des finitions) : format court « 12 h 34 » / « 12h 34 » / « 34 min », en français et en anglais ; l'écran titre, la pause et la…
 - `preparation_test.gd` < SceneTree : Test de la préparation du monde (world_preload.gd, gels aux changements de zone) : - l'écran de chargement couvre le monde, met l'arbre en pause et finit ; - toutes les…
 - `racine_musique_test.gd` < SceneTree : L'Ancien pétrifié sur son morceau (racine.wav d'Antoine, assets/music/hand/racine.json) : - le morceau est complet : approche, intro d'une mesure (la montée), trois…
 - `racine_test.gd` < SceneTree : Test de la branche Racine : compétences (bouclier d'écorce, ancrage, pieux), état « enracine », forme de l'attaque (massue de bois), modificateurs (secousse, aubier), «…
@@ -754,6 +755,15 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/tests/regions/
 
 - `boss_essai.gd` < BossBase : Boss minimal de la région factice des tests (tests/regions/essai.json) : un rond qui annonce une onde autour de lui toutes les deux secondes, et deux phases.
+
+## godot/tests/unit-out/data/sprite_bake/godot/app_userdata/Arborescence/creature_art_test/ronce/
+
+- `_mere_ronce.gd` < RefCounted : La Mère-Ronce (boss de Ronce), direction « Bestiaire d'herbier » : la souche-mère de toute la famille de Ronce.
+- `_outils.gd` < RefCounted : Outils communs aux Flétris de Ronce (« Bestiaire d'herbier ») : marque de l'élite (collier de ronce tressée + liseré doré autour de la silhouette), épines d'os, petites…
+- `chargeur.gd` < RefCounted : Chargeur (Ronce, chargeur), direction « Bestiaire d'herbier » : un charançon des ronces rongé par la Flétrissure.
+- `nid.gd` < RefCounted : Nid de ronces (Ronce, soutien), direction « Bestiaire d'herbier » : une galle de rosier (bédégar) rongée par la Flétrissure, tenue debout par des tiges de ronce arquées…
+- `rejeton.gd` < RefCounted : Rejeton (Ronce, essaim), direction « Bestiaire d'herbier » : la larve que pond le Nid de ronces, une chenille de tenthrède rongée par la Flétrissure.
+- `tireur.gd` < RefCounted : Tireur d'épines (Ronce, tireur), direction « Bestiaire d'herbier » : une mûre de ronce rongée par la Flétrissure, montée sur trois racines-pattes, coiffée de ses…
 
 ## godot/tests/vie/
 
