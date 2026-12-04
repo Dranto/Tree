@@ -139,3 +139,11 @@ variaient de 390 à 622 s sur des runs verts de develop, parce que les poids de 
 `frontieres` comptaient 20. Les poids sont refaits d'après trois runs ; la répartition prévue est maintenant de
 396 à 409 s par part. Après un gros ajout de scénarios, remettre les poids à jour avec les `durees.txt` des
 artefacts `tests-visuels-part-*` (le budget de 600 s reste le garde-fou).
+
+**Piège rencontré (4/12) : les décors cuits sont mis en cache sur disque** (`user://decor`, `user://sprites`) par le
+premier scénario qui en a besoin. Les références de `boss` (`coeur_fletri`, `coeur_siege`) ont été prises avec ce
+cache déjà rempli par `combat` ; cuites à neuf, elles diffèrent de 0,056 % des pixels (seuil 0,05 %). Le
+rééquilibrage des parts avait mis `boss` après `galerie` : échec déterministe. `tools/visual-tests.sh` garde
+donc `boss` dans la même part que `combat`, après lui. Reproduit en local : vider `~/.local/share/godot/app_userdata/<projet>/decor`
+puis `TEST_ONLY=boss tools/visual-tests.sh` (écart), relancer (exact). Autre scénario qui échoue après un
+redécoupage avec de petits écarts : suspecter la même chose.

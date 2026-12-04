@@ -48,6 +48,11 @@ if [ -n "${SHARD:-}" ]; then
   while read -r w entry; do
     best=1
     for ((i = 2; i <= n; i++)); do [ "${load[$i]}" -lt "${load[$best]}" ] && best=$i; done
+    # « boss » suit « combat » dans la même part : les décors cuits sont écrits sur disque par le premier
+    # scénario qui en a besoin, et les références de boss (coeur_fletri, coeur_siege) ont été prises avec ce
+    # cache déjà rempli (cuit à neuf, le rendu diffère de 0,056 % des pixels, au-dessus du seuil de 0,05 %).
+    [ "$entry" = boss ] && [ -n "${combat_part:-}" ] && best=$combat_part
+    [ "$entry" = combat ] && combat_part=$best
     load[$best]=$((load[$best] + w))
     [ "$best" = "$k" ] && mine+=("$entry")
   done < <(for e in "${SCENARIOS[@]}"; do echo "${WEIGHT[$e]:-20} $e"; done | sort -k1,1nr -k2,2 -s)
