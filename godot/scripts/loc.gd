@@ -147,6 +147,14 @@ static func pct(n: int) -> String:
 	return t("%d %%") % n
 
 
+## Temps de jeu court : « 12 h 34 » (« 12h 34 » en anglais), « 34 min » sous l'heure.
+static func play_time(seconds: float) -> String:
+	var mins := int(maxf(seconds, 0.0) / 60.0)
+	if mins < 60:
+		return Loc.t("%d min") % mins
+	return Loc.t("%d h %02d") % [mins / 60, mins % 60]
+
+
 ## Texte venu des données (data/*.json, écrit en français) dans la langue en cours. Les nombres du
 ## texte sont gardés tels quels et remis au format de la langue.
 static func data(s: String) -> String:

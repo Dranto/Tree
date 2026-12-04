@@ -312,6 +312,13 @@ func _draw() -> void:
 		draw_line(Vector2(at.x - half, ly), Vector2(at.x + half, ly), gold, 1.6, true)
 		for sgn in [-1.0, 1.0]:
 			_leaf(Vector2(at.x + sgn * half, ly), Vector2(sgn, -0.5).normalized(), 26.0 * line_k, gold)
+		# Le temps de la partie, sous le trait.
+		if main != null and is_instance_valid(main):
+			var tf := UiTheme.serif(UiTheme.WEIGHT_REGULAR, 6)
+			var ts := Loc.play_time(main.elapsed)
+			var tw := tf.get_string_size(ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+			draw_string(tf, Vector2(at.x - tw / 2.0, at.y + 82.0), ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 34,
+				Color(0.1, 0.14, 0.07, 0.8 * a * line_k))
 	_draw_blades(blades, at, k, true)
 
 
