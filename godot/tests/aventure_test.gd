@@ -707,6 +707,22 @@ func _larve() -> void:
 	check(jump < 40.0, "étage 1 : le héros marche tout le long de l'épreuve, sans téléportation (plus grand pas %d px)" % int(jump))
 
 
+## Épreuve de la Greffe tenue (étage II) : le robot se tient dans la zone, la vie pleine, jusqu'à ce que la
+## greffe prenne (huit mesures, au plus GREFFE_MAX secondes).
+func _greffe() -> void:
+	var g = main.etage_greffe
+	print("AVENTURE %4d s  étage 2 : la Greffe tenue" % int(t))
+	bot.hold = true
+	for i in 60 * GREFFE_MAX:
+		if game.flags.get(etages.flag(2, "greffe"), false):
+			break
+		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
+		main.player.position = g.hold_point()
+		await _frames(1)
+	bot.hold = false
+	check(game.flags.get(etages.flag(2, "greffe"), false), "étage 2 : la greffe a pris")
+
+
 func _finale_blocked() -> bool:
 	if _finale_start < 0.0:
 		return false
