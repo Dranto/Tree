@@ -24,6 +24,10 @@ const SS := 2
 const TILES_PER_FRAME := 2
 ## Décor de région par chambre (sortes de DecorCompose.LISIERES) : objets au bord, en grappes, grands.
 const PER_ROOM := {"bord": 30, "grappe": 20, "grand": 4}
+## Densité du décor de région par palette d'étage (multiplie PER_ROOM ; l'humus : finitions D1).
+const DENSITY := {"humus": 1.45}
+## Part des places de couloir laissées vides, par palette (défaut 0.35).
+const CORRIDOR_SKIP := {"humus": 0.15}
 ## Couloirs : un élément « bord » de la région voisine tous les CORRIDOR_STEP px, de chaque côté.
 const CORRIDOR_STEP := 70.0
 ## Spores en suspension autour de la caméra.
@@ -43,6 +47,8 @@ var _off := false
 var decor: Array = []
 ## Grappes de champignons phosphorescents (Paint.glow_spots) : sources de lumière.
 var glows: Array = []
+## Plaques de mousse qui luit (Paint.moss_spots, humus) : sources de lumière plus douces.
+var mosses: Array = []
 var t := 0.0
 var _motes: Array = []
 var _glow_node: Node2D
@@ -70,6 +76,7 @@ func build(n: int) -> void:
 	built = n
 	g = Paint.context(n, map.palette, map.rooms, map.corridors)
 	glows = Paint.glow_spots(g) if map.palette == "humus" else []
+	mosses = Paint.moss_spots(g) if map.palette == "humus" else []
 	_place_decor()
 	_plan_tiles()
 	var r := RandomNumberGenerator.new()
@@ -97,6 +104,7 @@ func clear() -> void:
 	if flora != null:
 		flora.extra_regions = {}
 	glows = []
+	mosses = []
 	built = 0
 	queue_redraw()
 
@@ -119,7 +127,7 @@ func _place_decor() -> void:
 		var placed := []
 		for kind in ["grand", "grappe", "bord"]:
 			var tries := 0
-			var want: int = int(PER_ROOM[kind] * clampf(float(rm["r"]) / 340.0, 0.6, 1.6))
+			var want: int = int(PER_ROOM[kind] * float(DENSITY.get(map.palette, 1.0)) * clampf(float(rm["r"]) / 340.0, 0.6, 1.6))
 			var got := 0
 			while got < want and tries < want * 8:
 				tries += 1
@@ -139,7 +147,7 @@ func _place_decor() -> void:
 		var placed := []
 		for i in int(len / CORRIDOR_STEP):
 			for side in [-1.0, 1.0]:
-				if r.randf() < 0.35:
+				if r.randf() < float(CORRIDOR_SKIP.get(map.palette, 0.35)):
 					continue
 				var q := a.lerp(b, (i + r.randf()) * CORRIDOR_STEP / len)
 				var reg := Paint.region_near(g, q)
@@ -189,6 +197,9 @@ func _put(flora, reg: String, rm: Dictionary, pick: Array, kind: String, r: Rand
 			return null
 	for gl in glows:
 		if p.distance_to(gl["pos"]) < foot * 0.5 + 26.0:
+			return null
+	for m in mosses:
+		if p.distance_to(m["pos"]) < foot * 0.5 + float(m["size"]) + 8.0:
 			return null
 	return _spawn(flora, reg, sort, size, p, r, placed, foot)
 
@@ -419,6 +430,12 @@ func lights_near(c: Vector2, reach: float) -> Array:
 			continue
 		var k: float = gl["power"] * (0.85 + 0.15 * sin(t * 1.1 + p.x * 0.01))
 		out.append([p + Vector2(0, -16), 150.0 * gl["power"], k])
+	for m in mosses:
+		var p: Vector2 = m["pos"]
+		if p.distance_squared_to(c) > reach * reach:
+			continue
+		var k: float = m["power"] * (0.8 + 0.2 * sin(t * 0.7 + p.y * 0.013))
+		out.append([p + Vector2(0, -4), 110.0 * m["power"] + 30.0, k])
 	return out
 
 
@@ -432,7 +449,7 @@ class Glow extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		if decor == null or decor.built <= 0 or decor.glows.is_empty():
+		if decor == null or decor.built <= 0 or (decor.glows.is_empty() and decor.mosses.is_empty()):
 			return
 		var cam := get_viewport().get_camera_2d()
 		var c: Vector2 = cam.get_screen_center_position() if cam != null else Vector2.ZERO
@@ -450,6 +467,21 @@ class Glow extends Node2D:
 				var top: Vector2 = p + cap[0] + Vector2(cap[2] * cap[1] * 1.5, -cap[1] * 2.8)
 				draw_circle(top, cap[1] * 1.5, Color(lum, 0.12 * k))
 				draw_circle(top + Vector2(0, cap[1] * 0.16), cap[1] * 0.5, Color(lum.lightened(0.4), 0.35 * k))
+		# Mousse qui luit : un halo bas et large, des points qui s'allument à tour de rôle.
+		var moss := Art.etc(decor.map.palette, "mousse_lueur")
+		for m in decor.mosses:
+			var p: Vector2 = m["pos"]
+			if absf(p.x - c.x) > half.x or absf(p.y - c.y) > half.y:
+				continue
+			var s: float = m["size"]
+			var k: float = m["power"] * (0.7 + 0.3 * sin(decor.t * 0.7 + p.y * 0.013))
+			for i in 3:
+				var rr: float = s * (3.6 - 0.9 * i)
+				draw_colored_polygon(Art.ellipse(p, rr, rr * 0.55, 20), Color(moss, 0.05 * k))
+			for i in 3:
+				var u: float = fposmod(decor.t * 0.35 + float(m["seed"]) + i * 0.33, 1.0)
+				var q: Vector2 = p + Vector2(cos(m["seed"] * 3.0 + i * 2.1) * s * 0.6, sin(m["seed"] * 5.0 + i) * s * 0.25 - 2.0)
+				draw_circle(q, 1.6 + s * 0.08, Color(moss.lightened(0.3), 0.8 * k * sin(u * PI)))
 
 
 ## Matière du sol d'un étage : celle de la région de la chambre la plus proche (world_bake/sol/<id>.gd,
