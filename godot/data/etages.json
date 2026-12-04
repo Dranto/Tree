@@ -85,8 +85,12 @@
 			"ennemis": {"menace_plancher": 2.3, "menace_facteur": 1.6, "plafond": 22},
 			"musique": "nappe",
 			"gardiens": ["buveur", "socle"],
-			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55},
+			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55, "grande": {"toutes": 4, "basse": 0.02}},
 			"epreuve": "remontee",
+			"curiosites": [
+				{"id": "nappe_maree_basse", "sorte": "maree_basse", "chambre": "spore", "decalage": [100, -170], "creux": {"r": 110, "fond": 0.04, "ilot": 22, "haut": 0.12}, "graft": "greffe_maree_basse"},
+				{"id": "nappe_graine_noyee", "sorte": "graine_noyee", "chambre": "puits", "echoue": ["ronce", "spore", "vent", "aube"], "graft": "greffe_graine_noyee"}
+			],
 			"remontee": {"depart": "vent", "etapes": ["puits"], "maree_min": 0.6},
 			"gardiens_cfg": {
 				"buveur": {"script": "res://scripts/boss_buveur.gd", "greffe": "greffe_gorge_buveur", "nom": "Le Buveur de nappe", "chambre": "seve", "rayon": 540.0, "rayon_min": 420.0, "couleur": "#3f8f98",
