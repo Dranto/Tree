@@ -702,6 +702,10 @@ static func _humus_floor(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 			for i in r.randi_range(2, 5):
 				var p := o + Vector2(r.randf(), r.randf()) * cell
 				ci.draw_circle(p, r.randf_range(0.8, 1.8), Color(crumb.lightened(r.randf_range(0.0, 0.25)), 0.7))
+			if r.randf() < 0.025:
+				snail_shell(ci, g, o + Vector2(r.randf(), r.randf()) * cell, r.randf_range(3.0, 5.0), r.randf() * TAU)
+			elif r.randf() < 0.04:
+				acorn_cup(ci, g, o + Vector2(r.randf(), r.randf()) * cell, r.randf_range(2.5, 4.0))
 			if r.randf() < 0.05:
 				wormcast(ci, g, o + Vector2(r.randf(), r.randf()) * cell, r.randf_range(4.0, 7.0), r.randf() * 9.0)
 			if wd > -70.0 and r.randf() < 0.3:
@@ -725,6 +729,8 @@ static func _humus_floor(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 			ci.draw_polyline(O.curve(m, m + Vector2(8, 6), m + Vector2(14, 16), 5), Color(bark["ombre"], 0.9), 1.2, true)
 			if r.randf() < 0.7:
 				moss_cushion(ci, g, pts[6] + Vector2(0, -w * 0.3), w * 0.9, a)
+			else:
+				polypore(ci, g, pts[3] + Vector2(0, -w * 0.4), w * 0.8, true)
 
 
 ## Une feuille morte, vue de dessus : amande, nervure, bord un peu relevé.
@@ -739,6 +745,53 @@ static func leaf(ci: CanvasItem, p: Vector2, s: float, rot: float, col: Color, s
 	ci.draw_line(p - Vector2(s, 0).rotated(rot), p + Vector2(s * 1.2, 0).rotated(rot), col.darkened(0.35), 0.8, true)
 	if curled:
 		ci.draw_line(p + Vector2(-s * 0.6, -s * 0.12).rotated(rot), p + Vector2(s * 0.6, -s * 0.12).rotated(rot), col.lightened(0.18), 1.0, true)
+
+
+## Polypore en console (champignon des souches) : demi-lune bombée, bandes de croissance.
+static func polypore(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, flip: bool) -> void:
+	var c := ec(g, "polypore")
+	var sh := ec(g, "polypore_ombre")
+	var dx := -1.0 if flip else 1.0
+	var pts := PackedVector2Array()
+	for i in 11:
+		var u := PI * i / 10.0
+		pts.append(p + Vector2(cos(u) * s * dx, -sin(u) * s * 0.45 + s * 0.12))
+	pts.append(p + Vector2(-s * dx, s * 0.2))
+	ci.draw_colored_polygon(Transform2D(0.0, Vector2(1.5, 2.5)) * pts, Color(ec(g, "trait"), 0.5))
+	ci.draw_colored_polygon(pts, sh)
+	var top := PackedVector2Array()
+	for i in 11:
+		var u := PI * i / 10.0
+		top.append(p + Vector2(cos(u) * s * 0.92 * dx, -sin(u) * s * 0.4 + s * 0.02))
+	ci.draw_colored_polygon(top, c)
+	for k in 2:
+		var f := 0.55 + 0.25 * k
+		ci.draw_arc(p + Vector2(0, s * 0.05), s * f, PI, TAU, 10, c.lightened(0.18 - 0.1 * k), 1.0, true)
+	ci.draw_line(p + Vector2(-s * 0.95, s * 0.14), p + Vector2(s * 0.95, s * 0.14), Color(ec(g, "trait"), 0.8), 1.0, true)
+
+
+## Coquille d'escargot vide, en spirale.
+static func snail_shell(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, rot: float) -> void:
+	var c := ec(g, "chair").lerp(ec(g, "feuille_2"), 0.5)
+	O.poly(ci, O.blob(p + Vector2(1.2, 1.5), s * 1.1, s * 0.7, rot, 0.1, 10), Color(ec(g, "trait"), 0.45))
+	ci.draw_circle(p, s, c.darkened(0.2))
+	var pts := PackedVector2Array()
+	for i in 18:
+		var u := i / 17.0
+		pts.append(p + Vector2.from_angle(rot + u * TAU * 1.6) * s * (1.0 - u * 0.85))
+	ci.draw_polyline(pts, ec(g, "trait"), 0.9, true)
+	ci.draw_circle(p + Vector2(-s * 0.35, -s * 0.35), s * 0.25, Color(c.lightened(0.35), 0.8))
+
+
+## Cupule de gland tombée d'en haut.
+static func acorn_cup(ci: CanvasItem, g: Dictionary, p: Vector2, s: float) -> void:
+	var c := ec(g, "feuille_3")
+	ci.draw_circle(p + Vector2(1, 1.2), s, Color(ec(g, "trait"), 0.5))
+	ci.draw_circle(p, s, c)
+	ci.draw_circle(p, s * 0.6, c.darkened(0.3))
+	for k in 4:
+		ci.draw_circle(p + Vector2.from_angle(k * 1.57 + 0.4) * s * 0.8, 0.6, c.lightened(0.25))
+	ci.draw_line(p + Vector2(s * 0.7, -s * 0.5), p + Vector2(s * 1.4, -s * 1.1), ec(g, "brindille"), 1.0, true)
 
 
 ## Turricule de ver : petit tas de terre roulée en spirale.
@@ -817,6 +870,14 @@ static func _humus_wall(ci: CanvasItem, g: Dictionary, rm: Dictionary) -> void:
 		for j in r.randi_range(5, 9):
 			var e := top + Vector2(r.randf_range(-26, 26), room_h(rm) * hk(a) * r.randf_range(0.3, 0.6))
 			_hypha(ci, top, e, Color(fil, r.randf_range(0.12, 0.28)), r.randf() * 6.0)
+	# Polypores en consoles, étagés sur la paroi.
+	for i in 5:
+		var a := r.randf_range(-PI + 0.35, -0.35)
+		if hk(a) < 0.4:
+			continue
+		var p := wall_pt(rm, a, r.randf_range(0.3, 0.75))
+		for j in r.randi_range(2, 4):
+			polypore(ci, g, p + Vector2(r.randf_range(-8, 8), -j * r.randf_range(7.0, 10.0)), r.randf_range(5.0, 10.0) * (1.0 - j * 0.15), r.randf() < 0.5)
 	# Trous de vers dans la paroi.
 	for i in 6:
 		var a := r.randf_range(-PI + 0.3, -0.3)

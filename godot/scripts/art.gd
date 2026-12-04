@@ -581,8 +581,11 @@ const ETAGES := {
 		"fil": Color("f2eee4"), "chair": Color("e9e1d0"), "chair_ombre": Color("8d8273"), "chapeau": Color("7c4aa6"),
 		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a"),
 		"feuille": Color("6e4527"), "feuille_2": Color("8a5a2c"), "feuille_3": Color("4e3a24"), "feuille_ombre": Color("24170e"),
-		"brindille": Color("3a281a"), "terreau": Color("2a1c12"), "mousse": Color("2c3420"), "mousse_clair": Color("4e5c34"),
-		"mousse_lueur": Color("a8f0d8"), "lichen": Color("8f9a78"),
+		"brindille": Color("3a281a"), "terreau": Color("2a1c12"), "mousse": Color("252b1b"), "mousse_clair": Color("3d4a2b"),
+		"mousse_lueur": Color("a8f0d8"), "lichen": Color("8f9a78"), "polypore": Color("8a6a46"), "polypore_ombre": Color("4a3422"),
+		# Ce qui vit dans l'humus (etage_vie.gd) : vers de terre, cloportes, scarabées aux élytres violets.
+		"ver_terre": Color("8a5a4e"), "cloporte": Color("4a4038"), "cloporte_reflet": Color("7a6e60"),
+		"scarabee": Color("2a2436"), "scarabee_reflet": Color("6a5a8a"),
 		# Trouvailles de l'humus : traces des vers luisants (curiosites/fente.gd), lucioles égarées (lucioles.gd).
 		"ver": Color("b8ec8e"), "luciole": Color("f4d97a")},
 	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},

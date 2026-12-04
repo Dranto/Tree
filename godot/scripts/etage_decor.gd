@@ -10,6 +10,7 @@
 extends Node2D
 
 const Paint = preload("res://scripts/world_art/etage_paint.gd")
+const Vie = preload("res://scripts/etage_vie.gd")
 const GroundLayers = preload("res://scripts/world_bake/ground_layers.gd")
 const DecorCompose = preload("res://scripts/world_bake/decor_compose.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
@@ -52,6 +53,8 @@ var mosses: Array = []
 var t := 0.0
 var _motes: Array = []
 var _glow_node: Node2D
+## Ce qui bouge dans le décor (etage_vie.gd : fils, gouttes, bestioles…).
+var vie: Node2D
 ## Mesures (banc, tests).
 var tile_bytes := 0
 var bake_usec := 0
@@ -63,6 +66,9 @@ func _ready() -> void:
 	_glow_node = Glow.new()
 	_glow_node.decor = self
 	add_child(_glow_node)
+	vie = Vie.new()
+	vie.decor = self
+	add_child(vie)
 	_off = DisplayServer.get_name() == "headless"
 
 
@@ -77,6 +83,7 @@ func build(n: int) -> void:
 	g = Paint.context(n, map.palette, map.rooms, map.corridors)
 	glows = Paint.glow_spots(g) if map.palette == "humus" else []
 	mosses = Paint.moss_spots(g) if map.palette == "humus" else []
+	vie.build(g, map.palette)
 	_place_decor()
 	_plan_tiles()
 	var r := RandomNumberGenerator.new()
@@ -105,6 +112,8 @@ func clear() -> void:
 		flora.extra_regions = {}
 	glows = []
 	mosses = []
+	if vie != null:
+		vie.clear()
 	built = 0
 	queue_redraw()
 
