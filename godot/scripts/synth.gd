@@ -134,6 +134,56 @@ const SOUNDS := {
 		{"wave": NOISE, "dur": 1.2, "att": 0.4, "filter": "lp", "cut": [140.0, 360.0], "vol": 0.55, "decay": 1.0},
 		{"wave": "grain", "dur": 0.6, "delay": 0.5, "att": 0.01, "density": 160.0, "grain": 0.008, "cut": [1500.0, 700.0], "res": 0.4, "vol": 0.3, "decay": 2.0},
 		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 1.3, "att": 0.35, "cut": 700.0, "vol": 0.28}]},
+	# --- Descente (accroches son du chantier A des finitions) : tout est accordé sur la gamme de la zone
+	# (harmony.gd ; f0 en ré, transposé), grave et sourd, loin de la voix claire des Cœurs de surface. -----
+	# Le puits s'ouvre (etage_map.gd) : la pierre se déplace, une cloche tombe très bas, le chœur s'ouvre en quinte.
+	"puits_ouvert": {"peak": 0.74, "verb": 0.7, "room": 1.0, "duck": 0.5, "layers": [
+		{"wave": NOISE, "dur": 1.6, "att": 0.15, "filter": "lp", "cut": [900.0, 110.0], "vol": 0.5, "decay": 1.1},
+		{"inst": "drum", "f0": 80.0, "f1": 30.0, "dur": 0.8, "vol": 0.55, "noise": 0.3, "cut": 450.0},
+		{"inst": "bow", "f0": 73.4, "notes": [0, 7, 12], "dur": 2.2, "att": 0.7, "cut": 800.0, "vol": 0.36},
+		{"inst": "mallet", "kind": "bell", "f0": 146.8, "notes": [0, 7], "step": 0.35, "dur": 2.0, "vol": 0.32, "delay": 0.5},
+		{"inst": "choir", "vowel": "o", "f0": 146.8, "notes": [0, 7], "step": 0.0, "dur": 2.0, "vol": 0.2, "delay": 0.9}]},
+	# Larve aveugle (etage_larve.gd) : elle rugit (grondement et violoncelle bas), elle écoute (un souffle
+	# lent qui passe), la lueur d'un champignon l'attire (cloche voilée), elle chute (terre qui s'ébranle),
+	# un champignon crève (goutte dans la terre humide), l'épreuve finie (cordes qui se posent).
+	"larve_rugit": {"peak": 0.7, "verb": 0.4, "room": 0.7, "duck": 0.3, "layers": [
+		{"inst": "drum", "f0": 70.0, "f1": 34.0, "dur": 0.7, "vol": 0.6, "noise": 0.4, "cut": 420.0},
+		{"wave": "grain", "dur": 0.7, "att": 0.05, "density": 80.0, "grain": 0.02, "cut": [500.0, 220.0], "res": 0.6, "vol": 0.45},
+		{"inst": "tone", "tone": "cello", "f0": 73.4, "notes": [0, -2], "step": 0.25, "dur": 0.7, "vol": 0.35}]},
+	"larve_ecoute": {"peak": 0.3, "verb": 0.5, "room": 0.7, "layers": [
+		{"wave": NOISE, "dur": 0.9, "att": 0.35, "filter": "bp", "cut": [300.0, 520.0], "res": 0.5, "vol": 0.5, "decay": 1.2},
+		{"inst": "bow", "f0": 73.4, "notes": [0], "dur": 0.9, "att": 0.4, "cut": 520.0, "vol": 0.2}]},
+	"larve_brille": {"peak": 0.5, "verb": 0.65, "room": 0.9, "layers": [
+		{"inst": "mallet", "kind": "bell", "f0": 293.7, "notes": [0, 7], "step": 0.14, "dur": 1.4, "vol": 0.38},
+		{"inst": "choir", "vowel": "a", "f0": 146.8, "notes": [0], "step": 0.0, "dur": 1.2, "vol": 0.18, "delay": 0.1},
+		{"wave": SINE, "f0": 293.7, "f1": 296.0, "dur": 1.0, "att": 0.2, "vol": 0.1, "decay": 1.2}]},
+	"larve_chute": {"peak": 0.78, "verb": 0.3, "room": 0.6, "duck": 0.3, "layers": [
+		{"inst": "drum", "f0": 110.0, "f1": 32.0, "dur": 0.5, "vol": 0.6, "noise": 0.5, "cut": 550.0},
+		{"wave": NOISE, "dur": 0.5, "att": 0.01, "filter": "lp", "cut": [1400.0, 120.0], "vol": 0.5, "decay": 1.2},
+		{"inst": "mallet", "kind": "marimba", "f0": 73.4, "notes": [7, 0], "step": 0.14, "dur": 0.6, "vol": 0.35, "delay": 0.1}]},
+	"larve_champignon": {"peak": 0.45, "verb": 0.3, "room": 0.5, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "lp", "cut": [1500.0, 350.0], "vol": 0.7},
+		{"inst": "mallet", "kind": "kalimba", "f0": 440.0, "notes": [0, 7], "step": 0.09, "dur": 0.3, "vol": 0.4, "delay": 0.04},
+		{"wave": SINE, "f0": 300.0, "f1": 640.0, "dur": 0.07, "att": 0.004, "vol": 0.18, "delay": 0.02}]},
+	"larve_fin": {"peak": 0.78, "verb": 0.65, "room": 0.95, "duck": 0.6, "layers": [
+		{"wave": NOISE, "dur": 1.2, "att": 0.03, "filter": "lp", "cut": [1000.0, 90.0], "vol": 0.45, "trem": [0.4, 5.0]},
+		{"inst": "drum", "f0": 80.0, "f1": 28.0, "dur": 0.9, "vol": 0.5, "noise": 0.3, "cut": 400.0},
+		{"inst": "bow", "f0": 73.4, "notes": [0, 7, 12], "dur": 1.8, "att": 0.45, "cut": 900.0, "vol": 0.32, "delay": 0.5},
+		{"inst": "mallet", "kind": "marimba", "f0": 146.8, "notes": [0, 7, 12], "step": 0.14, "dur": 0.8, "vol": 0.35, "delay": 0.6}]},
+	# Greffe tenue (etage_greffe.gd) : la vague de murs (bois qui gémit, une quinte au violoncelle), le
+	# battement de chaque mesure (un coup de bois mat, discret) et la prise de la greffe (cloche, marimba, chœur).
+	"greffe_vague": {"peak": 0.58, "verb": 0.35, "room": 0.7, "layers": [
+		{"wave": "grain", "dur": 0.9, "att": 0.2, "density": 60.0, "grain": 0.03, "cut": [250.0, 900.0], "res": 0.8, "vol": 0.5, "decay": 1.2},
+		{"wave": NOISE, "dur": 0.9, "att": 0.3, "filter": "lp", "cut": [160.0, 400.0], "vol": 0.45, "decay": 1.0},
+		{"inst": "tone", "tone": "cello", "f0": 73.4, "notes": [0, 7], "step": 0.3, "dur": 0.8, "vol": 0.3}]},
+	"greffe_mesure": {"peak": 0.3, "verb": 0.15, "room": 0.4, "layers": [
+		{"inst": "drum", "f0": 260.0, "f1": 150.0, "dur": 0.07, "vol": 0.5, "noise": 0.5, "cut": 1200.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 146.8, "notes": [0], "step": 0.0, "dur": 0.3, "vol": 0.3}]},
+	"greffe_prise": {"peak": 0.7, "verb": 0.65, "room": 0.95, "duck": 0.5, "layers": [
+		{"inst": "mallet", "kind": "bell", "f0": 293.7, "notes": [0, 7, 12], "step": 0.12, "dur": 1.6, "vol": 0.36},
+		{"inst": "mallet", "kind": "marimba", "f0": 146.8, "notes": [0, 7, 12], "step": 0.1, "dur": 0.7, "vol": 0.35, "delay": 0.15},
+		{"inst": "choir", "vowel": "o", "f0": 146.8, "notes": [0, 7], "step": 0.0, "dur": 1.6, "vol": 0.22, "delay": 0.3},
+		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 1.6, "att": 0.4, "cut": 900.0, "vol": 0.26}]},
 	# La porte de la seizième mesure (trouvaille des galeries) : une note à part, grave et longue, une cloche
 	# sur un archet, qui sonne seule deux temps avant que la porte ne s'ouvre (accordée sur la gamme de la zone).
 	"seizieme": {"peak": 0.5, "verb": 0.6, "room": 0.85, "layers": [
