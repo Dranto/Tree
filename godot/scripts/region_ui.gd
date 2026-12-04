@@ -25,18 +25,14 @@ static func full_name(id: String) -> String:
 
 
 ## Avancement : {sanctuaires: [ravivés, total], autels: [trouvés, total], secrets: [trouvés, total],
-## coeurs: [purifiés, total], coeur: tous purifiés ?, boss: vaincu ?}.
+## trouvailles: [résolues, total] (« curiosites », drapeau curio_<id>), masques: [ramassés, total]
+## (data/masques.json, drapeau masque_<id>), coeurs: [purifiés, total], coeur: tous purifiés ?, boss: vaincu ?}.
 static func progress(id: String, flags: Dictionary = Game.flags) -> Dictionary:
 	var d := Regions.def(id)
 	var out := {}
-	for pair in [["sanctuaires", "sanctuaries", "sanctuaire_"], ["autels", "altars", "autel_"], ["secrets", "secrets", "secret_"]]:
-		var total := 0
-		var done := 0
-		for spot in d.get(pair[1], []):
-			total += 1
-			if bool(flags.get(pair[2] + str(spot.get("id", "")), false)):
-				done += 1
-		out[pair[0]] = [done, total]
+	for pair in [["sanctuaires", "sanctuaries", "sanctuaire_"], ["autels", "altars", "autel_"], ["secrets", "secrets", "secret_"], ["trouvailles", "curiosites", "curio_"]]:
+		out[pair[0]] = _count(d.get(pair[1], []), pair[2], flags)
+	out["masques"] = _count(masks_of("region", id), "masque_", flags)
 	var need := Demo.hearts_needed(id)
 	out["coeurs"] = [mini(Regions.hearts_done(id, flags), need), need]
 	out["coeur"] = bool(flags.get(Regions.heart_flag(id), false))
@@ -44,21 +40,93 @@ static func progress(id: String, flags: Dictionary = Game.flags) -> Dictionary:
 	return out
 
 
-## Une ligne d'avancement : « 1 / 4 sanctuaires · 0 / 4 autels ».
+## Une ligne d'avancement : « 1 / 4 sanctuaires · 0 / 4 autels » ; le boss vaincu, les secrets s'y
+## ajoutent (la carte montre alors ce qui reste à trouver).
 static func summary(id: String, flags: Dictionary = Game.flags) -> String:
 	var p := progress(id, flags)
 	var parts: Array = []
 	for k in ["sanctuaires", "autels"]:
 		if p[k][1] > 0:
 			parts.append((Loc.t("%d / %d sanctuaires") if k == "sanctuaires" else Loc.t("%d / %d autels")) % [p[k][0], p[k][1]])
+	if p["boss"]:
+		parts.append_array(found_parts(p))
 	return " · ".join(parts)
 
 
-## Où en est la région : « région purifiée », « Cœurs purifiés », « 1 / 3 Cœurs », ou "" tant que rien n'est fait.
+## Ce qui se trouve en plus (secrets, trouvailles, masques), pour la ligne d'avancement : seulement ce
+## que la zone contient.
+static func found_parts(p: Dictionary) -> Array:
+	var parts: Array = []
+	if p.get("secrets", [0, 0])[1] > 0:
+		parts.append((Loc.t("%d / %d secret") if p["secrets"][1] == 1 else Loc.t("%d / %d secrets")) % p["secrets"])
+	if p.get("trouvailles", [0, 0])[1] > 0:
+		parts.append((Loc.t("%d / %d trouvaille") if p["trouvailles"][1] == 1 else Loc.t("%d / %d trouvailles")) % p["trouvailles"])
+	if p.get("masques", [0, 0])[1] > 0:
+		parts.append((Loc.t("%d / %d masque") if p["masques"][1] == 1 else Loc.t("%d / %d masques")) % p["masques"])
+	return parts
+
+
+## [trouvés, total] d'une liste d'entrées {id} dont le drapeau est prefix + id.
+static func _count(list, prefix: String, flags: Dictionary) -> Array:
+	var total := 0
+	var done := 0
+	if list is Array:
+		for spot in list:
+			if not spot is Dictionary:
+				continue
+			total += 1
+			if bool(flags.get(prefix + str(spot.get("id", "")), false)):
+				done += 1
+	return [done, total]
+
+
+## Avancement d'un étage de la descente : {gardiens: [vaincus, total], trouvailles: [résolues, total]
+## (etages.json › curiosites), masques: [ramassés, total], fait: étage fait (Etages.done) ?}.
+static func etage_progress(n: int, flags: Dictionary = Game.flags) -> Dictionary:
+	var g: Array = Etages.value("gardiens", [], n)
+	var beaten := 0
+	for id in g:
+		if bool(flags.get(Etages.flag(n, str(id)), false)):
+			beaten += 1
+	return {"gardiens": [beaten, g.size()], "trouvailles": _count(Etages.value("curiosites", [], n), "curio_", flags),
+		"masques": _count(masks_of("etage", n), "masque_", flags), "fait": Etages.done(n, flags)}
+
+
+## Masques d'avant (data/masques.json › masques : {id, region} en surface, {id, etage} sous terre) dont
+## la clé « key » vaut « value » ; [] tant que le fichier n'existe pas.
+static var _masks = null
+
+
+static func masks_of(key: String, value) -> Array:
+	if _masks == null:
+		_masks = []
+		if FileAccess.file_exists("res://data/masques.json"):
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/masques.json"))
+			if d is Dictionary and d.get("masques") is Array:
+				_masks = d["masques"]
+	var out: Array = []
+	for m in _masks:
+		if m is Dictionary and m.has(key) and str(m[key]) == str(value):
+			out.append(m)
+	return out
+
+
+## Tout est trouvé dans la région : sanctuaires, autels, secrets, trouvailles et masques (et son boss vaincu).
+static func complete(id: String, flags: Dictionary = Game.flags) -> bool:
+	var p := progress(id, flags)
+	if not p["boss"]:
+		return false
+	for k in ["sanctuaires", "autels", "secrets", "trouvailles", "masques"]:
+		if p[k][0] < p[k][1]:
+			return false
+	return true
+
+
+## Où en est la région : « région complète » (tout y est trouvé), « région purifiée », « Cœurs purifiés », « 1 / 3 Cœurs », ou "" tant que rien n'est fait.
 static func state(id: String, flags: Dictionary = Game.flags) -> String:
 	var p := progress(id, flags)
 	if p["boss"]:
-		return Loc.t("région purifiée")
+		return Loc.t("région complète") if complete(id, flags) else Loc.t("région purifiée")
 	if p["coeur"]:
 		return Loc.t("Cœurs purifiés") if p["coeurs"][1] > 1 else Loc.t("Cœur purifié")
 	if p["coeurs"][0] > 0:

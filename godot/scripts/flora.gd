@@ -683,6 +683,15 @@ func add_obstacle(t) -> void:
 	bush_bounds = Rect2(t.position, Vector2.ZERO) if bushes.size() == 1 else bush_bounds.expand(t.position)
 
 
+## Retire un obstacle posé par add_obstacle (haie brisée d'une trouvaille) : il ne gêne plus personne.
+## Son dessin reste à retirer à part (remove_tree).
+func remove_obstacle(t) -> void:
+	bushes.erase(t)
+	var key := Vector2i(floori(t.position.x / BUSH_CELL), floori(t.position.y / BUSH_CELL))
+	if bush_cells.has(key):
+		bush_cells[key].erase(t)
+
+
 ## Points de repère d'une région (« landmarks » de son fichier) : posés à la main (distance à la
 ## graine, écart à l'axe de la région), loin des sanctuaires, des autels, du Cœur et de l'arène.
 ## Ils ne font pas obstacle.

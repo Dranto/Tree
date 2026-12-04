@@ -126,9 +126,10 @@ func end_wave() -> void:
 
 ## Drapeaux de l'aventure gardés d'un cycle à l'autre (le reste revient à zéro : Cœurs, boss,
 ## sanctuaires, autels, purification, objectifs, sève perdue, fin vue, points des boss et des Cœurs,
-## statistiques de la partie). Clés exactes, puis préfixes.
-const KEEP_FLAGS := ["plan_arbre", "barre", "couronne_vue", "demo_sceau_vu", "points_hors_niveau"]
-const KEEP_PREFIXES := ["tuto_"]
+## statistiques de la partie). Clés exactes, puis préfixes. « seve_bouture_cycles » : la bouture du
+## Saule (curiosites/bouture.gd) est déjà là, plus haute, au cycle suivant.
+const KEEP_FLAGS := ["plan_arbre", "barre", "couronne_vue", "demo_sceau_vu", "points_hors_niveau", "seve_bouture_cycles"]
+const KEEP_PREFIXES := ["tuto_", "masque_"]
 
 ## Cycle qui vient de commencer par le fruit, en attente de la scène de jeu rechargée (0 sinon) :
 ## Game.cycle_started part quand elle est prête (main_ready).

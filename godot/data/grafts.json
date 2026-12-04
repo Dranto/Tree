@@ -1,5 +1,5 @@
 {
-  "_doc": "Greffes de Ronce et de Spore : objets trouvés dans le monde, à poser dans un emplacement de greffe de l'Arbre de vie. « sources » : d'où elles peuvent venir (autel, boss, secret, elite) ; une greffe fixée par data/rewards.json vient de cet endroit précis. « shape » : dessin de la greffe au sol et dans l'inventaire (feuille, epine, racine, fleur, coeur ; fruit, fanee, cerne, pepin pour les greffes de cycle). « min_cycle » (facultatif) : premier cycle du New Game+ où on peut la trouver (greffes de cycle, jalon 14), jamais tirée avant ; au New Game+, un autel, un secret ou un boss dont la greffe prévue est déjà possédée donne à la place une greffe de cycle de la même source (data/cycles.json › grafts).",
+  "_doc": "Greffes de Ronce et de Spore : objets trouvés dans le monde, à poser dans un emplacement de greffe de l'Arbre de vie. « sources » : d'où elles peuvent venir (autel, boss, secret, elite, curiosite : trouvaille d'une zone, scripts/curiosite.gd) ; une greffe fixée par data/rewards.json vient de cet endroit précis. « shape » : dessin de la greffe au sol et dans l'inventaire (feuille, epine, racine, fleur, coeur ; fruit, fanee, cerne, pepin pour les greffes de cycle). « min_cycle » (facultatif) : premier cycle du New Game+ où on peut la trouver (greffes de cycle, jalon 14), jamais tirée avant ; au New Game+, un autel, un secret ou un boss dont la greffe prévue est déjà possédée donne à la place une greffe de cycle de la même source (data/cycles.json › grafts).",
   "greffe_soeurs": {
     "name": "Épines sœurs",
     "desc": "Tes tirs rebondissent d'ennemi en ennemi.",
@@ -592,6 +592,173 @@
     "effects": [
       {"stat": "damage", "op": "inc", "value": 0.1},
       {"stat": "crit", "op": "add", "value": 0.04}
+    ]
+  },
+  "greffe_belier": {
+    "name": "Bélier d'épines",
+    "desc": "Une souche cachée derrière la haie qu'un Chargeur a brisée.",
+    "sources": ["curiosite"], "shape": "epine", "color": "#e0675e",
+    "effects": [
+      {"on": "dash", "do": "gust", "radius": 110, "factor": 0.6, "push": 90, "cooldown": 1.0, "text": "Chaque esquive bouscule les ennemis autour de toi (×0,6 dégâts de zone, au plus une fois par seconde)."}
+    ]
+  },
+  "greffe_nid_aine": {
+    "name": "Nid aîné",
+    "desc": "Le cœur du plus vieux nid de ronces, qui dormait loin des chemins.",
+    "sources": ["curiosite"], "shape": "racine", "color": "#e0675e",
+    "effects": [
+      {"attack_mod": "ricochet", "value": 1},
+      {"stat": "thorns", "op": "add", "value": 6}
+    ]
+  },
+  "greffe_rond_chantant": {
+    "name": "Rond chantant",
+    "desc": "Un champignon du cercle qui chante encore la phrase du marais.",
+    "sources": ["curiosite"], "shape": "fleur", "color": "#9d6ae8",
+    "effects": [
+      {"attack_mod": "bouffee", "value": 0.35},
+      {"stat": "area", "op": "inc", "value": 0.08}
+    ]
+  },
+  "greffe_sporee_doree": {
+    "name": "Sporée dorée",
+    "desc": "La boule de spores qu'on a suivie sans la frapper jusqu'à son terrier.",
+    "sources": ["curiosite"], "shape": "feuille", "color": "#9d6ae8",
+    "effects": [
+      {"stat": "pickup", "op": "inc", "value": 0.3},
+      {"on": "kill", "do": "cloud", "at": "enemy", "radius": 70, "duration": 2, "factor": 0.4, "cooldown": 0.5, "text": "Un ennemi vaincu libère un petit nuage de spores (×0,4 dégâts par seconde, 2 s ; au plus toutes les 0,5 s)."}
+    ]
+  },
+  "greffe_plume_portee": {
+    "name": "Plume portée",
+    "desc": "La plume que le vent a menée à travers le plateau.",
+    "sources": ["curiosite"], "shape": "feuille", "color": "#a4bcd4",
+    "effects": [
+      {"stat": "move_speed", "op": "inc", "value": 0.06},
+      {"attack_mod": "elan", "value": 0.15}
+    ]
+  },
+  "greffe_nid_harfang": {
+    "name": "Nid du Harfang",
+    "desc": "Une plume du nid oublié, que l'accord des menhirs a découvert.",
+    "sources": ["curiosite"], "shape": "epine", "color": "#a4bcd4",
+    "effects": [
+      {"attack_mod": "repousse", "value": 12},
+      {"stat": "dash_cd", "op": "inc", "value": -0.1}
+    ]
+  },
+  "greffe_mandragore": {
+    "name": "Mandragore timide",
+    "desc": "La racine qui ne sort que pour qui sait rester immobile.",
+    "sources": ["curiosite"], "shape": "racine", "color": "#b0915e",
+    "effects": [
+      {"on": "hurt", "if": {"state": "immobile", "min": 0.8}, "do": "status_area", "status": "enracine", "value": 1, "duration": 1.4, "radius": 150, "cooldown": 3, "color": "#b08a5a", "text": "Immobile, quand un coup te touche, des racines immobilisent les ennemis proches (1,4 s, au plus toutes les 3 s)."}
+    ]
+  },
+  "greffe_bosquet": {
+    "name": "Fruit du bosquet",
+    "desc": "Le fruit des quatre arbres de pierre qui ont repris leurs feuilles.",
+    "sources": ["curiosite"], "shape": "coeur", "color": "#b0915e",
+    "effects": [
+      {"stat": "regen", "op": "add", "value": 0.6},
+      {"stat": "max_hp", "op": "inc", "value": 0.05}
+    ]
+  },
+  "greffe_rayon_devie": {
+    "name": "Rayon dévié",
+    "desc": "Un éclat de la porte de verre que le rayon a ouverte.",
+    "sources": ["curiosite"], "shape": "fleur", "color": "#f2d06b",
+    "effects": [
+      {"attack_mod": "refraction", "value": 1},
+      {"stat": "crit", "op": "add", "value": 0.03}
+    ]
+  },
+  "greffe_reflet": {
+    "name": "Reflet vaincu",
+    "desc": "Ce qui reste du reflet sorti de la vitre : il frappe comme toi.",
+    "sources": ["curiosite"], "shape": "coeur", "color": "#f2d06b",
+    "effects": [
+      {"on": "crit", "do": "attack_salvo", "count": 4, "cooldown": 0.8, "text": "Un coup critique tire une salve de ton attaque de base tout autour de toi (4 traits, au plus toutes les 0,8 s)."}
+    ]
+  },
+  "greffe_ruisseau": {
+    "name": "Ruisseau remonté",
+    "desc": "Une goutte de la source cachée, au bout du filet d'eau.",
+    "sources": ["curiosite"], "shape": "feuille", "color": "#8af5c0",
+    "effects": [
+      {"attack_mod": "rosee", "value": 0.008},
+      {"stat": "regen", "op": "add", "value": 0.3}
+    ]
+  },
+  "greffe_bouture_saule": {
+    "name": "Bouture du Saule",
+    "desc": "La bouture du Saule exsangue, qui a grandi à chaque sanctuaire ravivé.",
+    "sources": ["curiosite"], "shape": "racine", "color": "#8af5c0",
+    "effects": [
+      {"stat": "lifesteal", "op": "add", "value": 0.008},
+      {"stat": "max_hp", "op": "inc", "value": 0.04}
+    ]
+  },
+  "greffe_ver_luisant": {
+    "name": "Ver luisant",
+    "desc": "Ce que le noir cachait derrière la fente de l'humus.",
+    "sources": ["curiosite"], "min_etage": 1, "shape": "feuille", "color": "#c9d98a",
+    "effects": [
+      {"stat": "crit_mult", "op": "add", "value": 0.15},
+      {"stat": "crit", "op": "add", "value": 0.02}
+    ]
+  },
+  "greffe_lucioles": {
+    "name": "Lanterne des lucioles",
+    "desc": "Les six lucioles égarées, réunies au bord du puits.",
+    "sources": ["curiosite"], "min_etage": 1, "shape": "fleur", "color": "#e8e08a",
+    "effects": [
+      {"attack_mod": "eblouit", "value": 0.12},
+      {"stat": "area", "op": "inc", "value": 0.06}
+    ]
+  },
+  "greffe_seizieme": {
+    "name": "Seizième mesure",
+    "desc": "Derrière la porte qui ne s'ouvre qu'une mesure sur seize.",
+    "sources": ["curiosite"], "min_etage": 2, "shape": "racine", "color": "#a07a4a",
+    "effects": [
+      {"attack_mod": "secousse", "value": 0.15},
+      {"stat": "armor", "op": "inc", "value": 0.06}
+    ]
+  },
+  "greffe_fouisseur": {
+    "name": "Griffe du Fouisseur",
+    "desc": "Tombée du nid de la petite bête des terriers, qu'on a suivie à travers les galeries.",
+    "sources": ["curiosite"], "min_etage": 2, "shape": "epine", "color": "#8a6a4a",
+    "effects": [
+      {"stat": "dash_cd", "op": "inc", "value": -0.12},
+      {"on": "dash", "do": "burst", "radius": 90, "factor": 0.5, "cooldown": 0.8, "color": "#8a6a4a", "text": "Chaque esquive fait jaillir la terre autour de toi (×0,5 dégâts, au plus toutes les 0,8 s)."}
+    ]
+  },
+  "greffe_maree_basse": {
+    "name": "Grande marée basse",
+    "desc": "Prise sur l'îlot que l'eau ne découvre qu'une fois toutes les quatre marées.",
+    "sources": ["curiosite"], "min_etage": 3, "shape": "feuille", "color": "#6aa8c8",
+    "effects": [
+      {"stat": "projectile_size", "op": "inc", "value": 0.08},
+      {"attack_mod": "trainee", "value": 0.25}
+    ]
+  },
+  "greffe_graine_noyee": {
+    "name": "Graine noyée",
+    "desc": "La graine que la marée portait de chambre en chambre.",
+    "sources": ["curiosite"], "min_etage": 3, "shape": "coeur", "color": "#7fc8b0",
+    "effects": [
+      {"on": "lethal_hit", "do": "survive", "hp": 40, "invuln": 1.5, "label": "La graine noyée te garde en vie", "color": "#7fc8b0", "cooldown": 180, "text": "Un coup mortel te laisse à 40 points de vie, invulnérable 1,5 s (une fois toutes les 3 minutes)."}
+    ]
+  },
+  "greffe_masques": {
+    "name": "Souvenir des masques",
+    "desc": "Cinq masques d'avant, accrochés aux pierres de la Graine.",
+    "sources": ["curiosite"], "shape": "coeur", "color": "#d8c8a0",
+    "effects": [
+      {"stat": "damage", "op": "inc", "value": 0.06},
+      {"stat": "max_hp", "op": "inc", "value": 0.06}
     ]
   }
 }

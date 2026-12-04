@@ -13,6 +13,7 @@ const UiTheme = preload("res://scripts/ui_theme.gd")
 const TreePlanner = preload("res://scripts/tree_planner.gd")
 const Demo = preload("res://scripts/demo.gd")
 const TreeBuilds = preload("res://scripts/tree_builds.gd")
+const TreeHero = preload("res://scripts/tree_hero.gd")
 
 const PATH_OK := Color("7fd36b")
 const PATH_SHORT := Color("e0675e")
@@ -41,6 +42,9 @@ var summary_button: Button
 var builds_button: Button
 ## Builds enregistrés (tree_builds.gd), à la place du résumé en haut à droite.
 var builds_panel: PanelContainer
+var hero_button: Button
+## Le héros et ce que changerait le nœud survolé (tree_hero.gd), même place que le résumé.
+var hero_panel: PanelContainer
 var plan_bar: PanelContainer
 var plan_label: Label
 var commit_button: Button
@@ -99,6 +103,10 @@ func _ready() -> void:
 	builds_button.toggle_mode = true
 	builds_button.toggled.connect(set_builds_visible)
 	_bar_buttons.append(builds_button)
+	hero_button = _button(bar, Loc.key("Héros"), Callable())
+	hero_button.toggle_mode = true
+	hero_button.toggled.connect(set_hero_visible)
+	_bar_buttons.append(hero_button)
 	# Avec près de 900 nœuds, on se perd vite en zoomant : un bouton (et la touche Origine) recadre l'arbre entier.
 	_bar_buttons.append(_button(bar, Loc.key("Vue d'ensemble"), func(): ui.glide_fit()))
 
@@ -145,6 +153,11 @@ func _ready() -> void:
 	builds_panel.panels = self
 	builds_panel.visible = false
 	add_child(builds_panel)
+	hero_panel = TreeHero.new()
+	hero_panel.ui = ui
+	hero_panel.panels = self
+	hero_panel.visible = false
+	add_child(hero_panel)
 	Game.build_switched.connect(func(_i): planner.clear_undo())
 	# Défaire un apprentissage est gratuit tant que l'arbre reste ouvert : la pile se vide à la fermeture.
 	if ui != null and ui.has_signal("toggled"):
@@ -451,6 +464,7 @@ func set_summary_visible(on: bool) -> void:
 	if on:
 		builds_panel.visible = false
 		builds_button.set_pressed_no_signal(false)
+		_hide_hero()
 	_refresh()
 
 
@@ -461,10 +475,38 @@ func set_builds_visible(on: bool) -> void:
 	if on:
 		summary_panel.visible = false
 		summary_button.set_pressed_no_signal(false)
+		_hide_hero()
 		builds_panel.refresh()
 	elif ui.pad != null:
 		ui.pad.builds_refreshed()
 	_refresh()
+
+
+## Bord gauche (x global) du panneau ouvert à droite (Statistiques, Builds ou Héros), INF sans panneau :
+## l'infobulle d'un nœud reste à sa gauche (tree_ui.gd, tooltip_rect).
+func right_panel_left() -> float:
+	var x := INF
+	for p in [summary_panel, builds_panel, hero_panel]:
+		if p != null and p.is_visible_in_tree():
+			x = minf(x, p.get_global_rect().position.x)
+	return x
+
+
+## Panneau du héros (même place que le résumé et les builds : l'un ferme les autres).
+func set_hero_visible(on: bool) -> void:
+	hero_panel.visible = on
+	hero_button.set_pressed_no_signal(on)
+	if on:
+		summary_panel.visible = false
+		summary_button.set_pressed_no_signal(false)
+		if builds_panel.visible:
+			set_builds_visible(false)
+	_refresh()
+
+
+func _hide_hero() -> void:
+	hero_panel.visible = false
+	hero_button.set_pressed_no_signal(false)
 
 
 func _on_tree_toggled(open: bool) -> void:

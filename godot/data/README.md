@@ -351,7 +351,7 @@ Chaque palier donne ses effets dès que `count` nœuds de la branche sont appris
 
 | Champ | Rôle |
 | --- | --- |
-| `sources` | D'où la greffe peut venir : `autel`, `boss`, `secret`, `elite`, `quete`. `Game.roll_graft(source)` tire une greffe de cette source, ni possédée ni déjà au sol (les élites en font tomber une avec `main.drop_graft(pos)`). |
+| `sources` | D'où la greffe peut venir : `autel`, `boss`, `secret`, `elite`, `quete`, `curiosite` (greffe d'une trouvaille, voir « Trouvailles »). `Game.roll_graft(source)` tire une greffe de cette source, ni possédée ni déjà au sol (les élites en font tomber une avec `main.drop_graft(pos)`). |
 | `shape`, `color` | Dessin au sol et dans la couronne : `feuille`, `epine`, `racine`, `fleur` ou `coeur` ; `fruit`, `fanee`, `cerne` ou `pepin` (à l'encre de l'herbier) pour les greffes de cycle. |
 | `min_cycle` | Facultatif : premier cycle du New Game+ où la greffe peut sortir (greffes de cycle, jalon 14 G). Jamais tirée avant. Au New Game+, un autel, un secret ou un boss dont la greffe prévue est déjà possédée donne à la place une greffe de cycle de la même source (`Game.reward_graft`, sources listées dans `cycles.json › grafts`). |
 | `min_etage` | Facultatif : étage de la descente (1 à 4) qu'il faut avoir atteint (`Game.etage_max`) pour que la greffe sorte d'un tirage (`Game.roll_graft`), comme `min_cycle` pour les cycles. Jamais tirée avant. 3 ou 4 greffes par étage : une par gardien (`boss`, donnée par `etages.json › gardiens_cfg › greffe`) et des greffes d'élite. Au NG+, `Etages` repart de la surface : l'étage se retrouve à chaque cycle. |
@@ -377,6 +377,7 @@ Une région est décrite tout entière par `regions/<id>.json`. `scripts/regions
 | `spawn` | Apparitions : sortes et poids (`kinds`), part près/loin de la graine (`share_near`, `share_far`, `far`), nids (`nest_min_dist`, `max_nests`, `nest_fallback`), colosses tenus loin de la graine (`min_dist` : sorte → distance minimale à la graine, en deçà on tire parmi les autres sortes), effet de la purification du Cœur (`purified_factor`). |
 | `sanctuaries` | Sanctuaires : `id` (unique dans le monde), `name` (« de la Lisière »), position. |
 | `altars`, `secrets` | Autels cachés et secret : `id`, `name`, position, `points`, `graft` (vide : une greffe tirée parmi celles de la source). |
+| `curiosites` | Facultatif : trouvailles de la région (petits secrets et contenus optionnels), voir « Trouvailles ». |
 | `heart` | Les Cœurs de flétrissure : `name`, `zone`, `hold_time`, vagues (`waves` : `every`, `base`, `growth`, `kinds`, `second_share`, `big`, `big_from`), ennemis au repos (`idle`), `reward` (donnée avec le dernier Cœur), `life_radius` et `life_color` (vague de vie). `spots` : un emplacement par Cœur (`dist` et `side` ou `angle`, comme les autres lieux ; `zone`, `hold_time`, `life_radius`, `name` et `size`, la taille du Cœur, y remplacent les réglages communs). Trois Cœurs par région depuis le jalon 10 ; le plus proche du centre de la région est le Grand Cœur, au pied de l'arène. Sans `spots`, un seul Cœur au centre. Chaque Cœur pose `<région>_coeur<n>_purifie` ; le dernier pose aussi `<région>_coeur_purifie`, qui ouvre l'arène (et vaut pour tous les Cœurs : une partie d'avant le jalon 10 les retrouve tous purifiés). `check_data` refuse une zone qui sort du secteur, touche une autre zone, l'arène, un sanctuaire, un autel ou un secret. |
 | `boss` | Le boss : `script` (un fichier qui étend `BossBase`, voir `scripts/boss_base.gd`), `name`, `bar_color`, `phases` (noms affichés), `arena` (`radius`, `radius_min`, `offset` depuis le Cœur, `life_color`), `reward`, bannières, `replay` (`{"minutes": 3}` : une pierre de rejeu (`scripts/replay_stone.gd`) se pose à côté du sanctuaire de la région le plus proche de l'arène ; une fois le boss vaincu, s'y tenir relance le combat sans rien toucher à la partie, voir ci-dessous ; `minutes` est la durée indicative affichée avant le premier rejeu, à régler). |
 | `boss › appel` | Objectif à l'arrivée (facultatif) : le début du morceau du boss (clip « approche ») s'entend dès la graine tant qu'il attend, et monte en approchant : `portee` (px depuis le mur où il s'éteint), `proche` (volume au mur), `ferme` (part gardée tant que ses Cœurs ne sont pas purifiés). La veine, la feuille d'objectif et sa pierre au sanctuaire de la Graine battent sur ses temps (`beat_pulse.gd › update_call`). |
@@ -479,6 +480,38 @@ Chaque région décrit ce qu'elle donne, hors des niveaux : `heart › reward` e
 Un autel (`altar.gd`) est placé à `dist` pixels de la graine, `side` (de -1 à 1) le décale vers un bord du secteur de la région ; il est poussé hors des buissons. On le devine à 520 px, on le ravive en s'y tenant 1,5 s (2,5 s et 230 px pour un secret, presque invisible). `graft` vide : une greffe tirée parmi celles de la source.
 
 Les points passent par `Game.grant_points(n, source, clé)` : une même clé ne donne qu'une fois par partie (drapeau `points_<clé>`), le HUD annonce la source (signal `Game.points_granted`). Drapeaux posés : `autel_<id>_vu` et `secret_<id>_vu` (aperçu), `autel_<id>` et `secret_<id>` (ravivé), `points_<région>_boss`, `points_<région>_coeur`, `points_hors_niveau` (total). Les autels et secrets sont dans les groupes `autel` et `secret` (propriétés `id` et `region`).
+
+## Trouvailles
+
+Petits secrets et contenus facultatifs (plan du 3/12) : une énigme ou un défi qui se résout par un geste de jeu propre à la zone, sans texte ni écran. Socle : `scripts/curiosite.gd` (classe `Curiosite`) ; chaque sorte est un script `scripts/curiosites/<sorte>.gd` qui l'étend.
+
+```json
+"curiosites": [{"id": "ronce_haie", "sorte": "haie", "dist": 1650, "side": -0.4, "points": 1, "graft": "greffe_belier"}]
+```
+
+| Clé | Rôle |
+| --- | --- |
+| `id` | Unique dans tout le jeu (drapeaux `curio_<id>` une fois résolue, `curio_<id>_vu` quand le héros est passé à moins de `vu` px, 220 par défaut ; point d'arbre sous la clé `curio_<id>`). |
+| `sorte` | Script `res://scripts/curiosites/<sorte>.gd` ; `script` donne un autre chemin (tests). Le reste de l'entrée est libre et lu par la sorte (`data`). |
+| `points`, `graft` | Récompense de `solve()` : points d'arbre (1), greffe prévue au sol ; au New Game+, une greffe de cycle des secrets si on l'a déjà (`Game.reward_graft(graft, "secret")`). `vie` : rayon de la vague de vie (150). |
+| Surface | Dans `regions/<id>.json` : `dist` et `side` comme les autels ; `libre: false` pour ne pas être écartée des buissons, `rayon` (70) pour la place à libérer ; `clairiere` (px, 0 par défaut) : le décor cuit dégage une clairière de ce rayon autour et un passage y mène (`decor_compose.gd › clearings`), à régénérer avec les références de la région. |
+| Étage | Dans `etages.json › etages › <n> › curiosites` : `chambre` (id d'une chambre ou `puits`) et `decalage` `[x, y]`, ou `couloir` `[a, b]` et `t` (0 à 1). Posées par `etage_map.gd › _build_curiosites` à chaque montage d'étage. |
+| Nappe (III) | `creux` (`{r, fond, ilot, haut}`) : la loi de la marée (`etage_maree.gd`) creuse une cuvette à cette place et y pose un haut-fond caché avant de cuire son relief ; le décor l'évite (`Maree.keeps_clear`). `maree › grande` (`{toutes, basse}`) : une marée sur `toutes` descend jusqu'à `basse` (grande marée basse). Sortes : `maree_basse` (la cuvette, sa moule et sa perle), `graine_noyee` (`echoue` : chambres où la graine s'échoue, dans l'ordre du tour). |
+
+Une sorte surcharge `setup()` (préparer), `tick(delta, dist)` (son énigme à pas fixe, tant qu'elle n'est pas résolue), `on_solved()` (montrer ce qui change) et `restore()` (partie chargée déjà résolue : état final, sans récompense), dessine dans `_draw()` ou ses propres nœuds, et appelle `solve(at)` quand l'énigme est faite. Les trouvailles posées sont dans le groupe `curiosite` (`id`, `region`, `etage`) ; `main.curiosites` et `etage_map.curiosites` les gardent. Test : `tests/curiosite_test.gd`.
+
+### Masques d'avant
+
+`masques.json` : dix masques fendus de Porte-Graine d'avant (`scripts/masques.gd`, classe `Masques`), un par région de surface, un par étage (I à III) et un au fond. Chacun se ramasse au contact (`scripts/masque_avant.gd`), sans récompense propre, et s'accroche à une pierre du sanctuaire de la Graine à la visite suivante (`scripts/masques_graine.gd`). Dessins : `scripts/creature_art/heros/masques_avant.gd` (un par id, chacun avec un trait de sa zone).
+
+| Clé | Rôle |
+| --- | --- |
+| `contact` | Distance (px) à laquelle le héros ramasse un masque. |
+| `greffe`, `greffe_a` | Greffe qui tombe au pied des pierres quand `greffe_a` masques y sont accrochés (drapeau `masque_greffe`). |
+| `porter_a` | Masques accrochés qu'il faut pour en porter un : se tenir devant une pierre (place marquée par l'invite commune) fait porter ses masques l'un après l'autre, puis rend celui du build. Apparence seulement (`hero_look.gd › masque`, `esprit.gd`). |
+| `masques[]` | `id` (un dessin de `masques_avant.gd › IDS`), puis en surface `region`, `pres_de` (id d'une trouvaille de la région) et `ecart` [x, y] ; sous terre `etage` (1 à 3, 4 = le fond), `chambre` et `decalage` [x, y], `apres` (drapeau sans lequel il n'apparaît pas : `fond_vaincu`). `pierre` (région du gardien de la pierre, ou `fletrissure`) et `crochet` (0, 1 : deux masques au plus par pierre). |
+
+Drapeaux, tous gardés au New Game+ (`Cycles.KEEP_PREFIXES`) : `masque_<id>` (ramassé), `masque_<id>_pierre` (accroché), `masque_greffe`, `masque_porte` (id du masque porté, vide pour celui du build). Les masques posés sont dans le groupe `masque` (`id`, `etage`, 0 en surface) ; `main.masques` (surface), `etage_map.masques` (étage en cours). `check_data.gd` vérifie le fichier (`Masques.validate()`). Test : `tests/masques_test.gd` ; captures : `tests/masques_captures.gd`.
 
 ## Objectifs
 

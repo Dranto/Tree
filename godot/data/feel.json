@@ -363,6 +363,15 @@
 					"flee_speed": 280.0,
 					"speed": 45.0,
 					"away": 2.0
+				},
+				"bousier": {
+					"move": "crawl",
+					"min_life": 0.35,
+					"group": [1, 1],
+					"scare": 55.0,
+					"flee_speed": 40.0,
+					"speed": 9.0,
+					"away": 2.0
 				}
 			},
 			"gueri": {
@@ -470,7 +479,8 @@
 					"fauna": [
 						"pic",
 						"ecureuil",
-						"luciole"
+						"luciole",
+						"bousier"
 					],
 					"gust": 0.5,
 					"gust_every": [

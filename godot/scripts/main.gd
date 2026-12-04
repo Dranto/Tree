@@ -44,6 +44,7 @@ const Difficulty = preload("res://scripts/difficulty.gd")
 const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
+const MasquesGraine = preload("res://scripts/masques_graine.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
 const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
@@ -147,6 +148,9 @@ var etage_foes
 var etage_greffe
 ## Sanctuaires (sanctuary.gd), points de renaissance ; et sève perdue au sol (lost_sap.gd, ou null).
 var sanctuaries: Array = []
+## Masques d'avant de la surface (masque_avant.gd) et leurs pierres à la Graine (masques_graine.gd).
+var masques: Array = []
+var masques_graine
 var replay_stones: Array = []
 ## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
 var steles: Array = []
@@ -154,6 +158,8 @@ var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
 var altars: Array = []
+## Trouvailles de surface (curiosite.gd, regions/<id>.json › curiosites).
+var curiosites: Array = []
 ## Vrai pendant un combat de boss : plus aucun Flétri ne naît autour du joueur.
 var spawn_paused := false
 var spawn_timer := 1.5
@@ -466,6 +472,8 @@ func _ready() -> void:
 	add_child(rewards_layer)
 	move_child(rewards_layer, actors_layer.get_index())
 	altars = Altar.spawn_all(self, rewards_layer)
+	curiosites = Curiosite.spawn_regions(self, rewards_layer)
+	masques = Masques.spawn_surface(self, rewards_layer)
 	# Démo : la ronce épaisse qui ferme les autres régions, au-dessus des acteurs (le héros passe
 	# dessous sans jamais la traverser) ; le sceau de la graine pulse après la fin de la démo.
 	if Demo.active():
@@ -1607,6 +1615,12 @@ func _place_sanctuaries() -> void:
 		add_child(s)
 		move_child(s, actors_layer.get_index())
 		sanctuaries.append(s)
+		if site["id"] == "graine":
+			# Masques d'avant : ils s'accrochent aux pierres de la Graine (masques_graine.gd).
+			masques_graine = MasquesGraine.new()
+			masques_graine.main = self
+			masques_graine.sanct = s
+			s.add_child(masques_graine)
 
 
 ## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région

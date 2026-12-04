@@ -134,6 +134,16 @@ const SOUNDS := {
 		{"wave": NOISE, "dur": 1.2, "att": 0.4, "filter": "lp", "cut": [140.0, 360.0], "vol": 0.55, "decay": 1.0},
 		{"wave": "grain", "dur": 0.6, "delay": 0.5, "att": 0.01, "density": 160.0, "grain": 0.008, "cut": [1500.0, 700.0], "res": 0.4, "vol": 0.3, "decay": 2.0},
 		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 1.3, "att": 0.35, "cut": 700.0, "vol": 0.28}]},
+	# La porte de la seizième mesure (trouvaille des galeries) : une note à part, grave et longue, une cloche
+	# sur un archet, qui sonne seule deux temps avant que la porte ne s'ouvre (accordée sur la gamme de la zone).
+	"seizieme": {"peak": 0.5, "verb": 0.6, "room": 0.85, "layers": [
+		{"inst": "mallet", "kind": "bell", "f0": 146.8, "notes": [0, 12], "step": 0.0, "dur": 1.8, "vol": 0.45},
+		{"inst": "bow", "f0": 73.4, "notes": [0], "dur": 1.9, "att": 0.45, "cut": 620.0, "vol": 0.26}]},
+	# Le Fouisseur (trouvaille des galeries) : deux notes de kalimba pincées très vite (un petit cri) et la
+	# terre qui s'éboule quand il plonge.
+	"fouisseur": {"peak": 0.42, "verb": 0.25, "room": 0.5, "variants": 2, "layers": [
+		{"inst": "mallet", "kind": "kalimba", "f0": 880.0, "notes": [0, 5], "step": 0.06, "dur": 0.22, "vol": 0.4},
+		{"wave": NOISE, "dur": 0.28, "att": 0.02, "delay": 0.08, "filter": "lp", "cut": [900.0, 260.0], "vol": 0.35, "decay": 2.0}]},
 	# Volée d'épines : une salve d'épines qui sifflent en partant, l'arc de ronce qui vibre.
 	"volee": {"peak": 0.5, "verb": 0.1, "room": 0.35, "layers": [
 		{"inst": "pluck", "f0": 110.0, "dur": 0.4, "tone": 0.45, "damp": 0.48, "vol": 0.55},
@@ -231,6 +241,11 @@ const SOUNDS := {
 		{"wave": SINE, "f0": 200.0, "f1": 520.0, "dur": 0.07, "att": 0.004, "vol": 0.5},
 		{"wave": NOISE, "dur": 0.06, "att": 0.002, "filter": "lp", "cut": [1200.0, 300.0], "vol": 0.4},
 		{"inst": "mallet", "kind": "marimba", "f0": 370.0, "notes": [0, 1], "step": 0.06, "dur": 0.35, "vol": 0.4, "delay": 0.05}]},
+	# Le rond qui chante (trouvaille, curiosites/rond.gd) : une note de marimba mouillée sur la tonique du marais
+	# (fa#), un souffle de flûte ; la trouvaille la joue elle-même sur chaque degré de la gamme de la zone.
+	"spore_rond": {"peak": 0.4, "verb": 0.35, "room": 0.6, "layers": [
+		{"inst": "mallet", "kind": "marimba", "f0": 370.0, "notes": [0], "step": 0.0, "dur": 0.9, "vol": 0.55},
+		{"wave": SINE, "f0": 370.0, "f1": 370.0, "dur": 0.6, "att": 0.03, "vol": 0.16, "decay": 1.4}]},
 	# Réveil de l'Amanite-Mère : la clarinette grave en fa# phrygien, des bulles, un marimba sourd.
 	"spore_boss_eveil": {"peak": 0.82, "verb": 0.5, "room": 0.85, "duck": 0.6, "layers": [
 		{"inst": "bow", "f0": 92.5, "notes": [0, 1, 7], "dur": 1.2, "att": 0.5, "cut": 700.0, "vol": 0.4},
@@ -314,6 +329,10 @@ const SOUNDS := {
 	"seve_goutte": {"peak": 0.45, "verb": 0.3, "room": 0.5, "variants": 3, "layers": [
 		{"wave": SINE, "f0": 900.0, "f1": 420.0, "dur": 0.12, "att": 0.002, "vol": 0.7, "decay": 2.0},
 		{"inst": "mallet", "kind": "kalimba", "f0": 622.3, "notes": [0], "step": 0.0, "dur": 0.25, "vol": 0.3}]},
+	# Crapaud des sources (détail vivant de la vallée) : un « brrp » grave de gorge (mib), sur le temps.
+	"seve_coasse": {"peak": 0.3, "verb": 0.25, "room": 0.5, "variants": 2, "layers": [
+		{"wave": SQUARE, "f0": 155.6, "dur": 0.22, "att": 0.015, "duty": 0.3, "filter": "lp", "cut": 520.0, "vol": 0.45, "trem": [0.85, 24.0]},
+		{"wave": NOISE, "dur": 0.08, "att": 0.004, "filter": "bp", "cut": [700.0, 350.0], "res": 0.5, "vol": 0.18}]},
 	# Une pousse : arpège de kalimba (mib lydien) et feuilles qui se déplient.
 	"seve_pousse": {"peak": 0.48, "verb": 0.35, "room": 0.55, "layers": [
 		{"inst": "mallet", "kind": "kalimba", "f0": 311.1, "notes": [0, 4, 7, 11], "step": 0.06, "dur": 0.5, "vol": 0.45},
@@ -495,6 +514,18 @@ const SOUNDS := {
 		{"inst": "mallet", "kind": "glock", "f0": 440.0, "notes": [0, 7], "step": 0.0, "dur": 0.8, "vol": 0.45},
 		{"inst": "tone", "tone": "glass", "f0": 220.0, "dur": 0.4, "vol": 0.2},
 		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "bp", "cut": 2200.0, "res": 0.5, "vol": 0.25}]},
+	# Trouvailles d'Aube (curiosites/rayon.gd, reflet.gd) et détails vivants (aube_vivant.gd).
+	# Cristal du rayon dévié qui tourne d'un cran : un déclic de pierre et une note de verre.
+	"aube_cristal": {"peak": 0.3, "verb": 0.3, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.03, "att": 0.001, "filter": "bp", "cut": 1600.0, "res": 0.5, "vol": 0.5},
+		{"inst": "tone", "tone": "glass", "f0": 440.0, "notes": [0], "step": 0.0, "dur": 0.3, "delay": 0.02, "vol": 0.35}]},
+	# Le reflet sort de la vitre (ou y rentre) : des verres qui montent, un souffle.
+	"aube_reflet": {"peak": 0.4, "verb": 0.55, "room": 0.75, "layers": [
+		{"inst": "tone", "tone": "glass", "f0": 220.0, "notes": [0, 7, 12, 19], "step": 0.09, "dur": 0.7, "vol": 0.3},
+		{"wave": NOISE, "dur": 0.5, "att": 0.3, "filter": "bp", "cut": [900.0, 3200.0], "res": 0.4, "vol": 0.25, "decay": 2.5}]},
+	# Éclat de verre sous le pas : une petite note de glockenspiel, très douce.
+	"aube_tinte": {"peak": 0.14, "verb": 0.35, "room": 0.6, "variants": 3, "layers": [
+		{"inst": "mallet", "kind": "glock", "f0": 1318.5, "notes": [0], "step": 0.0, "dur": 0.3, "vol": 0.5}]},
 	# Aurore : l'aube éclate autour du héros : un accord de verres qui s'ouvre, des cloches, un grave.
 	"aube_nova": {"peak": 0.75, "verb": 0.45, "room": 0.75, "duck": 0.15, "layers": [
 		{"inst": "drum", "f0": 100.0, "f1": 50.0, "dur": 0.5, "vol": 0.7},

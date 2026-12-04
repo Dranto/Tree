@@ -65,6 +65,27 @@ func _run() -> void:
 	check(RegionUi.progress("essai", flags)["sanctuaires"] == [1, 1] and RegionUi.state("essai", flags) == "Cœur purifié", "sanctuaire ravivé, Cœur purifié")
 	check(RegionUi.state("essai", {"essai_boss_vaincu": true}) == "région purifiée", "boss vaincu : région purifiée")
 	check(RegionUi.summary("ronce", {}) == "0 / 4 sanctuaires · 0 / 4 autels", "ligne d'avancement de Ronce : %s" % RegionUi.summary("ronce", {}))
+	# Pour qui veut tout trouver : le boss vaincu, les secrets entrent dans l'avancement, et la région
+	# devient « complète » quand tout y est ravivé.
+	var won := {"ronce_boss_vaincu": true}
+	check(RegionUi.summary("ronce", won) == "0 / 4 sanctuaires · 0 / 4 autels · 0 / 1 secret · 0 / 2 trouvailles · 0 / 1 masque", "boss vaincu : les secrets s'ajoutent : %s" % RegionUi.summary("ronce", won))
+	check(RegionUi.state("ronce", won) == "région purifiée" and not RegionUi.complete("ronce", won), "boss vaincu, rien trouvé : pas encore complète")
+	var all_ := won.duplicate()
+	for pair in [["sanctuaries", "sanctuaire_"], ["altars", "autel_"], ["secrets", "secret_"]]:
+		for spot in Regions.def("ronce").get(pair[0], []):
+			all_[pair[1] + str(spot["id"])] = true
+	# Les trouvailles (curiosites, drapeau curio_<id>) comptent aussi : une seule manque, pas complète.
+	check(not RegionUi.complete("ronce", all_), "trouvailles non résolues : pas encore complète")
+	all_["curio_ronce_haie"] = true
+	check(RegionUi.progress("ronce", all_)["trouvailles"] == [1, 2] and RegionUi.summary("ronce", all_).contains("1 / 2 trouvailles"), "une trouvaille résolue sur deux : %s" % RegionUi.summary("ronce", all_))
+	all_["curio_ronce_nid_aine"] = true
+	all_["curio_ronce_nid_aine_vu"] = true
+	# Les masques d'avant (data/masques.json, drapeau masque_<id>) aussi, dès que le fichier existe.
+	for m in RegionUi.masks_of("region", "ronce"):
+		all_["masque_" + str(m["id"])] = true
+	check(RegionUi.complete("ronce", all_) and RegionUi.state("ronce", all_) == "région complète", "tout trouvé : région complète")
+	all_.erase("ronce_boss_vaincu")
+	check(not RegionUi.complete("ronce", all_), "tout trouvé mais boss debout : pas complète")
 
 	print("Sous la graine (finale)")
 	check(RegionUi.finale_state({}) == "scellée" and RegionUi.finale_state({"finale_ouverte": true}) == "brèche ouverte", "état de la finale : scellée, puis brèche ouverte")
@@ -115,7 +136,18 @@ func _run() -> void:
 	check("1 / 1 sanctuaires" in texts, "la légende donne l'avancement de la région d'essai : %s" % [texts])
 	check(RegionUi.UNDER_SEED_NAME in texts and "scellée" in " ".join(texts.filter(func(t): return t.begins_with("scellée"))), "la légende montre la brèche sous la graine : %s" % [texts.slice(-8)])
 	check(not "Arène de la Mère-Ronce" in texts, "plus de nom de boss écrit en dur")
+	check(not "Reste à trouver" in texts and not "Secret trouvé" in texts, "aucun boss vaincu ni secret trouvé : la légende reste courte")
 	q.close()
+	# Le boss de Ronce vaincu : la carte montre ce qu'il y reste à trouver, et la légende l'explique.
+	game.flags["ronce_boss_vaincu"] = true
+	q.toggle("carte")
+	await _frames(2)
+	texts = _texts(q.world_map._legend, [])
+	check("Reste à trouver" in texts and "Secret trouvé" in texts, "boss vaincu : la légende montre les lieux restants : %s" % [texts.slice(-12)])
+	check(q.world_map.remaining_shown("ronce") and not q.world_map.remaining_shown("essai"), "les lieux restants paraissent seulement dans la région purifiée")
+	check("Trouvaille" in texts, "boss vaincu : les trouvailles restantes de Ronce paraissent (légende : %s)" % [texts.slice(-12)])
+	q.close()
+	game.flags.erase("ronce_boss_vaincu")
 
 	print("Feuille de sève (plus de journal ni de suivi écrit)")
 	var tracker = q.tracker

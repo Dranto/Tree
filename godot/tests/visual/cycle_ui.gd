@@ -62,7 +62,8 @@ func run(runner) -> void:
 	await r._shot("cycle_ui_chiffre_" + tag, "jeu")
 	Game.flags[Objectives.ENDING_SEEN] = true
 	# Couronne à 20 emplacements.
-	var ids: Array = Content.grafts().keys()
+	# Hors greffes des trouvailles (elles ne changent pas cette image).
+	var ids: Array = Content.grafts().keys().filter(func(id): return not "curiosite" in Content.grafts()[id].get("sources", []))
 	ids.sort()
 	for g in ids.slice(0, 20):
 		Game.give_graft(g)

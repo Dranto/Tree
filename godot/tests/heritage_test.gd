@@ -275,10 +275,15 @@ func _test_etages() -> void:
 	print("Greffes d'étage (min_etage)")
 	var grafts: Dictionary = load("res://scripts/content.gd").grafts()
 	var per := {}
+	# Les greffes des trouvailles d'étage (source « curiosite », deux par étage) sont comptées à part.
+	var curio := {}
 	for id in grafts:
 		var m := int(grafts[id].get("min_etage", 0))
-		if m > 0:
+		if m > 0 and "curiosite" in grafts[id].get("sources", []):
+			curio[m] = int(curio.get(m, 0)) + 1
+		elif m > 0:
 			per[m] = int(per.get(m, 0)) + 1
+	check(curio.get(1, 0) == 2 and curio.get(2, 0) == 2 and curio.get(3, 0) == 2, "deux greffes de trouvaille par étage (%s)" % [curio])
 	check(per.get(1, 0) >= 3 and per.get(1, 0) <= 4 and per.get(2, 0) >= 3 and per.get(2, 0) <= 4 and per.get(3, 0) >= 3 and per.get(3, 0) <= 4 and per.get(4, 0) >= 1, "3 ou 4 greffes par étage, une au fond (%s)" % [per])
 	var elites: Array = []
 	for id in grafts:
