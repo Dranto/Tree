@@ -1,0 +1,108 @@
+# Mesure d'équilibrage dans la CI (tools/mesure-equilibre.sh, sonde tests/balance_probe.gd) : une
+# aventure complète du robot dure plusieurs heures, plus que la vie d'un conteneur de session. Chaque
+# ligne de tools/mesure-ci.txt devient un job (machine de GitHub, 4 cœurs, 6 h au plus) : le cycle 1
+# entier (surface, finale, descente) avec la sauvegarde de fin, puis, si la ligne le demande, le
+# cycle 2 depuis cette sauvegarde. Les journaux sont commités sur ci-mesure/<branche>/<étiquette>
+# (le stockage des artefacts n'est pas joignable depuis les sessions cloud) ;
+# tools/mesure-equilibre.py les met en tableaux.
+#
+# Lancer : changer tools/mesure-ci.txt (étiquette et passages) et pousser la branche, ou à la main
+# (workflow_dispatch). Rien n'est changé au jeu.
+name: Mesure d'équilibrage
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/mesure-ci.txt"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      label: ${{ steps.p.outputs.label }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          label=$(grep -m1 '^etiquette=' tools/mesure-ci.txt | cut -d= -f2-)
+          matrix=$(grep -v '^#' tools/mesure-ci.txt | grep '|' | jq -Rsc 'split("\n") | map(select(length > 0) | split("|") | {nom: .[0], variante: .[1], cycle2: .[2], args: (.[3] // "")})')
+          echo "label=${label:-essai}" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | jq .
+
+  passage:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/godot
+      - name: Cycle 1 (surface, finale, descente)
+        run: |
+          mkdir -p out
+          tools/import.sh
+          export XDG_DATA_HOME="$PWD/donnees"
+          timeout 13800 tools/godot.sh --headless --fixed-fps 60 -s res://tests/aventure_test.gd -- \
+            --autotest=aventure --seed=1 "--variante=${{ matrix.p.variante }}" --continue-on-block \
+            "--sauver-fin=user://tests/fin_v${{ matrix.p.variante }}.json" ${{ matrix.p.args }} \
+            > "out/${{ matrix.p.nom }}-cycle1-variante-${{ matrix.p.variante }}.log" 2>&1 || true
+          grep -E '^(RÉSULTAT|AVENTURE graine)' out/*.log || true
+          f=$(find donnees -name "fin_v${{ matrix.p.variante }}.json" | head -1)
+          [ -n "$f" ] && cp "$f" "out/fin_v${{ matrix.p.variante }}.json" || echo "pas de sauvegarde de fin"
+      - name: Cycle 2
+        if: matrix.p.cycle2 == 'oui'
+        run: |
+          export XDG_DATA_HOME="$PWD/donnees"
+          f="out/fin_v${{ matrix.p.variante }}.json"
+          [ -f "$f" ] || { echo "pas de sauvegarde de fin : cycle 2 sauté"; exit 0; }
+          timeout 6600 tools/godot.sh --headless --fixed-fps 60 -s res://tests/aventure_test.gd -- \
+            --autotest=aventure --seed=1 "--variante=${{ matrix.p.variante }}" --continue-on-block \
+            --cycle=2 "--depuis=$PWD/$f" ${{ matrix.p.args }} \
+            > "out/${{ matrix.p.nom }}-cycle2-variante-${{ matrix.p.variante }}.log" 2>&1 || true
+          grep -E '^(RÉSULTAT|AVENTURE graine)' out/*cycle2*.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mesure-${{ matrix.p.nom }}-${{ matrix.p.variante }}
+          path: out
+          retention-days: 7
+
+  commit:
+    needs: [plan, passage]
+    if: always() && github.ref_name != 'develop' && github.ref_name != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mesure-*
+          path: parts
+      - name: Commiter sur ci-mesure/${{ github.ref_name }}
+        run: |
+          dest="mesure/${{ needs.plan.outputs.label }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin "ci-mesure/${{ github.ref_name }}"; then
+            git checkout -q FETCH_HEAD
+          else
+            git checkout -q --orphan mesure-tmp && git rm -rfq --cached . > /dev/null
+          fi
+          mkdir -p "$dest"
+          find parts -type f -exec cp {} "$dest/" \;
+          git add mesure
+          git commit -qm "Mesure d'équilibrage ${{ needs.plan.outputs.label }} (run ${{ github.run_id }})"
+          git push -f origin "HEAD:refs/heads/ci-mesure/${{ github.ref_name }}"

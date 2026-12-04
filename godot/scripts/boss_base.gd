@@ -757,12 +757,22 @@ static func draw_victory(a: Node2D) -> void:
 
 # --- Interface d'un ennemi ---
 
+## Dégâts reçus depuis le début du combat (sans l'excédent au-delà de la vie restante), et la part
+## perdue au verrou de phase : lus par la sonde d'équilibrage pour estimer le combat sans verrou.
+var damage_wanted := 0.0
+var damage_locked := 0.0
+
+
 func take_damage(amount: float, crit: bool, dot := false) -> void:
 	if dead or music_waiting():
 		return
 	var floor_hp := phase_floor()
+	var wanted := minf(amount, maxf(hp, 0.0))
 	if floor_hp >= 0.0 and hp - amount < floor_hp:
 		amount = maxf(0.0, hp - floor_hp)
+	# Mesure d'équilibrage (tests/balance_probe.gd) : dégâts voulus et part perdue au verrou de phase.
+	damage_wanted += wanted
+	damage_locked += maxf(wanted - amount, 0.0)
 	hp -= amount
 	if not dot:
 		hit_flash = 0.08

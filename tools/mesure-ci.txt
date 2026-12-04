@@ -1,0 +1,11 @@
+# Passages de la mesure d'équilibrage dans la CI (.github/workflows/mesure-equilibre.yml).
+# Changer ce fichier et pousser une branche claude/… lance la mesure ; les journaux arrivent sur
+# ci-mesure/<branche>/mesure/<étiquette>/.
+# Une ligne par job : nom|variante|cycle2 (oui/non)|arguments en plus pour le robot
+etiquette=avant
+base|0|oui|
+base|1|oui|
+base|2|oui|
+base|3|oui|
+graine2|1|non|--seed=2
+graine2|2|non|--seed=2
