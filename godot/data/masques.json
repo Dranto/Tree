@@ -1,5 +1,5 @@
 {
-  "_doc": "Masques d'avant (secrets, scripts/masques.gd) : dix masques fendus de Porte-Graine d'avant. Surface : « region », près de la trouvaille « pres_de » (curiosites de la région), décalé de « ecart » [x, y] px. Sous terre : « etage » (1 à 3, 4 = le fond), « chambre » et « decalage » [x, y] depuis son centre ; « apres » : drapeau sans lequel il n'apparaît pas. « pierre » : pierre du sanctuaire de la Graine où il s'accroche (région du gardien, ou « fletrissure »), « crochet » : 0 haut, 1 bas. Drapeaux : masque_<id> (ramassé), masque_<id>_pierre (accroché), masque_greffe, masque_porte (masque porté, id ou vide), tous gardés au New Game+.",
+  "_doc": "Masques d'avant (secrets, scripts/masques.gd) : dix masques fendus de Porte-Graine d'avant. Surface : « region », près de la trouvaille « pres_de » (curiosites de la région), décalé de « ecart » [x, y] px. Sous terre : « etage » (1 à 3, 4 = le fond), « chambre » et « decalage » [x, y] depuis son centre (etage2 : au fond de la niche de la seizième mesure, curiosites/seizieme.gd, donc pris seulement niche ouverte) ; « apres » : drapeau sans lequel il n'apparaît pas. « pierre » : pierre du sanctuaire de la Graine où il s'accroche (région du gardien, ou « fletrissure »), « crochet » : 0 haut, 1 bas. Drapeaux : masque_<id> (ramassé), masque_<id>_pierre (accroché), masque_greffe, masque_porte (masque porté, id ou vide), tous gardés au New Game+.",
   "contact": 34,
   "greffe": "greffe_masques",
   "greffe_a": 5,
@@ -12,7 +12,7 @@
     {"id": "aube", "region": "aube", "pres_de": "aube_reflet", "ecart": [160, -95], "pierre": "aube", "crochet": 0},
     {"id": "racine", "region": "racine", "pres_de": "racine_bosquet", "ecart": [-160, 80], "pierre": "racine", "crochet": 0},
     {"id": "etage1", "etage": 1, "chambre": "ronce", "decalage": [190, -130], "pierre": "ronce", "crochet": 1},
-    {"id": "etage2", "etage": 2, "chambre": "seve", "decalage": [-170, 150], "pierre": "seve", "crochet": 1},
+    {"id": "etage2", "etage": 2, "chambre": "seve", "decalage": [-133, 231], "pierre": "seve", "crochet": 1},
     {"id": "etage3", "etage": 3, "chambre": "spore", "decalage": [180, 140], "pierre": "spore", "crochet": 1},
     {"id": "fond", "etage": 4, "chambre": "racine", "decalage": [230, 200], "apres": "fond_vaincu", "pierre": "fletrissure", "crochet": 0}
   ]

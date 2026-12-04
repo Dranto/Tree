@@ -8,8 +8,8 @@
       "id": "dard",
       "name": "Ronce vénéneuse",
       "theme": "Épines et poison mêlés",
-      "ring": 3.0,
-      "angle": 0.0,
+      "ring": 3.4,
+      "angle": -0.02,
       "entry": ["d1", "d2"],
       "nodes": [
         {"id": "d1", "type": "small", "name": "Épine moisie", "effects": [{"stat": "thorns", "op": "add", "value": 3}, {"stat": "poison", "op": "add", "value": 0.03}], "at": [0, -0.5]},
