@@ -580,7 +580,21 @@ const ETAGES := {
 		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a"),
 		# Trouvailles de l'humus : traces des vers luisants (curiosites/fente.gd), lucioles égarées (lucioles.gd).
 		"ver": Color("b8ec8e"), "luciole": Color("f4d97a")},
-	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
+	# Les galeries (finitions D2, planche D) : argile rousse des parois et des piliers, sol de terre brune
+	# battue, racines de bois roux ; lueur ambrée des vers luisants. Par chambre (etage_galeries_chambres.gd) :
+	# épines et baies (ronce), chapeaux (spore), plumes et pelotes (vent), sève ambrée (sève), verre (aube),
+	# pierre (racine).
+	"galeries": {"terre": Color("1a100a"), "sol": Color("4a3020"), "trait": Color("0d0704"), "lueur": Color("f4dfb2"),
+		"croute": Color("7a4128"), "strate_haut": Color("8c4c2e"), "strate_bas": Color("3c1e13"), "fissure": Color("22110a"),
+		"dessus": Color("3e2418"), "racine": Color("5e3826"), "racine_ombre": Color("2c1810"), "racine_reflet": Color("a8724e"),
+		"fil": Color("e8d6b8"), "chair": Color("e4caa4"), "chair_ombre": Color("8a6a4e"), "chapeau": Color("b0603a"),
+		"chapeau_ombre": Color("5a2a18"), "champi_lueur": Color("f6c27a"), "nuit": Color("060302"), "yeux": Color("f2a24a"),
+		"argile": Color("a65a38"), "argile_clair": Color("c97e54"), "argile_ombre": Color("5c2c1a"), "ver": Color("f7cf72"),
+		"epine": Color("d9c7a0"), "baie": Color("b8314a"), "spore_chapeau": Color("8a5aa8"), "spore_ombre": Color("41295a"),
+		"plume": Color("d8d0c2"), "plume_ombre": Color("7a7068"), "seve": Color("e0902e"), "seve_clair": Color("ffd27a"),
+		"verre": Color("9fd4dc"), "verre_clair": Color("eafaff"), "pierre": Color("7c746c"), "pierre_clair": Color("aaa298"),
+		# Teinte (modulate) du décor de surface posé dans les chambres (etage_decor.under_tint).
+		"teinte_decor": Color("c99a7e")},
 	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
 		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
 		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines.

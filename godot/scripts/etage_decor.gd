@@ -108,6 +108,10 @@ func _place_decor() -> void:
 	if flora == null:
 		return
 	var regs := {}
+	# Un étage qui a son propre décor de chambre (galeries : etage_galeries_chambres.gd) en demande moins
+	# à la surface (etages.json › decor_chambres, decor_couloirs).
+	var per: Dictionary = Etages.value("decor_chambres", PER_ROOM, built)
+	var corridor_k := float(Etages.value("decor_couloirs", 1.0, built))
 	for rm in map.rooms:
 		var reg := str(rm["region"])
 		if reg == "" or not DecorCompose.LISIERES.has(reg):
@@ -119,7 +123,7 @@ func _place_decor() -> void:
 		var placed := []
 		for kind in ["grand", "grappe", "bord"]:
 			var tries := 0
-			var want: int = int(PER_ROOM[kind] * clampf(float(rm["r"]) / 340.0, 0.6, 1.6))
+			var want: int = int(float(per.get(kind, 0)) * clampf(float(rm["r"]) / 340.0, 0.6, 1.6))
 			var got := 0
 			while got < want and tries < want * 8:
 				tries += 1
@@ -139,7 +143,7 @@ func _place_decor() -> void:
 		var placed := []
 		for i in int(len / CORRIDOR_STEP):
 			for side in [-1.0, 1.0]:
-				if r.randf() < 0.35:
+				if r.randf() < 1.0 - 0.65 * corridor_k:
 					continue
 				var q := a.lerp(b, (i + r.randf()) * CORRIDOR_STEP / len)
 				var reg := Paint.region_near(g, q)
@@ -224,6 +228,9 @@ func _spawn(flora, reg: String, sort: String, size: float, p: Vector2, r: Random
 
 ## Teinte du décor de région sous terre.
 func under_tint() -> Color:
+	# Une palette d'étage peut donner sa teinte (galeries : le décor prend l'argile rousse).
+	if Art.ETAGES.get(map.palette, {}).has("teinte_decor"):
+		return Art.etc(map.palette, "teinte_decor")
 	var s := Art.etc(map.palette, "lueur")
 	return Color(0.72, 0.68, 0.66).lerp(s, 0.18)
 
