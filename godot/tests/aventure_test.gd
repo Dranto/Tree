@@ -98,6 +98,9 @@ var cycle_n := 1
 ## « --etage=N » (N ≥ 1, jalon 15) : la descente seule, d'une partie neuve posée à l'étage N (Etages.forced)
 ## jusqu'au fond et à la fin de l'aventure, sans jouer la surface.
 var etage_n := 0
+## Secondes au plus pour finir l'épreuve de la Larve aveugle (étage I).
+const LARVE_MAX := 240
+
 ## Secondes au plus pour tenir la greffe de l'étage II.
 const GREFFE_MAX := 240
 var etages
@@ -653,6 +656,9 @@ func _descente() -> bool:
 		guard += 1
 		var em = main.etage_map
 		var from: int = game.etage
+		if from == 1 and not game.flags.get(etages.flag(1, "larve"), false) and main.etage_larve.wanted():
+			await _larve()
+
 		if from == 2 and not game.flags.get(etages.flag(2, "greffe"), false) and main.etage_greffe.wanted():
 			await _greffe()
 		if from > 0 and not em.rift_open() and em.trial != null and is_instance_valid(em.trial):
@@ -676,6 +682,29 @@ func _descente() -> bool:
 		await _reload("à l'étage %d" % game.etage)
 		check(game.etage == from + 1 and main.in_etage(), "étage %d : la reprise y ramène le héros" % game.etage)
 	return game.etage == etages.FOND
+
+
+## Épreuve de la Larve aveugle (étage I) : le robot marche jusqu'à l'autre côté du piège (bot_input de
+## l'épreuve : ses pas et son esquive font le bruit, sans téléportation) et la larve traverse les
+## stalactites, jusqu'à regagner son terrier ; au plus LARVE_MAX secondes.
+func _larve() -> void:
+	var l = main.etage_larve
+	print("AVENTURE %4d s  étage 1 : la Larve aveugle" % int(t))
+	bot.hold = true
+	l.bot_drive = true
+	var last: Vector2 = main.player.position
+	var jump := 0.0
+	for i in 60 * LARVE_MAX:
+		if game.flags.get(etages.flag(1, "larve"), false):
+			break
+		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
+		await _frames(1)
+		jump = maxf(jump, main.player.position.distance_to(last))
+		last = main.player.position
+	l.bot_drive = false
+	bot.hold = false
+	check(game.flags.get(etages.flag(1, "larve"), false), "étage 1 : la Larve aveugle est menée sous le piège")
+	check(jump < 40.0, "étage 1 : le héros marche tout le long de l'épreuve, sans téléportation (plus grand pas %d px)" % int(jump))
 
 
 ## Épreuve de la Greffe tenue (étage II) : le robot se tient dans la zone, la vie pleine, jusqu'à ce que la

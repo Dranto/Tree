@@ -10,6 +10,7 @@ const Ground = preload("res://scripts/ground.gd")
 const WorldEdge = preload("res://scripts/world_edge.gd")
 const CycleFruit = preload("res://scripts/cycle_fruit.gd")
 const EtageMap = preload("res://scripts/etage_map.gd")
+const EtageLarve = preload("res://scripts/etage_larve.gd")
 const EtageFoes = preload("res://scripts/etage_foes.gd")
 const EtageGreffe = preload("res://scripts/etage_greffe.gd")
 const Flora = preload("res://scripts/flora.gd")
@@ -139,6 +140,8 @@ var finale
 var cycle_fruit
 ## Descente sous les racines (jalon 15, etage_map.gd) : carte de l'étage en cours et puits de la surface.
 var etage_map
+## Épreuve de la Larve aveugle (étage I, etage_larve.gd).
+var etage_larve
 ## Ennemis d'étage : peuplement, apparitions et effet de la loi (etage_foes.gd).
 var etage_foes
 ## Épreuve de la Greffe tenue (étage II, etage_greffe.gd).
@@ -449,6 +452,10 @@ func _ready() -> void:
 	etage_map.main = self
 	add_child(etage_map)
 	move_child(etage_map, actors_layer.get_index())
+	etage_larve = EtageLarve.new()
+	etage_larve.main = self
+	add_child(etage_larve)
+	move_child(etage_larve, actors_layer.get_index())
 	etage_greffe = EtageGreffe.new()
 	etage_greffe.main = self
 	add_child(etage_greffe)
@@ -1761,6 +1768,8 @@ func _on_level_up(lvl: int) -> void:
 
 ## Commandes du robot : tourne autour de la graine en visant le Flétri le plus proche.
 func bot_input(p) -> Dictionary:
+	if etage_larve != null and etage_larve.bot_drive:
+		return etage_larve.bot_input(p)
 	if zone_bot != null:
 		return zone_bot.input(self, p)
 	if autotest_boss:
