@@ -9845,7 +9845,7 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
-#. scripts/main.gd:1492
+#. scripts/main.gd:1495
 msgid "%s vaincu"
 msgstr ""
 
