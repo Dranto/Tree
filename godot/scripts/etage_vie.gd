@@ -18,9 +18,19 @@ var worms: Array = []
 var moths: Array = []
 var puffs: Array = []
 var _pal := ""
+## Lot de triangles de l'image (un seul appel de rendu pour toute la vie de l'écran).
+var _bp := PackedVector2Array()
+var _bc := PackedColorArray()
+
+
+## Redessinée une image sur deux (les mouvements sont lents : ça ne se voit pas, et le coût est divisé).
+var _frame := 0
 
 
 func _process(_delta: float) -> void:
+	_frame += 1
+	if _frame % 2 == 1:
+		return
 	if decor != null and decor.built > 0 and decor.map != null and decor.map.main != null \
 			and decor.map.main.player != null and decor.map.holds(decor.map.main.player.position):
 		queue_redraw()
@@ -38,7 +48,7 @@ func build(g: Dictionary, palette: String) -> void:
 		var rr := float(rm["r"])
 		var big: bool = rm["kind"] != "puits"
 		# Radicelles et fils qui pendent de la lèvre au nord.
-		for i in (18 if big else 10):
+		for i in (14 if big else 8):
 			var a := r.randf_range(-PI + 0.25, -0.25)
 			var k := Paint.hk(a)
 			if k < 0.4:
@@ -63,7 +73,7 @@ func build(g: Dictionary, palette: String) -> void:
 				continue
 			dust.append({"top": Paint.wall_pt(rm, a, 1.0, -2.0), "foot": Paint.wall_pt(rm, a, 0.0, -6.0), "per": r.randf_range(5.0, 11.0), "ph": r.randf()})
 		# Cloportes et scarabées : ils errent dans la bande du bord, s'arrêtent, repartent.
-		for i in (7 if big else 3):
+		for i in (5 if big else 2):
 			var a := r.randf() * TAU
 			var home: Vector2 = rm["pos"] + Vector2.from_angle(a) * rr * r.randf_range(0.7, 0.88) * Vector2(1.0, 0.92)
 			critters.append({"home": home, "rad": r.randf_range(18.0, 46.0), "sp": r.randf_range(0.12, 0.3) * (1.0 if r.randf() < 0.5 else -1.0),
@@ -98,9 +108,17 @@ func clear() -> void:
 func _draw() -> void:
 	if decor == null or decor.built <= 0 or _pal != "humus":
 		return
+	_bp.clear()
+	_bc.clear()
+	_draw_life()
+	if not _bp.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), PackedInt32Array(), _bp, _bc)
+
+
+func _draw_life() -> void:
 	var cam := get_viewport().get_camera_2d()
 	var c: Vector2 = cam.get_screen_center_position() if cam != null else Vector2.ZERO
-	var half: Vector2 = get_viewport().get_visible_rect().size * 0.5 / (cam.zoom if cam != null else Vector2.ONE) + Vector2(60, 200)
+	var half: Vector2 = get_viewport().get_visible_rect().size * 0.5 / (cam.zoom if cam != null else Vector2.ONE) + Vector2(24, 24)
 	var view := Rect2(c - half, half * 2.0)
 	var t: float = decor.t
 	var step := 3 if Settings.reduce_effects else 1
@@ -114,26 +132,26 @@ func _draw() -> void:
 	for i in range(0, threads.size(), step):
 		var th: Dictionary = threads[i]
 		var top: Vector2 = th["top"]
-		if not view.has_point(top):
-			continue
 		var l: float = th["len"]
+		if not view.has_point(top + Vector2(0, l * 0.5)):
+			continue
 		var sw: float = sin(t * th["sp"] + th["ph"]) * th["amp"] + sin(t * th["sp"] * 2.3 + th["ph"] * 1.7) * th["amp"] * 0.3
 		var pts := PackedVector2Array()
-		for j in 6:
-			var u := j / 5.0
+		for j in 4:
+			var u := j / 3.0
 			pts.append(top + Vector2(sw * u * u, l * u))
 		if th["myc"]:
-			draw_polyline(pts, Color(fil, 0.45), th["w"], true)
+			_pl(pts, Color(fil, 0.45), th["w"], true)
 			if th["bead"]:
-				draw_circle(pts[5], 1.6, Color(fil, 0.8))
+				_ci(pts[3], 1.6, Color(fil, 0.8))
 		else:
-			draw_polyline(pts, Color(ink, 0.85), th["w"] + 1.2, true)
-			draw_polyline(pts, bark, th["w"], true)
-			draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2]]), bark_l, th["w"] * 0.4, true)
+			_pl(pts, Color(ink, 0.85), th["w"] + 1.2, true)
+			_pl(pts, bark, th["w"], true)
+			_pl(PackedVector2Array([pts[0], pts[1], pts[2]]), bark_l, th["w"] * 0.4, true)
 			if th["bead"]:
 				# Une goutte qui perle au bout de la radicelle.
 				var k := fposmod(t * 0.3 + th["ph"], 1.0)
-				draw_circle(pts[5] + Vector2(0, 2.0 + k * 1.5), 0.8 + k * 1.2, Color(water, 0.35 + 0.4 * k))
+				_ci(pts[3] + Vector2(0, 2.0 + k * 1.5), 0.8 + k * 1.2, Color(water, 0.35 + 0.4 * k))
 	# Gouttes qui tombent, puis un rond dans la terre mouillée.
 	for i in range(0, drips.size(), step):
 		var d: Dictionary = drips[i]
@@ -143,14 +161,14 @@ func _draw() -> void:
 			continue
 		var u := fposmod(t / d["per"] + d["ph"], 1.0)
 		var fall := 0.3
-		draw_circle(top + Vector2(0, 2), 1.2 + 1.2 * clampf(u / 0.5, 0.0, 1.0) if u > fall else 1.2, Color(water, 0.55))
+		_ci(top + Vector2(0, 2), 1.2 + 1.2 * clampf(u / 0.5, 0.0, 1.0) if u > fall else 1.2, Color(water, 0.55))
 		if u < fall:
 			var f := (u / fall) * (u / fall)
 			var p := top.lerp(foot, f)
-			draw_line(p - Vector2(0, 4.0 * f + 1.0), p, Color(water, 0.75), 1.6, true)
+			_li(p - Vector2(0, 4.0 * f + 1.0), p, Color(water, 0.75), 1.6, true)
 		elif u < fall + 0.35:
 			var k := (u - fall) / 0.35
-			draw_polyline(_ell(foot, 3.0 + 12.0 * k, (3.0 + 12.0 * k) * 0.45), Color(water, 0.45 * (1.0 - k)), 1.0, true)
+			_pl(_ell(foot, 3.0 + 12.0 * k, (3.0 + 12.0 * k) * 0.45), Color(water, 0.45 * (1.0 - k)), 1.0, true)
 	# Filets de terre : quelques grains qui roulent le long de la paroi, une bouffée au pied.
 	for i in range(0, dust.size(), step):
 		var d: Dictionary = dust[i]
@@ -166,10 +184,10 @@ func _draw() -> void:
 			if f <= 0.0 or f >= 1.0:
 				continue
 			var p: Vector2 = (d["top"] as Vector2).lerp(foot, f * f) + Vector2(sin(j * 2.1) * 2.0, 0)
-			draw_circle(p, 1.0 + (j % 2) * 0.5, Color(earth, 0.9))
+			_ci(p, 1.0 + (j % 2) * 0.5, Color(earth, 0.9))
 		if k > 0.7:
 			var q := (k - 0.7) / 0.3
-			draw_colored_polygon(_ell_fill(foot, 4.0 + 10.0 * q, 2.0 + 4.0 * q), Color(earth, 0.35 * (1.0 - q)))
+			_po(_ell_fill(foot, 4.0 + 10.0 * q, 2.0 + 4.0 * q), Color(earth, 0.35 * (1.0 - q)))
 	# Cloportes et scarabées.
 	for i in range(0, critters.size(), step):
 		var cr: Dictionary = critters[i]
@@ -194,7 +212,7 @@ func _draw() -> void:
 			continue
 		var u := fposmod(t / w["per"] + w["ph"], 1.0)
 		var out := clampf(sin(u * PI / 0.45), 0.0, 1.0) if u < 0.45 else 0.0
-		draw_colored_polygon(_ell_fill(p, 4.0, 2.0), Color(ink, 0.6))
+		_po(_ell_fill(p, 4.0, 2.0), Color(ink, 0.6))
 		if out <= 0.02:
 			continue
 		var l: float = w["len"] * out
@@ -203,9 +221,9 @@ func _draw() -> void:
 		for j in 7:
 			var v := j / 6.0
 			pts.append(p + dir * l * v * 0.6 + Vector2(0, -l * v * 0.7) + dir.orthogonal() * sin(v * 4.0 + t * 3.0) * 2.0 * v)
-		draw_polyline(pts, Color(ink, 0.8), 3.4, true)
-		draw_polyline(pts, Art.etc(_pal, "ver_terre"), 2.4, true)
-		draw_circle(pts[6], 1.3, Art.etc(_pal, "ver_terre").lightened(0.2))
+		_pl(pts, Color(ink, 0.8), 3.4, true)
+		_pl(pts, Art.etc(_pal, "ver_terre"), 2.4, true)
+		_ci(pts[6], 1.3, Art.etc(_pal, "ver_terre").lightened(0.2))
 	# Papillons de nuit qui tournent autour des chapeaux qui luisent.
 	for i in range(0, moths.size(), step):
 		var m: Dictionary = moths[i]
@@ -217,8 +235,8 @@ func _draw() -> void:
 		var flap := absf(sin(t * 22.0 + m["ph"]))
 		var wcol := fil.darkened(0.15)
 		for sx in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([p, p + Vector2(sx * 4.5, -2.5 * flap - 0.5), p + Vector2(sx * 3.5, 1.5)]), Color(wcol, 0.85))
-		draw_circle(p, 0.9, ink)
+			_po(PackedVector2Array([p, p + Vector2(sx * 4.5, -2.5 * flap - 0.5), p + Vector2(sx * 3.5, 1.5)]), Color(wcol, 0.85))
+		_ci(p, 0.9, ink)
 	# Bouffées de spores : quelques points clairs qui montent et s'éteignent.
 	for i in range(0, puffs.size(), step):
 		var pf: Dictionary = puffs[i]
@@ -232,7 +250,7 @@ func _draw() -> void:
 		for j in 6:
 			var ang := -PI * 0.5 + (j - 2.5) * 0.35
 			var q := top + Vector2.from_angle(ang) * (4.0 + 22.0 * k) + Vector2(sin(t * 2.0 + j) * 2.0, -10.0 * k)
-			draw_circle(q, 1.1 + 0.4 * (j % 2), Color(water.lightened(0.3), 0.8 * (1.0 - k)))
+			_ci(q, 1.1 + 0.4 * (j % 2), Color(water.lightened(0.3), 0.8 * (1.0 - k)))
 
 
 ## Un cloporte (anneaux, antennes) ou un scarabée (élytres luisants), tourné vers head ; pattes qui
@@ -242,29 +260,67 @@ func _bug(p: Vector2, head: Vector2, s: float, beetle: bool, t: float) -> void:
 	var body := Art.etc(_pal, "scarabee" if beetle else "cloporte")
 	var hi := Art.etc(_pal, "scarabee_reflet" if beetle else "cloporte_reflet")
 	var side := head.orthogonal()
-	draw_colored_polygon(_ell_fill(p + Vector2(1.0, 1.2), s * 1.2, s * 0.7), Color(ink, 0.4))
 	for j in 3:
 		var o := (j - 1) * s * 0.55
 		var w := sin(t * 18.0 + j * 2.0) * 0.6 if t > 0.0 else 0.0
 		for sx in [-1.0, 1.0]:
 			var b := p + head * o
-			draw_line(b, b + side * sx * s * 1.05 + head * (w * sx) * s * 0.4, ink, 0.8, true)
+			_li(b, b + side * sx * s * 1.05 + head * (w * sx) * s * 0.4, ink, 0.8, true)
 	var pts := PackedVector2Array()
-	for j in 12:
-		var a := TAU * j / 12.0
+	for j in 8:
+		var a := TAU * j / 8.0
 		pts.append(p + head * cos(a) * s * 1.1 + side * sin(a) * s * 0.62)
-	draw_colored_polygon(pts, body)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), ink, 0.8, true)
+	_po(_ell_fill(p, s * 1.25, s * 0.85), Color(ink, 0.9))
+	_po(pts, body)
 	if beetle:
-		draw_line(p - head * s * 0.9, p + head * s * 0.6, ink, 0.7, true)
+		_li(p - head * s * 0.9, p + head * s * 0.6, ink, 0.7, true)
 	else:
 		for j in 3:
 			var o := (j - 1) * s * 0.45
-			draw_line(p + head * o + side * s * 0.55, p + head * o - side * s * 0.55, Color(ink, 0.7), 0.6, true)
-	draw_circle(p + head * s * 0.2 - side * s * 0.2, s * 0.25, Color(hi, 0.8))
+			_li(p + head * o + side * s * 0.55, p + head * o - side * s * 0.55, Color(ink, 0.7), 0.6, true)
+	_ci(p + head * s * 0.2 - side * s * 0.2, s * 0.25, Color(hi, 0.8))
 	var hd := p + head * s * 1.1
 	for sx in [-1.0, 1.0]:
-		draw_line(hd, hd + head * s * 0.8 + side * sx * s * 0.5, ink, 0.6, true)
+		_li(hd, hd + head * s * 0.8 + side * sx * s * 0.5, ink, 0.6, true)
+
+
+# --- Lot de triangles ---
+
+func _tri(a: Vector2, b: Vector2, c: Vector2, col: Color) -> void:
+	_bp.append(a)
+	_bp.append(b)
+	_bp.append(c)
+	_bc.append(col)
+	_bc.append(col)
+	_bc.append(col)
+
+
+func _li(a: Vector2, b: Vector2, col: Color, w: float, _aa := false) -> void:
+	var d := b - a
+	if d.length_squared() < 0.0001:
+		return
+	var n := d.normalized().orthogonal() * (w * 0.5)
+	_tri(a + n, b + n, b - n, col)
+	_tri(a + n, b - n, a - n, col)
+
+
+func _pl(pts: PackedVector2Array, col: Color, w: float, _aa := false) -> void:
+	for i in pts.size() - 1:
+		_li(pts[i], pts[i + 1], col, w)
+
+
+func _po(pts: PackedVector2Array, col: Color) -> void:
+	for i in range(1, pts.size() - 1):
+		_tri(pts[0], pts[i], pts[i + 1], col)
+
+
+func _ci(c: Vector2, r: float, col: Color) -> void:
+	var n := 6 if r < 2.5 else 10
+	var prev := c + Vector2(r, 0)
+	for i in range(1, n + 1):
+		var q := c + Vector2.from_angle(TAU * i / n) * r
+		_tri(c, prev, q, col)
+		prev = q
 
 
 func _ell(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
@@ -275,7 +331,7 @@ func _ell(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
 
 func _ell_fill(c: Vector2, rx: float, ry: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
-	for j in 14:
-		var a := TAU * j / 14.0
+	for j in 10:
+		var a := TAU * j / 10.0
 		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
 	return pts
