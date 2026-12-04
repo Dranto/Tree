@@ -9845,6 +9845,14 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr ""
 
+#. scripts/loc.gd:154
+msgid "%d min"
+msgstr ""
+
+#. scripts/loc.gd:155
+msgid "%d h %02d"
+msgstr ""
+
 #. scripts/main.gd:1492
 msgid "%s vaincu"
 msgstr ""
@@ -10530,19 +10538,19 @@ msgstr ""
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:185
+#. scripts/title.gd:187
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:206
+#. scripts/title.gd:208
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:218
+#. scripts/title.gd:220
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:219
+#. scripts/title.gd:221
 msgid "au rythme de ton arbre"
 msgstr ""
 

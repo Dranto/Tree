@@ -29,13 +29,13 @@ const ID := "larve"
 ## Chambre-galerie de l'épreuve (id de chambre de data/etages.json).
 const CHAMBRE := "racine"
 
-## Accroches son (provisoires : sons existants, la passe d'Antoine les remplacera).
-const SND_RUGIT := "racine_boss_phase"
-const SND_ECOUTE := "survol"
-const SND_BRILLE := "annonce"
-const SND_CHUTE := "racine_tertre_frappe"
-const SND_CHAMPIGNON := "spore_eclat"
-const SND_FIN := "racine_boss_mort"
+## Accroches son (sons propres de la descente, synth.gd, accordés sur la gamme de la zone).
+const SND_RUGIT := "larve_rugit"
+const SND_ECOUTE := "larve_ecoute"
+const SND_BRILLE := "larve_brille"
+const SND_CHUTE := "larve_chute"
+const SND_CHAMPIGNON := "larve_champignon"
+const SND_FIN := "larve_fin"
 
 ## Réglages par défaut (surchargés par etages.json › étage 1 › « larve »).
 const DEFAUT := {
