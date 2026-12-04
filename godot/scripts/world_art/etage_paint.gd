@@ -225,6 +225,9 @@ static func paint_over(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 	_paint_foot(ci, g)
 	_paint_lips(ci, g)
 	if str(g["palette"]) == "humus":
+		for rm in g["rooms"]:
+			if str(rm["region"]) != "":
+				_fossil(ci, g, rm, str(rm["region"]))
 		_paint_humus(ci, rect, g)
 
 
@@ -374,6 +377,8 @@ static func _room_wall_details(ci: CanvasItem, g: Dictionary, rm: Dictionary) ->
 				"racine":
 					Creux._poche_racine(ci, p2, s * 0.6, false)
 	_root_curtain(ci, g, rm, r)
+	if str(g["palette"]) == "humus" and reg != "":
+		_surface_roots(ci, g, rm, reg)
 
 
 ## Le rideau de racines : elles passent la lèvre et pendent sur la paroi (les racines de la graine, au
@@ -642,3 +647,149 @@ static func glow_mushroom_body(ci: CanvasItem, g: Dictionary, base: Vector2, s: 
 	ci.draw_line(top + Vector2(-s * 0.95, s * 0.16), top + Vector2(s * 0.95, s * 0.16), Color(lum, 0.9), maxf(1.0, s * 0.14), true)
 	for k in 3:
 		ci.draw_circle(top + Vector2((k - 1) * s * 0.45, -s * 0.28 - (k % 2) * s * 0.12), s * 0.11, Color(lum.lightened(0.3), 0.9))
+
+
+# --- Détails de l'humus (trouvailles, vague 2 : sans récompense) ---
+
+## Teinte d'une région ramenée sous terre (palette franche du bestiaire).
+static func _reg_tint(g: Dictionary, reg: String, key := "clair", k := 0.4) -> Color:
+	var b: Dictionary = Art.BESTIAIRE.get(reg, Art.BESTIAIRE["commun"])
+	return under(b.get(key, b["clair"]), str(g["palette"]), k)
+
+
+## Les racines des arbres de surface de la région, qui passent la lèvre au nord de sa chambre et pendent :
+## ronces à épines, faisceaux de mycélium à petits chapeaux, radicelles du saule qui gouttent, racines
+## fines des landes, racines perlées de verre, racines pétrifiées en tronçons.
+static func _surface_roots(ci: CanvasItem, g: Dictionary, rm: Dictionary, reg: String) -> void:
+	var r := _rng(hash([g["n"], rm["id"], "surface"]))
+	var ink := Color(ec(g, "trait"), 0.85)
+	var main := _reg_tint(g, reg, "ombre", 0.35)
+	var lit := _reg_tint(g, reg, "clair", 0.3)
+	var hi := _reg_tint(g, reg, "reflet", 0.25)
+	for i in 9:
+		var a := -PI * 0.5 + r.randf_range(-0.95, 0.95)
+		var k := hk(a)
+		if k < 0.35:
+			continue
+		var top := wall_pt(rm, a, 1.0) + Vector2(0, 2)
+		var l := room_h(rm) * k * r.randf_range(0.45, 0.8)
+		var sway := r.randf_range(-14.0, 14.0)
+		var pts := O.curve(top, top + Vector2(sway * 0.4, l * 0.5), top + Vector2(sway, l), 8)
+		var w := r.randf_range(2.0, 4.0)
+		match reg:
+			"ronce":
+				O.brush(ci, pts, w + 1.4, ink, 1.0, 0.2)
+				O.brush(ci, pts, w, main, 1.0, 0.2)
+				for j in range(1, pts.size() - 1):
+					var d := (pts[j + 1] - pts[j]).normalized()
+					var side := d.orthogonal() * (1.0 if j % 2 == 0 else -1.0)
+					ci.draw_colored_polygon(PackedVector2Array([pts[j] + d * 2.0, pts[j] - d * 2.0, pts[j] + side * (w + 4.0) + d * 1.5]), lit)
+			"spore":
+				for j in 3:
+					var off := Vector2(r.randf_range(-5.0, 5.0), 0)
+					var q := O.curve(top + off, top + off * 2.0 + Vector2(sway * 0.3, l * 0.5), top + off * 3.0 + Vector2(sway, l * r.randf_range(0.7, 1.0)), 8)
+					ci.draw_polyline(q, Color(ec(g, "fil"), 0.55), 1.0, true)
+				var e := pts[pts.size() - 1]
+				ci.draw_colored_polygon(Art.ellipse(e + Vector2(0, 2), 5.0, 3.0, 10), ec(g, "chapeau"))
+				ci.draw_line(e - Vector2(0, 1), e + Vector2(0, 4), ec(g, "chair"), 1.0, true)
+			"seve":
+				O.brush(ci, pts, w + 1.0, ink, 1.0, 0.6)
+				O.brush(ci, pts, w * 0.7, main, 1.0, 0.6)
+				for j in 4:
+					var q0 := pts[2 + j]
+					var q := O.curve(q0, q0 + Vector2(r.randf_range(-6, 6), 14.0), q0 + Vector2(r.randf_range(-8, 8), r.randf_range(24.0, 40.0)), 6)
+					ci.draw_polyline(q, Color(main.lightened(0.1), 0.8), 1.0, true)
+				Art._drop(ci, pts[pts.size() - 1] + Vector2(0, 6), 2.6, _reg_tint(g, "aube", "clair", 0.35))
+			"vent":
+				for j in 4:
+					var q := O.curve(top, top + Vector2(r.randf_range(-14, 14), l * 0.4), top + Vector2(sway + r.randf_range(-10, 10), l * r.randf_range(0.6, 1.0)), 7)
+					ci.draw_polyline(q, Color(hi.darkened(0.25), 0.75), 1.0, true)
+				O.tuft(ci, top + Vector2(0, -1), 7.0, lit, main, i, true)
+			"aube":
+				O.brush(ci, pts, w + 1.2, ink, 1.0, 0.3)
+				O.brush(ci, pts, w * 0.8, main, 1.0, 0.3)
+				for j in [3, 5, 7]:
+					if j < pts.size():
+						var c := pts[j]
+						ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(3, 0), c + Vector2(0, 5), c + Vector2(-3, 0)]), Color(hi, 0.9))
+			"racine":
+				# Tronçons de pierre, cassés net.
+				for j in range(0, pts.size() - 1, 2):
+					var a0 := pts[j]
+					var a1 := pts[mini(j + 2, pts.size() - 1)]
+					ci.draw_line(a0, a1, ink, w + 3.0, true)
+					ci.draw_line(a0, a1, main.lerp(Color(0.5, 0.5, 0.48), 0.4), w + 1.0, true)
+					ci.draw_line(a1 + (a1 - a0).orthogonal().normalized() * (w * 0.6), a1 - (a1 - a0).orthogonal().normalized() * (w * 0.6), ink, 1.0, true)
+
+
+## Un fossile dans le sol de la chambre, à la forme vague du gardien de la région à la surface : la rose
+## de la Mère-Ronce, le chapeau de l'Amanite-Mère, les branches du Saule, le Harfang ailes ouvertes, la
+## Phalène, l'Ancien. Une empreinte claire à peine marquée, au sud-est de la chambre.
+static func _fossil(ci: CanvasItem, g: Dictionary, rm: Dictionary, reg: String) -> void:
+	var r := _rng(hash([g["n"], rm["id"], "fossile"]))
+	var rad := float(rm["r"])
+	var c: Vector2 = rm["pos"] + Vector2.from_angle(r.randf_range(0.3, 1.2)) * rad * 0.5
+	var s := 0.85 * clampf(rad / 340.0, 0.7, 1.2)
+	var slab := _floor_col(g, reg, "sol_clair").lightened(0.06)
+	O.poly(ci, O.blob(c, 74.0 * s, 44.0 * s, r.randf() * 9.0, 0.16, 28), Color(slab, 0.35))
+	var line := Color(_floor_col(g, reg, "sol_sombre").darkened(0.35), 0.55)
+	var rim := Color(slab.lightened(0.2), 0.35)
+	var lines: Array = []
+	match reg:
+		"ronce":
+			# Une rose et deux bras de ronce enroulés.
+			for i in 5:
+				var a := TAU * i / 5.0
+				lines.append(_arc_pts(c + Vector2.from_angle(a) * 9.0 * s, 10.0 * s, a - 1.3, a + 1.3))
+			for sd: float in [-1.0, 1.0]:
+				var sp := PackedVector2Array()
+				for j in 16:
+					var u := j / 15.0
+					sp.append(c + Vector2(sd * (14.0 + 40.0 * u) * s, (-6.0 + 22.0 * sin(u * 5.0)) * s * 0.6))
+				lines.append(sp)
+		"spore":
+			lines.append(_arc_pts(c + Vector2(0, 4) * s, 40.0 * s, PI, TAU, Vector2(1.0, 0.55)))
+			for i in 7:
+				var x := lerpf(-32.0, 32.0, i / 6.0) * s
+				lines.append(PackedVector2Array([c + Vector2(x * 0.6, 4.0 * s), c + Vector2(x, -10.0 * s + absf(x) * 0.25)]))
+			lines.append(PackedVector2Array([c + Vector2(-7, 4) * s, c + Vector2(-9, 30) * s, c + Vector2(9, 30) * s, c + Vector2(7, 4) * s]))
+		"seve":
+			lines.append(PackedVector2Array([c + Vector2(0, 28) * s, c + Vector2(2, 0) * s, c + Vector2(0, -22) * s]))
+			for i in 7:
+				var x := lerpf(-46.0, 46.0, i / 6.0) * s
+				lines.append(O.curve(c + Vector2(x * 0.3, -22.0 * s), c + Vector2(x, -18.0 * s), c + Vector2(x * 1.1, 14.0 * s), 6))
+		"vent":
+			lines.append(_arc_pts(c + Vector2(0, -12) * s, 13.0 * s, 0.0, TAU))
+			lines.append(_arc_pts(c + Vector2(-5, -13) * s, 3.5 * s, 0.0, TAU))
+			lines.append(_arc_pts(c + Vector2(5, -13) * s, 3.5 * s, 0.0, TAU))
+			for sd: float in [-1.0, 1.0]:
+				lines.append(O.curve(c + Vector2(sd * 10.0, -4.0) * s, c + Vector2(sd * 40.0, -24.0) * s, c + Vector2(sd * 62.0, 6.0) * s, 8))
+				for j in 4:
+					var x := sd * (24.0 + 10.0 * j)
+					lines.append(PackedVector2Array([c + Vector2(x, -8.0 - 3.0 * j) * s, c + Vector2(x + sd * 4.0, 10.0) * s]))
+		"aube":
+			lines.append(PackedVector2Array([c + Vector2(0, -20) * s, c + Vector2(0, 22) * s]))
+			for sd: float in [-1.0, 1.0]:
+				lines.append(_arc_pts(c + Vector2(sd * 22.0, -8.0) * s, 20.0 * s, 0.0, TAU, Vector2(1.0, 0.75)))
+				lines.append(_arc_pts(c + Vector2(sd * 16.0, 14.0) * s, 13.0 * s, 0.0, TAU, Vector2(1.0, 0.8)))
+				lines.append(O.curve(c + Vector2(0, -20) * s, c + Vector2(sd * 6.0, -34.0) * s, c + Vector2(sd * 14.0, -38.0) * s, 6))
+		"racine":
+			lines.append(PackedVector2Array([c + Vector2(-8, 26) * s, c + Vector2(-6, -16) * s, c + Vector2(6, -16) * s, c + Vector2(8, 26) * s]))
+			lines.append(_arc_pts(c + Vector2(0, -24) * s, 9.0 * s, 0.0, TAU))
+			for sd: float in [-1.0, 1.0]:
+				lines.append(O.curve(c + Vector2(sd * 6.0, -8.0) * s, c + Vector2(sd * 30.0, -14.0) * s, c + Vector2(sd * 44.0, -34.0) * s, 6))
+				lines.append(O.curve(c + Vector2(sd * 8.0, 24.0) * s, c + Vector2(sd * 26.0, 26.0) * s, c + Vector2(sd * 42.0, 34.0) * s, 6))
+	# Empreinte : un trait creux, et son rebord clair décalé vers la lumière.
+	for pl in lines:
+		if pl.size() < 2:
+			continue
+		ci.draw_polyline(Transform2D(0.0, Vector2(-1.2, -1.2)) * pl, rim, 2.2, true)
+		ci.draw_polyline(pl, line, 1.6, true)
+
+
+static func _arc_pts(c: Vector2, rad: float, a0: float, a1: float, k := Vector2.ONE, n := 14) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n + 1:
+		var a := lerpf(a0, a1, float(i) / n)
+		out.append(c + Vector2(cos(a) * k.x, sin(a) * k.y) * rad)
+	return out

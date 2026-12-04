@@ -13,6 +13,10 @@
 ## (vague 2) : Nuit.active(), Nuit.light_at(pos), Nuit.lit(pos), Nuit.add_light(pos, rayon, durée),
 ## Nuit.dim_mask(k, durée) (masque du héros réduit ou éteint un moment), Nuit.mask_factor().
 ## Réglage d'accessibilité : « Nuit plus claire » (Settings.bright_night).
+## Crochets des trouvailles (curiosites/fente.gd, lucioles.gd) : les nœuds du groupe « nuit_lueur »
+## peuvent éclairer (night_lights() -> [[pos, rayon, intensité]]) et se dessiner par-dessus le noir
+## (draw_over_night(ci, xf), xf : repère du monde vers l'écran) ; Nuit.set_mask_gain(k) agrandit la
+## lanterne du masque (1 : rayon normal).
 class_name Nuit
 extends CanvasLayer
 
@@ -36,6 +40,8 @@ const HIT_LIGHT := [95.0, 0.2]
 const SKILL_LIGHT := [220.0, 0.35]
 ## Une annonce reste dessinée par-dessus le noir ce temps après son dernier dessin (s).
 const TELE_KEEP := 0.06
+## Groupe des lueurs posées par d'autres scripts (voir l'en-tête).
+const GLOW_GROUP := "nuit_lueur"
 
 static var current: Nuit
 
@@ -57,6 +63,8 @@ var _mask_k := 1.0
 var _mask_t := 0.0
 var _mask_back := 1.0
 const MASK_BACK := 0.4
+## Lanterne du masque agrandie (lucioles de l'humus) : multiplie le rayon du masque.
+var mask_gain := 1.0
 
 
 ## La nuit tombe-t-elle sur l'étage en cours ?
@@ -93,6 +101,12 @@ static func dim_mask(k: float, duree: float) -> void:
 ## Facteur courant du masque du héros (1 : plein).
 static func mask_factor() -> float:
 	return current._mask_now() if active() else 1.0
+
+
+## Agrandit (k > 1) la lanterne du masque sur l'étage en cours ; 1 la rend normale.
+static func set_mask_gain(k: float) -> void:
+	if current != null and is_instance_valid(current):
+		current.mask_gain = maxf(0.1, k)
 
 
 ## Crochet d'Art.telegraph : une annonce dessinée par ci.
@@ -164,7 +178,7 @@ func _gather() -> void:
 	var p = main.player
 	var mk := _mask_now()
 	if mk > 0.01:
-		out.append([p.position + Vector2(0, -18), MASK_RADIUS * k * (0.4 + 0.6 * mk), mk])
+		out.append([p.position + Vector2(0, -18), MASK_RADIUS * k * mask_gain * (0.4 + 0.6 * mk), mk])
 	var em = main.etage_map
 	if em != null and em.built > 0:
 		out.append([em.shaft_point(), SHAFT_RADIUS * k, 0.9])
@@ -206,6 +220,9 @@ func _gather() -> void:
 			out.append([pr.position, (55.0 if mine else 80.0) * k, 0.55 if mine else 0.85])
 	if em != null and em.decor != null:
 		out.append_array(em.decor.lights_near(cam_c, reach))
+	for n in get_tree().get_nodes_in_group(GLOW_GROUP):
+		if n.has_method("night_lights"):
+			out.append_array(n.night_lights())
 	_world = out
 
 
@@ -276,6 +293,9 @@ class Over extends Node2D:
 			var closed := poly.duplicate()
 			closed.append(poly[0])
 			draw_polyline(closed, Color(ink, a), maxf(1.5, Art.TRAIT * z), true)
+		for n in get_tree().get_nodes_in_group(GLOW_GROUP):
+			if n.has_method("draw_over_night"):
+				n.draw_over_night(self, xf)
 		var eyes := Art.etc(str(nuit.main.etage_map.palette), "yeux")
 		for e in nuit.main.enemies:
 			if not is_instance_valid(e) or e.dead or e is BossBase:

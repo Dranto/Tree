@@ -577,7 +577,9 @@ const ETAGES := {
 		"croute": Color("2a2119"), "strate_haut": Color("3a2c22"), "strate_bas": Color("1a130e"), "fissure": Color("0c0806"),
 		"dessus": Color("16100b"), "racine": Color("4a3628"), "racine_ombre": Color("241912"), "racine_reflet": Color("8a6c52"),
 		"fil": Color("f2eee4"), "chair": Color("e9e1d0"), "chair_ombre": Color("8d8273"), "chapeau": Color("7c4aa6"),
-		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a")},
+		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a"),
+		# Trouvailles de l'humus : traces des vers luisants (curiosites/fente.gd), lucioles égarées (lucioles.gd).
+		"ver": Color("b8ec8e"), "luciole": Color("f4d97a")},
 	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
 	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
 		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
