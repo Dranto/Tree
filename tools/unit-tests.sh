@@ -82,6 +82,7 @@ TESTS=(
   "curiosites_humus|--headless --fixed-fps 60|"
   "curiosites_nappe|--headless --fixed-fps 60|"
   "etage_nuit|--headless --fixed-fps 60|"
+  "fond_abords|--headless --fixed-fps 60|"
   "etage_maree|--headless --fixed-fps 60|"
   "etage_remontee|--headless --fixed-fps 60|"
   "etage_arene|--headless --fixed-fps 60|"
