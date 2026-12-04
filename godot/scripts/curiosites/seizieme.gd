@@ -43,6 +43,11 @@ var _rung := -1
 ## Instant (t) de la dernière note : l'arceau s'illumine.
 var _ring_t := -10.0
 var _own_beats := 0.0
+## Couches de dessin : le bourgeon (animé) et la palissade de devant avec l'arceau ; le fond et la
+## palissade de devant ne se redessinent que quand la porte ou l'arceau changent.
+var _bud: Node2D
+var _front: Node2D
+var _sig := Vector4(-1, -1, -1, -1)
 
 
 func cycle() -> int:
@@ -59,6 +64,12 @@ func half_door() -> float:
 
 func setup() -> void:
 	z_index = 0
+	_bud = Node2D.new()
+	_bud.draw.connect(func(): _draw_bud(_pal()))
+	add_child(_bud)
+	_front = Node2D.new()
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 	var map = get_parent()
 	if map != null and map.has_method("room") and data.has("chambre"):
 		var rm: Dictionary = map.room(str(data["chambre"]))
@@ -68,11 +79,24 @@ func setup() -> void:
 
 func restore() -> void:
 	k = 0.0
-	queue_redraw()
+	_refresh(true)
 
 
 func on_solved() -> void:
-	queue_redraw()
+	_refresh(true)
+
+
+## Redessine les couches qui ont changé (proche du héros seulement).
+func _refresh(force := false) -> void:
+	if _bud == null:
+		return
+	var ring := clampf(1.0 - (t - _ring_t) / 3.0, 0.0, 1.0)
+	var sig := Vector4(snappedf(k, 0.02), float(lit()), snappedf(ring, 0.05), 1.0 if done else 0.0)
+	if force or sig != _sig:
+		_sig = sig
+		queue_redraw()
+		_front.queue_redraw()
+	_bud.queue_redraw()
 
 
 # --- Horloge ---
@@ -111,6 +135,8 @@ func _physics_process(delta: float) -> void:
 	if done:
 		k = move_toward(k, 0.0, delta / (BEAT * 0.5))
 		_hold_player()
+		if main != null and main.get("player") != null and main.player.position.distance_to(position) < VIEW:
+			_refresh()
 
 
 func tick(delta: float, dist: float) -> void:
@@ -126,7 +152,7 @@ func tick(delta: float, dist: float) -> void:
 		solve(position)
 		return
 	if dist < VIEW:
-		queue_redraw()
+		_refresh()
 
 
 ## Retient le héros d'un côté de la palissade (sauf par la porte ouverte), du côté où il était.
@@ -170,15 +196,19 @@ func _draw() -> void:
 	# Racines du fond (au-dessus du centre à l'écran), puis le bourgeon, puis celles de devant.
 	for po in posts:
 		if po[0].y <= 0.0:
-			_post(po, P)
-	_draw_bud(P)
-	for po in posts:
+			_post(self, po, P)
+
+
+## Palissade de devant (par-dessus le bourgeon), sa lueur, l'arceau.
+func _draw_front() -> void:
+	var P := _pal()
+	for po in _posts(P):
 		if po[0].y > 0.0:
-			_post(po, P)
+			_post(_front, po, P)
 	# La lumière du bourgeon passe entre les racines de devant.
 	if not done:
-		Ink.halo(self, Vector2(0, -44), 46.0 + 6.0 * sin(t * 2.2), Color(P["lueur"], 0.22), 1.0)
-	_draw_arch(P)
+		Ink.halo(_front, Vector2(0, -44), 48.0, Color(P["lueur"], 0.22), 1.0)
+	_draw_arch(_front, P)
 
 
 ## Racines de la palissade : [base, hauteur, penche, n°] ; celles de la porte rentrent avec k.
@@ -207,7 +237,7 @@ func _posts(_P: Dictionary) -> Array:
 	return out
 
 
-func _post(po: Array, P: Dictionary) -> void:
+func _post(ci: CanvasItem, po: Array, P: Dictionary) -> void:
 	var base: Vector2 = po[0]
 	var hgt: float = po[1]
 	var lean: float = po[2]
@@ -216,11 +246,11 @@ func _post(po: Array, P: Dictionary) -> void:
 	var curl := top + Vector2(side * 9.0, 4.0)
 	var pts := PackedVector2Array([base, base + Vector2(-lean * 4.0, -hgt * 0.4), top, curl])
 	var w := 10.0 * (0.55 + 0.45 * float(po[4]))
-	O.brush(self, pts, w + 3.5, P["trait"], 1.0, 0.0)
-	O.brush(self, pts, w, P["bois_ombre"] if int(po[3]) % 3 == 0 else P["bois"], 1.0, 0.0)
-	O.brush(self, PackedVector2Array([base + Vector2(-w * 0.25, 0), pts[1] + Vector2(-w * 0.28, 0), top]), w * 0.28, Color(P["chair"], 0.55), 0.8, 0.0)
+	O.brush(ci, pts, w + 3.5, P["trait"], 1.0, 0.0)
+	O.brush(ci, pts, w, P["bois_ombre"] if int(po[3]) % 3 == 0 else P["bois"], 1.0, 0.0)
+	O.brush(ci, PackedVector2Array([base + Vector2(-w * 0.25, 0), pts[1] + Vector2(-w * 0.28, 0), top]), w * 0.28, Color(P["chair"], 0.55), 0.8, 0.0)
 	if done and int(po[3]) % 3 == 1:
-		O.flower(self, curl, 5.0, P["lueur"], P["ambre"], float(po[3]))
+		O.flower(ci, curl, 5.0, P["lueur"], P["ambre"], float(po[3]))
 
 
 ## Le bourgeon de lumière au fond (avant la prise) ; après, une couronne de radicelles en fleur.
@@ -228,24 +258,24 @@ func _draw_bud(P: Dictionary) -> void:
 	var c := Vector2(0, -2)
 	if done:
 		for i in 5:
-			O.flower(self, c + Vector2.from_angle(TAU * i / 5.0) * Vector2(18, 10), 5.0, P["lueur"], P["ambre"], float(i))
+			O.flower(_bud, c + Vector2.from_angle(TAU * i / 5.0) * Vector2(18, 10), 5.0, P["lueur"], P["ambre"], float(i))
 		return
 	var pulse := 0.5 + 0.5 * sin(t * 2.2)
 	var top := c + Vector2(2.0 * sin(t * 0.9), -40.0)
-	Ink.halo(self, top, 30.0 + 6.0 * pulse, Color(P["lueur"], 0.4), 1.0)
+	Ink.halo(_bud, top, 30.0 + 6.0 * pulse, Color(P["lueur"], 0.4), 1.0)
 	# Une tige de racine qui monte du sol de la niche, deux feuilles, le bourgeon de lumière en haut.
 	var stem := O.curve(c, c + Vector2(-8, -20), top + Vector2(0, 8), 10)
-	O.brush(self, stem, 5.0, P["trait"], 0.5, 0.2)
-	O.brush(self, stem, 3.2, P["bois"], 0.5, 0.2)
+	O.brush(_bud, stem, 5.0, P["trait"], 0.5, 0.2)
+	O.brush(_bud, stem, 3.2, P["bois"], 0.5, 0.2)
 	for sd in [-1.0, 1.0]:
-		O.poly(self, Ink.leaf(c + Vector2(-4, -18), -PI / 2.0 + sd * 1.0, 14.0, 6.0, 0.1), P["bois_ombre"])
-	O.poly(self, Ink.oval(top, 8.0, 10.0, 16), P["trait"])
-	O.poly(self, Ink.oval(top, 6.5, 8.5, 16), P["lueur"])
-	O.poly(self, Ink.oval(top + Vector2(-2, -3), 2.4, 3.2, 10), Color(1, 1, 1, 0.7))
+		O.poly(_bud, Ink.leaf(c + Vector2(-4, -18), -PI / 2.0 + sd * 1.0, 14.0, 6.0, 0.1), P["bois_ombre"])
+	O.poly(_bud, Ink.oval(top, 8.0, 10.0, 16), P["trait"])
+	O.poly(_bud, Ink.oval(top, 6.5, 8.5, 16), P["lueur"])
+	O.poly(_bud, Ink.oval(top + Vector2(-2, -3), 2.4, 3.2, 10), Color(1, 1, 1, 0.7))
 
 
 ## L'arceau de la porte : seize nœuds de racine, allumés un par mesure ; la note fait briller l'arceau.
-func _draw_arch(P: Dictionary) -> void:
+func _draw_arch(ci: CanvasItem, P: Dictionary) -> void:
 	var r := radius()
 	var a0 := door_dir.angle()
 	var ends: Array = []
@@ -254,8 +284,8 @@ func _draw_arch(P: Dictionary) -> void:
 		ends.append(Vector2(d.x * r, d.y * r * 0.62))
 	var lift := 78.0
 	var arch := O.curve(ends[0] + Vector2(0, -lift * 0.7), (ends[0] + ends[1]) * 0.5 + Vector2(0, -lift * 1.25), ends[1] + Vector2(0, -lift * 0.7), 18)
-	O.brush(self, arch, 12.0, P["trait"], 0.3, 0.3)
-	O.brush(self, arch, 8.0, P["bois"], 0.3, 0.3)
+	O.brush(ci, arch, 12.0, P["trait"], 0.3, 0.3)
+	O.brush(ci, arch, 8.0, P["bois"], 0.3, 0.3)
 	var n := cycle()
 	var on := cycle() if done else lit()
 	var ring := clampf(1.0 - (t - _ring_t) / 3.0, 0.0, 1.0)
@@ -265,6 +295,6 @@ func _draw_arch(P: Dictionary) -> void:
 		var p := arch[int(idx)].lerp(arch[mini(int(idx) + 1, arch.size() - 1)], idx - int(idx))
 		var lit_k := 1.0 if i < on else 0.0
 		if lit_k > 0.0:
-			Ink.halo(self, p, 9.0 + 6.0 * ring, Color(P["lueur"], 0.25 + 0.4 * ring), 1.0)
-		draw_circle(p, 5.0, P["trait"])
-		draw_circle(p, 3.6, P["bois_ombre"].lerp(P["lueur"], lit_k * 0.9))
+			Ink.halo(ci, p, 9.0 + 6.0 * ring, Color(P["lueur"], 0.25 + 0.4 * ring), 1.0)
+		ci.draw_circle(p, 5.0, P["trait"])
+		ci.draw_circle(p, 3.6, P["bois_ombre"].lerp(P["lueur"], lit_k * 0.9))

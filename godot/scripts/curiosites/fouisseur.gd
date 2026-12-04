@@ -38,6 +38,8 @@ var lost_t := 0.0
 var ridge: Array = []
 ## Le héros, pour qu'elle le regarde (repère local).
 var _look := Vector2.DOWN
+## Trous et nid, dessinés une fois (redessinés à la résolution).
+var _ground: Node2D
 var _step := 0.0
 
 
@@ -60,6 +62,10 @@ func setup() -> void:
 			var p = Curiosite.etage_position(e, map)
 			if p != null:
 				holes.append(p - position)
+	_ground = Node2D.new()
+	_ground.show_behind_parent = true
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
 	_reset()
 
 
@@ -78,11 +84,15 @@ func restore() -> void:
 	under = 0.0
 	ridge.clear()
 	queue_redraw()
+	if _ground != null:
+		_ground.queue_redraw()
 
 
 func on_solved() -> void:
 	state = "dort"
 	Sfx.play("floraison", global_position + nest(), 1.1)
+	if _ground != null:
+		_ground.queue_redraw()
 
 
 ## Position (monde) de la bête.
@@ -136,7 +146,8 @@ func tick(delta: float, dist: float) -> void:
 	# La galerie creusée s'efface.
 	while not ridge.is_empty() and t - float(ridge[0][1]) > 5.0:
 		ridge.pop_front()
-	if dist < VIEW or near < VIEW or state == "file":
+	# Redessin seulement quand la bête ou sa galerie peuvent être à l'écran.
+	if near < VIEW or (not ridge.is_empty() and main.player.position.distance_to(global_position + ridge[-1][0]) < VIEW):
 		queue_redraw()
 
 
@@ -168,11 +179,15 @@ func _pal() -> Dictionary:
 	}
 
 
-func _draw() -> void:
+func _draw_ground() -> void:
 	var P := _pal()
 	for i in holes.size() - 1:
 		_draw_hole(holes[i], P, i == 0)
 	_draw_nest(nest(), P)
+
+
+func _draw() -> void:
+	var P := _pal()
 	_draw_ridge(P)
 	if state == "cache" or state == "file":
 		if state == "cache":
@@ -189,22 +204,22 @@ func _draw() -> void:
 ## Un trou : lèvre d'argile, ombre, déblais ; le premier terrier est un peu plus grand.
 func _draw_hole(c: Vector2, P: Dictionary, first: bool) -> void:
 	var r := 14.0 if first else 11.0
-	O.poly(self, O.blob(c, r * 1.7, r * 0.9, c.x, 0.2, 18), Color(P["motte"], 0.9))
-	O.poly(self, O.blob(c + Vector2(0, -1), r, r * 0.55, c.y, 0.12, 16), P["terre"])
-	O.brush(self, PackedVector2Array([c + Vector2(-r, -1), c + Vector2(0, -r * 0.62), c + Vector2(r, -1)]), 1.6, Color(P["trait"], 0.8), 1.0, 1.0)
+	O.poly(_ground, O.blob(c, r * 1.7, r * 0.9, c.x, 0.2, 18), Color(P["motte"], 0.9))
+	O.poly(_ground, O.blob(c + Vector2(0, -1), r, r * 0.55, c.y, 0.12, 16), P["terre"])
+	O.brush(_ground, PackedVector2Array([c + Vector2(-r, -1), c + Vector2(0, -r * 0.62), c + Vector2(r, -1)]), 1.6, Color(P["trait"], 0.8), 1.0, 1.0)
 	# Griffures fraîches au bord (on reconnaît ses trous).
 	for s in [-1.0, 1.0]:
 		for j in 3:
 			var b := c + Vector2(s * (r + 3.0 + j * 3.0), r * 0.35 + j * 1.5)
-			draw_line(b, b + Vector2(s * 5.0, 2.0), Color(P["trait"], 0.6), 1.0)
+			_ground.draw_line(b, b + Vector2(s * 5.0, 2.0), Color(P["trait"], 0.6), 1.0)
 
 
 ## Le nid : un dôme de radicelles tressées sur une butte d'argile, une entrée sombre devant ; après, des
 ## fleurs de racine.
 func _draw_nest(c: Vector2, P: Dictionary) -> void:
-	O.cast_shadow(self, c + Vector2(0, 8), 110.0, 30.0, 0.32)
-	O.poly(self, O.blob(c + Vector2(0, 2), 54.0, 26.0, 7.0, 0.15, 26), P["motte"])
-	O.poly(self, O.blob(c + Vector2(0, -6), 44.0, 30.0, 9.0, 0.1, 26), P["bois_ombre"].darkened(0.3))
+	O.cast_shadow(_ground, c + Vector2(0, 8), 110.0, 30.0, 0.32)
+	O.poly(_ground, O.blob(c + Vector2(0, 2), 54.0, 26.0, 7.0, 0.15, 26), P["motte"])
+	O.poly(_ground, O.blob(c + Vector2(0, -6), 44.0, 30.0, 9.0, 0.1, 26), P["bois_ombre"].darkened(0.3))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([id, "nid"])
 	# Brins tressés en arceaux, du fond vers l'avant, plus clairs devant.
@@ -217,15 +232,15 @@ func _draw_nest(c: Vector2, P: Dictionary) -> void:
 		var p1 := c + Vector2(cos(a1) * 46.0, sin(a1) * ry + 6.0)
 		var mid := (p0 + p1) * 0.5 + Vector2(rng.randf_range(-8, 8), -rng.randf_range(40.0, 56.0) * (1.0 - u * 0.45))
 		var col: Color = P["bois_ombre"].lerp(P["bois"], u)
-		O.brush(self, O.curve(p0, mid, p1, 10), 3.6, P["trait"], 0.4, 0.4)
-		O.brush(self, O.curve(p0, mid, p1, 10), 2.2, col if i % 3 else P["chair"].lerp(col, 0.4), 0.4, 0.4)
+		O.brush(_ground, O.curve(p0, mid, p1, 10), 3.6, P["trait"], 0.4, 0.4)
+		O.brush(_ground, O.curve(p0, mid, p1, 10), 2.2, col if i % 3 else P["chair"].lerp(col, 0.4), 0.4, 0.4)
 	# Entrée sombre, lèvre d'argile.
-	O.poly(self, O.blob(c + Vector2(0, 10), 22.0, 10.0, 3.0, 0.1, 16), P["motte"])
-	O.poly(self, Ink.oval(c + Vector2(0, 8), 15.0, 8.0, 16), P["terre"])
-	O.brush(self, PackedVector2Array([c + Vector2(-15, 8), c + Vector2(0, -1), c + Vector2(15, 8)]), 1.8, Color(P["trait"], 0.8), 1.0, 1.0)
+	O.poly(_ground, O.blob(c + Vector2(0, 10), 22.0, 10.0, 3.0, 0.1, 16), P["motte"])
+	O.poly(_ground, Ink.oval(c + Vector2(0, 8), 15.0, 8.0, 16), P["terre"])
+	O.brush(_ground, PackedVector2Array([c + Vector2(-15, 8), c + Vector2(0, -1), c + Vector2(15, 8)]), 1.8, Color(P["trait"], 0.8), 1.0, 1.0)
 	if done:
 		for i in 5:
-			O.flower(self, c + Vector2(-32.0 + i * 16.0, -26.0 - 8.0 * (i % 2)), 5.0, P["lueur"], P["ambre"], float(i))
+			O.flower(_ground, c + Vector2(-32.0 + i * 16.0, -26.0 - 8.0 * (i % 2)), 5.0, P["lueur"], P["ambre"], float(i))
 
 
 ## La galerie creusée : une file de petites bosses de terre fraîche qui s'affaissent.
