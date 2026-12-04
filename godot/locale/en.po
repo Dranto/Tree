@@ -9454,7 +9454,7 @@ msgstr "Phase 3 of 3: the brambles close in"
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:797
+#. scripts/boss_base.gd:802
 msgid "Entravée"
 msgstr "Snared"
 
@@ -9721,7 +9721,7 @@ msgstr "Enraged!"
 msgid "Sous terre"
 msgstr "Underground"
 
-#. scripts/etage_arene.gd:232
+#. scripts/etage_arene.gd:337
 msgid "Phase %d sur %d"
 msgstr "Phase %d of %d"
 
@@ -9854,6 +9854,14 @@ msgstr ""
 #. scripts/loading_screen.gd:52
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
+
+#. scripts/loc.gd:154
+msgid "%d min"
+msgstr "%d min"
+
+#. scripts/loc.gd:155
+msgid "%d h %02d"
+msgstr "%dh %02d"
 
 #. scripts/main.gd:1495
 msgid "%s vaincu"
@@ -10540,19 +10548,19 @@ msgstr "level %d · cycle %d · ending"
 msgid "niveau %d · fin"
 msgstr "level %d · ending"
 
-#. scripts/title.gd:185
+#. scripts/title.gd:187
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr "PLATE %s  ·  THE TREE OF LIFE"
 
-#. scripts/title.gd:206
+#. scripts/title.gd:208
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBARIUM  OF  THE  WITHERED  LANDS"
 
-#. scripts/title.gd:218
+#. scripts/title.gd:220
 msgid "Un monde désolé reprend vie"
 msgstr "A desolate world comes back to life"
 
-#. scripts/title.gd:219
+#. scripts/title.gd:221
 msgid "au rythme de ton arbre"
 msgstr "as your tree grows"
 
@@ -10613,7 +10621,7 @@ msgid "Vide"
 msgstr "Empty"
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:216
+#. scripts/tree_planner.gd:221
 msgid "%d nœud(s) appris"
 msgstr "%d node(s) learned"
 
@@ -11094,11 +11102,11 @@ msgstr "Plan mode"
 msgid "Annuler"
 msgstr "Undo"
 
-#. scripts/tree_planner.gd:218
+#. scripts/tree_planner.gd:223
 msgid "nœud oublié"
 msgstr "node unlearned"
 
-#. scripts/tree_planner.gd:219
+#. scripts/tree_planner.gd:224
 msgid "modification du plan"
 msgstr "plan change"
 
@@ -11110,15 +11118,15 @@ msgstr "origin seed root"
 msgid "fletri cendre"
 msgstr "withered ash"
 
-#. scripts/tree_planner.gd:365
+#. scripts/tree_planner.gd:370
 msgid "%s : %s → %s"
 msgstr "%s: %s → %s"
 
-#. scripts/tree_planner.gd:374
+#. scripts/tree_planner.gd:379
 msgid "%s %%"
 msgstr "%s%%"
 
-#. scripts/tree_planner.gd:422
+#. scripts/tree_planner.gd:427
 msgid "frontière %s"
 msgstr "%s border"
 

@@ -10,7 +10,7 @@
 ## - Fin : la greffe a pris (« mesures » tenues) : drapeau « etage2_greffe », les portes tenues sont relâchées,
 ##   les ennemis de la vague s'effacent, la greffe fleurit. Aucun texte d'histoire, aucun écran.
 ## - Réglages : data/etages.json › étage 2 › « greffe » (voir DEFAUT) ; accroches son nommées ci-dessous,
-##   provisoires en attendant la passe d'Antoine (même gamme que la zone, harmony.gd).
+##   propres à la Greffe (synth.gd, même gamme que la zone, harmony.gd).
 ## Le robot (tests/aventure_test.gd) la finit avec tenir() ; le test tests/etage_greffe_test.gd avec step().
 extends Node2D
 
@@ -26,9 +26,9 @@ const CHAMBRE := "racine"
 const BEAT := MusicSynth.CHORD_TIME / 4.0
 
 ## Accroches son (provisoires : sons existants).
-const SND_VAGUE := "murs_ferment"
-const SND_MESURE := "racine_tertre_frappe"
-const SND_PRISE := "racine_boss_mort"
+const SND_VAGUE := "greffe_vague"
+const SND_MESURE := "greffe_mesure"
+const SND_PRISE := "greffe_prise"
 
 ## Réglages par défaut (surchargés par etages.json › étage 2 › « greffe »).
 const DEFAUT := {
@@ -442,4 +442,4 @@ func _draw_graft(k: float, b: float) -> void:
 		draw_circle(tip, 8.0 + 8.0 * bl + 2.0 * b, Color(Art.ec("seve", "clair"), 0.35 + 0.2 * b))
 		for i in 5:
 			var a := TAU * i / 5.0 + t * 0.2
-			draw_circle(tip + Vector2.from_angle(a) * (7.0 + 4.0 * bl), 3.5, Color(Art.ec("seve", "reflet"), 0.9))
+			draw_circle(tip + Vector2.from_angle(a) * (7.0 + 4.0 * bl), 3.5, Color(Art.ec("seve", "clair"), 0.9))

@@ -485,8 +485,8 @@ func open_well() -> void:
 	for i in 3:
 		main.fx.ring(WELL, 12.0, 140.0 + 120.0 * i, 0.8 + 0.3 * i, Color(_lueur(0), 0.8), 5.0)
 	main.screen_fx.glow(Art.c("decor"), 0.35, 1.6)
-	# Point d'accroche son : « puits_ouvert » (passe d'Antoine) ; d'ici là, le son des Cœurs.
-	Sfx.play("coeur", WELL)
+	# Accroche son : « puits_ouvert » (synth.gd).
+	Sfx.play("puits_ouvert", WELL)
 	main.request_autosave()
 
 

@@ -9452,7 +9452,7 @@ msgstr ""
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:797
+#. scripts/boss_base.gd:802
 msgid "Entravée"
 msgstr ""
 
@@ -9719,7 +9719,7 @@ msgstr ""
 msgid "Sous terre"
 msgstr ""
 
-#. scripts/etage_arene.gd:232
+#. scripts/etage_arene.gd:337
 msgid "Phase %d sur %d"
 msgstr ""
 
@@ -9843,6 +9843,14 @@ msgstr ""
 
 #. scripts/loading_screen.gd:52
 msgid "Le monde se prépare…"
+msgstr ""
+
+#. scripts/loc.gd:154
+msgid "%d min"
+msgstr ""
+
+#. scripts/loc.gd:155
+msgid "%d h %02d"
 msgstr ""
 
 #. scripts/main.gd:1495
@@ -10530,19 +10538,19 @@ msgstr ""
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:185
+#. scripts/title.gd:187
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:206
+#. scripts/title.gd:208
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:218
+#. scripts/title.gd:220
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:219
+#. scripts/title.gd:221
 msgid "au rythme de ton arbre"
 msgstr ""
 
@@ -10599,7 +10607,7 @@ msgid "Vide"
 msgstr ""
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:216
+#. scripts/tree_planner.gd:221
 msgid "%d nœud(s) appris"
 msgstr ""
 
@@ -11080,11 +11088,11 @@ msgstr ""
 msgid "Annuler"
 msgstr ""
 
-#. scripts/tree_planner.gd:218
+#. scripts/tree_planner.gd:223
 msgid "nœud oublié"
 msgstr ""
 
-#. scripts/tree_planner.gd:219
+#. scripts/tree_planner.gd:224
 msgid "modification du plan"
 msgstr ""
 
@@ -11096,15 +11104,15 @@ msgstr ""
 msgid "fletri cendre"
 msgstr ""
 
-#. scripts/tree_planner.gd:365
+#. scripts/tree_planner.gd:370
 msgid "%s : %s → %s"
 msgstr ""
 
-#. scripts/tree_planner.gd:374
+#. scripts/tree_planner.gd:379
 msgid "%s %%"
 msgstr ""
 
-#. scripts/tree_planner.gd:422
+#. scripts/tree_planner.gd:427
 msgid "frontière %s"
 msgstr ""
 
