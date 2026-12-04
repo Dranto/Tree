@@ -68,7 +68,7 @@ func _run() -> void:
 	# Pour qui veut tout trouver : le boss vaincu, les secrets entrent dans l'avancement, et la région
 	# devient « complète » quand tout y est ravivé.
 	var won := {"ronce_boss_vaincu": true}
-	check(RegionUi.summary("ronce", won) == "0 / 4 sanctuaires · 0 / 4 autels · 0 / 1 secret · 0 / 2 trouvailles", "boss vaincu : les secrets s'ajoutent : %s" % RegionUi.summary("ronce", won))
+	check(RegionUi.summary("ronce", won) == "0 / 4 sanctuaires · 0 / 4 autels · 0 / 1 secret · 0 / 2 trouvailles · 0 / 1 masque", "boss vaincu : les secrets s'ajoutent : %s" % RegionUi.summary("ronce", won))
 	check(RegionUi.state("ronce", won) == "région purifiée" and not RegionUi.complete("ronce", won), "boss vaincu, rien trouvé : pas encore complète")
 	var all_ := won.duplicate()
 	for pair in [["sanctuaries", "sanctuaire_"], ["altars", "autel_"], ["secrets", "secret_"]]:
@@ -77,7 +77,7 @@ func _run() -> void:
 	# Les trouvailles (curiosites, drapeau curio_<id>) comptent aussi : une seule manque, pas complète.
 	check(not RegionUi.complete("ronce", all_), "trouvailles non résolues : pas encore complète")
 	all_["curio_ronce_haie"] = true
-	check(RegionUi.progress("ronce", all_)["trouvailles"] == [1, 2] and RegionUi.summary("ronce", all_).ends_with("1 / 2 trouvailles"), "une trouvaille résolue sur deux : %s" % RegionUi.summary("ronce", all_))
+	check(RegionUi.progress("ronce", all_)["trouvailles"] == [1, 2] and RegionUi.summary("ronce", all_).contains("1 / 2 trouvailles"), "une trouvaille résolue sur deux : %s" % RegionUi.summary("ronce", all_))
 	all_["curio_ronce_nid_aine"] = true
 	all_["curio_ronce_nid_aine_vu"] = true
 	# Les masques d'avant (data/masques.json, drapeau masque_<id>) aussi, dès que le fichier existe.

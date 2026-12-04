@@ -181,16 +181,21 @@ func build(n: int) -> void:
 
 ## Trouvailles de l'étage n (etages.json › curiosites, curiosite.gd) ; celles de l'étage d'avant partent.
 var curiosites: Array = []
+## Masques d'avant de l'étage (masque_avant.gd).
+var masques: Array = []
 
 
 func _build_curiosites(n: int) -> void:
-	for c in curiosites:
+	for c in curiosites + masques:
 		if is_instance_valid(c):
 			c.queue_free()
 	curiosites = []
+	masques = []
 	if main == null:
 		return
 	curiosites = Curiosite.spawn_etage(main, self, n, self)
+	# Masques d'avant de l'étage (masques.gd).
+	masques = Masques.spawn_etage(main, self, n, self)
 
 
 ## Lois d'étage : « nuit » (humus) a son nœud ; les autres lois (G, T) se branchent ici.
