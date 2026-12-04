@@ -33,7 +33,7 @@
 			"musique": "humus",
 			"curiosites": [
 				{"id": "humus_fente", "sorte": "fente", "couloir": ["seve", "vent"], "t": 0.5, "decalage": [0, -86], "graft": "greffe_ver_luisant"},
-				{"id": "humus_lucioles", "sorte": "lucioles", "chambre": "puits", "decalage": [150, 110], "graft": "greffe_lucioles"}
+				{"id": "humus_lucioles", "sorte": "lucioles", "chambre": "puits", "decalage": [150, 110], "vu": 1, "graft": "greffe_lucioles"}
 			],
 			"chambres": [
 				{"id": "ronce", "region": "ronce"},

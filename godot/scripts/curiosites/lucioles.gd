@@ -3,7 +3,8 @@
 ## Entrée de etages.json › etages › 1 › curiosites : « chambre » « puits » et « decalage » (où tombe la
 ## greffe, au bord du puits). Facultatifs : « attrape » (px, distance où une luciole rejoint le héros),
 ## « bord » (px du centre du puits où les lucioles s'y posent), « gain » (agrandissement de la lanterne
-## par luciole). Avancée gardée dans les drapeaux « lucioles_humus_<chambre> » (pas « curio_ » : seule la
+## par luciole). « vu » vaut 1 : la trouvaille compte comme vue (carte) à la première luciole prise,
+## pas dès l'arrivée au puits. Avancée gardée dans les drapeaux « lucioles_humus_<chambre> » (pas « curio_ » : seule la
 ## trouvaille entière compte pour la carte).
 ## Lu de la loi « nuit » sans la changer : Nuit.set_mask_gain, groupe Nuit.GLOW_GROUP (elles éclairent un
 ## peu et se dessinent par-dessus le noir). Aucun texte.
@@ -97,6 +98,10 @@ func tick(_delta: float, _dist: float) -> void:
 		if f["etat"] == "perdue" and hero.distance_to(f["pos"]) < catch_r:
 			f["etat"] = "suit"
 			Game.flags[FLAG + str(f["chambre"])] = true
+			# Vue (carte) à la première luciole prise, pas en arrivant au puits (« vu » : 1 px).
+			if not seen:
+				seen = true
+				Game.flags[flag() + "_vu"] = true
 			Sfx.play("ramasse", f["pos"], 1.0 + 0.12 * gathered())
 			if Nuit.active():
 				Nuit.add_light(f["pos"], 120.0, 0.5, 0.7)
