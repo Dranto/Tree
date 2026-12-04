@@ -460,7 +460,7 @@ class Glow extends Node2D:
 		var c: Vector2 = cam.get_screen_center_position() if cam != null else Vector2.ZERO
 		var half := get_viewport().get_visible_rect().size * 0.5 / (cam.zoom if cam != null else Vector2.ONE) + Vector2(160, 160)
 		if not decor.embers.is_empty():
-			Abords.draw_embers(self, decor.embers, decor.t, Rect2(c - half, half * 2.0))
+			Abords.draw_live(self, decor.embers, decor.t, Rect2(c - half, half * 2.0), Settings.reduce_effects)
 		var lum := Art.etc(decor.map.palette, "champi_lueur")
 		for gl in decor.glows:
 			var p: Vector2 = gl["pos"]

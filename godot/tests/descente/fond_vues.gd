@@ -1,5 +1,6 @@
 ## Vues du fond de la descente (finitions D4, « le fond devient un lieu ») : le vrai jeu au fond, la Racine endormie, ses abords vus de près et de loin, l'arrivée au pied du puits, pour les captures avant/après de la PR.
-## Lancer : tools/godot.sh --xvfb --audio-driver Dummy --resolution 1600x900 -s res://tests/descente/fond_vues.gd -- --out=DOSSIER
+## Avec « --film », filme aussi ce qui bouge (images film_<lieu>_NNN.png, une sur deux, 3 s par lieu).
+## Lancer : tools/godot.sh --xvfb --audio-driver Dummy --resolution 1600x900 -s res://tests/descente/fond_vues.gd -- --out=DOSSIER [--film]
 extends SceneTree
 
 var main
@@ -17,9 +18,12 @@ func _frames(n: int) -> void:
 
 
 func _run() -> void:
+	var film := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
+		elif a == "--film":
+			film = true
 	DirAccess.make_dir_recursive_absolute(out)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var etages = root.get_node("Etages")
@@ -61,7 +65,20 @@ func _run() -> void:
 	main.moments.zoom_base = 0.42
 	await _shot(c + Vector2(0, 260), "ensemble_arene")
 	await _shot(em.ORIGIN + Vector2(0, -520), "ensemble_fond")
+	if film:
+		main.moments.zoom_base = 1.0
+		await _film(c + Vector2(-r * 0.75, -r * 0.1), "ouest")
+		await _film(em.ORIGIN + Vector2(-260, 60), "puits")
+		await _film(c + Vector2(0, -r * 0.75), "nord")
 	quit(0)
+
+
+func _film(at: Vector2, name: String) -> void:
+	await _shot(at, "film_" + name + "_000")
+	for i in 90:
+		await _frames(2)
+		var img := root.get_texture().get_image()
+		img.save_png("%s/film_%s_%03d.png" % [out, name, i + 1])
 
 
 func _shot(at: Vector2, name: String) -> void:

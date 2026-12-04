@@ -37,6 +37,13 @@ const COURONNE := -90.0
 static var _items: Array = []
 static var _key := ""
 static var _glows: Array = []
+## Ce qui bouge en direct (draw_live) : lumières qui courent le long d'un tracé [pts, couleur, vitesse,
+## phase, taille], flaques où tombent des gouttes [centre, rx, ry, période, phase], champignons qui luisent
+## [pos, rayon, phase], points de la lèvre d'où la terre s'égrène [pos, phase].
+static var _pulses: Array = []
+static var _pools: Array = []
+static var _caps: Array = []
+static var _dust: Array = []
 static var _g := {}
 
 
@@ -163,7 +170,7 @@ static func glows(g: Dictionary) -> Array:
 
 
 ## Les braises des veines, vivantes (etage_decor.gd › Glow) : seulement celles de la vue.
-static func draw_embers(ci: CanvasItem, pts: Array, t: float, view: Rect2) -> void:
+static func _embers(pts: Array, t: float, view: Rect2) -> void:
 	var ember := Art.bc("braise")
 	var hot := Art.bc("braise_coeur")
 	for i in pts.size():
@@ -172,10 +179,10 @@ static func draw_embers(ci: CanvasItem, pts: Array, t: float, view: Rect2) -> vo
 			continue
 		var beat := 0.5 + 0.5 * sin(t * (1.3 + 0.17 * (i % 5)) + i * 2.1)
 		var a := 0.12 + 0.12 * beat
-		ci.draw_circle(q, 9.0 + 4.0 * beat, Color(ember, a * 0.6))
-		ci.draw_circle(q, 3.0 + 1.5 * beat, Color(hot, a * 1.6))
+		_dot(q, 9.0 + 4.0 * beat, Color(ember, a * 0.6))
+		_dot(q, 3.0 + 1.5 * beat, Color(hot, a * 1.6), 6)
 		var f := fposmod(t * 0.35 + i * 0.381, 1.0)
-		ci.draw_circle(q + Vector2(6.0 * sin(t * 1.7 + i), -f * 70.0), 1.6 * (1.0 - f) + 0.6, Color(hot, 0.7 * sin(PI * f)))
+		_dot(q + Vector2(6.0 * sin(t * 1.7 + i), -f * 70.0), 1.6 * (1.0 - f) + 0.6, Color(hot, 0.7 * sin(PI * f)), 4)
 
 
 # --- Liste des éléments ---
@@ -188,6 +195,10 @@ static func items(g: Dictionary) -> Array:
 	_key = key
 	_items = []
 	_glows = []
+	_pulses = []
+	_pools = []
+	_caps = []
+	_dust = []
 	_g = {"n": g["n"], "palette": g["palette"], "rooms": g["rooms"], "corridors": g["corridors"]}
 	var ar := arena(g)
 	var wl := well(g)
@@ -200,6 +211,7 @@ static func items(g: Dictionary) -> Array:
 	_roots(ar)
 	_seed_roots(wl)
 	_crown(ar)
+	_relics(ar)
 	_nappe(ar, wl)
 	_scatter(ar, wl)
 	return _items
@@ -349,6 +361,9 @@ static func _humus(ar: Dictionary) -> void:
 			var col := Color(fil, 0.16 * (1.0 - 0.6 * k))
 			var salt := float(i * 7 + j)
 			_add(_box(PackedVector2Array([a, b]), 20.0), func(ci): D.hypha(ci, Transform2D.IDENTITY, a, b, 1.3, col, 9.0, salt))
+			# Le réseau s'allume encore : un éclat bleu court sur un fil sur trois.
+			if (i + j) % 3 == 0:
+				_pulses.append([PackedVector2Array([a, a.lerp(b, 0.5) + (b - a).orthogonal().normalized() * 4.0, b]), Art.etc("humus", "champi_lueur"), rng.randf_range(0.25, 0.45), rng.randf(), 2.2 * (1.0 - 0.6 * k)])
 		var kk := kp(a)
 		var dot := Color(fil, 0.3 * (1.0 - 0.6 * kk))
 		_add(Rect2(a - Vector2(6, 6), Vector2(12, 12)), func(ci): ci.draw_circle(a, 2.4, dot))
@@ -362,6 +377,8 @@ static func _humus(ar: Dictionary) -> void:
 		var seed := 4410 + i * 13
 		var glow := i % 3 == 0
 		var lum := Art.etc("humus", "champi_lueur")
+		if glow:
+			_caps.append([c + Vector2(0, -16) * s, 60.0 * s * (1.0 - 0.4 * k), rng.randf() * TAU])
 		_add(Rect2(c - Vector2(110, 110) * s, Vector2(220, 170) * s), func(ci):
 			if glow:
 				for j in 4:
@@ -552,6 +569,10 @@ static func _vein(pts: PackedVector2Array, w: float, black: Color, ember: Color,
 		var q: Vector2 = fire[fire.size() / 2]
 		if dist(q) > 20.0:
 			_glows.append(q)
+		# La braise remonte la veine vers l'arène (le pivot boit).
+		var back := fire.duplicate()
+		back.reverse()
+		_pulses.append([back, Art.bc("braise_coeur"), rng.randf_range(0.12, 0.22), rng.randf(), w * 0.5])
 
 
 ## Les racines latérales de la Racine : elles partent de la lèvre de l'arène et filent loin dans la cendre,
@@ -586,6 +607,10 @@ static func _roots(ar: Dictionary) -> void:
 				D.crack(ci, Transform2D.IDENTITY, Transform2D(0.0, Vector2(-w * 0.1, -w * 0.12)) * cracks, cw, 0.25))
 		if cracks.size() >= 2:
 			_glows.append(cracks[0].lerp(cracks[1], 0.5) + Vector2(-w * 0.1, -w * 0.12))
+		# Une lueur de braise suit la racine jusqu'à l'arène, lentement (la Racine respire).
+		var lit := Transform2D(0.0, Vector2(-w * 0.16, -w * 0.2)) * pts
+		lit.reverse()
+		_pulses.append([lit, Art.bc("braise"), rng.randf_range(0.05, 0.08), rng.randf(), w * 0.18])
 		for b in rng.randi_range(2, 3):
 			var kk := rng.randi_range(2, n - 3)
 			var dir := (pts[kk + 1] - pts[kk]).normalized().rotated(rng.randf_range(0.6, 1.1) * (1.0 if b % 2 else -1.0))
@@ -647,6 +672,11 @@ static func _crown(ar: Dictionary) -> void:
 			Finale._big_root(ci, pts, w, pal, -1)
 			D.crack(ci, Transform2D.IDENTITY, Transform2D(0.0, Vector2(-w * 0.12, -w * 0.15)) * cracks, w * 0.04, 0.4))
 		_glows.append(pts[2] + Vector2(-w * 0.12, -w * 0.15))
+		for d in 3:
+			_dust.append([atd(ar, a + (d - 1) * 5.0, 6.0), rng.randf()])
+	# La terre s'égrène aussi ailleurs sur la lèvre du nord (là où la paroi se voit).
+	for d in 9:
+		_dust.append([atd(ar, -165.0 + d * 18.0 + rng.randf_range(-5.0, 5.0), 4.0), rng.randf()])
 	for i in 7:
 		var c := _place(rng, ar, COURONNE, 40.0, 70.0, 520.0, 90.0)
 		if c == Vector2.INF:
@@ -656,6 +686,184 @@ static func _crown(ar: Dictionary) -> void:
 		var col := fc("roche")
 		var seed := 4460 + i * 7
 		_add(Rect2(c - Vector2(110, 70) * s, Vector2(220, 120) * s), func(ci): Finale._rubble(ci, c, s, col, k, seed))
+
+
+## Reliques plus grandes : le squelette d'un ancien gardien que la Racine a bu, au nord-ouest ; des
+## grappes de verre de la Nymphe (étage I) ; des fossiles de Flétris pris dans la cendre.
+static func _relics(ar: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4465
+	var c := _place(rng, ar, -138.0, 10.0, 380.0, 640.0, 260.0)
+	if c != Vector2.INF:
+		var k := kp(c) + 0.1
+		_add(Rect2(c - Vector2(420, 330), Vector2(840, 620)), func(ci): Finale._skeleton(ci, c, k))
+		_glows.append(c + Vector2(-40, -60))
+	for i in 5:
+		var q := _place(rng, ar, HUMUS - 20.0, 30.0, 160.0, 900.0, 60.0)
+		if q == Vector2.INF:
+			continue
+		var kk := kp(q) + 0.15
+		var s := rng.randf_range(0.6, 0.95)
+		var seed := 4465 + i * 11
+		_add(Rect2(q - Vector2(90, 120) * s, Vector2(180, 160) * s), func(ci): Finale._crystals(ci, q, s, kk, seed))
+		_caps.append([q + Vector2(0, -30) * s, 46.0 * s, rng.randf() * TAU])
+	# Fossiles de Flétris : un crâne à cornes, des côtes, imprimés en creux dans les dalles de cendre.
+	var bone := Art.bc("os")
+	for i in 10:
+		var q := _place(rng, ar, rng.randf_range(-180.0, 180.0), 0.0, 120.0, 1100.0, 50.0)
+		if q == Vector2.INF:
+			continue
+		var kk := kp(q)
+		var col := dim(bone, kk + 0.45)
+		var slab := dim(fc("croute"), kk)
+		var a := rng.randf_range(-0.6, 0.6)
+		var seed := float(i)
+		_add(Rect2(q - Vector2(70, 50), Vector2(140, 100)), func(ci): _fossil(ci, q, a, col, slab, seed))
+
+
+static func _fossil(ci: CanvasItem, c: Vector2, a: float, bone: Color, slab: Color, seed: float) -> void:
+	var top := O.blob(c, 58.0, 30.0, seed, 0.15, 12, a)
+	O.poly(ci, Transform2D(0.0, Vector2(0, 6)) * top, slab.darkened(0.5))
+	O.poly(ci, top, slab)
+	var d := Vector2.from_angle(a)
+	var n := d.orthogonal()
+	# Échine, côtes en arceaux, crâne à deux cornes.
+	ci.draw_line(c - d * 40.0, c + d * 22.0, Color(bone, 0.7), 2.0, true)
+	for j in 5:
+		var q := c - d * (30.0 - j * 11.0)
+		for side: float in [-1.0, 1.0]:
+			var pts := O.curve(q, q + n * side * 12.0 + d * 3.0, q + n * side * 16.0 - d * 6.0, 5)
+			ci.draw_polyline(pts, Color(bone, 0.55), 1.4, true)
+	var head := c + d * 30.0
+	O.poly(ci, O.blob(head, 9.0, 7.0, seed + 1.0, 0.1, 10, a), Color(bone, 0.65))
+	ci.draw_circle(head + n * 3.0 + d * 2.0, 1.8, Color(0, 0, 0, 0.7))
+	ci.draw_circle(head - n * 3.0 + d * 2.0, 1.8, Color(0, 0, 0, 0.7))
+	for side: float in [-1.0, 1.0]:
+		ci.draw_polyline(O.curve(head + n * side * 6.0, head + n * side * 14.0 - d * 2.0, head + n * side * 12.0 - d * 12.0, 5), Color(bone, 0.6), 1.6, true)
+
+
+# --- Ce qui bouge (en direct, seulement dans la vue) ---
+
+## Ce qui vit dans les abords, dessiné à chaque image par etage_decor.gd › Glow : braise qui remonte les
+## veines et les racines vers l'arène, éclats bleus sur les fils du mycélium, champignons et verre qui
+## luisent, gouttes qui tombent du plafond dans les flaques, terre qui s'égrène de la lèvre du nord, cendre
+## en suspension. reduce : effets réduits (Settings.reduce_effects) : la moitié, sans cendre.
+static func draw_live(ci: CanvasItem, embers: Array, t: float, view: Rect2, reduce := false) -> void:
+	_bp.clear()
+	_bc.clear()
+	_bi.clear()
+	_embers(embers, t, view)
+	var step := 2 if reduce else 1
+	var near := view.grow(40.0)
+	# Lumières qui courent.
+	for i in range(0, _pulses.size(), step):
+		var pl: Array = _pulses[i]
+		var pts: PackedVector2Array = pl[0]
+		var u := fposmod(t * float(pl[2]) + float(pl[3]), 1.0)
+		var q := _along(pts, u)
+		if not near.has_point(q):
+			continue
+		var col: Color = pl[1]
+		var sz: float = pl[4]
+		var fade := sin(PI * u)
+		_dot(q, sz * 2.2, Color(col, 0.18 * fade))
+		_dot(q, maxf(1.0, sz * 0.6), Color(col.lightened(0.5), 0.8 * fade), 6)
+	# Champignons et verre qui luisent.
+	for cp in _caps:
+		var p: Vector2 = cp[0]
+		if not near.has_point(p):
+			continue
+		var r: float = cp[1]
+		var beat := 0.5 + 0.5 * sin(t * 1.1 + float(cp[2]))
+		var lum := Art.etc("humus", "champi_lueur")
+		var rr := r * 0.8 * (0.9 + 0.15 * beat)
+		_dot(p, rr, Color(lum, 0.04 + 0.05 * beat), 12, 0.6)
+		# Une spore qui monte.
+		var f := fposmod(t * 0.2 + float(cp[2]), 1.0)
+		_dot(p + Vector2(8.0 * sin(t + float(cp[2])), -f * r * 1.6), 1.4, Color(lum, 0.6 * sin(PI * f)), 4)
+	# Gouttes dans les flaques : la goutte tombe, puis deux ronds s'élargissent.
+	var drop := fc("eau_reflet")
+	for pl in _pools:
+		var c: Vector2 = pl[0]
+		if not near.has_point(c):
+			continue
+		var per: float = pl[3]
+		var u := fposmod(t / per + float(pl[4]), 1.0)
+		var fall := 0.12
+		if u < fall:
+			var h := (1.0 - u / fall) * 150.0
+			_dot(c - Vector2(0, h + 3.5), 1.6, Color(drop, 0.6), 4, 2.5)
+		else:
+			var v := (u - fall) / (1.0 - fall)
+			for j in 2:
+				var w := clampf(v * 1.4 - j * 0.25, 0.0, 1.0)
+				if w <= 0.0 or w >= 1.0:
+					continue
+				var rx: float = pl[1] * 0.55 * w
+				var pts := Art.ellipse(c, rx, rx * float(pl[2]) / float(pl[1]), 28)
+				pts.append(pts[0])
+				ci.draw_polyline(pts, Color(drop, 0.35 * (1.0 - w)), 1.2, true)
+	# La terre qui s'égrène de la lèvre du nord, le long de la paroi.
+	var grain := fc("croute").lightened(0.25)
+	for d in _dust:
+		var p: Vector2 = d[0]
+		if not near.has_point(p):
+			continue
+		for j in 3:
+			var f := fposmod(t * 0.45 + float(d[1]) + j * 0.33, 1.0)
+			_dot(p + Vector2(3.0 * sin(j * 2.1 + float(d[1]) * 9.0), f * f * 120.0), 1.3, Color(grain, 0.75 * (1.0 - f)), 4)
+	if reduce:
+		_flush(ci)
+		return
+	# Cendre en suspension, sur toute la vue : elle descend du plafond en dérivant.
+	var ash := D.c(4, "cendre")
+	var span := view.size + Vector2(200, 200)
+	for i in 32:
+		var seed := float(i) * 12.9898
+		var base := Vector2(fposmod(sin(seed) * 43758.5, 1.0), fposmod(sin(seed * 1.7) * 24634.6, 1.0)) * span
+		var drift := Vector2(sin(t * 0.3 + i) * 30.0, t * (10.0 + (i % 7) * 3.0))
+		var q := base + drift
+		var p := view.position - Vector2(100, 100) + Vector2(fposmod(q.x, span.x), fposmod(q.y, span.y))
+		var a := 0.18 + 0.12 * sin(t * 1.3 + i)
+		_dot(p, 0.9 + (i % 3) * 0.45, Color(ash, a), 4)
+	_flush(ci)
+
+
+## Tout ce qui bouge part en un seul appel de dessin (le rendu logiciel paie chaque appel) : des disques en
+## éventail (ry : aplatissement), puis _flush.
+static var _bp := PackedVector2Array()
+static var _bc := PackedColorArray()
+static var _bi := PackedInt32Array()
+
+
+static func _dot(p: Vector2, r: float, col: Color, seg := 8, ry := 1.0) -> void:
+	if col.a <= 0.003 or r <= 0.0:
+		return
+	var o := _bp.size()
+	_bp.append(p)
+	_bc.append(col)
+	for j in seg:
+		var a := TAU * j / seg
+		_bp.append(p + Vector2(cos(a) * r, sin(a) * r * ry))
+		_bc.append(col)
+		_bi.append(o)
+		_bi.append(o + 1 + j)
+		_bi.append(o + 1 + (j + 1) % seg)
+
+
+static func _flush(ci: CanvasItem) -> void:
+	if _bi.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _bi, _bp, _bc)
+
+
+## Point à la fraction u (0 → 1) d'une ligne brisée.
+static func _along(pts: PackedVector2Array, u: float) -> Vector2:
+	if pts.size() < 2:
+		return pts[0]
+	var f := u * (pts.size() - 1)
+	var i := mini(int(f), pts.size() - 2)
+	return pts[i].lerp(pts[i + 1], f - i)
 
 
 # --- Couche 4 : la nappe, autour du puits ---
@@ -681,6 +889,7 @@ static func _nappe(ar: Dictionary, wl: Dictionary) -> void:
 			var ang := rng.randf() * TAU
 			stones.append([c + Vector2(cos(ang) * rx, sin(ang) * ry) * rng.randf_range(0.95, 1.2), rng.randf_range(7.0, 16.0), rng.randf() * 3.0])
 		_add(Rect2(c - Vector2(rx, ry) * 1.6, Vector2(rx, ry) * 3.2), func(ci): _pool(ci, c, rx, ry, k, seed, stones, rock))
+		_pools.append([c + Vector2(rng.randf_range(-0.3, 0.3) * rx, rng.randf_range(-0.2, 0.2) * ry), rx, ry, rng.randf_range(2.5, 5.5), rng.randf()])
 	# Algues couchées et mousse sur la terre mouillée.
 	for i in 30:
 		var c := _place(rng, wl, 90.0 + rng.randf_range(-1.0, 1.0) * 120.0, 0.0, 30.0, 950.0, 20.0)
