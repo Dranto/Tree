@@ -41,6 +41,15 @@ func _snapshot(game) -> Dictionary:
 		"allocated": game.allocated.size(), "ground": main.orbs_layer.get_child_count()}
 
 
+## Attente où rien ne doit naître : plusieurs systèmes relèvent `spawn_paused` après la victoire (fin du
+## grand moment, fin du rejeu), et sous charge un Flétri né pendant une longue attente est tué par le héros
+## (kills, sève) et fausse les instantanés. On referme donc les naissances à chaque image.
+func _steps_quiet(n: int) -> void:
+	for i in n:
+		_quiet()
+		await physics_frame
+
+
 ## Pas de Flétri ordinaire pendant la mesure : un seul tué par le héros fausserait le compte.
 func _quiet() -> void:
 	for e in main.enemies:
@@ -123,7 +132,9 @@ func _run() -> void:
 		await _steps(5)
 		check(boss.dead and arena.state == "vaincue" and not arena.replaying and not game.replay, "boss vaincu : l'arène redevient vaincue, le rejeu est fini")
 		check(arena.replay_last > 1.5 and not main.spawn_paused, "la durée est gardée pour la pierre, les naissances reprennent")
-		await _steps(60)
+		# Les naissances ont repris : les suspendre aussitôt, sinon un Flétri né pendant l'attente est tué par le
+		# héros (kills, sève) et fausse l'instantané (échec vu en CI sous charge, comme dans « Rejeu perdu »).
+		await _steps_quiet(60)
 		_quiet()
 		var after := _snapshot(game)
 		for k in before:
@@ -136,12 +147,23 @@ func _run() -> void:
 		print("Rejeu perdu")
 		# Le grand moment de la mort du boss (moments.gd : concentration, explosion, fondu) ralentit le
 		# jeu quelques secondes réelles : le laisser finir avant de compter le temps de la pierre.
-		await _until(func(): return not main.moments.in_slowmo() and not main.moments.in_gather() and not main.moments.in_impact_frame(), 900)
+		# Les naissances ont repris à la victoire : sans les suspendre ici, sous charge (attente longue) un
+		# Flétri naît, le héros le tue (kills, sève) et l'instantané « avant » ne vaut plus (échec vu en CI).
+		_quiet()
+		await _until(func(): _quiet(); return not main.moments.in_slowmo() and not main.moments.in_gather() and not main.moments.in_impact_frame(), 900)
 		main.player.position = stone.position
 		main.player.hp = 1.0e6
 		_quiet()
 		await _steps(int(60.0 * stone.REPLAY_HOLD) + 30)
 		check(arena.state == "combat" and game.replay, "second rejeu lancé")
+		# Référence de la défaite : l'état à l'instant où le rejeu commence. Pendant les 2 s de maintien
+		# sur la pierre (avant le rejeu), des Flétris peuvent naître et tomber sous l'attaque du héros
+		# (kills, sève) : sous charge cela fausse un instantané pris plus tôt. Ce n'est pas le rejeu.
+		# Les orbes nées de ces kills d'avant le rejeu sont ramassées ensuite par le héros (sève) : les retirer.
+		for o in main.orbs_layer.get_children():
+			o.queue_free()
+		await _steps(2)
+		var start_snap := _snapshot(game)
 		main.player.invuln = 0.0
 		main.player.hp = 1.0
 		main.player.take_hit(1.0e5, null)
@@ -149,12 +171,12 @@ func _run() -> void:
 		check(arena.state == "vaincue" and not game.replay and not arena.replaying, "tomber arrête le rejeu")
 		check(main.player.position.distance_to(arena.replay_from) < 10.0 and main.player.hp > 1.0, "le héros revient à la pierre avec toute sa vie")
 		check(not arena.bar.visible and not main.spawn_paused and arena.radius == arena.max_radius, "barre cachée, arène à sa taille")
-		await _steps(30)
+		await _steps_quiet(30)   # les naissances ont repris : voir _steps_quiet
 		var lost_snap := _snapshot(game)
-		for k in before:
-			if str(before[k]) != str(lost_snap[k]):
-				print("   diff ", k, " : ", before[k], " -> ", lost_snap[k])
-		check(_same(before, lost_snap), "la défaite ne coûte rien : ni sève lâchée, ni mort comptée, ni drapeau")
+		for k in start_snap:
+			if str(start_snap[k]) != str(lost_snap[k]):
+				print("   diff ", k, " : ", start_snap[k], " -> ", lost_snap[k])
+		check(_same(start_snap, lost_snap), "la défaite ne coûte rien : ni sève lâchée, ni mort comptée, ni drapeau")
 		check(not game.flags.has("seve_perdue"), "pas de sève perdue au sol")
 
 		print("Sauvegarde")

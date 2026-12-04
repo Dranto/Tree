@@ -107,3 +107,43 @@ Pas de file de fusion GitHub (merge queue) : elle n'existe que pour les dépôts
 Films, bande-annonce, grandes captures et robot d'aventure peuvent tourner sur une instance GPU
 d'OVH allumée à la demande (workflow « Rendus GPU », `tools/gpu-run.sh`) : voir
 [gpu-ovh.md](gpu-ovh.md). Les tests visuels et les bancs des PR restent sur les machines de GitHub.
+
+## Un push qui ne lance aucune CI (4/12)
+
+Vu après `refs-from-ci.sh --pull` + `git push` (PR N, T, V1) : aucun workflow sur le nouveau commit. Les 11 PR
+dont le dernier commit est un « Références visuelles prises dans la CI » ont pourtant toutes leurs 5 runs
+(contrôlé le 4/12) : le cas n'est pas systématique, et je n'ai pas pu le reproduire. Causes connues de GitHub,
+par ordre de probabilité :
+
+1. **La PR est en conflit avec `develop`** : GitHub ne lance alors aucun workflow `pull_request`. Un push de
+   références juste après un rebase d'un autre chantier sur les mêmes PNG y mène. Vérifier :
+   `gh api repos/Dranto/Tree/pulls/<n> --jq .mergeable_state` (`dirty` = conflit). Remède : fusionner `develop`
+   dans la branche, pousser.
+2. Webhook en retard ou panne de GitHub Actions (status.github.com) : attendre quelques minutes.
+3. Commit contenant `[skip ci]` ou `[ci skip]` dans son message : ne jamais l'écrire.
+
+Si rien de cela, lancer à la main sur la branche (tous les workflows ont `workflow_dispatch`) :
+
+```
+for w in tests tree-tests visual-tests build; do gh api -X POST repos/Dranto/Tree/actions/workflows/$w.yml/dispatches -f ref=<branche>; done
+```
+
+Les runs manuels s'attachent au commit de tête et s'affichent dans la PR. Pas de commit vide, pas de fermeture
+et réouverture de la PR pour « réveiller » la CI.
+
+## Durée des parts visuelles (4/12)
+
+Chaque part « visual (k) » échoue si la somme de ses scénarios dépasse 600 s (`visual-tests.yml`). Les parts
+variaient de 390 à 622 s sur des runs verts de develop, parce que les poids de répartition (`WEIGHT` dans
+`tools/visual-tests.sh`) dataient du 24/11 : `combat` pesait 68 au lieu de 102, `bord` 19 au lieu de 89, `cycle` et
+`frontieres` comptaient 20. Les poids sont refaits d'après trois runs ; la répartition prévue est maintenant de
+396 à 409 s par part. Après un gros ajout de scénarios, remettre les poids à jour avec les `durees.txt` des
+artefacts `tests-visuels-part-*` (le budget de 600 s reste le garde-fou).
+
+**Piège rencontré (4/12) : les décors cuits sont mis en cache sur disque** (`user://decor`, `user://sprites`) par le
+premier scénario qui en a besoin. Les références de `boss` (`coeur_fletri`, `coeur_siege`) ont été prises avec ce
+cache déjà rempli par `combat` ; cuites à neuf, elles diffèrent de 0,056 % des pixels (seuil 0,05 %). Le
+rééquilibrage des parts avait mis `boss` après `galerie` : échec déterministe. `tools/visual-tests.sh` garde
+donc `boss` dans la même part que `combat`, après lui. Reproduit en local : vider `~/.local/share/godot/app_userdata/<projet>/decor`
+puis `TEST_ONLY=boss tools/visual-tests.sh` (écart), relancer (exact). Autre scénario qui échoue après un
+redécoupage avec de petits écarts : suspecter la même chose.
