@@ -194,6 +194,14 @@ static func pinceau(ci: CanvasItem, pts: PackedVector2Array, w: float, col: Colo
 ## Remplace draw_colored_polygon : une forme translucide assez grande (secteur, cône, voile) reçoit le
 ## bord où le pigment se dépose ; les petites formes et les formes opaques (épines, feuilles) restent nettes.
 static func forme(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	# Petite forme loin de l'origine (étages, à ~10 000 px) : la triangulation peut échouer (erreur
+	# « Invalid polygon data ») ; on la vérifie pour les formes de moins de 16 px.
+	if pts.size() >= 3:
+		var r := Rect2(pts[0], Vector2.ZERO)
+		for q in pts:
+			r = r.expand(q)
+		if minf(r.size.x, r.size.y) < 16.0 and Geometry2D.triangulate_polygon(pts).is_empty():
+			return
 	ci.draw_colored_polygon(pts, col)
 	if col.a >= OPAQUE or col.a <= 0.002 or pts.size() < 3 or not on():
 		return

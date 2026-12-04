@@ -100,12 +100,18 @@ func _nearest_keystone() -> String:
 	var ronce: int = Content.tree().get("branches", []).find(Regions.branch_of(region))
 	var best := ""
 	var best_len := 1 << 30
+	# Chemins hors des nœuds verrouillés (héritages des boss pas encore vaincus, exclusions) et, si
+	# possible, des mutations dont la compétence manque.
+	var locked: Dictionary = TreePlanner.locked_nodes(Game, Game.allocated)
+	var avoid: Dictionary = TreePlanner.with_mutations(Game.tree, Game.allocated, locked)
 	for n in Game.tree.nodes:
 		if n["branch"] != ronce or n["type"] != "keystone" or n["border"] >= 0:
 			continue
 		if Game.allocated.has(n["id"]):
 			return ""
-		var path: Array = TreePlanner.shortest_path(Game.tree, Game.allocated, n["id"])
+		var path: Array = TreePlanner.shortest_path(Game.tree, Game.allocated, n["id"], avoid)
+		if path.is_empty():
+			path = TreePlanner.shortest_path(Game.tree, Game.allocated, n["id"], locked)
 		if not path.is_empty() and path.size() < best_len:
 			best_len = path.size()
 			best = n["uid"]

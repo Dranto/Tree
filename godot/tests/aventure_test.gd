@@ -305,8 +305,10 @@ func _run() -> void:
 			pending_reload = ""
 			await _reload(why)
 		if _descente_due():
-			if not await _descente():
+				if not await _descente():
 				break
+			# Le délai de la finale ne compte que la fin, pas la descente (gardiens compris).
+			_finale_start = t
 			continue
 		if idx >= order.size():
 			if _finale_over():
