@@ -143,7 +143,9 @@ func _etage() -> void:
 	m.quest_ui.toggle("carte")
 	await _frames(3)
 	texts = _texts(wm._legend, [])
-	check("Faille" in texts and "Reste à trouver" in texts and "2 / 2 gardiens" in texts, "étage fait : faille, restants, gardiens : %s" % [texts])
+	# L'avancement peut suivre les gardiens des trouvailles de l'étage (« · 0 / 2 trouvailles ») : début de ligne.
+	var done_line: bool = texts.any(func(x): return str(x).begins_with("2 / 2 gardiens"))
+	check("Faille" in texts and "Reste à trouver" in texts and done_line, "étage fait : faille, restants, gardiens : %s" % [texts])
 	m.quest_ui.close()
 	m.queue_free()
 	await _frames(2)
