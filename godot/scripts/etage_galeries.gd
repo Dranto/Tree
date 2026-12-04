@@ -5,6 +5,8 @@
 ##     paint_extra) ;
 ##   - les portes et les haies de racines (Murs), un nœud par barrière, redessiné quand il bouge ; une
 ##     barrière fermée au repos est une image cuite.
+## Après la Greffe tenue (drapeau « etage2_greffe »), les racines des portes et des haies fleurissent ;
+## quand une porte claque (fin de sa pousse), les terriers près d'elle soufflent de la terre.
 ## Couleurs : la palette d'étage (Art.ETAGES › galeries) et le bois des racines du bestiaire
 ## (Art.bc("racine", …)). Hasard reproductible (graine par pièce).
 extends Node2D
@@ -27,6 +29,16 @@ var _gates: Node2D
 var _barriers: Array = []
 ## Images cuites des barrières fermées (indice → texture).
 var _barrier_tex := {}
+## Les racines fleurissent (Greffe tenue réussie, drapeau « etage2_greffe »).
+var bloom := false
+## Terriers qui soufflent quand une porte claque : {pos, gate (indice de la porte voisine)}.
+var burrows: Array = []
+## Souffles de terre en cours : [pos, instant de départ] ; dessinés par _puff_node.
+var puffs: Array = []
+## Durée d'un souffle (s).
+const PUFF := 1.1
+var _puff_node: Node2D
+var _k_prev := PackedFloat32Array()
 
 
 func setup(m, law) -> void:
@@ -47,7 +59,53 @@ func setup(m, law) -> void:
 		b.draw.connect(_draw_barrier.bind(b, i))
 		_gates.add_child(b)
 		_barriers.append(b)
+	bloom = bool(Game.flags.get("etage2_greffe", false))
+	_burrow_spots()
+	_puff_node = Node2D.new()
+	_puff_node.name = "SoufflesDesTerriers" # i18n: non (nom de nœud)
+	_puff_node.draw.connect(_draw_puffs.bind(_puff_node))
+	map.add_child(_puff_node)
+	_k_prev = murs.k_gate.duplicate()
 	_bake_barriers.call_deferred()
+
+
+## Deux terriers près de chaque porte, un de chaque côté, contre une paroi du couloir.
+func _burrow_spots() -> void:
+	burrows = []
+	for i in murs.gates.size():
+		var g: Dictionary = murs.gates[i]
+		for s in [-1.0, 1.0]:
+			var side: float = s * (1.0 if i % 2 == 0 else -1.0)
+			var p: Vector2 = g["mid"] + g["dir"] * s * 150.0 + g["across"] * side * (g["w"] * 0.5 - 30.0)
+			if _walk(p, 16.0):
+				burrows.append({"pos": p, "gate": i})
+
+
+## Un terrier (dans les carreaux cuits) : trou rond à lèvre d'argile, déblais.
+func _draw_burrow(ci: CanvasItem, p: Vector2, P: Dictionary) -> void:
+	var r := 13.0
+	W.poly(ci, W.blob(p, r * 1.7, r * 0.9, p.x, 0.2, 18), Color(P["dessus"], 0.9))
+	W.poly(ci, W.blob(p + Vector2(0, -1), r, r * 0.55, p.y, 0.12, 16), P["terre"])
+	W.brush(ci, PackedVector2Array([p + Vector2(-r, -1), p + Vector2(0, -r * 0.62), p + Vector2(r, -1)]), 1.6, Color(P["trait"], 0.8), 1.0, 1.0)
+	for s in 4:
+		ci.draw_circle(p + Vector2((s - 1.5) * r * 1.1, r * (0.7 + 0.15 * (s % 2))), 2.0, P["dessus_clair"])
+
+
+## Les souffles de terre des terriers : une bouffée qui monte et retombe en grains.
+func _draw_puffs(ci: CanvasItem) -> void:
+	var P := _pal()
+	for pf in puffs:
+		var p: Vector2 = pf[0]
+		var u := clampf((t - float(pf[1])) / PUFF, 0.0, 1.0)
+		var a := 1.0 - u
+		for j in 3:
+			var c := p + Vector2((j - 1) * 9.0 * (0.5 + u), -8.0 - 26.0 * Anim.ease_out(u) + 4.0 * j)
+			W.poly(ci, W.blob(c, 10.0 + 12.0 * u, 6.0 + 7.0 * u, c.x + j, 0.25, 12), Color(P["dessus"], 0.6 * a))
+			W.poly(ci, W.blob(c + Vector2(-2, -2), 6.0 + 8.0 * u, 3.5 + 4.0 * u, c.y + j, 0.25, 10), Color(P["dessus_clair"], 0.7 * a))
+		for j in 9:
+			var ang := -PI * (0.1 + 0.8 * j / 8.0)
+			var q := p + Vector2.from_angle(ang) * (8.0 + 38.0 * u) + Vector2(0, 46.0 * u * u)
+			ci.draw_circle(q, 2.4, Color(P["dessus_clair"], a))
 
 
 # --- Détails fixes (cuits avec le décor commun) ---
@@ -69,6 +127,10 @@ func paint_extra(ci: CanvasItem, rect: Rect2) -> void:
 	for i in pieces.size():
 		if keep.intersects(pieces[i]["box"].grow(FACE)):
 			_draw_wall(ci, i)
+	var P := _pal()
+	for b in burrows:
+		if keep.has_point(b["pos"]):
+			_draw_burrow(ci, b["pos"], P)
 
 
 ## Cuit chaque barrière fermée (moignons et palissade, sans annonce) : une image transparente.
@@ -127,6 +189,8 @@ class Painter extends Node2D:
 func free_all() -> void:
 	if _gates != null and is_instance_valid(_gates):
 		_gates.queue_free()
+	if _puff_node != null and is_instance_valid(_puff_node):
+		_puff_node.queue_free()
 	_barrier_tex.clear()
 	queue_free()
 
@@ -188,6 +252,7 @@ func _process(delta: float) -> void:
 	t += delta
 	if map == null or map.main == null or map.main.player == null or murs == null or not murs.active():
 		return
+	_live_details()
 	# Une barrière ne se redessine que quand elle bouge (pousse, se retire, frémit) : au repos, son
 	# dessin reste tel quel.
 	var here: Vector2 = map.main.player.position
@@ -202,6 +267,44 @@ func _process(delta: float) -> void:
 		if w > 0.0 or sig != b.get_meta("sig", Vector2(-1, -1)):
 			b.set_meta("sig", sig)
 			b.queue_redraw()
+
+
+## Racines en fleur après la Greffe tenue ; terriers qui soufflent quand une porte claque.
+func _live_details() -> void:
+	if not bloom and Game.flags.get("etage2_greffe", false):
+		set_bloom(true)
+	if _k_prev.size() != murs.k_gate.size():
+		_k_prev = murs.k_gate.duplicate()
+	var here: Vector2 = map.main.player.position
+	for i in murs.gates.size():
+		var k: float = murs.k_gate[i]
+		if k >= 1.0 and _k_prev[i] < 1.0 and murs.gates[i]["mid"].distance_squared_to(here) < 1700.0 * 1700.0:
+			slam(i)
+		_k_prev[i] = k
+	if not puffs.is_empty():
+		puffs = puffs.filter(func(pf): return t - float(pf[1]) < PUFF)
+		_puff_node.queue_redraw()
+
+
+## La porte i vient de claquer : ses terriers soufflent.
+func slam(i: int) -> void:
+	for b in burrows:
+		if b["gate"] == i:
+			puffs.append([b["pos"], t])
+	if _puff_node != null:
+		_puff_node.queue_redraw()
+
+
+## Fait fleurir (ou non) les racines des portes et des haies : les images cuites sont refaites.
+func set_bloom(on: bool) -> void:
+	if bloom == on:
+		return
+	bloom = on
+	_barrier_tex.clear()
+	_bake_barriers.call_deferred()
+	for b in _barriers:
+		b.set_meta("sig", Vector2(-1, -1))
+		b.queue_redraw()
 
 
 # --- Dessus de la masse d'argile ---
@@ -535,6 +638,8 @@ func _hedge(ci: CanvasItem, a: Vector2, b: Vector2, k: float, warn: float, salt:
 			var off := n * (j - 1) * 9.0
 			var tip: Vector2 = base + off + dir * (14.0 + 6.0 * (j % 2)) + n * shake * (1.0 if j % 2 == 0 else -1.0)
 			W.brush(ci, PackedVector2Array([base + off, base + off + dir * 7.0 + Vector2(0, -6), tip]), 5.0, P["bois"], 1.0, 0.0)
+			if bloom and j == 1:
+				W.flower(ci, tip + Vector2(0, -3), 4.5, P["lueur"], Art.mc("racine", "ravive", "ambre"), float(salt))
 	if ease <= 0.01 or not parts & 4:
 		return
 	# Palissade de racines dressées : elles sortent du sol depuis les parois (porte : des deux côtés vers
@@ -577,6 +682,10 @@ func _hedge(ci: CanvasItem, a: Vector2, b: Vector2, k: float, warn: float, salt:
 		if po[3] % 2 == 0:
 			var at := pts[1]
 			W.brush(ci, PackedVector2Array([at, at + Vector2(6, 8), at + Vector2(8, 18)]), 1.6, P["bois_ombre"], 1.0, 0.0)
+		# Après la Greffe tenue, une racine sur trois fleurit au bout de sa crosse.
+		if bloom and po[3] % 3 == 1 and po[4] > 0.85:
+			W.flower(ci, curl + Vector2(0, -2), 6.0, P["lueur"], Art.mc("racine", "ravive", "ambre"), float(po[3]) + salt)
+			W.flower(ci, pts[1] + Vector2(-w * 0.5, 0), 4.0, P["lueur"], Art.mc("racine", "ravive", "ambre"), float(po[3]) * 2.0)
 	# Deux brins tressés qui lient la palissade.
 	if posts.size() >= 2:
 		var ordered := posts.duplicate()

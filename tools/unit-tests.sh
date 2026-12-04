@@ -72,6 +72,7 @@ TESTS=(
   "curiosite|--headless --fixed-fps 60|"
   "masques|--headless --fixed-fps 60|"
   "curiosites_ronce|--headless --fixed-fps 60|"
+  "curiosites_galeries|--headless --fixed-fps 60|"
   "curiosites_racine|--headless --fixed-fps 60|"
   "curiosites_vent|--headless --fixed-fps 60|"
   "curiosites_aube|--headless --fixed-fps 60|"
