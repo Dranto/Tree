@@ -157,6 +157,7 @@ func _run() -> void:
 	check(game.refund(c) and game.choice_index(c) < 0 and is_equal_approx(game.skill("nova")["radius"], radius), "oublier la mutation annule son choix")
 	game.allocate(c)
 	check(game.set_choice(c, 1) and is_equal_approx(game.skill("nova")["cooldown"], Content.skills()["nova"]["cooldown"] * 0.5), "après l'avoir oubliée, on peut choisir l'autre mutation")
+	check(game.lone_mutation_of(a) == c and not game.can_refund(a) and not game.refund(a), "la compétence d'une mutation apprise ne s'oublie pas avant elle")
 
 	print("Maîtrise")
 	var m := _id("b")

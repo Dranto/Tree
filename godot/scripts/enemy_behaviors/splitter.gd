@@ -36,6 +36,13 @@ func on_death(e) -> void:
 	var n := int(e.data.get("split_count", 2))
 	var kind := str(e.data.get("split", "sporule"))
 	var a0 := randf() * TAU
+	# Tué par les épines sur le coup qui tue le héros : main.player_died vide le terrain juste après ;
+	# les petits ne naissent pas sur le terrain nettoyé (compte des morts changé).
+	var main = e.main
+	var deaths = main.get("deaths")
+	var power = e.power
 	for i in n:
 		var at: Vector2 = e.position + Vector2.from_angle(a0 + TAU * i / n) * e.radius * 0.8
-		e.main.call_deferred("spawn_enemy_kind", kind, at, e.power)
+		(func():
+			if is_instance_valid(main) and main.get("deaths") == deaths:
+				main.spawn_enemy_kind(kind, at, power)).call_deferred()
