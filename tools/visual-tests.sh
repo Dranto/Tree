@@ -20,16 +20,23 @@ export GODOT_GPU=0
 # Seul le premier est joué si TEST_ONLY est défini (ex. TEST_ONLY=galerie tools/visual-tests.sh).
 SCENARIOS=(depart combat galerie competences boss roncier resolution:1280x720 resolution:1920x1080 resolution:2560x1440 resolution:3440x1440 quetes:1280x720 quetes:1920x1080 quetes:2560x1440 quetes:3440x1440 charte:2560x1440 interactions heros:2560x1440 monde attaque regions marais plateaux carte5:1280x720 carte5:1920x1080 falaises vallee finale foret bord paysages menus:1280x720 menus:3440x1440 cumul manette:1280x800 langue:1280x720 langue:1280x800 langue:3440x1440 anglais:1280x720 anglais:1280x800 anglais:3440x1440 eclat reaction vivant demo:1280x720 demo:1280x800 bestiaire:2560x1440 frontieres cycle cycle_ui:1280x800 cycle_ui:3440x1440 textes:1280x720 textes:3440x1440 textes_en:1280x720 textes_en:3440x1440 barre:1280x800 barre:3440x1440 humus nappe secrets_aube carte_etage:1280x720 carte_etage:1920x1080)
 
-# Durée approximative de chaque scénario (s, machine des tests du 24/11 : 444 s en tout), pour répartir les parts : chaque scénario
-# va à la part la moins chargée, du plus long au plus court. Un scénario absent compte 20 s.
+# Durée approximative de chaque scénario (s), pour répartir les parts : chaque scénario va à la part la moins
+# chargée, du plus long au plus court. Moyenne de 3 runs de la CI (GitHub Actions, 2-4 déc.) ; les anciens poids
+# (24/11) étaient très en retard (combat 68 au lieu de 102, bord 19 au lieu de 89, cycle et frontieres comptés 20) :
+# une part montait à 620 s quand les autres finissaient vers 400. Un scénario absent compte 20 s.
+# Remettre à jour avec les « durees.txt » des artefacts d'un run (une ligne « scénario résolution durée »).
 declare -A WEIGHT=(
-  [depart]=7 [combat]=68 [galerie]=9 [competences]=8 [boss]=10 [roncier]=37 [resolution:1280x720]=8
-  [resolution:1920x1080]=9 [resolution:2560x1440]=12 [resolution:3440x1440]=14 [quetes:1280x720]=6
-  [quetes:1920x1080]=11 [quetes:2560x1440]=7 [quetes:3440x1440]=9 [charte:2560x1440]=5
-  [interactions]=18 [heros:2560x1440]=7 [monde]=4 [attaque]=3 [regions]=17 [marais]=21
-  [plateaux]=18 [carte5:1280x720]=5 [carte5:1920x1080]=5 [falaises]=19 [vallee]=22 [finale]=10
-  [foret]=21 [bord]=19 [paysages]=16 [menus:1280x720]=9 [menus:3440x1440]=20 [cumul]=6 [manette:1280x800]=10
-  [langue:1280x720]=25 [langue:1280x800]=28 [langue:3440x1440]=40 [anglais:1280x720]=25 [anglais:1280x800]=28 [anglais:3440x1440]=40 [eclat]=7 [reaction]=6 [vivant]=7 [demo:1280x720]=8 [demo:1280x800]=8 [bestiaire:2560x1440]=8 [frontieres]=14 [cycle]=16 [cycle_ui:1280x800]=14 [cycle_ui:3440x1440]=22 [textes:1280x720]=2 [textes:3440x1440]=2 [textes_en:1280x720]=2 [textes_en:3440x1440]=2 [barre:1280x800]=6 [barre:3440x1440]=8 [humus]=20 [nappe]=14 [secrets_aube]=12 [carte_etage:1280x720]=6 [carte_etage:1920x1080]=7
+  [anglais:1280x720]=32 [anglais:1280x800]=32 [anglais:3440x1440]=59 [attaque]=15 [barre:1280x800]=14
+  [barre:3440x1440]=19 [bestiaire:2560x1440]=17 [bord]=89 [boss]=27 [carte5:1280x720]=19 [carte5:1920x1080]=18
+  [carte_etage:1280x720]=20 [carte_etage:1920x1080]=20 [charte:2560x1440]=18 [combat]=102 [competences]=29 [cumul]=15
+  [cycle]=74 [cycle_ui:1280x800]=24 [cycle_ui:3440x1440]=37 [demo:1280x720]=49 [demo:1280x800]=45 [depart]=32
+  [eclat]=15 [falaises]=47 [finale]=35 [foret]=51 [frontieres]=65 [galerie]=37 [heros:2560x1440]=19 [humus]=29
+  [interactions]=32 [langue:1280x720]=30 [langue:1280x800]=33 [langue:3440x1440]=76 [manette:1280x800]=22 [marais]=47
+  [menus:1280x720]=21 [menus:3440x1440]=42 [monde]=15 [nappe]=31 [paysages]=43 [plateaux]=43 [quetes:1280x720]=16
+  [quetes:1920x1080]=21 [quetes:2560x1440]=24 [quetes:3440x1440]=23 [reaction]=13 [regions]=36
+  [resolution:1280x720]=19 [resolution:1920x1080]=23 [resolution:2560x1440]=31 [resolution:3440x1440]=41 [roncier]=65
+  [secrets_aube]=22 [textes:1280x720]=14 [textes:3440x1440]=18 [textes_en:1280x720]=13 [textes_en:3440x1440]=18
+  [vallee]=43 [vivant]=17
 )
 
 # SHARD=k/n : garde les scénarios de la part k sur n.
