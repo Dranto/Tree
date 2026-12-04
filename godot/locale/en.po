@@ -9454,7 +9454,7 @@ msgstr "Phase 3 of 3: the brambles close in"
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:797
+#. scripts/boss_base.gd:802
 msgid "Entravée"
 msgstr "Snared"
 
@@ -9721,7 +9721,7 @@ msgstr "Enraged!"
 msgid "Sous terre"
 msgstr "Underground"
 
-#. scripts/etage_arene.gd:232
+#. scripts/etage_arene.gd:337
 msgid "Phase %d sur %d"
 msgstr "Phase %d of %d"
 

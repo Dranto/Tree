@@ -9452,7 +9452,7 @@ msgstr ""
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:797
+#. scripts/boss_base.gd:802
 msgid "Entravée"
 msgstr ""
 
@@ -9719,7 +9719,7 @@ msgstr ""
 msgid "Sous terre"
 msgstr ""
 
-#. scripts/etage_arene.gd:232
+#. scripts/etage_arene.gd:337
 msgid "Phase %d sur %d"
 msgstr ""
 
