@@ -42,6 +42,8 @@ const PUFF := 1.1
 var _puff_node: Node2D
 ## Objets des chambres (etage_galeries_chambres.gd), posés dans flora.
 var objets: Array = []
+## Animations des chambres (Chambres.Vie), sœur des portes sur la carte.
+var vie: Node2D
 var _k_prev := PackedFloat32Array()
 
 
@@ -73,6 +75,11 @@ func setup(m, law) -> void:
 	_bake_barriers.call_deferred()
 	objets = Chambres.place(self, map)
 	_bake_objets.call_deferred()
+	# Ce qui vit dans les chambres (nids qui battent, gouttes, spores, vers qui rampent…).
+	vie = Chambres.Vie.new()
+	vie.name = "VieDesChambres" # i18n: non (nom de nœud)
+	vie.setup(objets, map.rooms, _pal())
+	map.add_child(vie)
 
 
 func _bake_objets() -> void:
@@ -204,6 +211,8 @@ func free_all() -> void:
 		_gates.queue_free()
 	if _puff_node != null and is_instance_valid(_puff_node):
 		_puff_node.queue_free()
+	if vie != null and is_instance_valid(vie):
+		vie.queue_free()
 	_barrier_tex.clear()
 	var flora = map.main.flora if map != null and map.main != null else null
 	for o in objets:

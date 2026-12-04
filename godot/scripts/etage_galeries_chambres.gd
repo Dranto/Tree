@@ -21,7 +21,7 @@ const Flora = preload("res://scripts/flora.gd")
 ## le bord). « objet » : l'objet de la région de la chambre.
 ## L'objet de la région passe en premier (il a toute la place).
 const PLAN := [["objet", 3, "tour"], ["pilier", 2, "nord"], ["cheminee", 2, "nord"], ["motte", 4, "tour"],
-	["lanterne", 3, "tour"]]
+	["lanterne", 4, "tour"], ["oeufs", 2, "tour"], ["boucle", 3, "tour"]]
 ## Objet de chaque région.
 const OBJET := {"ronce": "arche", "spore": "chapeaux", "vent": "nid", "seve": "pleureuse", "aube": "geode",
 	"racine": "souche"}
@@ -30,7 +30,7 @@ const BOX := {
 	"pilier": Rect2(-62, -182, 124, 204), "cheminee": Rect2(-62, -150, 124, 172), "motte": Rect2(-46, -44, 92, 62),
 	"lanterne": Rect2(-58, -84, 116, 108), "arche": Rect2(-96, -128, 192, 150), "chapeaux": Rect2(-72, -138, 144, 160),
 	"nid": Rect2(-72, -80, 144, 102), "pleureuse": Rect2(-70, -132, 140, 156), "geode": Rect2(-70, -96, 140, 118),
-	"souche": Rect2(-72, -132, 144, 154),
+	"souche": Rect2(-72, -132, 144, 154), "oeufs": Rect2(-48, -44, 96, 62), "boucle": Rect2(-64, -70, 128, 88),
 }
 ## Hauteur qui cache un personnage (fondu quand il passe derrière : flora › DecorTree.tall).
 const TALL := {"pilier": 150.0, "cheminee": 112.0, "arche": 96.0, "chapeaux": 110.0, "pleureuse": 100.0,
@@ -98,7 +98,7 @@ static func place(gal, map) -> Array:
 ## Pied (diamètre au sol) d'une sorte : écart entre objets.
 static func _foot(kind: String) -> float:
 	return {"pilier": 96.0, "cheminee": 92.0, "motte": 58.0, "lanterne": 54.0, "arche": 150.0, "chapeaux": 100.0,
-		"nid": 100.0, "pleureuse": 96.0, "geode": 100.0, "souche": 100.0}.get(kind, 80.0)
+		"nid": 100.0, "pleureuse": 96.0, "geode": 100.0, "souche": 100.0, "oeufs": 60.0, "boucle": 84.0}.get(kind, 80.0)
 
 
 ## Endroits à laisser dégagés : trouvailles de l'étage (niche, terriers, nid), masques.
@@ -239,6 +239,10 @@ static func paint(ci: CanvasItem, kind: String, reg: String, sd: int, P: Diction
 			_geode(ci, rng, P)
 		"souche":
 			_souche(ci, rng, P)
+		"oeufs":
+			_oeufs(ci, rng, P)
+		"boucle":
+			_boucle(ci, rng, P)
 
 
 static func _clay(P: Dictionary) -> Dictionary:
@@ -329,13 +333,20 @@ static func _pilier(ci: CanvasItem, rng: RandomNumberGenerator, P: Dictionary, r
 
 
 ## Termitière : trois ou quatre cônes d'argile soudés, cheminées ouvertes en haut.
-static func _cheminee(ci: CanvasItem, rng: RandomNumberGenerator, P: Dictionary, reg: String) -> void:
+## Cônes d'une termitière : [x, hauteur, largeur, graine] (premiers tirages de sa graine : l'animation
+## retrouve les cheminées sans l'image).
+static func cones_of(rng: RandomNumberGenerator) -> Array:
 	var n := rng.randi_range(3, 4)
 	var cones: Array = []
 	for i in n:
 		var x := (float(i) - (n - 1) * 0.5) * rng.randf_range(16, 22) + rng.randf_range(-4, 4)
 		var h := rng.randf_range(54, 124) * (1.0 - 0.35 * absf(float(i) - (n - 1) * 0.5) / n)
 		cones.append([x, h, rng.randf_range(22, 34), rng.randf() * 40.0])
+	return cones
+
+
+static func _cheminee(ci: CanvasItem, rng: RandomNumberGenerator, P: Dictionary, reg: String) -> void:
+	var cones := cones_of(rng)
 	var hmax := 0.0
 	for c in cones:
 		hmax = maxf(hmax, c[1])
@@ -649,6 +660,50 @@ static func _souche(ci: CanvasItem, rng: RandomNumberGenerator, P: Dictionary) -
 	W.part(ci, W.blob(Vector2(0, -2), 36, 10, 1.0, 0.25, 14), _clay(P), 1.1, 1.0, 0.2)
 
 
+## Couvain de termites : coupe d'argile pleine d'œufs pâles, deux ouvrières.
+static func _oeufs(ci: CanvasItem, rng: RandomNumberGenerator, P: Dictionary) -> void:
+	W.cast_shadow(ci, Vector2.ZERO, 70.0, 18.0, 0.3)
+	W.part(ci, W.blob(Vector2(0, -8), 34, 15, rng.randf() * 9.0, 0.15, 18), _clay(P), 1.3, 1.0, 0.3)
+	W.poly(ci, W.blob(Vector2(0, -12), 26, 9, 2.0, 0.12, 16), P["argile_ombre"].darkened(0.3))
+	var eggs: Array = []
+	for i in 14:
+		eggs.append(Vector2(rng.randf_range(-20, 20), rng.randf_range(-19, -8)))
+	eggs.sort_custom(func(a, b): return a.y < b.y)
+	var egg := {"clair": P["chair"], "ombre": P["chair_ombre"], "reflet": P["lueur"]}
+	for e in eggs:
+		W.part(ci, W.blob(e, 4.2, 2.8, e.x, 0.05, 10, rng.randf_range(-0.5, 0.5)), egg, 0.8, 1.0, 0.7)
+	for i in 2:
+		_termite(ci, Vector2(rng.randf_range(-30, 30), rng.randf_range(0, 8)), rng.randf() * TAU, P)
+
+
+## Une termite ouvrière (vue de dessus, 3/4) : tête rousse, corps pâle.
+static func _termite(ci: CanvasItem, p: Vector2, a: float, P: Dictionary) -> void:
+	var d := Vector2.from_angle(a)
+	for k in 3:
+		var q := p - d * (k * 3.2)
+		ci.draw_circle(q, 2.6 - k * 0.3 + 0.8, P["trait"])
+		ci.draw_circle(q, 2.6 - k * 0.3, P["chair"] if k > 0 else P["argile"])
+	var n := d.orthogonal()
+	for s in [-1.0, 1.0]:
+		ci.draw_line(p - d * 3.0, p - d * 3.0 + n * s * 4.0 + d * 1.0, P["trait"], 0.8)
+
+
+## Boucle de racine qui sort de l'argile et y replonge, radicelles, motte à chaque bout.
+static func _boucle(ci: CanvasItem, rng: RandomNumberGenerator, P: Dictionary) -> void:
+	var span := rng.randf_range(60, 96)
+	var h := rng.randf_range(34, 56)
+	var a := Vector2(-span * 0.5, 0)
+	var b := Vector2(span * 0.5, rng.randf_range(-4, 4))
+	W.cast_shadow(ci, Vector2.ZERO, span, h * 0.4, 0.28)
+	var pts := W.curve(a, Vector2(rng.randf_range(-12, 12), -h * 1.8), b, 12)
+	_root_line(ci, pts, rng.randf_range(7, 10), P)
+	for k in 3:
+		var q: Vector2 = pts[3 + k * 3]
+		W.brush(ci, PackedVector2Array([q, q + Vector2(rng.randf_range(-6, 6), 8), q + Vector2(rng.randf_range(-8, 8), 16)]), 1.3, P["bois_ombre"], 1.0, 0.0)
+	for q in [a, b]:
+		W.part(ci, W.blob(q + Vector2(0, 2), 13, 6, q.x, 0.25, 12), _clay(P), 1.1, 1.0, 0.3)
+
+
 # --- Jonchée du sol, par chambre (cuite avec les carreaux) ---
 
 ## Ce qui jonche le sol de la chambre (pc : pièce d'etage_galeries, ses fonctions de tirage). Appelé par
@@ -718,3 +773,229 @@ static func paint_floor(ci: CanvasItem, gal, pc: Dictionary, rng: RandomNumberGe
 				var p: Vector2 = gal._inside_piece(pc, rng, 12.0)
 				var r := rng.randf_range(4, 9)
 				W.part(ci, W.blob(p, r, r * 0.6, p.x, 0.35, 7), {"clair": P["pierre"], "ombre": P["pierre"].darkened(0.4), "reflet": P["pierre_clair"]}, 0.9, 1.0, 0.3)
+
+
+# --- Ce qui vit dans les chambres (dessiné à chaque image, seulement à l'écran) ---
+
+## Animations des chambres : vers luisants qui battent dans leurs nids, poussière qui sort des termitières,
+## spores qui montent des chapeaux, gouttes de sève qui tombent, éclats qui scintillent dans les géodes,
+## plume qui descend près des nids, grains de pierre qui s'effritent ; dans chaque chambre, terre qui
+## s'éboule de la lèvre, vers luisants qui rampent et file de termites. Rien n'est cuit : seuls les
+## éléments près de l'écran se dessinent (un nœud pour tout l'étage).
+class Vie extends Node2D:
+	var P: Dictionary = {}
+	var t := 0.0
+	## [sorte, position, données] : sources tirées des objets et des chambres.
+	var spots: Array = []
+	## Sources dessinées à la dernière image (banc, tests).
+	var drawn := 0
+	## Ce script (ses fonctions statiques : cônes des termitières, dessin d'une termite).
+	var C = null
+
+	func setup(objets: Array, rooms: Array, pal: Dictionary) -> void:
+		C = load("res://scripts/etage_galeries_chambres.gd")
+		P = pal
+		spots = []
+		for o in objets:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = o.tree_seed
+			match str(o.kind):
+				"lanterne":
+					spots.append(["lanterne", o.position, {"ph": float(o.tree_seed % 100) * 0.13}])
+				"cheminee":
+					var tops: Array = []
+					for c in C.cones_of(rng):
+						tops.append(Vector2(c[0], -4.0 - c[1]))
+					spots.append(["cheminee", o.position, {"tops": tops, "ph": float(o.tree_seed % 97) * 0.11}])
+				"chapeaux":
+					spots.append(["spores", o.position, {"ph": float(o.tree_seed % 89) * 0.17}])
+				"pleureuse":
+					var h := rng.randf_range(80, 110)
+					spots.append(["goutte", o.position, {"h": h, "ph": float(o.tree_seed % 83) * 0.07}])
+				"geode":
+					spots.append(["eclats", o.position, {"ph": float(o.tree_seed % 79) * 0.19}])
+				"nid":
+					spots.append(["plume", o.position, {"ph": float(o.tree_seed % 73) * 0.23}])
+				"souche":
+					spots.append(["grains", o.position + Vector2(0, -90), {"ph": float(o.tree_seed % 71) * 0.1}])
+				"oeufs":
+					spots.append(["termites", o.position + Vector2(0, -6), {"r": 30.0, "n": 3, "ph": float(o.tree_seed % 67) * 0.3}])
+		for i in rooms.size():
+			var rm: Dictionary = rooms[i]
+			if str(rm["region"]) == "":
+				continue
+			var r := float(rm["r"])
+			for k in 3:
+				var a := -PI * 0.5 + (float(k) - 1.0) * 0.55
+				spots.append(["eboulis", rm["pos"] + Vector2.from_angle(a) * r * Vector2(1.0, 0.98), {"ph": i * 1.7 + k * 2.3}])
+			for k in 2:
+				spots.append(["ver", rm["pos"], {"r": r * (0.62 + 0.12 * k), "ph": i * 2.1 + k * 3.0, "dir": 1.0 if k == 0 else -1.0}])
+			spots.append(["termites", rm["pos"] + Vector2.from_angle(i * 1.3) * r * 0.5, {"r": 46.0, "n": 5, "ph": float(i)}])
+
+	var _acc := 0.0
+	## Redessin à 20 images/s au plus (tout bouge lentement) et seulement s'il y a quelque chose à l'écran.
+	const STEP := 1.0 / 20.0
+	var _was_drawn := true
+
+	func _process(delta: float) -> void:
+		t += delta
+		_acc += delta
+		if _acc < STEP:
+			return
+		_acc = fmod(_acc, STEP)
+		if _was_drawn or Engine.get_process_frames() % 12 == 0:
+			queue_redraw()
+
+	func _view() -> Rect2:
+		var vp := get_viewport()
+		var cam := vp.get_camera_2d() if vp != null else null
+		if cam == null:
+			return Rect2(-1.0e6, -1.0e6, 2.0e6, 2.0e6)
+		var size := vp.get_visible_rect().size / cam.zoom
+		return Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(160.0)
+
+	func _draw() -> void:
+		var view := _view()
+		drawn = 0
+		for s in spots:
+			var at: Vector2 = s[1]
+			if s[0] == "ver":
+				# Le ver tourne sur un cercle : seulement si sa tête est près de l'écran.
+				var d: Dictionary = s[2]
+				at = at + Vector2.from_angle(d["ph"] + t * 0.05 * d["dir"]) * d["r"] * Vector2(1.0, 0.92)
+			if not view.has_point(at):
+				continue
+			drawn += 1
+			var d: Dictionary = s[2]
+			var ph: float = d["ph"]
+			match str(s[0]):
+				"lanterne":
+					_lanterne(at, ph)
+				"cheminee":
+					for i in d["tops"].size():
+						_wisp(at + d["tops"][i], ph + i * 0.9)
+				"spores":
+					_spores(at, ph)
+				"goutte":
+					_goutte(at, d["h"], ph)
+				"eclats":
+					_eclats(at, ph)
+				"plume":
+					_plume(at, ph)
+				"grains":
+					_grains(at, ph, P["pierre_clair"])
+				"eboulis":
+					_grains(at, ph, P["argile_clair"])
+				"ver":
+					_ver(s[1], d["r"], ph, d["dir"])
+				"termites":
+					_file(at, d["r"], int(d["n"]), ph)
+		_was_drawn = drawn > 0
+
+	## Le nid bat comme un cœur : halo qui respire, larves qui s'allument tour à tour.
+	func _lanterne(at: Vector2, ph: float) -> void:
+		var c := at + Vector2(0, -30)
+		var k := 0.5 + 0.5 * sin(t * 2.2 + ph)
+		# Deux cercles seulement (le halo fixe est cuit dans l'image du nid) : il respire par-dessus.
+		draw_circle(c, 40.0 + 12.0 * k, Color(P["ver"], 0.05 + 0.07 * k))
+		draw_circle(c, 22.0 + 6.0 * k, Color(P["ver"], 0.06 + 0.1 * k))
+		for i in 3:
+			var u := fposmod(t * 0.35 + ph + i * 0.33, 1.0)
+			var a := ph * 3.0 + i * 2.1 + t * 0.6
+			var q := c + Vector2(cos(a) * (26.0 + 10.0 * u), -18.0 * u + sin(a) * 8.0)
+			var al := sin(u * PI)
+			draw_circle(q, 3.2, Color(P["ver"], 0.25 * al))
+			draw_circle(q, 1.3, Color(P["lueur"], 0.9 * al))
+
+	## Bouffée de poussière qui sort d'une cheminée de termitière et se défait.
+	func _wisp(top: Vector2, ph: float) -> void:
+		for i in 3:
+			var u := fposmod(t * 0.28 + ph + i / 3.0, 1.0)
+			var q := top + Vector2(sin(u * 5.0 + ph) * 6.0 * u, -40.0 * u)
+			draw_circle(q, 2.5 + 7.0 * u, Color(P["argile_clair"], 0.32 * (1.0 - u) * minf(1.0, u * 6.0)))
+
+	func _spores(at: Vector2, ph: float) -> void:
+		for i in 6:
+			var u := fposmod(t * 0.16 + ph + i / 6.0, 1.0)
+			var x := sin(i * 2.4 + ph) * 34.0 + sin(t * 1.3 + i) * 8.0 * u
+			var q := at + Vector2(x, -70.0 - 90.0 * u)
+			var al := sin(u * PI)
+			draw_circle(q, 3.0, Color(P["spore_chapeau"].lightened(0.3), 0.35 * al))
+			draw_circle(q, 1.2, Color(P["chair"], 0.8 * al))
+
+	## Une goutte se forme au bout de la souche, tombe, et ride la flaque.
+	func _goutte(at: Vector2, h: float, ph: float) -> void:
+		var period := 2.4
+		var u := fposmod(t / period + ph, 1.0)
+		var tip := at + Vector2(21, -h * 0.82 + 10.0)
+		var floor_y := at.y - 1.0
+		if u < 0.45:
+			var g := u / 0.45
+			draw_circle(tip + Vector2(0, 2.0 * g), 1.2 + 2.0 * g, P["seve"])
+		elif u < 0.62:
+			var f := (u - 0.45) / 0.17
+			var q := Vector2(tip.x, lerpf(tip.y + 2.0, floor_y, f * f))
+			draw_circle(q, 2.8, P["seve"])
+			draw_circle(q + Vector2(-0.8, -0.8), 1.0, P["seve_clair"])
+		else:
+			var f := (u - 0.62) / 0.38
+			var c := Vector2(tip.x, floor_y)
+			draw_arc(c, 3.0 + 16.0 * f, 0.0, TAU, 20, Color(P["seve_clair"], 0.7 * (1.0 - f)), 1.4)
+
+	## Un éclat de verre de la géode s'allume, puis un autre.
+	func _eclats(at: Vector2, ph: float) -> void:
+		for i in 3:
+			var u := fposmod(t * 0.45 + ph + i * 0.37, 1.0)
+			if u > 0.3:
+				continue
+			var k := sin(u / 0.3 * PI)
+			var q := at + Vector2(sin(ph * 7.0 + i * 2.7) * 30.0, -32.0 + cos(ph * 5.0 + i * 1.9) * 12.0)
+			var l := 4.0 + 7.0 * k
+			draw_line(q - Vector2(l, 0), q + Vector2(l, 0), Color(P["verre_clair"], k), 1.4)
+			draw_line(q - Vector2(0, l), q + Vector2(0, l), Color(P["verre_clair"], k), 1.4)
+			draw_circle(q, 2.0 * k, P["verre_clair"])
+
+	## Une plume tombe en se balançant près du nid, se pose, s'efface.
+	func _plume(at: Vector2, ph: float) -> void:
+		var u := fposmod(t / 7.0 + ph, 1.0)
+		var fall := minf(1.0, u / 0.8)
+		var q := at + Vector2(-40.0 + sin(fall * 9.0 + ph) * 18.0, -150.0 + 154.0 * fall)
+		var al := minf(1.0, u * 8.0) * (1.0 - smoothstep(0.85, 1.0, u))
+		var a := -PI * 0.5 + sin(fall * 9.0 + ph) * 0.8
+		var d := Vector2.from_angle(a) * 16.0
+		var n := d.orthogonal().normalized() * 3.4
+		draw_colored_polygon(PackedVector2Array([q, q + d * 0.5 + n, q + d, q + d * 0.5 - n]), Color(P["plume"], al))
+		draw_line(q - d * 0.2, q + d, Color(P["plume_ombre"], al), 1.0)
+
+	## Grains qui s'effritent et tombent (lèvre d'une chambre, haut d'une souche).
+	func _grains(at: Vector2, ph: float, col: Color) -> void:
+		var cycle := fposmod(t / 5.0 + ph, 1.0)
+		if cycle > 0.4:
+			return
+		for i in 5:
+			var u := fposmod(cycle / 0.4 * 1.6 - i * 0.12, 1.0)
+			var q := at + Vector2(sin(ph * 4.0 + i * 1.7) * 10.0, 70.0 * u * u)
+			draw_circle(q, 1.6, Color(col, 0.85 * (1.0 - u)))
+
+	## Ver luisant qui rampe en rond dans la chambre (corps en anneaux, queue qui luit).
+	func _ver(c: Vector2, r: float, ph: float, dir: float) -> void:
+		var a0 := ph + t * 0.05 * dir
+		for k in 6:
+			var a := a0 - dir * k * 0.022
+			var wob := sin(t * 3.0 - k * 0.9 + ph) * 3.0
+			var q := c + Vector2.from_angle(a) * (r + wob) * Vector2(1.0, 0.92)
+			var sz := 3.4 - k * 0.3
+			draw_circle(q, sz + 0.8, P["trait"])
+			draw_circle(q, sz, P["chair"] if k < 5 else P["ver"])
+		var tail := c + Vector2.from_angle(a0 - dir * 5.0 * 0.022) * r * Vector2(1.0, 0.92)
+		var k2 := 0.5 + 0.5 * sin(t * 4.0 + ph)
+		draw_circle(tail, 7.0, Color(P["ver"], 0.18 + 0.2 * k2))
+
+	## File de termites qui tourne sur sa piste (deux points par termite : tête rousse, corps pâle).
+	func _file(c: Vector2, r: float, n: int, ph: float) -> void:
+		for i in n:
+			var a := ph + t * 0.35 + i * 0.32
+			var q := c + Vector2(cos(a) * r, sin(a) * r * 0.55)
+			var back := Vector2(sin(a), -cos(a) * 0.55).normalized() * 3.4
+			draw_circle(q - back, 2.6, P["chair"])
+			draw_circle(q, 2.2, P["argile"])
