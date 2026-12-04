@@ -21,7 +21,7 @@ const PIXEL_TOLERANCE := 24
 const MAX_DIFF_RATIO := 0.0005
 
 ## Chaque scénario est une partie lancée dans un processus neuf (l'état global repart de zéro).
-const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe", "secrets_aube"]
+const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe", "secrets_aube", "carte_etage"]
 const GalleryScript = preload("res://tests/visual/gallery.gd")
 const CharteScript = preload("res://tests/visual/charte.gd")
 const HerosScript = preload("res://tests/visual/galerie_heros.gd")
@@ -45,6 +45,7 @@ const DemoScript = preload("res://tests/visual/demo.gd")
 const BestiaireScript = preload("res://tests/visual/bestiaire.gd")
 const NappeScript = preload("res://tests/visual/nappe.gd")
 const SecretsAubeScript = preload("res://tests/visual/secrets_aube.gd")
+const CarteEtageScript = preload("res://tests/visual/carte_etage.gd")
 const Demo = preload("res://scripts/demo.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Orb = preload("res://scripts/orb.gd")
@@ -207,6 +208,8 @@ func _ready() -> void:
 			await NappeScript.new().run(self)
 		"secrets_aube":
 			await SecretsAubeScript.new().run(self)
+		"carte_etage":
+			await CarteEtageScript.new().run(self)
 		"textes", "textes_en":
 			await TextesScript.new().run(self)
 		"barre":
@@ -725,6 +728,9 @@ func _scenario_carte5() -> void:
 	Game.flags["ronce_coeur_purifie"] = true
 	Game.flags["ronce_boss_vaincu"] = true
 	Game.flags["spore_coeur_purifie"] = true
+	# Un secret trouvé (étincelle pleine) hors d'une région purifiée ; dans le Roncier purifié, ce qui reste
+	# à trouver paraît, cerclé de pointillés.
+	Game.flags["secret_aube"] = true
 	# La brèche sous la graine est ouverte : la légende, l'anneau de la carte et la section « sous la graine ».
 	Game.flags["finale_ouverte"] = true
 	for id in Regions.ids():
