@@ -53,6 +53,24 @@ func _run() -> void:
 	check(m.etage_map.room("racine")["pos"] == L.center, "dans la chambre de Racine")
 	check(not bool(game.flags.get("etage1_larve", false)) and not m.etage_map.rift_open(), "épreuve à faire : pas de faille")
 
+	print("Sortie du terrier")
+	print("    état %s, tête à %d px du terrier, dernier anneau à %d" % [L.state, int(L.head.distance_to(L.hole)), int(L.segs[-1].distance_to(L.hole))])
+	check(L.state == "sort" and L.head.distance_to(L.hole) < 20.0, "elle commence dans son terrier")
+	check(L._emerged(L.head) < 0.1, "enterrée : rien n'est visible au départ")
+	var prev: Vector2 = L.head
+	var jump := 0.0
+	var out_t := 0
+	for i in 60 * 12:
+		await physics_frame
+		jump = maxf(jump, L.head.distance_to(prev))
+		prev = L.head
+		if L.state != "sort":
+			out_t = i
+			break
+	check(L.state == "rode" and out_t > 60, "elle sort du terrier en se déroulant (%d s)" % int(out_t / 60))
+	check(jump < 3.0, "sa tête avance par petits pas (plus grand pas %.1f px)" % jump)
+	check(L._emerged(L.segs[-1]) > 0.9, "tout le corps est sorti")
+
 	print("Bruit")
 	var p = m.player
 	p.hp = 1.0e9
@@ -88,7 +106,7 @@ func _run() -> void:
 	L.head = L.start_pos
 	L.state = "rode"
 	L.rings.clear()
-	L.t = 0.0
+	L.beats = 0.0
 	var heard := []
 	var at: Vector2 = L.center + Vector2(0, 250)
 	for i in 60 * 5:
@@ -99,7 +117,7 @@ func _run() -> void:
 		L.state = "rode"
 		await physics_frame
 		if L.rings.size() > before:
-			heard.append(int(floor(L.t / float(L._cfg("temps")))))
+			heard.append(int(floor(L.beats)))
 	var weak := heard.filter(func(b): return b % 2 == 1)
 	check(heard.size() >= 3 and weak.is_empty(), "la marche s'entend sur des temps forts seulement (%d bruits, %d sur un temps faible)" % [heard.size(), weak.size()])
 
@@ -117,16 +135,26 @@ func _run() -> void:
 
 	print("Le piège")
 	p.position = L.center + Vector2(0, 280)
+	L.trap_k = 1.0
+	L.warn = -1.0
+	for st in L.stalactites:
+		st["fall"] = -1.0
 	L.head = L.center
 	L.state = "rode"
 	L._roar_cd = 99.0
 	L.falls = 0
 	await _frames(2)
+	check(L.warn < 0.0, "une larve qui rôde sans chasser ne déclenche pas le piège")
+	L.state = "chasse"
+	L.target = L.center + Vector2(0, 250)
+	await _frames(2)
+	print("    état %s, piège %.2f, annonce %.2f, tête à %d du centre" % [L.state, L.trap_k, L.warn, int(L.head.distance_to(L.center))])
 	check(L.warn >= 0.0, "sous les stalactites, le piège brille")
 	var stayed := true
 	for i in 60 * 3:
 		L.head = L.center
-		L.state = "rode" if L.state != "assomme" else L.state
+		L.state = "chasse" if L.state != "assomme" else L.state
+		L.target = L.center + Vector2(0, 250)
 		await physics_frame
 		if L.falls > 0:
 			break
@@ -161,19 +189,30 @@ func _run() -> void:
 
 	print("Le robot la finit")
 	L.falls = 0
+	L.leaving = false
+	L.state = "rode"
 	var t0 := 0
-	var tick := 0
-	while not bool(game.flags.get("etage1_larve", false)) and t0 < 60 * 240:
+	var big := 0.0
+	var last_head: Vector2 = L.head
+	var went_back := false
+	while not bool(game.flags.get("etage1_larve", false)) and t0 < 60 * 300:
 		t0 += 1
 		p.hp = 1.0e9
 		if L.active:
-			p.position = m.etage_map.keep_inside(L.lure_point(), p.radius)
-			tick += 1
-			if tick % 70 == 0:
-				L.make_noise(p.position, 500.0)
+			var inp: Dictionary = L.bot_input(p)
+			p.position = m.etage_map.keep_inside(p.position + inp["move"] * 190.0 / 60.0, p.radius)
+			if inp["dash"]:
+				p.dash_cd = 1.5
+				L.make_noise(p.position, float(L._cfg("rayon_esquive")))
+			if L.state == "creuse":
+				went_back = true
+			big = maxf(big, L.head.distance_to(last_head))
+			last_head = L.head
 		await physics_frame
 	check(bool(game.flags.get("etage1_larve", false)), "le drapeau etage1_larve est posé (%d s)" % int(t0 / 60))
 	await _frames(3)
+	check(went_back, "elle est rentrée dans son terrier en rampant avant de disparaître")
+	check(big < 6.0, "la larve ne se téléporte jamais (plus grand pas %.1f px)" % big)
 	check(not L.active and L.body == null, "la larve a disparu")
 	check(not m.etage_map.rift_open() or etages.requirements(1).size() == 1, "les gardiens de l'étage I restent à vaincre (la larve n'est qu'une des épreuves)")
 	for g in etages.value("gardiens", [], 1):

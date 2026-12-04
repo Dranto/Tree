@@ -684,40 +684,27 @@ func _descente() -> bool:
 	return game.etage == etages.FOND
 
 
-## Épreuve de la Larve aveugle (étage I) : le robot se tient de l'autre côté du piège et fait du bruit
-## (make_noise), la larve traverse les stalactites ; au plus LARVE_MAX secondes.
+## Épreuve de la Larve aveugle (étage I) : le robot marche jusqu'à l'autre côté du piège (bot_input de
+## l'épreuve : ses pas et son esquive font le bruit, sans téléportation) et la larve traverse les
+## stalactites, jusqu'à regagner son terrier ; au plus LARVE_MAX secondes.
 func _larve() -> void:
 	var l = main.etage_larve
 	print("AVENTURE %4d s  étage 1 : la Larve aveugle" % int(t))
 	bot.hold = true
-	var tick := 0
+	l.bot_drive = true
+	var last: Vector2 = main.player.position
+	var jump := 0.0
 	for i in 60 * LARVE_MAX:
 		if game.flags.get(etages.flag(1, "larve"), false):
 			break
 		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
-		if l.active:
-			main.player.position = main.etage_map.keep_inside(l.lure_point(), main.player.radius)
-			tick += 1
-			if tick % 70 == 0:
-				l.make_noise(main.player.position, 500.0)
 		await _frames(1)
+		jump = maxf(jump, main.player.position.distance_to(last))
+		last = main.player.position
+	l.bot_drive = false
 	bot.hold = false
 	check(game.flags.get(etages.flag(1, "larve"), false), "étage 1 : la Larve aveugle est menée sous le piège")
-
-## Épreuve de la Greffe tenue (étage II) : le robot se tient dans la zone, la vie pleine, jusqu'à ce que la
-## greffe prenne (huit mesures, au plus GREFFE_MAX secondes).
-func _greffe() -> void:
-	var g = main.etage_greffe
-	print("AVENTURE %4d s  étage 2 : la Greffe tenue" % int(t))
-	bot.hold = true
-	for i in 60 * GREFFE_MAX:
-		if game.flags.get(etages.flag(2, "greffe"), false):
-			break
-		main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
-		main.player.position = g.hold_point()
-		await _frames(1)
-	bot.hold = false
-	check(game.flags.get(etages.flag(2, "greffe"), false), "étage 2 : la greffe a pris")
+	check(jump < 40.0, "étage 1 : le héros marche tout le long de l'épreuve, sans téléportation (plus grand pas %d px)" % int(jump))
 
 
 func _finale_blocked() -> bool:

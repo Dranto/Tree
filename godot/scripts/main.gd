@@ -1768,6 +1768,8 @@ func _on_level_up(lvl: int) -> void:
 
 ## Commandes du robot : tourne autour de la graine en visant le Flétri le plus proche.
 func bot_input(p) -> Dictionary:
+	if etage_larve != null and etage_larve.bot_drive:
+		return etage_larve.bot_input(p)
 	if zone_bot != null:
 		return zone_bot.input(self, p)
 	if autotest_boss:
