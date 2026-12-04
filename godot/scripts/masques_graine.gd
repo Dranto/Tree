@@ -118,6 +118,13 @@ func _physics_process(delta: float) -> void:
 		return
 	var rel: Vector2 = main.player.position - sanct.position
 	var d := rel.length()
+	if d > SHOW and hanging == "":
+		# Loin de la Graine : rien à accrocher ni à porter.
+		spot = -1
+		served = -1
+		hold = 0.0
+		_gap = 0.0
+		return
 	_step_hang(delta, d)
 	_step_wear(delta, rel)
 	_since_draw += delta

@@ -182,7 +182,7 @@ func _etages() -> void:
 	check(not Masques.found("fond"), "on ne peut pas le prendre avant")
 	_put(m, fond.position + Vector2(300, 0))
 	game.flags["fond_vaincu"] = true
-	await _frames(4)
+	await _frames(20)
 	check(fond.visible, "visible une fois le fond vaincu")
 	_put(m, fond.position)
 	await _frames(4)

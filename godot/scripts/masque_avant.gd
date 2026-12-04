@@ -23,6 +23,9 @@ var t := 0.0
 ## Temps depuis le ramassage (envol), < 0 tant qu'il est au sol.
 var rise := -1.0
 var _since_draw := 1.0
+## Relecture des drapeaux (pris ailleurs, « apres ») toutes les CHECK s.
+const CHECK := 0.25
+var _check := 0.0
 
 
 func _ready() -> void:
@@ -50,15 +53,20 @@ func _physics_process(delta: float) -> void:
 			visible = false
 			modulate.a = 1.0
 		return
-	if not taken and Masques.found(id):
-		# Partie chargée, ou masque pris ailleurs (tests) : il n'est plus là.
-		taken = true
-		visible = false
+	if taken:
+		# Pris : plus rien à faire (le banc de performance part de la Graine, les masques sont loin).
+		set_physics_process(false)
 		return
-	if taken or main == null or main.get("player") == null:
-		return
-	visible = _open()
-	if not visible:
+	_check -= delta
+	if _check <= 0.0:
+		_check = CHECK
+		if Masques.found(id):
+			# Partie chargée, ou masque pris ailleurs (tests) : il n'est plus là.
+			taken = true
+			visible = false
+			return
+		visible = _open()
+	if not visible or main == null or main.get("player") == null:
 		return
 	var d: float = main.player.position.distance_to(position)
 	_since_draw += delta
