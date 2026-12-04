@@ -9719,7 +9719,7 @@ msgstr ""
 msgid "Sous terre"
 msgstr ""
 
-#. scripts/etage_arene.gd:337
+#. scripts/etage_arene.gd:345
 msgid "Phase %d sur %d"
 msgstr ""
 
@@ -9858,8 +9858,8 @@ msgid "%s vaincu"
 msgstr ""
 
 #. scripts/main.gd:502
-#. scripts/save_game.gd:158
-#. scripts/save_game.gd:224
+#. scripts/save_game.gd:160
+#. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
@@ -10224,11 +10224,11 @@ msgstr ""
 msgid "de la Graine"
 msgstr ""
 
-#. scripts/save_game.gd:228
+#. scripts/save_game.gd:248
 msgid "fichier illisible ou d'un autre format"
 msgstr ""
 
-#. scripts/save_game.gd:232
+#. scripts/save_game.gd:252
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr ""
 
@@ -10538,19 +10538,19 @@ msgstr ""
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:187
+#. scripts/title.gd:188
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:208
+#. scripts/title.gd:209
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:220
+#. scripts/title.gd:221
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:221
+#. scripts/title.gd:222
 msgid "au rythme de ton arbre"
 msgstr ""
 

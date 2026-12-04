@@ -1552,6 +1552,8 @@ func player_died() -> void:
 		Game.flags["seve_perdue"] = dropped
 		Game.flags["seve_perdue_x"] = sap_at.x
 		Game.flags["seve_perdue_y"] = sap_at.y
+		# Les étages se superposent autour du même centre : la flaque n'existe qu'à son étage.
+		Game.flags["seve_perdue_etage"] = Etages.current()
 	else:
 		_clear_lost_sap_flags()
 	_sync_lost_sap()
@@ -1694,13 +1696,16 @@ func respawn_point() -> Vector2:
 
 
 func _clear_lost_sap_flags() -> void:
-	for k in ["seve_perdue", "seve_perdue_x", "seve_perdue_y"]:
+	for k in ["seve_perdue", "seve_perdue_x", "seve_perdue_y", "seve_perdue_etage"]:
 		Game.flags.erase(k)
 
 
 ## Fait correspondre le nœud de la sève perdue aux drapeaux (partie chargée, nouvelle partie, mort).
 func _sync_lost_sap() -> void:
 	var amount := float(Game.flags.get("seve_perdue", 0.0))
+	# Tombée à un autre étage (ou en surface) : elle attend là-bas, rien ne se montre ici.
+	if int(Game.flags.get("seve_perdue_etage", Etages.current())) != Etages.current():
+		amount = 0.0
 	var pos := Vector2(float(Game.flags.get("seve_perdue_x", 0.0)), float(Game.flags.get("seve_perdue_y", 0.0)))
 	if lost_sap != null and (not is_instance_valid(lost_sap) or amount <= 0.0 or lost_sap.position != pos or lost_sap.amount != amount):
 		if is_instance_valid(lost_sap):
