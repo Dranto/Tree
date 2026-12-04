@@ -529,7 +529,7 @@
       "id": "heritage",
       "name": "Héritage du Saule",
       "theme": "Ce que la Flétrissure avait donné au Saule exsangue, repris à sa mort : son rideau de branches, sa soif (scripts/heritage.gd)",
-      "ring": 3.4,
+      "ring": 4.0,
       "angle": 0.75,
       "entry": [
         "m1"

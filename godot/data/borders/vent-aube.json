@@ -8,8 +8,8 @@
       "id": "zephyr",
       "name": "Zéphyr doré",
       "theme": "Critiques en mouvement",
-      "ring": 5.4,
-      "angle": -0.04,
+      "ring": 5.8,
+      "angle": -0.06,
       "entry": ["z1", "z2"],
       "nodes": [
         {"id": "z1", "type": "small", "name": "Poussière d'or", "effects": [{"stat": "fire_rate", "op": "inc", "value": 0.025}, {"stat": "crit", "op": "add", "value": 0.008}], "at": [0, -0.5]},

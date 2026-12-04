@@ -148,6 +148,19 @@ func _run() -> void:
 	check((Loc.t("%s points d'arbre attendent d'être placés.") % 5) in said_pts and (Loc.t("Ouvre l'Arbre de vie (%s) avant de repartir.") % screen.tree_key()) in said_pts, "elle dit combien et comment ouvrir l'Arbre")
 	screen.show_death({"dropped": 0.0, "points": 0})
 	check(not ("points" in screen.icon_list()), "sans point en attente, pas de ligne")
+	# Pseudo-langue (textes allongés) : l'étiquette des points ne déborde ni d'elle-même ni de l'écran.
+	Loc.apply(Loc.PSEUDO)
+	screen.show_death({"dropped": 0.0, "points": 5})
+	await _steps(6)
+	var panel: Control = screen._panel
+	var panel_rect := panel.get_global_rect()
+	var screen_rect := Rect2(Vector2.ZERO, screen.size)
+	var inside := screen_rect.grow(1.0).encloses(panel_rect)
+	var rows_in := true
+	for row in screen._rows.get_children():
+		rows_in = rows_in and panel_rect.grow(1.0).encloses(row.get_global_rect())
+	check(inside and rows_in, "pseudo-langue : l'étiquette (points) tient dans l'écran et ses lignes dans l'étiquette (%s, écran %s)" % [panel_rect, screen_rect])
+	Loc.apply(Loc.SOURCE)
 	screen.show_death(info_now)
 	main.player.position += Vector2(200, 0)
 	await _steps(10)

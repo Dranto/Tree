@@ -171,6 +171,22 @@ func _etages() -> void:
 	_put(m, map.masques[0].position)
 	await _frames(4)
 	check(Masques.found("etage1"), "ramassé sous terre aussi")
+	# Le masque des galeries est au fond de la niche de la seizième mesure : hors d'atteinte depuis
+	# l'extérieur de sa palissade (le héros y est tenu à rayon + demi-épaisseur + sa taille).
+	var niche := {}
+	for c in etages.value("curiosites", [], 2):
+		if c is Dictionary and str(c.get("sorte", "")) == "seizieme":
+			niche = c
+	var e2: Dictionary = Masques.entry("etage2")
+	if niche.is_empty() or str(niche.get("chambre", "")) != str(e2.get("chambre", "")):
+		check(false, "galeries : la niche de la seizième mesure est dans la chambre du masque")
+	else:
+		var nd: Array = niche["decalage"]
+		var md: Array = e2["decalage"]
+		var dist := Vector2(md[0] - nd[0], md[1] - nd[1]).length()
+		var rayon := float(niche.get("rayon", 70.0))
+		check(dist + Masques.value("contact", 34.0) < rayon + 16.0 + 14.0, "galeries : masque hors d'atteinte depuis l'extérieur de la niche (%.0f px)" % dist)
+		check(dist < rayon - 16.0 - 14.0 + 34.0, "galeries : masque atteignable depuis l'intérieur de la niche")
 	etages.set_current(4)
 	await _frames(4)
 	check(map.masques.size() == 1 and map.masques[0].id == "fond", "au fond : le masque du fond")

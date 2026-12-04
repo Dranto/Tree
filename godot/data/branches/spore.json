@@ -494,7 +494,7 @@
       "name": "Brume toxique",
       "theme": "Nuage de spores",
       "ring": 4.9,
-      "angle": 0.68,
+      "angle": 0.7,
       "entry": ["b1"],
       "nodes": [
         {

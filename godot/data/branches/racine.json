@@ -552,7 +552,7 @@
       "name": "Héritage de la Racine de la Flétrissure",
       "theme": "Ce que la vraie forme garde de la descente, repris à sa mort (scripts/heritage.gd, étage 4)",
       "ring": 5.2,
-      "angle": 0.15,
+      "angle": 0.05,
       "entry": ["k"],
       "requires_flag": "etage4_racine_heritage",
       "requires_text": "vaincs la Racine de la Flétrissure, tout au fond.",
@@ -574,7 +574,7 @@
       "name": "Héritage de l'Ancien",
       "theme": "Ce que la Flétrissure avait donné à l'Ancien pétrifié, repris à sa mort : sa racine de pierre, son cœur de pierre (scripts/heritage.gd)",
       "ring": 3.4,
-      "angle": 0.75,
+      "angle": 0.5,
       "entry": [
         "m1"
       ],
