@@ -573,8 +573,8 @@
       "id": "heritage",
       "name": "Héritage de l'Ancien",
       "theme": "Ce que la Flétrissure avait donné à l'Ancien pétrifié, repris à sa mort : sa racine de pierre, son cœur de pierre (scripts/heritage.gd)",
-      "ring": 4.0,
-      "angle": 0.75,
+      "ring": 3.6,
+      "angle": 0.8,
       "entry": [
         "m1"
       ],
