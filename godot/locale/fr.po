@@ -10621,7 +10621,7 @@ msgid "Vide"
 msgstr "Vide"
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:216
+#. scripts/tree_planner.gd:221
 msgid "%d nœud(s) appris"
 msgstr "%d nœud(s) appris"
 
@@ -11102,11 +11102,11 @@ msgstr "Mode plan"
 msgid "Annuler"
 msgstr "Annuler"
 
-#. scripts/tree_planner.gd:218
+#. scripts/tree_planner.gd:223
 msgid "nœud oublié"
 msgstr "nœud oublié"
 
-#. scripts/tree_planner.gd:219
+#. scripts/tree_planner.gd:224
 msgid "modification du plan"
 msgstr "modification du plan"
 
@@ -11118,15 +11118,15 @@ msgstr "origine graine"
 msgid "fletri cendre"
 msgstr "fletri cendre"
 
-#. scripts/tree_planner.gd:365
+#. scripts/tree_planner.gd:370
 msgid "%s : %s → %s"
 msgstr "%s : %s → %s"
 
-#. scripts/tree_planner.gd:374
+#. scripts/tree_planner.gd:379
 msgid "%s %%"
 msgstr "%s %%"
 
-#. scripts/tree_planner.gd:422
+#. scripts/tree_planner.gd:427
 msgid "frontière %s"
 msgstr "frontière %s"
 
