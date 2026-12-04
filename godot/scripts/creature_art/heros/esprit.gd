@@ -18,7 +18,8 @@
 ##            liseré doré.
 ##
 ## Pose : t, walk, moving, look, hit, cast ; voie {branche: poids} ou build ; evol (0 → 1) ou stade ;
-## forme (data/attack.json › forms) ; mods (liste de data/attack.json › mods).
+## forme (data/attack.json › forms) ; mods (liste de data/attack.json › mods) ; masque (masque d'avant
+## porté à la place de la graine fendue, masques_avant.gd ; "" : celui du build).
 extends RefCounted
 
 const Ink = preload("res://scripts/creature_art/ink.gd")
@@ -26,6 +27,7 @@ const K = preload("res://scripts/creature_art/heros/commun.gd")
 const Arme = preload("res://scripts/creature_art/heros/arme.gd")
 const Sylve = preload("res://scripts/creature_art/heros/sylve.gd")
 const O = preload("res://scripts/creature_art/heros/organique.gd")
+const MasquesAvant = preload("res://scripts/creature_art/heros/masques_avant.gd")
 
 const HEIGHT := 56.0
 const BRANCHES := ["ronce", "seve", "racine", "vent", "spore", "aube"]
@@ -211,10 +213,14 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 					Ink.brush(ci, xf, vein, 1.2, Color(gl, 0.8 * k), 1.0, 0.0)
 				Ink.halo(ci, xf * core, 8.0 * u * (0.6 + k), gl, (0.8 + k) * (0.85 + 0.15 * breath))
 			O.opart(ci, xf, Ink.oval(core, 2.6 + 1.6 * k, 3.2 + 1.8 * k, 12), {"clair": gl, "ombre": gl.darkened(0.3), "reflet": Color.WHITE}, 1.0, 8.7, 0, 0.0, 2)
-		# --- Masque : la graine fendue ---
-		_mask(ci, xf, mc, rm, p, acc, gl, cast)
+		# --- Masque : la graine fendue, ou un masque d'avant porté (cosmétique, masques_avant.gd) ---
+		var avant: String = o.get("masque", "")
+		if avant != "":
+			MasquesAvant.draw(ci, xf, mc, rm, avant, {"t": t, "glow": 0.55 + 0.45 * cast})
+		else:
+			_mask(ci, xf, mc, rm, p, acc, gl, cast)
 		_headgear(ci, xf, mc, rm, s, dom, lv, t, sway, p)
-		if p > 0.25 and s["spore"] < 0.5:
+		if avant == "" and p > 0.25 and s["spore"] < 0.5:
 			O.branch(ci, xf, mc + Vector2(rm * 0.3, -rm * 0.85), -PI * 0.5 + 0.35, 10.0 + 28.0 * p, 0.45, 3.6 + 1.4 * p, 24.7, false, tipf)
 	if bras:
 		# --- Arme : une vraie arme par forme d'attaque, animée par « a » (0 → 1 : une attaque ; < 0 : repos) ---

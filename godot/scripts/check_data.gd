@@ -44,6 +44,8 @@ func _init() -> void:
 	# Objectifs de la tranche (data/objectives.json).
 	errors.append_array(load("res://scripts/objective_check.gd").validate())
 	errors.append_array(load("res://scripts/objective_check.gd").validate_finale())
+	# Masques d'avant (data/masques.json).
+	errors.append_array(load("res://scripts/masques.gd").validate())
 	if errors.is_empty():
 		_check_tree()
 		_check_engine()
