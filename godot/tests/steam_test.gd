@@ -109,6 +109,8 @@ func _run() -> void:
 	check(bridge.earned(all_flags, 2).size() == 8 and "CYCLE_2" in bridge.earned(all_flags, 2) and not ("CYCLE_3" in bridge.earned(all_flags, 2)), "Flétrissure vaincue au cycle 2 : CYCLE_2")
 	check("CYCLE_2" in bridge.earned(all_flags, 3) and "CYCLE_3" in bridge.earned(all_flags, 3) and "CYCLE_3" in bridge.earned(all_flags, 5), "cycle 3 fini : CYCLE_2 et CYCLE_3 ; au-delà, rien de plus")
 	check(not ("CYCLE_2" in bridge.earned({"ronce_boss_vaincu": true}, 2)), "cycle 2 en cours, Flétrissure debout : pas de succès de cycle")
+	check(bridge.earned({}, 2).size() == 7 and not ("CYCLE_2" in bridge.earned({}, 2)), "cycle 2 neuf : les 7 boss du cycle 1 rattrapés, pas encore CYCLE_2")
+	check("CYCLE_2" in bridge.earned({}, 3) and not ("CYCLE_3" in bridge.earned({}, 3)), "cycle 3 neuf : CYCLE_2 rattrapé (cycle 2 fini), pas CYCLE_3")
 	Demo.forced = 1
 	check(bridge.earned(all_flags, 3) == ["BOSS_RONCE"], "démo : aucun succès de cycle (pas de NG+)")
 	Demo.forced = -1

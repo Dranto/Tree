@@ -253,6 +253,9 @@ func unlock(id: String) -> void:
 static func earned(flags: Dictionary, cycle := -1) -> Array:
 	var out: Array = []
 	var n: int = cycle if cycle >= 1 else Cycles.current()
+	# Les drapeaux d'aventure reviennent à zéro à chaque cycle, mais être au cycle n > 1, c'est avoir fini
+	# le cycle n - 1 : tous les boss de région sont vaincus et ses succès de cycle sont dus.
+	var past := cycle_achievements(n - 1) if n > 1 else []
 	for id in achievements():
 		if id == DESCENTE_ACHIEVEMENT:
 			if bool(flags.get("fond_vaincu", false)):  # Etages.FOND_WON
@@ -264,12 +267,12 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 				out.append(id)
 			continue
 		if id.begins_with("CYCLE_"):
-			if bool(flags.get(FINALE_FLAG, false)) and id in cycle_achievements(n):
+			if id in past or (bool(flags.get(FINALE_FLAG, false)) and id in cycle_achievements(n)):
 				out.append(id)
 			continue
 		var region: String = id.trim_prefix("BOSS_").to_lower()
 		var flag: String = FINALE_FLAG if region == "finale" else region + "_boss_vaincu"
-		if bool(flags.get(flag, false)):
+		if n > 1 or bool(flags.get(flag, false)):
 			out.append(id)
 	return out
 
