@@ -94,7 +94,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `flow.gd` < Node : Enchaînement des écrans : titre, nouvelle partie, reprise, retour au titre.
 - `forme_galeries.gd` `FormeGaleries` < BossBase : Socle des vraies formes de l'étage II (jalon 15, V2 : Rhizome, Harfang terré) : partition sur les temps, coups en trois temps, batterie qui attaque, zones annoncées et…
 - `fx.gd` [~700 l.] < Node2D : Effets visuels éphémères (ondes, textes flottants, particules) et nuages de spores, et ressenti des coups : secousse d'écran, arrêt sur image (« hit stop »), éclats,…
-- `game.gd` [~900 l.] < Node : État global : arbre de vie, niveau, expérience et statistiques du personnage.
+- `game.gd` [~1000 l.] < Node : État global : arbre de vie, niveau, expérience et statistiques du personnage.
 - `gen_sounds.gd` < SceneTree : Génère tous les sons du jeu : bruitages (godot/assets/sounds/), musique en couches (godot/assets/music/) et nappes d'ambiance (godot/assets/ambience/).
 - `graft_pickup.gd` < Node2D : Greffe tombée au sol (autel, boss, secret, élite) : ramassée au contact, elle entre dans l'inventaire (Game.give_graft).
 - `ground.gd` [~700 l.] < Node2D : Le sol du monde et sa carte de vie.

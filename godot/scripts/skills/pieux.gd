@@ -91,8 +91,8 @@ func _erupt(q: Dictionary) -> void:
 	for e in main.enemies_near(q["pos"], q["r"]):
 		if e.dead:
 			continue
-		main.player_hit_enemy(e, q["dmg"], true, "racine")
-		if not e.dead:
+		var landed: bool = main.player_hit_enemy(e, q["dmg"], true, "racine")
+		if landed and not e.dead:
 			e.apply_status("enracine", 1.0, q["hold"])
 	main.root_hit_base = 0.0
 	if stay > 0.0:

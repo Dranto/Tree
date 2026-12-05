@@ -60,10 +60,10 @@ func strike(p, dir: Vector2, factor := 1.0) -> Array:
 		var tuned: bool = "hit_crit_bonus" in main
 		if tuned and main.dazzle_of(e) > 0.0:
 			main.hit_crit_bonus = float(k["crit_dazzled"])
-		main.player_hit_enemy(e, dmg, true, "aube")
+		var landed: bool = main.player_hit_enemy(e, dmg, true, "aube")
 		if tuned:
 			main.hit_crit_bonus = 0.0
 		var dz := float(k.get("dazzle", 0.0))
-		if dz > 0.0 and not e.dead:
+		if landed and dz > 0.0 and not e.dead:
 			e.apply_status("ebloui", 0.3, dz)
 	return out
