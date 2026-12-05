@@ -71,6 +71,7 @@ TESTS=(
   "etages|--headless --fixed-fps 60|"
   "etage_larve|--headless --fixed-fps 60|"
   "etage_ennemis|--headless --fixed-fps 60|"
+  "etage_fletris|--headless --fixed-fps 60|"
   "etage_greffe|--headless --fixed-fps 60|"
   "curiosite|--headless --fixed-fps 60|"
   "masques|--headless --fixed-fps 60|"

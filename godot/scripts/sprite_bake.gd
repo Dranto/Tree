@@ -172,7 +172,27 @@ static func configure() -> void:
 			use_cache = false
 
 
-static func material(elite := false) -> ShaderMaterial:
+## Variantes d'étage des Flétris terrés (palette de l'étage → numéro lu par le shader).
+const ETAGE_LOOKS := {"humus": 1, "galeries": 2, "nappe": 3}
+static var _look_materials := {}
+
+
+## Matériau du sprite : élite (liseré doré) et variante d'étage (« look », 0 = surface ; voir ETAGE_LOOKS).
+static func material(elite := false, look := 0) -> ShaderMaterial:
+	if look > 0:
+		var key := look * 2 + (1 if elite else 0)
+		if not _look_materials.has(key):
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/sprite_tint.gdshader")
+			m.set_shader_parameter("look", look)
+			if elite:
+				m.set_shader_parameter("outline", 1.0)
+			_look_materials[key] = m
+		var lm: ShaderMaterial = _look_materials[key]
+		_set_look_colors(lm, look)
+		if elite:
+			lm.set_shader_parameter("outline_color", Art.c("or"))
+		return lm
 	if elite:
 		if _elite_material == null:
 			_elite_material = ShaderMaterial.new()
@@ -184,6 +204,35 @@ static func material(elite := false) -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = load("res://shaders/sprite_tint.gdshader")
 	return _material
+
+
+## Vrai si m est l'un des matériaux de sprite (avec ou sans liseré, avec ou sans variante d'étage).
+static func is_material(m) -> bool:
+	if m == null:
+		return false
+	return m == _material or m == _elite_material or _look_materials.values().has(m)
+
+
+## Numéro de variante d'une palette d'étage (0 : aucune, la surface).
+static func look_of(palette: String) -> int:
+	return int(ETAGE_LOOKS.get(palette, 0))
+
+
+## Couleurs de la variante, prises à la palette de l'étage (charte : Art.ETAGES).
+static func _set_look_colors(m: ShaderMaterial, look: int) -> void:
+	match look:
+		1:
+			m.set_shader_parameter("col_a", Art.etc("humus", "chair"))
+			m.set_shader_parameter("col_b", Art.etc("humus", "fil"))
+			m.set_shader_parameter("col_c", Art.etc("humus", "chapeau"))
+		2:
+			m.set_shader_parameter("col_a", Art.etc("galeries", "argile"))
+			m.set_shader_parameter("col_b", Art.etc("galeries", "argile_clair"))
+			m.set_shader_parameter("col_c", Art.etc("galeries", "argile_ombre"))
+		3:
+			m.set_shader_parameter("col_a", Art.etc("nappe", "eau"))
+			m.set_shader_parameter("col_b", Art.etc("nappe", "eau_reflet"))
+			m.set_shader_parameter("col_c", Art.etc("nappe", "algue"))
 
 
 # --- Sortes et scripts ---

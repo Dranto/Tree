@@ -9702,16 +9702,16 @@ msgid " (%s)"
 msgstr ""
 
 #. scripts/effects.gd:336
-#. scripts/enemy.gd:261
+#. scripts/enemy.gd:262
 msgid " et "
 msgstr ""
 
-#. scripts/enemy.gd:261
+#. scripts/enemy.gd:262
 msgctxt "élite : nom puis modificateurs"
 msgid "%s %s"
 msgstr ""
 
-#. scripts/enemy.gd:432
+#. scripts/enemy.gd:433
 msgid "Enragé !"
 msgstr ""
 

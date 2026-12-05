@@ -24,6 +24,7 @@ const DrawBatch = preload("res://scripts/draw_batch.gd")
 const Silhouettes = preload("res://scripts/silhouette_cache.gd")
 const Sprites = preload("res://scripts/sprite_bake.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
+const EtageAccessoires = preload("res://scripts/etage_accessoires.gd")
 
 ## Sortes d'ennemis, dans l'ordre de enemies.json (les trois premières sont les Flétris d'origine).
 static var KINDS: Array = Content._load("enemies").get("kinds", [])
@@ -766,7 +767,8 @@ func _ready() -> void:
 		_sprite = Part.new()
 		_sprite.e = self
 		_sprite.sprite = true
-		_sprite.material = Sprites.material(elite)
+		etage_look = _etage_look()
+		_sprite.material = Sprites.material(elite, etage_look)
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(_sprite)
 		_ground = Part.new()
@@ -794,6 +796,18 @@ func _exit_tree() -> void:
 		_ground.queue_free()
 
 
+## Variante d'étage (W7, Flétris terrés) : 0 en surface, sinon le numéro lu par sprite_tint.gdshader
+## (Sprites.ETAGE_LOOKS), fixé à la naissance d'après la palette de l'étage où le Flétri naît.
+var etage_look := 0
+
+
+func _etage_look() -> int:
+	# Pas d'autoload ici (les tests préchargent ce script) : la palette vient de la carte d'étage du monde.
+	if main == null or not main.has_method("in_etage") or not main.in_etage():
+		return 0
+	return Sprites.look_of(str(main.etage_map.palette))
+
+
 ## Atlas de l'élite d'une sorte qui dessine elle-même ses marques (DRAWS_ELITE), "" sinon.
 var _elite_key := ""
 
@@ -812,7 +826,7 @@ func _elite_look() -> void:
 			elite_region = main.region_at(position)
 		_elite_key = Sprites.elite_key(kind_id, elite_region)
 		Sprites.request(kind_id, {"elite": true, "region": elite_region})
-	_sprite.material = Sprites.material(elite and not _draws_elite())
+	_sprite.material = Sprites.material(elite and not _draws_elite(), etage_look)
 	_sprite.queue_redraw()
 
 
@@ -914,6 +928,8 @@ func _redraw_sprite(delta: float, busy: bool) -> void:
 			# L'ombre suit le côté (et n'est plus dessinée par le dessin direct).
 			_ground_redraw()
 		_baked = cooked
+		if flip and etage_look > 0:
+			_over.queue_redraw()
 	_body.rotation = 0.0
 	var kk := clampf(hit_flash / maxf(hit_flash_dur, 0.01), 0.0, 1.0)
 	var knock := (hit_dir if hit_dir != Vector2.ZERO else -face) * radius * hit_kick * kk * kk
@@ -1099,6 +1115,14 @@ func _draw_over(ci: CanvasItem) -> void:
 	if level >= 2:
 		_draw_over_pips(ci)
 		return
+	if etage_look > 0:
+		var a = Sprites.atlas_of(_atlas_key())
+		if a != null:
+			var fr: Dictionary = Sprites.frame(_atlas_key())
+			if not fr.is_empty():
+				var k: float = Sprites.size_of(a, radius)
+				var rc: Rect2 = fr["rect"]
+				EtageAccessoires.draw(ci, etage_look, Rect2(rc.position * k, rc.size * k), _side)
 	if level >= 1:
 		if _lod_batch == null:
 			_lod_batch = DrawBatch.new()
