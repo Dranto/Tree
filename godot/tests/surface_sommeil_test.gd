@@ -26,8 +26,12 @@ func _frames(n: int) -> void:
 func _run() -> void:
 	var etages = root.get_node("Etages")
 	etages.forced = 1
+	# Une partie reprise sous terre : les lieux de la surface relisent leurs drapeaux avant de dormir.
+	var game = root.get_node("Game")
 	var m = load("res://scenes/main.tscn").instantiate()
 	root.add_child(m)
+	# (posé après _ready, qui remet la partie à zéro, et avant le premier pas : comme un chargement)
+	game.flags["ronce_coeur_purifie"] = true
 	m.autosave_enabled = false
 	await _frames(3)
 	m.spawn_paused = true
@@ -54,6 +58,9 @@ func _run() -> void:
 	check(m.enemies_layer.process_mode != Node.PROCESS_MODE_DISABLED and m.player.process_mode != Node.PROCESS_MODE_DISABLED, "héros et ennemis restent éveillés")
 	if m.etage_larve.body != null:
 		check(m.etage_larve.body.process_mode != Node.PROCESS_MODE_DISABLED, "la Larve (dans l'étage) reste éveillée")
+	var ronce_hearts: Array = m.region_hearts.get("ronce", [])
+	check(not ronce_hearts.is_empty() and ronce_hearts.all(func(h): return h.state == "purifie"), "les Cœurs dont le drapeau est posé sont purifiés, même endormis")
+	check(m.arenas["ronce"].state == "ouverte", "l'arène dont le Cœur est purifié s'est ouverte avant de dormir (%s)" % m.arenas["ronce"].state)
 	var before: int = m.ground.process_mode
 	# Retour à la surface : tout reprend.
 	m.etage_map.go_to(0)
@@ -79,6 +86,7 @@ func _run() -> void:
 	m.queue_free()
 	await _frames(2)
 	etages.forced = 0
+	game.flags.erase("ronce_coeur_purifie")
 	print("RÉSULTAT : %s" % ("OK" if failures == 0 else "%d échec(s)" % failures))
 	quit(1 if failures > 0 else 0)
 

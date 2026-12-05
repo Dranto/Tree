@@ -8,7 +8,7 @@
 ##   brèche s'élargit en puits (drapeau Etages.WELL_OPEN). Se tenir HOLD secondes dans le puits descend
 ##   à Etages.well_target() (le plus profond ouvert).
 ## - Étage : on arrive au pied du puits de lumière (landing) ; se tenir dans la lumière (le centre)
-##   remonte à la surface ; quand l'étage est fait (Etages.done), une faille s'ouvre au nord du puits :
+##   remonte à la surface (arrêté, STILL) ; quand l'étage est fait (Etages.done), une faille s'ouvre au nord du puits :
 ##   s'y tenir descend à l'étage suivant (le fond après l'étage 3).
 ## - Le fond : fait (Etages.done(FOND)), il pose Etages.FOND_WON ; la fin de l'aventure s'y joue
 ##   (quest_ui.gd › world_ending.gd), le fruit du cycle suivant y pousse (cycle_fruit.gd).
@@ -38,6 +38,9 @@ const RIFT_OFFSET := Vector2(0.0, -150.0)
 const LANDING_OFFSET := Vector2(0.0, 130.0)
 ## Secondes à se tenir dans le puits, la lumière ou la faille.
 const HOLD := 1.0
+## La lumière ne remonte que le héros arrêté (player.gd › walk, vitesse lissée rapportée à sa vitesse de
+## marche, sous ce seuil) : la traverser lentement (ralenti dans l'eau, poussé par un Flétri) ne compte pas.
+const STILL := 0.2
 ## Le fond est fait (V4 : la racine de la Flétrissure vaincue ; d'office tant qu'elle n'est pas décrite) :
 ## la vraie fin est due (Etages.FOND_WON).
 func _check_fond() -> void:
@@ -413,7 +416,7 @@ func _physics_process(delta: float) -> void:
 	var spot := ""
 	if Etages.current() > 0:
 		if p.position.distance_to(shaft_point()) < SHAFT_RADIUS:
-			spot = "lumiere"
+			spot = "lumiere" if float(p.walk) < STILL else ""
 		elif rift_open() and p.position.distance_to(rift_point()) < RIFT_RADIUS:
 			spot = "faille"
 		if p.position.distance_to(landing()) > SHAFT_RADIUS + 40.0:

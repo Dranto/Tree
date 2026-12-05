@@ -112,10 +112,11 @@ func _physics_process(delta: float) -> void:
 			continue
 		hit[e.get_instance_id()] = true
 		_burst(position)
-		AttackScript.hit(main, e, damage, "ronce" if thorn else branch, attack)
-		if bleed > 0.0 and not e.dead:
+		# Un Flétri qui esquive (en vol, sous terre) arrête le tir sans en prendre les effets au coup.
+		var landed: bool = AttackScript.hit(main, e, damage, "ronce" if thorn else branch, attack)
+		if landed and bleed > 0.0 and not e.dead:
 			e.apply_status("saignement", damage * bleed, bleed_duration)
-		if mods_on:
+		if landed and mods_on:
 			AttackScript.on_projectile_hit(self, e)
 		if pierce <= 0:
 			if mods_on and AttackScript.on_projectile_end(self, e):

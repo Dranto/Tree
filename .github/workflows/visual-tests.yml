@@ -12,12 +12,24 @@ name: Tests visuels
 
 on:
   pull_request:
-    # Documentation seule : rien à tester.
+    # Documentation, tests de logique et outils sans effet sur l'image : rien à comparer.
     paths-ignore:
       - "docs/**"
       - "**/*.md"
       - "prototype-web/**"
       - ".claude/**"
+      - "steam/**"
+      - "godot/tests/*_test.gd"
+      - "tools/unit-tests.sh"
+      - "tools/test-durees.*"
+      - "tools/aventure.sh"
+      - "tools/zone.sh"
+      - "tools/balance.sh"
+      - "tools/bench.sh"
+      - "tools/index-scripts.py"
+      - ".github/workflows/tests.yml"
+      - ".github/workflows/benchmark.yml"
+      - ".github/workflows/build.yml"
   push:
     branches: [main, master, develop, "claude/project-thread-9liy48"]
   workflow_dispatch:

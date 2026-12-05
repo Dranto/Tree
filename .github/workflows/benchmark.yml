@@ -11,8 +11,11 @@
 # Avant (26/11) : un seul job de 14 minutes ; maintenant le plus long fait environ 4 minutes.
 name: Banc de performance
 
+# Sur une PR, le banc ne tourne qu'avec l'étiquette « perf » (5/12) : les paires qui décident se font
+# à part (tools/bench.sh en paires, skill perf-paires) et le banc occupait 4 runners à chaque push.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     # Les tests, la documentation et les références visuelles ne changent rien au jeu mesuré
     # (sauf les régions factices de tests/regions/, utilisées par le banc à six régions).
     paths:
@@ -30,7 +33,8 @@ on:
 
 # Un nouveau push sur une PR annule le banc en cours de l'ancien commit.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Une étiquette sans rapport (labeled) ne doit pas annuler un banc en cours : groupe à part.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'perf' && 'autre' || 'banc' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Budgets du banc des pics sur la machine de la CI (docs/performances.md).
@@ -44,6 +48,10 @@ env:
 jobs:
   bench:
     name: ${{ matrix.name }}
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'perf') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'perf'))
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     strategy:

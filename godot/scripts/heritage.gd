@@ -76,8 +76,9 @@ static func sync(flags: Dictionary, cycle: int, regions: Array) -> void:
 			flags[flag(id)] = true
 	if flags.get("finale_vaincue", false) or cycle >= 2:
 		flags[FINALE_FLAG] = true
-	# Vraies formes de la descente : un gardien d'étage déjà vaincu (ou la descente finie, cycle 2 et
-	# après) ouvre son héritage.
+	# Vraies formes de la descente : seul un gardien d'étage déjà vaincu ouvre son héritage, même au
+	# cycle 2 et après (la descente est facultative : finir la surface ne dit rien des étages). Un
+	# héritage gagné à un cycle passé est gardé par son propre drapeau (Cycles.kept_flags).
 	var floors = Content.etages().get("etages", {})
 	if not floors is Dictionary:
 		return
@@ -97,7 +98,7 @@ static func sync(flags: Dictionary, cycle: int, regions: Array) -> void:
 				if not str(g) in ids:
 					ids.append(str(g))
 		for g in ids:
-			if flags.get("etage%s_%s" % [n, g], false) or cycle >= 2:
+			if flags.get("etage%s_%s" % [n, g], false):
 				flags[etage_flag(int(n), str(g))] = true
 
 

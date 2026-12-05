@@ -144,7 +144,13 @@ func step(main, delta: float, game, t: float) -> void:
 	# Combat de boss.
 	if boss_now:
 		if _fight.is_empty():
-			_fight = {"region": _seg, "debut": t, "duree": 0.0, "vie_perdue": 0.0, "morts": 0, "niveau": game.level}
+			# Sous terre, le gardien d'étage (« etage2_rhizome ») plutôt que le segment en cours (« finale »).
+			var who: String = _seg
+			if int(game.etage) > 0 and main.get("etage_map") != null:
+				for a in main.etage_map.arenas:
+					if is_instance_valid(a) and a.get("boss") != null and is_instance_valid(a.boss):
+						who = "etage%d_%s" % [int(a.etage), str(a.guardian)]
+			_fight = {"region": who, "debut": t, "duree": 0.0, "vie_perdue": 0.0, "morts": 0, "niveau": game.level}
 		_fight["duree"] += delta
 		_fight["vie_perdue"] += lost
 		# Vie du boss et dégâts perdus au verrou de phase (boss_base.gd › damage_wanted/damage_locked).

@@ -17,7 +17,7 @@ func cast(p, s := {}) -> void:
 	var base: float = p.skill_damage("racines")
 	p.main.root_hit_base = base
 	for e in p.main.enemies_near(target, r):
-		p.main.player_hit_enemy(e, base, true, "ronce")
-		if not e.dead:
+		var landed: bool = p.main.player_hit_enemy(e, base, true, "ronce")
+		if landed and not e.dead:
 			e.apply_status("enracine", 1.0, k["root_duration"] * s["root_duration"])
 	p.main.root_hit_base = 0.0
