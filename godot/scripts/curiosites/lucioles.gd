@@ -78,7 +78,7 @@ func restore() -> void:
 		f["pos"] = _rim(f["i"])
 	landing = LIGHT_UP
 	_apply_gain()
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func on_solved() -> void:
@@ -164,7 +164,7 @@ func _process(delta: float) -> void:
 				to = _rim(i)
 		f["pos"] = (f["pos"] as Vector2).lerp(to, clampf(delta * 4.0, 0.0, 1.0))
 	if not Nuit.active():
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 ## Lumières (crochet de la loi) : chaque luciole un peu, et l'anneau du puits allumé une fois résolue.

@@ -14,6 +14,8 @@ extends Node2D
 const W = preload("res://scripts/world_art/outils.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
+## Décor propre à chaque chambre (finitions D2) : objets triés en profondeur, jonchée du sol.
+const Chambres = preload("res://scripts/etage_galeries_chambres.gd")
 
 ## Hauteur de la paroi nord vue de trois quarts (px).
 const FACE := 52.0
@@ -38,6 +40,10 @@ var puffs: Array = []
 ## Durée d'un souffle (s).
 const PUFF := 1.1
 var _puff_node: Node2D
+## Objets des chambres (etage_galeries_chambres.gd), posés dans flora.
+var objets: Array = []
+## Animations des chambres (Chambres.Vie), sœur des portes sur la carte.
+var vie: Node2D
 var _k_prev := PackedFloat32Array()
 
 
@@ -67,6 +73,20 @@ func setup(m, law) -> void:
 	map.add_child(_puff_node)
 	_k_prev = murs.k_gate.duplicate()
 	_bake_barriers.call_deferred()
+	objets = Chambres.place(self, map)
+	_bake_objets.call_deferred()
+	# Ce qui vit dans les chambres (nids qui battent, gouttes, spores, vers qui rampent…).
+	vie = Chambres.Vie.new()
+	vie.name = "VieDesChambres" # i18n: non (nom de nœud)
+	vie.setup(objets, map.rooms, _pal())
+	map.add_child(vie)
+
+
+func _bake_objets() -> void:
+	LieuxBake.configure()
+	if not LieuxBake.enabled or not is_inside_tree():
+		return
+	tile_bytes += await Chambres.bake(self, objets, _pal(), bloom)
 
 
 ## Deux terriers près de chaque porte, un de chaque côté, contre une paroi du couloir.
@@ -195,7 +215,17 @@ func free_all() -> void:
 		_gates.queue_free()
 	if _puff_node != null and is_instance_valid(_puff_node):
 		_puff_node.queue_free()
+	if vie != null and is_instance_valid(vie):
+		vie.queue_free()
 	_barrier_tex.clear()
+	var flora = map.main.flora if map != null and map.main != null else null
+	for o in objets:
+		if is_instance_valid(o):
+			if flora != null:
+				flora.remove_tree(o)
+			else:
+				o.queue_free()
+	objets = []
 	queue_free()
 
 
@@ -234,22 +264,34 @@ func _walk(p: Vector2, inset := 0.0) -> bool:
 	return false
 
 
+var _pal_cache := {}
+
+
+## Couleurs de l'étage (gardées : la palette ne change pas tant que l'étage est monté).
 func _pal() -> Dictionary:
+	if not _pal_cache.is_empty():
+		return _pal_cache
 	var pal: String = map.palette
 	var sol := Art.etc(pal, "sol")
 	var terre := Art.etc(pal, "terre")
 	var lueur := Art.etc(pal, "lueur")
-	# Argile chaude (dessus clair, paroi rousse, sol brun sombre) tirée de la palette d'étage.
-	var top := sol.lerp(lueur, 0.12).lerp(Color("9c6440"), 0.42)
-	var floor_col := sol.lerp(Color("4a3324"), 0.55)
-	return {
+	# Argile chaude (dessus clair, paroi rousse, sol brun sombre) : la palette d'étage (Art.ETAGES › galeries).
+	var top := Art.etc(pal, "argile").darkened(0.12)
+	var floor_col := sol
+	var out := {
 		"terre": terre, "trait": Art.etc(pal, "trait"), "lueur": lueur,
 		"dessus": top, "dessus_ombre": top.darkened(0.22), "dessus_clair": top.lightened(0.12),
-		"paroi": top.darkened(0.38).lerp(Color("5a2e1c"), 0.25), "paroi_ombre": top.darkened(0.62),
+		"paroi": Art.etc(pal, "argile_ombre"), "paroi_ombre": Art.etc(pal, "argile_ombre").darkened(0.4),
 		"sol": floor_col, "sol_ombre": floor_col.darkened(0.3), "sol_clair": floor_col.lightened(0.12),
 		"bois": Art.bc("racine", "bois"), "bois_ombre": Art.bc("racine", "bois_ombre"),
 		"chair": Art.bc("racine", "chair"), "braise": Art.bc("braise"), "braise_coeur": Art.bc("braise_coeur"),
 	}
+	# Couleurs des chambres (etage_galeries_chambres.gd) : argile, vers luisants, matières des régions.
+	for k in ["argile", "argile_clair", "argile_ombre", "ver", "epine", "baie", "spore_chapeau", "spore_ombre",
+			"plume", "plume_ombre", "seve", "seve_clair", "verre", "verre_clair", "pierre", "pierre_clair", "fil", "chair_ombre"]:
+		out[k] = Art.etc(pal, k)
+	_pal_cache = out
+	return out
 
 
 func _process(delta: float) -> void:
@@ -378,6 +420,13 @@ func _near_k(p: Vector2) -> float:
 func _draw_piece(ci: CanvasItem, i: int) -> void:
 	var P := _pal()
 	var pc: Dictionary = pieces[i]
+	# Lavis de terre battue, chaude, sur le sol de la région (une fois par endroit : le couloir s'arrête au
+	# bord des salles).
+	if pc["kind"] == "salle":
+		W.poly(ci, pc["poly"], Color(P["sol"], 0.36))
+	else:
+		var ab: Array = _corridor_span(pc)
+		ci.draw_line(ab[0], ab[1], Color(P["sol"], 0.36), pc["w"])
 	if pc["kind"] == "couloir":
 		# Le sol du couloir mord sur les salles (pas de couture) ; ornières du passage.
 		var a: Vector2 = pc["a"]
@@ -401,7 +450,7 @@ func _draw_piece(ci: CanvasItem, i: int) -> void:
 		W.brush(ci, W.curve(p, (p + q) * 0.5 + d.orthogonal() * 0.25, q, 10), 5.0, Color(P["bois_ombre"], 0.55))
 		W.brush(ci, W.curve(p + Vector2(0, -1.5), (p + q) * 0.5 + d.orthogonal() * 0.25 + Vector2(0, -1.5), q, 10), 2.0, Color(P["bois"], 0.45))
 	# Fentes de l'argile sèche.
-	for j in int(7 * k) + 2:
+	for j in int(11 * k) + 3:
 		var p := _inside_piece(pc, rng, 20.0)
 		var pts := PackedVector2Array([p])
 		var dir := Vector2.from_angle(rng.randf() * TAU)
@@ -412,17 +461,17 @@ func _draw_piece(ci: CanvasItem, i: int) -> void:
 	# Turricules de vers, mottes tombées, cailloux.
 	var clod := {"clair": P["dessus"], "ombre": P["dessus_ombre"], "reflet": P["dessus_clair"]}
 	var stone := {"clair": P["sol_clair"].lightened(0.1), "ombre": P["sol_ombre"], "reflet": P["lueur"]}
-	for j in int(10 * k) + 2:
+	for j in int(15 * k) + 3:
 		var p := _inside_piece(pc, rng, 16.0)
 		for s in 3:
 			ci.draw_circle(p + Vector2(s * 3.2 - 3.2, -s * 1.6), 3.0 - s * 0.6, P["sol_clair"].lerp(P["dessus"], 0.4))
 		ci.draw_arc(p + Vector2(0, -1.6), 4.6, PI * 0.1, PI * 0.9, 6, Color(P["trait"], 0.5), 1.0)
-	for j in int(9 * k) + 2:
+	for j in int(13 * k) + 3:
 		var p := _inside_piece(pc, rng, 16.0)
 		var r := rng.randf_range(5, 12)
 		W.cast_shadow(ci, p + Vector2(0, r * 0.4), r * 2.0, r, 0.28)
 		W.part(ci, W.blob(p, r, r * 0.7, p.x, 0.25, 12), clod, 1.2, 1.0, 0.4)
-	for j in int(26 * k) + 4:
+	for j in int(40 * k) + 6:
 		W.pebble(ci, _inside_piece(pc, rng, 10.0), rng.randf_range(2.5, 6.0), stone, float(j) + i)
 	# Racines qui affleurent au pied des parois : grosses, noueuses, à demi enterrées.
 	for j in int(6 * k) + 2:
@@ -469,6 +518,9 @@ func _draw_piece(ci: CanvasItem, i: int) -> void:
 			W.brush(ci, PackedVector2Array([q, q + Vector2(0, -hgt)]), 2.0, Color("d8ccb0"), 1.0, 1.0)
 			W.poly(ci, W.blob(q + Vector2(0, -hgt), 4.0, 2.2, q.x, 0.1, 10), Color("e8dcc0"))
 			ci.draw_arc(q + Vector2(0, -hgt), 4.0, 0.0, PI, 6, Color(P["trait"], 0.7), 1.0)
+	# Ce qui jonche le sol de la chambre, selon sa région (etage_galeries_chambres.gd).
+	if pc["kind"] == "salle" and str(pc.get("region", "")) != "":
+		Chambres.paint_floor(ci, self, pc, rng, P)
 	# Terriers : trous ronds à lèvre d'argile, déblais autour.
 	for j in int(2 * k) + (1 if pc["kind"] == "salle" else 0):
 		var p := _inside_piece(pc, rng, 60.0)
@@ -478,6 +530,20 @@ func _draw_piece(ci: CanvasItem, i: int) -> void:
 		W.brush(ci, PackedVector2Array([p + Vector2(-r, -1), p + Vector2(0, -r * 0.62), p + Vector2(r, -1)]), 1.6, Color(P["trait"], 0.8), 1.0, 1.0)
 		for s in 5:
 			ci.draw_circle(p + Vector2(rng.randf_range(-r * 2.2, r * 2.2), rng.randf_range(r * 0.6, r * 1.4)), rng.randf_range(1.5, 3), P["dessus_clair"])
+
+
+## Bouts d'un couloir hors des salles qu'il relie : [a, b].
+func _corridor_span(pc: Dictionary) -> Array:
+	var a: Vector2 = pc["a"]
+	var b: Vector2 = pc["b"]
+	var d := (b - a).normalized()
+	for rm in map.rooms:
+		var r := float(rm["r"]) - 2.0
+		if rm["pos"].distance_to(pc["a"]) < 1.0:
+			a = pc["a"] + d * sqrt(maxf(0.0, r * r - pc["w"] * pc["w"] * 0.25))
+		if rm["pos"].distance_to(pc["b"]) < 1.0:
+			b = pc["b"] - d * sqrt(maxf(0.0, r * r - pc["w"] * pc["w"] * 0.25))
+	return [a, b]
 
 
 ## Point tiré dans la pièce, à « inset » au moins de son bord (et hors des autres parois).

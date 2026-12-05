@@ -210,6 +210,9 @@ static func paint_base(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 	g = local(g, rect)
 	ci.draw_rect(rect, ec(g, "terre"))
 	_paint_dessus(ci, rect, g)
+	# Abords d'un lieu (le fond : world_art/fond_abords.gd), sur la terre du dessus et sous les creux.
+	if g.has("abords"):
+		(g["abords"] as Callable).call(ci, rect)
 	if not rect_busy(g, rect):
 		return
 	_paint_rims(ci, g)
@@ -225,6 +228,7 @@ static func paint_over(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 	_paint_foot(ci, g)
 	_paint_lips(ci, g)
 	if str(g["palette"]) == "humus":
+		_humus_floor(ci, rect, g)
 		for rm in g["rooms"]:
 			if str(rm["region"]) != "":
 				_fossil(ci, g, rm, str(rm["region"]))
@@ -376,6 +380,8 @@ static func _room_wall_details(ci: CanvasItem, g: Dictionary, rm: Dictionary) ->
 					Creux._poche_aube(ci, p2, s * 0.6, false)
 				"racine":
 					Creux._poche_racine(ci, p2, s * 0.6, false)
+	if str(g["palette"]) == "humus":
+		_humus_wall(ci, g, rm)
 	_root_curtain(ci, g, rm, r)
 	if str(g["palette"]) == "humus" and reg != "":
 		_surface_roots(ci, g, rm, reg)
@@ -416,6 +422,8 @@ static func _root_curtain(ci: CanvasItem, g: Dictionary, rm: Dictionary, r: Rand
 
 
 static func _corridor_details(ci: CanvasItem, g: Dictionary, co: Dictionary, w: Array) -> void:
+	if str(g["palette"]) == "humus":
+		_humus_corridor_wall(ci, g, w)
 	var crack := ec(g, "fissure")
 	var p0: Vector2 = w[0]
 	var p1: Vector2 = w[1]
@@ -568,6 +576,9 @@ static func _paint_humus(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 			for j in n:
 				var q := p + Vector2(r.randf_range(-12, 12), r.randf_range(-4, 4))
 				small_mushroom(ci, g, q, r.randf_range(3.0, 7.0), r.randf() < 0.55, r.randf_range(-0.25, 0.25))
+	for m in moss_spots(g):
+		if rect.grow(60.0).has_point(m["pos"]):
+			glow_moss_body(ci, g, m["pos"], m["size"], m["seed"])
 	for gl in glow_spots(g):
 		var p: Vector2 = gl["pos"]
 		if not rect.grow(60.0).has_point(p):
@@ -647,6 +658,327 @@ static func glow_mushroom_body(ci: CanvasItem, g: Dictionary, base: Vector2, s: 
 	ci.draw_line(top + Vector2(-s * 0.95, s * 0.16), top + Vector2(s * 0.95, s * 0.16), Color(lum, 0.9), maxf(1.0, s * 0.14), true)
 	for k in 3:
 		ci.draw_circle(top + Vector2((k - 1) * s * 0.45, -s * 0.28 - (k % 2) * s * 0.12), s * 0.11, Color(lum.lightened(0.3), 0.9))
+
+
+# --- La vie de l'humus (finitions D1 : le niveau de détail de la surface) ---
+
+## Litière (pas en px) : feuilles tombées d'en haut, brindilles, miettes de terreau, turricules des vers,
+## coussins de mousse au pied des parois ; dense contre les parois, clairsemée au milieu (le combat reste
+## lisible).
+const LITTER_CELL := 52.0
+
+
+## Le sol de l'humus : litière, mousses, grosses racines qui traversent les chambres.
+static func _humus_floor(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
+	var leaves := [ec(g, "feuille"), ec(g, "feuille_2"), ec(g, "feuille_3")]
+	var shade := ec(g, "feuille_ombre")
+	var twig := ec(g, "brindille")
+	var crumb := ec(g, "terreau")
+	var cell := LITTER_CELL
+	var c0 := Vector2i(floori((rect.position.x - 30.0) / cell), floori((rect.position.y - 30.0) / cell))
+	var c1 := Vector2i(floori((rect.end.x + 30.0) / cell), floori((rect.end.y + 30.0) / cell))
+	for cy in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			var r := O.rng_at(Vector2i(cx, cy), 9300)
+			var o := Vector2(cx, cy) * cell
+			var mid := o + Vector2(cell, cell) * 0.5
+			var wd := walk_dist(g, mid)
+			if wd > -4.0:
+				continue
+			# Près des parois (0) : tout ; au milieu (1) : peu.
+			var inner := clampf((-wd - 40.0) / 160.0, 0.0, 1.0)
+			var reg := region_near(g, mid)
+			var tie := _floor_col(g, reg, "sol_sombre")
+			for i in int(round(lerpf(5.0, 1.6, inner) * r.randf_range(0.6, 1.3))):
+				var p := o + Vector2(r.randf(), r.randf()) * cell
+				if walk_dist(g, p) > -3.0:
+					continue
+				var c: Color = leaves[r.randi() % 3].lerp(tie, r.randf_range(0.15, 0.5))
+				leaf(ci, p, r.randf_range(3.5, 7.5), r.randf() * TAU, c, shade, r.randf() < 0.3)
+			if r.randf() < lerpf(0.35, 0.12, inner):
+				var p := o + Vector2(r.randf(), r.randf()) * cell
+				var e := p + Vector2.from_angle(r.randf() * TAU) * r.randf_range(10.0, 22.0) * Vector2(1.0, 0.7)
+				ci.draw_line(p + Vector2(1, 1.5), e + Vector2(1, 1.5), Color(shade, 0.5), 2.2, true)
+				ci.draw_line(p, e, twig, 1.6, true)
+				var m := p.lerp(e, r.randf_range(0.3, 0.7))
+				ci.draw_line(m, m + Vector2.from_angle(r.randf() * TAU) * 5.0, twig, 1.0, true)
+			for i in r.randi_range(2, 5):
+				var p := o + Vector2(r.randf(), r.randf()) * cell
+				ci.draw_circle(p, r.randf_range(0.8, 1.8), Color(crumb.lightened(r.randf_range(0.0, 0.25)), 0.7))
+			if r.randf() < 0.025:
+				snail_shell(ci, g, o + Vector2(r.randf(), r.randf()) * cell, r.randf_range(3.0, 5.0), r.randf() * TAU)
+			elif r.randf() < 0.04:
+				acorn_cup(ci, g, o + Vector2(r.randf(), r.randf()) * cell, r.randf_range(2.5, 4.0))
+			if r.randf() < 0.05:
+				wormcast(ci, g, o + Vector2(r.randf(), r.randf()) * cell, r.randf_range(4.0, 7.0), r.randf() * 9.0)
+			if wd > -70.0 and r.randf() < 0.3:
+				moss_cushion(ci, g, mid + Vector2(r.randf_range(-12, 12), r.randf_range(-8, 8)), r.randf_range(7.0, 15.0), r.randf() * 9.0)
+	# Grosses racines de la graine qui sortent du sol et y replongent, au bord des chambres.
+	var bark := {"clair": ec(g, "racine"), "ombre": ec(g, "racine_ombre"), "reflet": ec(g, "racine_reflet")}
+	for rm in g["rooms"]:
+		var r := _rng(hash([g["n"], rm["id"], "racines_sol"]))
+		var rr := float(rm["r"])
+		for i in 3:
+			var a := r.randf_range(0.2, PI - 0.2) if i < 2 else r.randf_range(-PI, 0.0)
+			var p0: Vector2 = rm["pos"] + Vector2.from_angle(a) * rr * 0.97 * Vector2(1.0, 0.95)
+			var a1 := a + PI + r.randf_range(-0.5, 0.5)
+			var p1 := p0 + Vector2.from_angle(a1) * rr * r.randf_range(0.22, 0.34)
+			var pts := O.curve(p0, p0.lerp(p1, 0.5) + Vector2.from_angle(a1 + PI * 0.5) * r.randf_range(-20, 20), p1, 10)
+			var w := r.randf_range(6.0, 10.0)
+			O.poly(ci, O.blob(p1 + Vector2(2, 2), w * 1.1, w * 0.6, a, 0.1, 12), Color(ec(g, "trait"), 0.5))
+			Creux._root(ci, pts, w, bark)
+			# Une radicelle et un peu de mousse dessus.
+			var m := pts[4]
+			ci.draw_polyline(O.curve(m, m + Vector2(8, 6), m + Vector2(14, 16), 5), Color(bark["ombre"], 0.9), 1.2, true)
+			if r.randf() < 0.7:
+				moss_cushion(ci, g, pts[6] + Vector2(0, -w * 0.3), w * 0.9, a)
+			else:
+				polypore(ci, g, pts[3] + Vector2(0, -w * 0.4), w * 0.8, true)
+
+
+## Une feuille morte, vue de dessus : amande, nervure, bord un peu relevé.
+static func leaf(ci: CanvasItem, p: Vector2, s: float, rot: float, col: Color, shade: Color, curled: bool) -> void:
+	var pts := PackedVector2Array()
+	var w := 0.42 if not curled else 0.28
+	for i in 10:
+		var u := TAU * i / 10.0
+		pts.append(p + Vector2(cos(u) * s, sin(u) * s * w * (1.0 + 0.3 * cos(u))).rotated(rot))
+	ci.draw_colored_polygon(Transform2D(0.0, Vector2(0.8, 1.2)) * pts, Color(shade, 0.55))
+	ci.draw_colored_polygon(pts, col)
+	ci.draw_line(p - Vector2(s, 0).rotated(rot), p + Vector2(s * 1.2, 0).rotated(rot), col.darkened(0.35), 0.8, true)
+	if curled:
+		ci.draw_line(p + Vector2(-s * 0.6, -s * 0.12).rotated(rot), p + Vector2(s * 0.6, -s * 0.12).rotated(rot), col.lightened(0.18), 1.0, true)
+
+
+## Polypore en console (champignon des souches) : demi-lune bombée, bandes de croissance.
+static func polypore(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, flip: bool) -> void:
+	var c := ec(g, "polypore")
+	var sh := ec(g, "polypore_ombre")
+	var dx := -1.0 if flip else 1.0
+	var pts := PackedVector2Array()
+	for i in 11:
+		var u := PI * i / 10.0
+		pts.append(p + Vector2(cos(u) * s * dx, -sin(u) * s * 0.45 + s * 0.12))
+	pts.append(p + Vector2(-s * dx, s * 0.2))
+	ci.draw_colored_polygon(Transform2D(0.0, Vector2(1.5, 2.5)) * pts, Color(ec(g, "trait"), 0.5))
+	ci.draw_colored_polygon(pts, sh)
+	var top := PackedVector2Array()
+	for i in 11:
+		var u := PI * i / 10.0
+		top.append(p + Vector2(cos(u) * s * 0.92 * dx, -sin(u) * s * 0.4 + s * 0.02))
+	ci.draw_colored_polygon(top, c)
+	for k in 2:
+		var f := 0.55 + 0.25 * k
+		ci.draw_arc(p + Vector2(0, s * 0.05), s * f, PI, TAU, 10, c.lightened(0.18 - 0.1 * k), 1.0, true)
+	ci.draw_line(p + Vector2(-s * 0.95, s * 0.14), p + Vector2(s * 0.95, s * 0.14), Color(ec(g, "trait"), 0.8), 1.0, true)
+
+
+## Coquille d'escargot vide, en spirale.
+static func snail_shell(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, rot: float) -> void:
+	var c := ec(g, "chair").lerp(ec(g, "feuille_2"), 0.5)
+	O.poly(ci, O.blob(p + Vector2(1.2, 1.5), s * 1.1, s * 0.7, rot, 0.1, 10), Color(ec(g, "trait"), 0.45))
+	ci.draw_circle(p, s, c.darkened(0.2))
+	var pts := PackedVector2Array()
+	for i in 18:
+		var u := i / 17.0
+		pts.append(p + Vector2.from_angle(rot + u * TAU * 1.6) * s * (1.0 - u * 0.85))
+	ci.draw_polyline(pts, ec(g, "trait"), 0.9, true)
+	ci.draw_circle(p + Vector2(-s * 0.35, -s * 0.35), s * 0.25, Color(c.lightened(0.35), 0.8))
+
+
+## Cupule de gland tombée d'en haut.
+static func acorn_cup(ci: CanvasItem, g: Dictionary, p: Vector2, s: float) -> void:
+	var c := ec(g, "feuille_3")
+	ci.draw_circle(p + Vector2(1, 1.2), s, Color(ec(g, "trait"), 0.5))
+	ci.draw_circle(p, s, c)
+	ci.draw_circle(p, s * 0.6, c.darkened(0.3))
+	for k in 4:
+		ci.draw_circle(p + Vector2.from_angle(k * 1.57 + 0.4) * s * 0.8, 0.6, c.lightened(0.25))
+	ci.draw_line(p + Vector2(s * 0.7, -s * 0.5), p + Vector2(s * 1.4, -s * 1.1), ec(g, "brindille"), 1.0, true)
+
+
+## Turricule de ver : petit tas de terre roulée en spirale.
+static func wormcast(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, seed: float) -> void:
+	var c := ec(g, "terreau")
+	O.poly(ci, O.blob(p + Vector2(1.5, 1.5), s * 1.1, s * 0.6, seed, 0.15, 12), Color(ec(g, "trait"), 0.4))
+	for i in 4:
+		var k := 1.0 - i * 0.22
+		O.poly(ci, O.blob(p + Vector2(0, -i * s * 0.18), s * k, s * 0.55 * k, seed + i, 0.2, 12), c.lightened(0.06 * i))
+	ci.draw_arc(p + Vector2(0, -s * 0.5), s * 0.35, PI * 0.9, TAU * 1.1, 8, c.lightened(0.3), 1.0, true)
+
+
+## Coussin de mousse sombre : quelques dômes serrés, reflet en haut à gauche, brins.
+static func moss_cushion(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, seed: float) -> void:
+	var dark := ec(g, "mousse")
+	var light := ec(g, "mousse_clair")
+	O.poly(ci, O.blob(p + Vector2(s * 0.25, s * 0.2), s * 1.05, s * 0.55, seed, 0.2, 14), Color(ec(g, "trait"), 0.45))
+	var r := RandomNumberGenerator.new()
+	r.seed = int(seed * 1000.0) ^ int(p.x) * 31 ^ int(p.y)
+	for i in 4:
+		var q := p + Vector2(r.randf_range(-s * 0.55, s * 0.55), r.randf_range(-s * 0.25, s * 0.2))
+		var k := r.randf_range(0.4, 0.65)
+		O.poly(ci, O.blob(q, s * k, s * k * 0.62, seed + i, 0.15, 12), dark)
+		O.poly(ci, O.blob(q + Vector2(-s * k * 0.25, -s * k * 0.2), s * k * 0.55, s * k * 0.32, seed + i + 3, 0.2, 10), light)
+	for i in 3:
+		var q := p + Vector2(r.randf_range(-s * 0.6, s * 0.6), -s * 0.2)
+		ci.draw_line(q, q + Vector2(r.randf_range(-1.5, 1.5), -r.randf_range(2.0, 4.0)), light.lightened(0.15), 0.8, true)
+
+
+## Paroi d'une chambre de l'humus : mousse qui coule de la lèvre, lichens, voiles de mycélium, trous de
+## vers, mousse qui luit (les « moss_spots » au nord).
+static func _humus_wall(ci: CanvasItem, g: Dictionary, rm: Dictionary) -> void:
+	var r := _rng(hash([g["n"], rm["id"], "paroi_humus"]))
+	var dark := ec(g, "mousse")
+	var light := ec(g, "mousse_clair")
+	var n := int(float(rm["r"]) / 340.0 * 30.0)
+	# Mousse qui passe la lèvre et coule sur la paroi en langues.
+	for i in n:
+		var a := lerpf(-PI + 0.12, -0.12, (i + r.randf()) / n)
+		var k := hk(a)
+		if k < 0.25 or r.randf() < 0.3:
+			continue
+		var l := r.randf_range(0.12, 0.35)
+		var w := r.randf_range(9.0, 18.0)
+		var top := wall_pt(rm, a, 1.0, 1.0)
+		var bot := wall_pt(rm, a, 1.0 - l)
+		# Un bourrelet de mousse à la lèvre, puis des brins qui pendent.
+		O.poly(ci, O.blob(top + Vector2(2.0, 4.0), w, w * 0.42, a * 9.0, 0.25, 14), Color(ec(g, "trait"), 0.45))
+		O.poly(ci, O.blob(top + Vector2(0, 2.0), w, w * 0.4, a * 9.0, 0.25, 14), dark)
+		O.poly(ci, O.blob(top + Vector2(-w * 0.25, 0.0), w * 0.55, w * 0.2, a * 7.0, 0.2, 10), light)
+		for j in r.randi_range(2, 4):
+			var x := r.randf_range(-w * 0.7, w * 0.7)
+			var q := top + Vector2(x, w * 0.3)
+			var e := q.lerp(bot, r.randf_range(0.4, 1.0)) + Vector2(x * 0.2, 0)
+			var mid := q.lerp(e, 0.5) + Vector2(r.randf_range(-3, 3), 0)
+			ci.draw_polyline(PackedVector2Array([q, mid, e]), Color(dark.lightened(0.05), 0.95), r.randf_range(1.6, 2.8), true)
+			ci.draw_circle(e, 1.4, light)
+	# Lichens en rosettes sur les strates.
+	var lich := ec(g, "lichen")
+	for i in 26:
+		var a := r.randf_range(-PI + 0.2, -0.2)
+		if hk(a) < 0.3:
+			continue
+		var p := wall_pt(rm, a, r.randf_range(0.15, 0.8))
+		var s := r.randf_range(2.0, 4.5)
+		for j in 5:
+			ci.draw_circle(p + Vector2.from_angle(TAU * j / 5.0 + a) * s * 0.7, s * 0.45, Color(lich, 0.55))
+		ci.draw_circle(p, s * 0.35, Color(lich.lightened(0.2), 0.7))
+	# Voiles de mycélium sur la paroi : des fils qui descendent en éventail.
+	var fil := ec(g, "fil")
+	for i in 5:
+		var a := r.randf_range(-PI + 0.3, -0.3)
+		if hk(a) < 0.35:
+			continue
+		var top := wall_pt(rm, a, r.randf_range(0.7, 0.95))
+		for j in r.randi_range(5, 9):
+			var e := top + Vector2(r.randf_range(-26, 26), room_h(rm) * hk(a) * r.randf_range(0.3, 0.6))
+			_hypha(ci, top, e, Color(fil, r.randf_range(0.12, 0.28)), r.randf() * 6.0)
+	# Polypores en consoles, étagés sur la paroi.
+	for i in 5:
+		var a := r.randf_range(-PI + 0.35, -0.35)
+		if hk(a) < 0.4:
+			continue
+		var p := wall_pt(rm, a, r.randf_range(0.3, 0.75))
+		for j in r.randi_range(2, 4):
+			polypore(ci, g, p + Vector2(r.randf_range(-8, 8), -j * r.randf_range(7.0, 10.0)), r.randf_range(5.0, 10.0) * (1.0 - j * 0.15), r.randf() < 0.5)
+	# Trous de vers dans la paroi.
+	for i in 6:
+		var a := r.randf_range(-PI + 0.3, -0.3)
+		if hk(a) < 0.3:
+			continue
+		var p := wall_pt(rm, a, r.randf_range(0.2, 0.7))
+		var s := r.randf_range(3.0, 6.0)
+		O.poly(ci, O.blob(p, s * 1.3, s, a, 0.1, 10), _strata_col(g, str(rm["region"]), 0.8).lightened(0.12))
+		O.poly(ci, O.blob(p + Vector2(0.5, 0.8), s, s * 0.75, a, 0.1, 10), ec(g, "trait"))
+
+
+## Parois des couloirs de l'humus : mousse à la lèvre, lichens.
+static func _humus_corridor_wall(ci: CanvasItem, g: Dictionary, w: Array) -> void:
+	var p0: Vector2 = w[0]
+	var p1: Vector2 = w[1]
+	var s: Vector2 = w[2]
+	var h: float = w[3]
+	var r := _rng(hash([g["n"], p0, p1, "humus"]))
+	var dark := ec(g, "mousse")
+	var light := ec(g, "mousse_clair")
+	var lich := ec(g, "lichen")
+	var len := p0.distance_to(p1)
+	for i in int(len / 60.0):
+		var top := p0.lerp(p1, r.randf()) + Vector2(0.0, -h) + s * T
+		if r.randf() < 0.6:
+			var ww := r.randf_range(8.0, 18.0)
+			var l := h * r.randf_range(0.12, 0.35)
+			O.poly(ci, O.blob(top + Vector2(0, 2.0), ww, ww * 0.4, top.x, 0.25, 12), dark)
+			O.poly(ci, O.blob(top + Vector2(-ww * 0.25, 0.0), ww * 0.5, ww * 0.18, top.y, 0.2, 10), light)
+			for j in 2:
+				var q0 := top + Vector2(r.randf_range(-ww * 0.6, ww * 0.6), ww * 0.3)
+				ci.draw_polyline(PackedVector2Array([q0, q0 + Vector2(1, l * 0.5), q0 + Vector2(-1, l)]), dark, 1.8, true)
+		var q := top + Vector2(r.randf_range(-20, 20), h * r.randf_range(0.3, 0.8))
+		ci.draw_circle(q, r.randf_range(1.5, 3.2), Color(lich, 0.5))
+
+
+## Mousse qui luit (sources de lumière douces de la nuit, avec les champignons) : par chambre, des plaques
+## au pied des parois loin des grappes de champignons, et une ou deux dans la paroi au nord ; au bord des
+## couloirs. Toujours le même tirage. [{pos, size, seed, power}]
+static func moss_spots(g: Dictionary) -> Array:
+	if g.has("_moss"):
+		return g["_moss"]
+	var out := []
+	var glows := glow_spots(g)
+	for rm in g["rooms"]:
+		var r := _rng(hash([g["n"], rm["id"], "mousse_lueur"]))
+		var n := 2 if rm["kind"] == "puits" else 8
+		var tries := 0
+		var got := 0
+		while got < n and tries < 40:
+			tries += 1
+			var a := r.randf() * TAU
+			var on_wall: bool = got < 3 and rm["kind"] != "puits"
+			if on_wall:
+				a = r.randf_range(-PI + 0.5, -0.5)
+			var p := wall_pt(rm, a, r.randf_range(0.25, 0.55)) if on_wall else wall_pt(rm, a, 0.0, -r.randf_range(26.0, 60.0))
+			var near := false
+			for gl in glows:
+				if p.distance_to(gl["pos"]) < 140.0:
+					near = true
+					break
+			for m in out:
+				if p.distance_to(m["pos"]) < 140.0:
+					near = true
+					break
+			if near:
+				continue
+			out.append({"pos": p, "size": r.randf_range(9.0, 15.0) * (0.75 if on_wall else 1.0), "seed": r.randf() * 9.0, "power": r.randf_range(0.5, 0.75)})
+			got += 1
+	for co in g["corridors"]:
+		var r := _rng(hash([g["n"], co["a"], co["b"], "mousse_lueur"]))
+		var cl := clipped(co)
+		var len: float = cl[0].distance_to(cl[1])
+		var hw := float(co["w"]) * 0.5
+		var nn: Vector2 = (co["b"] - co["a"]).orthogonal().normalized()
+		for i in int(len / 380.0):
+			var p: Vector2 = cl[0].lerp(cl[1], (i + r.randf_range(0.3, 0.7)) / floorf(len / 380.0)) + nn * (1.0 if r.randf() < 0.5 else -1.0) * (hw - 22.0)
+			if walk_dist(g, p) > -8.0:
+				continue
+			var near := false
+			for gl in glows:
+				if p.distance_to(gl["pos"]) < 140.0:
+					near = true
+			if not near:
+				out.append({"pos": p, "size": r.randf_range(7.0, 11.0), "seed": r.randf() * 9.0, "power": r.randf_range(0.4, 0.6)})
+	g["_moss"] = out
+	return out
+
+
+## Corps d'une plaque de mousse qui luit (cuit) : coussin sombre piqué de points vert d'eau.
+static func glow_moss_body(ci: CanvasItem, g: Dictionary, p: Vector2, s: float, seed: float) -> void:
+	moss_cushion(ci, g, p, s, seed)
+	var lum := ec(g, "mousse_lueur")
+	var r := RandomNumberGenerator.new()
+	r.seed = int(seed * 977.0)
+	for i in 9:
+		var q := p + Vector2(r.randf_range(-s * 0.8, s * 0.8), r.randf_range(-s * 0.45, s * 0.25))
+		ci.draw_circle(q, r.randf_range(0.8, 1.7), Color(lum, r.randf_range(0.6, 0.95)))
 
 
 # --- Détails de l'humus (trouvailles, vague 2 : sans récompense) ---

@@ -10,10 +10,12 @@
 extends Node2D
 
 const Paint = preload("res://scripts/world_art/etage_paint.gd")
+const Vie = preload("res://scripts/etage_vie.gd")
 const GroundLayers = preload("res://scripts/world_bake/ground_layers.gd")
 const DecorCompose = preload("res://scripts/world_bake/decor_compose.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 const DecorBake = preload("res://scripts/world_bake/decor_bake.gd")
+const Abords = preload("res://scripts/world_art/fond_abords.gd")
 
 ## Carreaux cuits : côté (px du monde), suréchantillonnage, par image. Tous les carreaux qui touchent un
 ## creux sont cuits à l'arrivée dans l'étage (les plus proches du héros d'abord) et gardés jusqu'à la
@@ -24,6 +26,10 @@ const SS := 2
 const TILES_PER_FRAME := 2
 ## Décor de région par chambre (sortes de DecorCompose.LISIERES) : objets au bord, en grappes, grands.
 const PER_ROOM := {"bord": 30, "grappe": 20, "grand": 4}
+## Densité du décor de région par palette d'étage (multiplie PER_ROOM ; l'humus : finitions D1).
+const DENSITY := {"humus": 1.45}
+## Part des places de couloir laissées vides, par palette (défaut 0.35).
+const CORRIDOR_SKIP := {"humus": 0.15}
 ## Couloirs : un élément « bord » de la région voisine tous les CORRIDOR_STEP px, de chaque côté.
 const CORRIDOR_STEP := 70.0
 ## Spores en suspension autour de la caméra.
@@ -43,9 +49,17 @@ var _off := false
 var decor: Array = []
 ## Grappes de champignons phosphorescents (Paint.glow_spots) : sources de lumière.
 var glows: Array = []
+## Plaques de mousse qui luit (Paint.moss_spots, humus) : sources de lumière plus douces.
+var mosses: Array = []
+## Braises des veines de la Flétrissure dans les abords du fond (Abords.glows), animées en direct.
+var embers: Array = []
+## Carreaux des abords loin des creux, cuits à demi-résolution (assombris : rien ne s'y perd).
+var half_keys := {}
 var t := 0.0
 var _motes: Array = []
 var _glow_node: Node2D
+## Ce qui bouge dans le décor (etage_vie.gd : fils, gouttes, bestioles…).
+var vie: Node2D
 ## Mesures (banc, tests).
 var tile_bytes := 0
 var bake_usec := 0
@@ -57,6 +71,9 @@ func _ready() -> void:
 	_glow_node = Glow.new()
 	_glow_node.decor = self
 	add_child(_glow_node)
+	vie = Vie.new()
+	vie.decor = self
+	add_child(vie)
 	_off = DisplayServer.get_name() == "headless"
 
 
@@ -70,6 +87,14 @@ func build(n: int) -> void:
 	built = n
 	g = Paint.context(n, map.palette, map.rooms, map.corridors)
 	glows = Paint.glow_spots(g) if map.palette == "humus" else []
+	mosses = Paint.moss_spots(g) if map.palette == "humus" else []
+	vie.build(g, map.palette)
+	# Le fond : ses abords cuits dans les mêmes carreaux (world_art/fond_abords.gd), braises des veines.
+	embers = []
+	if Abords.is_fond(g):
+		var full := g.duplicate()
+		g["abords"] = func(ci, rect): Abords.paint_tile(ci, rect, full)
+		embers = Abords.glows(full)
 	_place_decor()
 	_plan_tiles()
 	var r := RandomNumberGenerator.new()
@@ -97,6 +122,11 @@ func clear() -> void:
 	if flora != null:
 		flora.extra_regions = {}
 	glows = []
+	mosses = []
+	if vie != null:
+		vie.clear()
+	embers = []
+	half_keys.clear()
 	built = 0
 	queue_redraw()
 
@@ -108,6 +138,10 @@ func _place_decor() -> void:
 	if flora == null:
 		return
 	var regs := {}
+	# Un étage qui a son propre décor de chambre (galeries : etage_galeries_chambres.gd) en demande moins
+	# à la surface (etages.json › decor_chambres, decor_couloirs).
+	var per: Dictionary = Etages.value("decor_chambres", PER_ROOM, built)
+	var corridor_k := float(Etages.value("decor_couloirs", 1.0, built))
 	for rm in map.rooms:
 		var reg := str(rm["region"])
 		if reg == "" or not DecorCompose.LISIERES.has(reg):
@@ -119,7 +153,7 @@ func _place_decor() -> void:
 		var placed := []
 		for kind in ["grand", "grappe", "bord"]:
 			var tries := 0
-			var want: int = int(PER_ROOM[kind] * clampf(float(rm["r"]) / 340.0, 0.6, 1.6))
+			var want: int = int(float(per.get(kind, 0)) * float(DENSITY.get(map.palette, 1.0)) * clampf(float(rm["r"]) / 340.0, 0.6, 1.6))
 			var got := 0
 			while got < want and tries < want * 8:
 				tries += 1
@@ -139,7 +173,7 @@ func _place_decor() -> void:
 		var placed := []
 		for i in int(len / CORRIDOR_STEP):
 			for side in [-1.0, 1.0]:
-				if r.randf() < 0.35:
+				if r.randf() < float(CORRIDOR_SKIP.get(map.palette, 1.0 - 0.65 * corridor_k)):
 					continue
 				var q := a.lerp(b, (i + r.randf()) * CORRIDOR_STEP / len)
 				var reg := Paint.region_near(g, q)
@@ -190,6 +224,9 @@ func _put(flora, reg: String, rm: Dictionary, pick: Array, kind: String, r: Rand
 	for gl in glows:
 		if p.distance_to(gl["pos"]) < foot * 0.5 + 26.0:
 			return null
+	for m in mosses:
+		if p.distance_to(m["pos"]) < foot * 0.5 + float(m["size"]) + 8.0:
+			return null
 	return _spawn(flora, reg, sort, size, p, r, placed, foot)
 
 
@@ -224,6 +261,9 @@ func _spawn(flora, reg: String, sort: String, size: float, p: Vector2, r: Random
 
 ## Teinte du décor de région sous terre.
 func under_tint() -> Color:
+	# Une palette d'étage peut donner sa teinte (galeries : le décor prend l'argile rousse).
+	if Art.ETAGES.get(map.palette, {}).has("teinte_decor"):
+		return Art.etc(map.palette, "teinte_decor")
 	var s := Art.etc(map.palette, "lueur")
 	return Color(0.72, 0.68, 0.66).lerp(s, 0.18)
 
@@ -248,7 +288,8 @@ func _process(delta: float) -> void:
 ## Tous les carreaux qui touchent un creux, du plus proche de l'arrivée au plus loin.
 func _plan_tiles() -> void:
 	todo_keys.clear()
-	var half: float = map.extent + 200.0
+	half_keys.clear()
+	var half: float = map.extent + 200.0 + (Abords.PORTEE if Abords.is_fond(g) else 0.0)
 	var o: Vector2 = map.ORIGIN
 	var k0 := Vector2i(floori((o.x - half) / TILE), floori((o.y - half) / TILE))
 	var k1 := Vector2i(floori((o.x + half) / TILE), floori((o.y + half) / TILE))
@@ -257,6 +298,10 @@ func _plan_tiles() -> void:
 			var k := Vector2i(x, y)
 			if Paint.rect_busy(g, tile_rect(k)):
 				todo_keys.append(k)
+			elif Abords.wants(g, tile_rect(k)):
+				todo_keys.append(k)
+				if Abords.is_far(g, tile_rect(k)):
+					half_keys[k] = true
 	var land: Vector2 = map.landing()
 	todo_keys.sort_custom(func(a, b): return tile_rect(a).get_center().distance_squared_to(land) < tile_rect(b).get_center().distance_squared_to(land))
 
@@ -357,7 +402,8 @@ func _bake(keys: Array) -> void:
 		if img == null or img.is_empty() or not is_inside_tree() or built != n:
 			continue
 		img.convert(Image.FORMAT_RGB8)
-		img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_BILINEAR)
+		var div := SS * (2 if half_keys.has(keys[i]) else 1)
+		img.resize(img.get_width() / div, img.get_height() / div, Image.INTERPOLATE_BILINEAR)
 		var tex := ImageTexture.create_from_image(img)
 		tex.set_meta("bytes", img.get_data_size())
 		tiles[keys[i]] = tex
@@ -386,7 +432,10 @@ func _draw() -> void:
 	for k in tiles:
 		var tr := tile_rect(k)
 		if tr.intersects(view):
-			draw_texture_rect_region(tiles[k], tr, Rect2(1, 1, TILE, TILE))
+			if half_keys.has(k):
+				draw_texture_rect_region(tiles[k], tr, Rect2(0.5, 0.5, TILE * 0.5, TILE * 0.5))
+			else:
+				draw_texture_rect_region(tiles[k], tr, Rect2(1, 1, TILE, TILE))
 	_draw_motes()
 
 
@@ -419,6 +468,12 @@ func lights_near(c: Vector2, reach: float) -> Array:
 			continue
 		var k: float = gl["power"] * (0.85 + 0.15 * sin(t * 1.1 + p.x * 0.01))
 		out.append([p + Vector2(0, -16), 150.0 * gl["power"], k])
+	for m in mosses:
+		var p: Vector2 = m["pos"]
+		if p.distance_squared_to(c) > reach * reach:
+			continue
+		var k: float = m["power"] * (0.8 + 0.2 * sin(t * 0.7 + p.y * 0.013))
+		out.append([p + Vector2(0, -4), 110.0 * m["power"] + 30.0, k])
 	return out
 
 
@@ -432,11 +487,13 @@ class Glow extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		if decor == null or decor.built <= 0 or decor.glows.is_empty():
+		if decor == null or decor.built <= 0 or (decor.glows.is_empty() and decor.mosses.is_empty() and decor.embers.is_empty()):
 			return
 		var cam := get_viewport().get_camera_2d()
 		var c: Vector2 = cam.get_screen_center_position() if cam != null else Vector2.ZERO
 		var half := get_viewport().get_visible_rect().size * 0.5 / (cam.zoom if cam != null else Vector2.ONE) + Vector2(160, 160)
+		if not decor.embers.is_empty():
+			Abords.draw_live(self, decor.embers, decor.t, Rect2(c - half, half * 2.0), Settings.reduce_effects)
 		var lum := Art.etc(decor.map.palette, "champi_lueur")
 		for gl in decor.glows:
 			var p: Vector2 = gl["pos"]
@@ -450,6 +507,21 @@ class Glow extends Node2D:
 				var top: Vector2 = p + cap[0] + Vector2(cap[2] * cap[1] * 1.5, -cap[1] * 2.8)
 				draw_circle(top, cap[1] * 1.5, Color(lum, 0.12 * k))
 				draw_circle(top + Vector2(0, cap[1] * 0.16), cap[1] * 0.5, Color(lum.lightened(0.4), 0.35 * k))
+		# Mousse qui luit : un halo bas et large, des points qui s'allument à tour de rôle.
+		var moss := Art.etc(decor.map.palette, "mousse_lueur")
+		for m in decor.mosses:
+			var p: Vector2 = m["pos"]
+			if absf(p.x - c.x) > half.x or absf(p.y - c.y) > half.y:
+				continue
+			var s: float = m["size"]
+			var k: float = m["power"] * (0.7 + 0.3 * sin(decor.t * 0.7 + p.y * 0.013))
+			for i in 3:
+				var rr: float = s * (3.6 - 0.9 * i)
+				draw_colored_polygon(Art.ellipse(p, rr, rr * 0.55, 20), Color(moss, 0.05 * k))
+			for i in 3:
+				var u: float = fposmod(decor.t * 0.35 + float(m["seed"]) + i * 0.33, 1.0)
+				var q: Vector2 = p + Vector2(cos(m["seed"] * 3.0 + i * 2.1) * s * 0.6, sin(m["seed"] * 5.0 + i) * s * 0.25 - 2.0)
+				draw_circle(q, 1.6 + s * 0.08, Color(moss.lightened(0.3), 0.8 * k * sin(u * PI)))
 
 
 ## Matière du sol d'un étage : celle de la région de la chambre la plus proche (world_bake/sol/<id>.gd,

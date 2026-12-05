@@ -83,16 +83,16 @@ func restore() -> void:
 	at = nest()
 	under = 0.0
 	ridge.clear()
-	queue_redraw()
+	Redessin.une_fois(self)
 	if _ground != null:
-		_ground.queue_redraw()
+		Redessin.une_fois(_ground)
 
 
 func on_solved() -> void:
 	state = "dort"
 	Sfx.play("floraison", global_position + nest(), 1.1)
 	if _ground != null:
-		_ground.queue_redraw()
+		Redessin.une_fois(_ground)
 
 
 ## Position (monde) de la bête.
@@ -148,7 +148,7 @@ func tick(delta: float, dist: float) -> void:
 		ridge.pop_front()
 	# Redessin seulement quand la bête ou sa galerie peuvent être à l'écran.
 	if near < VIEW or (not ridge.is_empty() and main.player.position.distance_to(global_position + ridge[-1][0]) < VIEW):
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 ## Le héros est-il loin depuis assez longtemps pour qu'elle l'oublie ?
@@ -163,7 +163,7 @@ func _lost(delta: float, near: float) -> bool:
 func _back_home() -> void:
 	_reset()
 	ridge.clear()
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 # --- Dessin ---

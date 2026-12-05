@@ -86,7 +86,7 @@ func tick(delta: float, dist: float) -> void:
 	var tick10 := int(t * 10.0)
 	if dist < 760.0 and tick10 != _last_draw:
 		_last_draw = tick10
-		queue_redraw()
+		Redessin.une_fois(self)
 	# Les drapeaux font foi : une partie chargée après la création de la haie (Continuer, reprise)
 	# la retrouve ouverte là où la charge l'avait brisée, sans qu'un Chargeur en ouvre une autre.
 	if not is_open() and Game.flags.get(flag() + "_breche") != null:
@@ -163,7 +163,7 @@ func open_breach(angle: float, quiet: bool, charger = null) -> void:
 		else:
 			keep.append(b)
 	bushes = keep
-	queue_redraw()
+	Redessin.une_fois(self)
 	if quiet or main == null:
 		return
 	var at: Vector2 = position + Vector2.from_angle(angle) * ring()
@@ -179,7 +179,7 @@ func open_breach(angle: float, quiet: bool, charger = null) -> void:
 
 
 func on_solved() -> void:
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func restore() -> void:
@@ -188,7 +188,7 @@ func restore() -> void:
 	if not is_open():
 		var saved = Game.flags.get(flag() + "_breche")
 		open_breach(float(saved) if saved != null else (-position).angle(), true)
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 # --- Dessin : la souche au milieu, les buissons arrachés de la brèche ---

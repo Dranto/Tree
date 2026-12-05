@@ -156,10 +156,10 @@ func _physics_process(delta: float) -> void:
 	for r in rings:
 		r["age"] += delta
 	rings = rings.filter(func(r): return r["age"] < 0.9)
-	queue_redraw()
+	Redessin.une_fois(self)
 	if body != null:
 		body.position = head
-		body.queue_redraw()
+		Redessin.une_fois(body)
 
 
 # --- Mise en place ---

@@ -9853,17 +9853,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1500
+#. scripts/main.gd:1507
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:502
+#. scripts/main.gd:507
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:503
+#. scripts/main.gd:508
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
@@ -10101,7 +10101,7 @@ msgstr ""
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
 #. scripts/settings.gd:883
-#. scripts/title.gd:74
+#. scripts/title.gd:76
 msgid "Options"
 msgstr ""
 
@@ -10122,7 +10122,7 @@ msgid "Reprendre"
 msgstr ""
 
 #. scripts/pause_menu.gd:59
-#. scripts/title.gd:81
+#. scripts/title.gd:83
 #. scripts/wishlist_card.gd:50
 msgid "Liste de souhaits"
 msgstr ""
@@ -10132,7 +10132,7 @@ msgid "Retour au titre"
 msgstr ""
 
 #. scripts/pause_menu.gd:66
-#. scripts/title.gd:87
+#. scripts/title.gd:89
 msgid "Quitter"
 msgstr ""
 
@@ -10522,44 +10522,49 @@ msgstr ""
 msgid "Statistiques"
 msgstr ""
 
-#. scripts/title.gd:143
+#. scripts/title.gd:145
 msgid "niveau %d"
 msgstr ""
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d · cycle %d"
 msgstr ""
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d · cycle %d · fin"
 msgstr ""
 
-#. scripts/title.gd:147
+#. scripts/title.gd:149
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:188
+#. scripts/title.gd:172
+msgid "Écraser la partie enregistrée ?"
+msgstr ""
+
+#. scripts/title.gd:179
+#. scripts/title.gd:71
+msgid "Nouvelle partie"
+msgstr ""
+
+#. scripts/title.gd:212
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:209
+#. scripts/title.gd:233
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:221
+#. scripts/title.gd:245
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:222
+#. scripts/title.gd:246
 msgid "au rythme de ton arbre"
 msgstr ""
 
 #. scripts/title.gd:68
 msgid "Continuer"
-msgstr ""
-
-#. scripts/title.gd:71
-msgid "Nouvelle partie"
 msgstr ""
 
 #. scripts/tree_builds.gd:101

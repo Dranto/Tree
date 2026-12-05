@@ -559,8 +559,8 @@ const AIR_ETAT := {
 	"ravive": {"vignette": 0.30, "haut": 0.10, "bas": 0.10, "rayons": 0.025},
 }
 ## Étages de la descente (jalon 15, data/etages.json › palette) : terre (la masse hors des salles), sol
-## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). Palettes d'attente
-## du socle : la planche des étages (jalon 15 D) donnera les vraies.
+## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). L'humus a sa vraie
+## palette (finitions D1) ; les autres attendent la leur (D2 à D4).
 const ETAGES := {
 	# Clés du décor des chambres (etage_decor.gd, world_art/etage_paint.gd) : croûte de la lèvre, strates de la
 	# paroi (haut, bas), fissures, terre du dessus, racines, fils (mycélium), chair et chapeau des champignons,
@@ -571,16 +571,38 @@ const ETAGES := {
 		"fil": Color("d8d2c6"), "chair": Color("cfc6b6"), "chair_ombre": Color("7d7468"), "chapeau": Color("8a8078"),
 		"chapeau_ombre": Color("4a433e"), "champi_lueur": Color("bfe8f0"), "nuit": Color("050404"), "yeux": Color("f2a24a"),
 		"eau": Color("3d4446"), "eau_fond": Color("1a1e20"), "eau_reflet": Color("c9ccc6"), "vase": Color("23211e")},
-	# L'humus (planche D, palette d'attente) : terre noire, racines de la graine, fils blancs, chapeaux violets et
-	# pâles, lueur bleutée des champignons ; yeux des Flétris en braise.
-	"humus": {"terre": Color("110c08"), "sol": Color("3b3026"), "trait": Color("0a0705"), "lueur": Color("f0dfb4"),
-		"croute": Color("2a2119"), "strate_haut": Color("3a2c22"), "strate_bas": Color("1a130e"), "fissure": Color("0c0806"),
-		"dessus": Color("16100b"), "racine": Color("4a3628"), "racine_ombre": Color("241912"), "racine_reflet": Color("8a6c52"),
+	# L'humus (vraie palette, finitions D1) : terre de terreau presque noire et chaude, sol brun de feuilles
+	# mortes, racines de la graine rousses, fils blancs, chapeaux violets et pâles, lueur bleutée des
+	# champignons ; litière (feuilles tombées d'en haut, brindilles), mousses sombres et mousse qui luit
+	# (vert d'eau, de la famille de la lueur des champignons) ; yeux des Flétris en braise.
+	"humus": {"terre": Color("120b07"), "sol": Color("402d1f"), "trait": Color("0a0604"), "lueur": Color("f0dfb4"),
+		"croute": Color("33241a"), "strate_haut": Color("4a3324"), "strate_bas": Color("1b110b"), "fissure": Color("0c0705"),
+		"dessus": Color("190f0a"), "racine": Color("5a3d29"), "racine_ombre": Color("281a11"), "racine_reflet": Color("9c7656"),
 		"fil": Color("f2eee4"), "chair": Color("e9e1d0"), "chair_ombre": Color("8d8273"), "chapeau": Color("7c4aa6"),
 		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a"),
+		"feuille": Color("6e4527"), "feuille_2": Color("8a5a2c"), "feuille_3": Color("4e3a24"), "feuille_ombre": Color("24170e"),
+		"brindille": Color("3a281a"), "terreau": Color("2a1c12"), "mousse": Color("252b1b"), "mousse_clair": Color("3d4a2b"),
+		"mousse_lueur": Color("a8f0d8"), "lichen": Color("8f9a78"), "polypore": Color("8a6a46"), "polypore_ombre": Color("4a3422"),
+		# Ce qui vit dans l'humus (etage_vie.gd) : vers de terre, cloportes, scarabées aux élytres violets.
+		"ver_terre": Color("8a5a4e"), "cloporte": Color("4a4038"), "cloporte_reflet": Color("7a6e60"),
+		"scarabee": Color("2a2436"), "scarabee_reflet": Color("6a5a8a"),
 		# Trouvailles de l'humus : traces des vers luisants (curiosites/fente.gd), lucioles égarées (lucioles.gd).
 		"ver": Color("b8ec8e"), "luciole": Color("f4d97a")},
-	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
+	# Les galeries (finitions D2, planche D) : argile rousse des parois et des piliers, sol de terre brune
+	# battue, racines de bois roux ; lueur ambrée des vers luisants. Par chambre (etage_galeries_chambres.gd) :
+	# épines et baies (ronce), chapeaux (spore), plumes et pelotes (vent), sève ambrée (sève), verre (aube),
+	# pierre (racine).
+	"galeries": {"terre": Color("1a100a"), "sol": Color("4a3020"), "trait": Color("0d0704"), "lueur": Color("f4dfb2"),
+		"croute": Color("7a4128"), "strate_haut": Color("8c4c2e"), "strate_bas": Color("3c1e13"), "fissure": Color("22110a"),
+		"dessus": Color("3e2418"), "racine": Color("5e3826"), "racine_ombre": Color("2c1810"), "racine_reflet": Color("a8724e"),
+		"fil": Color("e8d6b8"), "chair": Color("e4caa4"), "chair_ombre": Color("8a6a4e"), "chapeau": Color("b0603a"),
+		"chapeau_ombre": Color("5a2a18"), "champi_lueur": Color("f6c27a"), "nuit": Color("060302"), "yeux": Color("f2a24a"),
+		"argile": Color("a65a38"), "argile_clair": Color("c97e54"), "argile_ombre": Color("5c2c1a"), "ver": Color("f7cf72"),
+		"epine": Color("d9c7a0"), "baie": Color("b8314a"), "spore_chapeau": Color("8a5aa8"), "spore_ombre": Color("41295a"),
+		"plume": Color("d8d0c2"), "plume_ombre": Color("7a7068"), "seve": Color("e0902e"), "seve_clair": Color("ffd27a"),
+		"verre": Color("9fd4dc"), "verre_clair": Color("eafaff"), "pierre": Color("7c746c"), "pierre_clair": Color("aaa298"),
+		# Teinte (modulate) du décor de surface posé dans les chambres (etage_decor.under_tint).
+		"teinte_decor": Color("c99a7e")},
 	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
 		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
 		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines.
@@ -588,8 +610,14 @@ const ETAGES := {
 		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
 		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
 	# Le fond : la nappe qui y monte avec la Racine (phases 4 et 5, etage_racine_lois.gd) est une eau de cendre,
-	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise.
+	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise. Décor (finitions
+	# D4 : parois, lèvres, abords de world_art/fond_abords.gd) : croûte et strates de cendre rougie, terre du
+	# dessus noire, racines brûlées, fils de cendre, lueur de braise.
 	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0"),
+		"croute": Color("33262a"), "strate_haut": Color("3f2d2c"), "strate_bas": Color("1d1315"), "fissure": Color("0a0506"),
+		"dessus": Color("130b0c"), "racine_ombre": Color("1f1416"), "racine_reflet": Color("8c6a58"),
+		"fil": Color("bdb4ad"), "chair": Color("d8c6b0"), "chair_ombre": Color("7a6a5e"), "chapeau": Color("6a4a52"),
+		"chapeau_ombre": Color("2e1c22"), "champi_lueur": Color("ffb070"), "nuit": Color("040203"), "yeux": Color("f29a3a"),
 		"eau": Color("4a3630"), "eau_fond": Color("1c1012"), "eau_reflet": Color("f0b27a"), "vase": Color("261a1a"),
 		"roche": Color("4a3e3c"), "roche_clair": Color("6e5f5a"), "mousse": Color("4d4a40"), "mousse_clair": Color("7a7464"),
 		"racine": Color("3e2a22"), "racine_clair": Color("6e4c3a"), "pale": Color("d8c6b0"), "algue": Color("3a2e28")},

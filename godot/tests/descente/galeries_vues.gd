@@ -1,6 +1,9 @@
 ## Vues de l'étage II « Les galeries » (jalon 15 G) : le vrai jeu à l'étage II, le héros posé dans le puits, un couloir, une chambre, une porte qui se ferme et une haie, pour les captures de la PR et la comparaison avec la surface.
 ## Lancer : tools/godot.sh --xvfb --audio-driver Dummy --resolution 1600x900 -s res://tests/descente/galeries_vues.gd -- --out=DOSSIER [--surface]
 ## « --surface » : une vue de surface (Ronce) au même cadrage, pour la paire de comparaison.
+## « --chambres » : une vue de chaque chambre (gardiens tenus endormis), pour comparer leur décor.
+## « --film » (avec --fixed-fps 30) : des images de chaque chambre en suivant (film_<chambre>_<n>.png),
+## pour voir ce qui vit dans les chambres.
 extends SceneTree
 
 const Regions = preload("res://scripts/regions.gd")
@@ -22,11 +25,17 @@ func _frames(n: int) -> void:
 
 func _run() -> void:
 	var surface := false
+	var chambres := false
+	var film := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
 		elif a == "--surface":
 			surface = true
+		elif a == "--chambres":
+			chambres = true
+		elif a == "--film":
+			film = true
 	DirAccess.make_dir_recursive_absolute(out)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	murs = root.get_node("Murs")
@@ -63,6 +72,28 @@ func _run() -> void:
 	murs.measure = -1
 	murs.advance(0.0)
 	murs.settle()
+	if film:
+		for id in ["rhizome", "harfang"]:
+			root.get_node("Game").flags["etage2_" + id] = true
+		for rm in map.rooms:
+			if str(rm["region"]) in ["spore", "seve", "aube", "vent"]:
+				await _shot(rm["pos"] + Vector2(0, 60), "film_%s_000" % rm["id"])
+				for k in range(1, 90):
+					await process_frame
+					await process_frame
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png("%s/film_%s_%03d.png" % [out, rm["id"], k])
+		quit(0)
+		return
+	if chambres:
+		# Les gardiens restent endormis (vaincus) : la chambre seule, sans combat.
+		for id in ["rhizome", "harfang"]:
+			root.get_node("Game").flags["etage2_" + id] = true
+		for rm in map.rooms:
+			if str(rm["region"]) != "":
+				await _shot(rm["pos"] + Vector2(0, 60), "chambre_" + str(rm["id"]))
+		quit(0)
+		return
 	await _shot(map.landing(), "puits")
 	# Un couloir avec sa porte fermée, une chambre et sa haie levée.
 	var gi := 0

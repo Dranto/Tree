@@ -1,4 +1,4 @@
-## Test de la loi des galeries (étage II, scripts/etage_murs.gd, autoload « Murs ») : portes et haies tirées à chaque mesure, carte toujours connexe sur 200 mesures, annonce avant le changement, poussée hors d'une porte qui se ferme, contournement à la souris (Murs.steer) et loi absente hors de l'étage II.
+## Test de la loi des galeries (étage II, scripts/etage_murs.gd, autoload « Murs ») : portes et haies tirées à chaque mesure, carte toujours connexe sur 200 mesures, annonce avant le changement, poussée hors d'une porte qui se ferme, contournement à la souris (Murs.steer), décor propre à chaque chambre (etage_galeries_chambres.gd, loin des haies) et loi absente hors de l'étage II.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/etage_murs_test.gd
 ## Ne lit ni n'écrit la sauvegarde de partie.
 extends SceneTree
@@ -49,6 +49,7 @@ func _run() -> void:
 	await _push(m)
 	await _steer(m)
 	_holds(m)
+	_chambres(m)
 	m.queue_free()
 	await _frames(2)
 	game.reset()
@@ -234,3 +235,39 @@ func _holds(m) -> void:
 	check(open_ok, "une porte tenue ouverte le reste deux mesures")
 	murs.release_all()
 	check(murs.holds.is_empty(), "release_all relâche tout")
+
+
+func _chambres(m) -> void:
+	print("Décor propre à chaque chambre")
+	var C = load("res://scripts/etage_galeries_chambres.gd")
+	var map = m.etage_map
+	var objets: Array = murs.art.objets
+	var per := {}
+	var own := {}
+	for o in objets:
+		per[o.region] = int(per.get(o.region, 0)) + 1
+		if o.kind == C.OBJET[o.region]:
+			own[o.region] = true
+	var all_ok := true
+	for rm in map.rooms:
+		var reg := str(rm["region"])
+		if reg != "":
+			all_ok = all_ok and int(per.get(reg, 0)) >= 5 and own.has(reg)
+	check(all_ok, "chaque chambre a ses objets et celui de sa région (%s, %s)" % [str(per), str(own.keys())])
+	var clear := true
+	for o in objets:
+		var b: Rect2 = C.BOX[o.kind]
+		var mine := Rect2(o.position + b.position, b.size).grow(-b.size.x * 0.12)
+		for h in murs.hedges:
+			var len: float = h["a"].distance_to(h["b"])
+			for k in int(len / 20.0) + 1:
+				var q: Vector2 = h["a"].lerp(h["b"], minf(1.0, k * 20.0 / len))
+				if mine.intersects(Rect2(q + Vector2(-26, -118), Vector2(52, 132))):
+					clear = false
+		clear = clear and map.keep_inside(o.position, 0.0).distance_to(o.position) < 0.5
+	check(clear, "aucun objet sur une haie ni hors des chambres")
+	var flora = m.flora
+	var in_flora := true
+	for o in objets:
+		in_flora = in_flora and flora.trees.has(o)
+	check(in_flora and objets.size() > 30, "objets triés avec le décor (%d)" % objets.size())
