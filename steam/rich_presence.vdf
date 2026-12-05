@@ -1,5 +1,5 @@
 // Présence enrichie Steam (jalon 12 D) : à déposer sur Steamworks › Communauté › Présence enrichie.
-// Le jeu envoie « region » (id de la région, « graine » au départ, « finale » sous la graine) et steam_display = « #Explore ».
+// Le jeu envoie « region » (id de la région, « graine » au départ, « finale » sous la graine, « humus », « galeries », « nappe », « fond » dans les étages) et steam_display = « #Explore ».
 // Noms anglais : glossaire validé par Antoine (godot/locale/glossaire.md, 25/11).
 "lang"
 {
@@ -16,6 +16,10 @@
 			"#Region_aube"	"Dans la région d'Aube"
 			"#Region_racine"	"Dans la région de Racine"
 			"#Region_finale"	"Sous la graine, face à la Flétrissure"
+			"#Region_humus"	"Dans l'humus, sous les racines"
+			"#Region_galeries"	"Dans les galeries, sous les racines"
+			"#Region_nappe"	"Sur la nappe, sous les racines"
+			"#Region_fond"	"Au fond, face à la Racine de la Flétrissure"
 		}
 	}
 	"english"
@@ -31,6 +35,10 @@
 			"#Region_aube"	"On the Dawn cliffs"
 			"#Region_racine"	"In the Root forest"
 			"#Region_finale"	"Beneath the seed, facing the Blight"
+			"#Region_humus"	"In the humus, beneath the roots"
+			"#Region_galeries"	"In the galleries, beneath the roots"
+			"#Region_nappe"	"On the water table, beneath the roots"
+			"#Region_fond"	"At the bottom, facing the Blight's Root"
 		}
 	}
 }

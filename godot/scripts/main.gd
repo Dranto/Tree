@@ -688,6 +688,9 @@ func _physics_process(delta: float) -> void:
 	# Présence enrichie Steam : la région du héros (sans effet sans Steam).
 	if Engine.get_physics_frames() % 60 == 0:
 		var here := "finale" if under else Regions.region_at(player.position)
+		if in_etage():
+			# Étages : « humus », « galeries », « nappe », « fond » (steam/rich_presence.vdf).
+			here = SteamBridge.etage_presence(Etages.current())
 		SteamBridge.set_region(here if here != "" else "graine")
 	if Music.enabled and Engine.get_physics_frames() % 6 == 0:
 		_music_state()

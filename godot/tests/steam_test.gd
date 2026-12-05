@@ -92,16 +92,25 @@ func _run() -> void:
 	check(bridge.missing_api(_fake()).is_empty(), "le faux Steam a toutes les fonctions GodotSteam utilisées (API)")
 	check(bridge.missing_api(null) == bridge.API.keys(), "sans Steam, toutes les fonctions manquent")
 	check(bridge.BOSS_ACHIEVEMENTS == ["BOSS_RONCE", "BOSS_SPORE", "BOSS_VENT", "BOSS_SEVE", "BOSS_AUBE", "BOSS_RACINE", "BOSS_FINALE"], "un succès par boss, noms convenus")
-	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"], "plus un succès par cycle fini (CYCLE_2, CYCLE_3)")
+	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"], "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme et pour la descente")
+	check(bridge.FORME_ACHIEVEMENTS.size() == 7 and bridge.forme_achievement(1, "nymphe") == "FORME_NYMPHE" and bridge.forme_achievement(4, "racine") == "FORME_RACINE" and bridge.forme_achievement(1, "racine") == "", "sept vraies formes, une par gardien d'étage")
+	var etages = root.get_node("Etages")
+	for a in bridge.FORME_ACHIEVEMENTS:
+		var e: Array = bridge.FORME_ACHIEVEMENTS[a]
+		check(str(e[1]) in etages.value("gardiens", [], e[0]), "%s : gardien %s décrit à l'étage %d" % [a, e[1], e[0]])
+	check([1, 2, 3, 4].map(bridge.etage_presence) == ["humus", "galeries", "nappe", "fond"], "jetons de présence des quatre étages")
 	var Regions = load("res://scripts/regions.gd")
 	var all_flags := {"finale_vaincue": true}
 	for id in ["ronce", "spore", "vent", "seve", "aube", "racine"]:
 		all_flags[Regions.boss_flag(id)] = true
 		check(bridge.boss_achievement(id) in bridge.ACHIEVEMENTS, "région %s : succès %s" % [id, bridge.boss_achievement(id)])
+	check(bridge.earned({"etage2_rhizome": true, "etage4_racine": true, "fond_vaincu": true}) == ["FORME_RHIZOME", "FORME_RACINE", "DESCENTE"], "vraies formes et descente rattrapées d'après les drapeaux d'étage")
 	check(bridge.earned(all_flags, 1).size() == 7, "tous les boss vaincus au cycle 1 : 7 succès, aucun de cycle")
 	check(bridge.earned(all_flags, 2).size() == 8 and "CYCLE_2" in bridge.earned(all_flags, 2) and not ("CYCLE_3" in bridge.earned(all_flags, 2)), "Flétrissure vaincue au cycle 2 : CYCLE_2")
 	check("CYCLE_2" in bridge.earned(all_flags, 3) and "CYCLE_3" in bridge.earned(all_flags, 3) and "CYCLE_3" in bridge.earned(all_flags, 5), "cycle 3 fini : CYCLE_2 et CYCLE_3 ; au-delà, rien de plus")
 	check(not ("CYCLE_2" in bridge.earned({"ronce_boss_vaincu": true}, 2)), "cycle 2 en cours, Flétrissure debout : pas de succès de cycle")
+	check(bridge.earned({}, 2).size() == 7 and not ("CYCLE_2" in bridge.earned({}, 2)), "cycle 2 neuf : les 7 boss du cycle 1 rattrapés, pas encore CYCLE_2")
+	check("CYCLE_2" in bridge.earned({}, 3) and not ("CYCLE_3" in bridge.earned({}, 3)), "cycle 3 neuf : CYCLE_2 rattrapé (cycle 2 fini), pas CYCLE_3")
 	Demo.forced = 1
 	check(bridge.earned(all_flags, 3) == ["BOSS_RONCE"], "démo : aucun succès de cycle (pas de NG+)")
 	Demo.forced = -1
@@ -116,6 +125,13 @@ func _run() -> void:
 	check(f.achievements == ["BOSS_RONCE"] and f.stores == 1, "succès envoyé une fois, identifiant inconnu ignoré")
 	save.apply({"game": {"level": 9, "flags": {"vent_boss_vaincu": true, "finale_vaincue": true, "aube_coeur_purifie": true}}}, null)
 	check("BOSS_VENT" in f.achievements and "BOSS_FINALE" in f.achievements and not ("BOSS_AUBE" in f.achievements), "rattrapage au chargement : boss déjà vaincus débloqués")
+	etages.guardian_defeated.emit(1, "mycelium")
+	etages.guardian_defeated.emit(3, "socle")
+	check("FORME_MYCELIUM" in f.achievements and "FORME_SOCLE" in f.achievements and not ("DESCENTE" in f.achievements), "gardien d'étage vaincu : sa vraie forme")
+	etages.guardian_defeated.emit(4, "racine")
+	check("FORME_RACINE" in f.achievements and "DESCENTE" in f.achievements, "racine du fond vaincue : FORME_RACINE et DESCENTE")
+	f.achievements.clear()
+	bridge._unlocked.clear()
 	game.cycle = 2
 	bridge.unlock_finale(root.get_node("Cycles").current())
 	check("CYCLE_2" in f.achievements and not ("CYCLE_3" in f.achievements), "mort de la Flétrissure au cycle 2 : CYCLE_2 envoyé")
@@ -145,6 +161,8 @@ func _run() -> void:
 	var vdf := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../steam/rich_presence.vdf"))
 	for id in ["graine", "ronce", "spore", "vent", "seve", "aube", "racine", "finale"]:
 		check(vdf.contains("\"#Region_%s\"" % id), "jeton de présence #Region_%s (steam/rich_presence.vdf)" % id)
+	for tok in ["humus", "galeries", "nappe", "fond"]:
+		check(vdf.count("\"#Region_%s\"" % tok) == 2, "présence « %s » en français et en anglais" % tok)
 
 	print("Steam Cloud")
 	# Cloud plus récent que le disque : la copie du Cloud est reprise, l'ancienne gardée en .bak.
