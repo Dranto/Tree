@@ -694,6 +694,12 @@ func _physics_process(delta: float) -> void:
 		Music.set_mood(finale.music_life(), "finale")
 	else:
 		Music.set_mood(ground.life_at(player.position), Regions.region_at(player.position))
+	# Étages : le morceau fait main en couches de la descente, s'il existe (data/etages.json ›
+	# musique_couches, une couche de plus par étage › couches) ; ailleurs, aucun (le thème du titre s'éteint).
+	if in_etage() and not (quest_ui != null and quest_ui.world_ending.active):
+		Music.set_layered(str(Etages.value("musique_couches", "")), Etages.value("couches", []))
+	else:
+		Music.set_layered("", [])
 	# Présence enrichie Steam : la région du héros (sans effet sans Steam).
 	if Engine.get_physics_frames() % 60 == 0:
 		var here := "finale" if under else Regions.region_at(player.position)

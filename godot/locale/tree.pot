@@ -9853,13 +9853,13 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1528
+#. scripts/main.gd:1534
 msgid "%s vaincu"
 msgstr ""
 
 #. scripts/main.gd:512
-#. scripts/save_game.gd:160
-#. scripts/save_game.gd:240
+#. scripts/save_game.gd:175
+#. scripts/save_game.gd:255
 msgid "aucune sauvegarde"
 msgstr ""
 
@@ -10101,7 +10101,7 @@ msgstr ""
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
 #. scripts/settings.gd:911
-#. scripts/title.gd:76
+#. scripts/title.gd:78
 msgid "Options"
 msgstr ""
 
@@ -10122,7 +10122,7 @@ msgid "Reprendre"
 msgstr ""
 
 #. scripts/pause_menu.gd:59
-#. scripts/title.gd:83
+#. scripts/title.gd:85
 #. scripts/wishlist_card.gd:50
 msgid "Liste de souhaits"
 msgstr ""
@@ -10132,7 +10132,7 @@ msgid "Retour au titre"
 msgstr ""
 
 #. scripts/pause_menu.gd:66
-#. scripts/title.gd:89
+#. scripts/title.gd:91
 msgid "Quitter"
 msgstr ""
 
@@ -10224,11 +10224,11 @@ msgstr ""
 msgid "de la Graine"
 msgstr ""
 
-#. scripts/save_game.gd:248
+#. scripts/save_game.gd:263
 msgid "fichier illisible ou d'un autre format"
 msgstr ""
 
-#. scripts/save_game.gd:252
+#. scripts/save_game.gd:267
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr ""
 
@@ -10522,48 +10522,48 @@ msgstr ""
 msgid "Statistiques"
 msgstr ""
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d"
 msgstr ""
 
-#. scripts/title.gd:147
+#. scripts/title.gd:149
 msgid "niveau %d · cycle %d"
 msgstr ""
 
-#. scripts/title.gd:147
+#. scripts/title.gd:149
 msgid "niveau %d · cycle %d · fin"
 msgstr ""
 
-#. scripts/title.gd:149
+#. scripts/title.gd:151
 msgid "niveau %d · fin"
 msgstr ""
 
-#. scripts/title.gd:172
+#. scripts/title.gd:174
 msgid "Écraser la partie enregistrée ?"
 msgstr ""
 
-#. scripts/title.gd:179
-#. scripts/title.gd:71
+#. scripts/title.gd:181
+#. scripts/title.gd:73
 msgid "Nouvelle partie"
 msgstr ""
 
-#. scripts/title.gd:212
+#. scripts/title.gd:214
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr ""
 
-#. scripts/title.gd:233
+#. scripts/title.gd:235
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr ""
 
-#. scripts/title.gd:245
+#. scripts/title.gd:247
 msgid "Un monde désolé reprend vie"
 msgstr ""
 
-#. scripts/title.gd:246
+#. scripts/title.gd:248
 msgid "au rythme de ton arbre"
 msgstr ""
 
-#. scripts/title.gd:68
+#. scripts/title.gd:70
 msgid "Continuer"
 msgstr ""
 

@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-746 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+750 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -111,10 +111,11 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `hud_widgets.gd` [~800 l.] < RefCounted : Éléments dessinés de l'interface en jeu : emplacement de compétence, barre de vie et repères du coin.
 - `icon_cache.gd` < RefCounted : Médaillons des compétences (Art.icon_badge) cuits en texture pour l'interface : chaque médaillon coûtait une trentaine d'appels de rendu (cercles, arcs lissés, icône),…
 - `launch_bench.gd` < Node : Banc du lancement d'une partie (29/11, « gel avant le chargement ») : depuis l'écran titre, clique « Nouvelle partie » (ou « Continuer ») puis mesure chaque image…
+- `layered_track.gd` < Node : Morceaux faits main en couches (écran titre, étages) : toutes les pistes partent ensemble et restent en phase, chacune monte ou se tait selon la partie.
 - `loading_screen.gd` < Control : Écran de chargement « Herbier » : papier sombre, nom du jeu, étape en cours et filet d'or qui se remplit, avec une feuille qui se balance au bout.
 - `loc.gd` `Loc` < RefCounted : Traduction (jalon 12 A) : accès aux catalogues gettext de godot/locale/ et nombres selon la langue.
 - `lost_sap.gd` < Node2D : Sève perdue : l'expérience non dépensée laissée au sol là où le Porte-Graine est tombé.
-- `main.gd` [~2200 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
+- `main.gd` [~2300 l.] < Node2D : Scène principale : assemble le monde, le joueur, les Flétris et l'interface.
 - `marsh_puddles.gd` < Node2D : Flaques de vase toxique du marais de Spore (répandues par le Traîne-vase, enemy_behaviors/puddler.gd).
 - `masque_avant.gd` < Node2D : Masque d'avant posé dans le monde (masques.gd) : un masque fendu de Porte-Graine d'avant, à demi couché dans l'herbe ou la terre, qui luit faiblement par sa fente ;…
 - `masques.gd` `Masques` < RefCounted : Masques d'avant (secrets, data/masques.json) : données, drapeaux et pose des dix masques fendus des Porte-Graine d'avant, en surface et dans les étages.
@@ -495,6 +496,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `boss_track_test.gd` < SceneTree : Test des musiques de boss faites à la main (scripts/boss_track.gd, assets/music/hand/).
 - `builds_test.gd` < SceneTree : Test des builds multiples et de l'oubli payant (jalon 11 I) : coût de l'oubli selon l'anneau et le sanctuaire, emplacements de build (copier, charger, build neuf, build…
 - `carte_etage_test.gd` < SceneTree : Test de la carte (touche M) pour les trouvailles, les masques d'avant et les étages : en surface, une trouvaille vue paraît (signe creux) ; sous terre, la carte montre…
+- `couches_musique_test.gd` < SceneTree : Test des morceaux faits main en couches (layered_track.gd) : le thème de l'écran titre et le Puits des étages.
 - `creatures_film.gd` < Node : Film du moteur de créatures (refonte des personnages, vague 1 A) : une même scène de combat du vrai jeu, rejouée à l'identique (graine et pas fixes), enregistrée image…
 - `curiosite_fake.gd` < Curiosite : Sorte de trouvaille factice pour tests/curiosite_test.gd : se résout quand le héros reste à moins de 60 px pendant « tenir » secondes, et compte ses appels.
 - `curiosite_test.gd` < SceneTree : Test du socle des trouvailles (scripts/curiosite.gd) : création par sorte ou script, place en surface et dans un étage, drapeau « vu », énigme à pas fixe, récompense…
@@ -842,6 +844,8 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `bruitages-boss.py` : Écoute des bruitages d'un combat de boss sur son morceau : rend le mélange réel (journal de Sfx, -- --sfx-log) par-dessus la boucle du combat (clip « intro » de…
 - `bruitages-boss.sh` : Bruitages des combats de boss, avant/après (29/11 : plus bas, sur la tonique et la quinte du morceau, aux instruments du boss) : le robot combat chaque boss deux fois…
 - `charte-anim.sh` : Animation de la planche de détail de la charte graphique (personnages et objets qui bougent).
+- `couches.py` : Prépare un morceau fait main en couches (écran titre, étages) pour layered_track.gd.
+- `couches.sh` : Prépare un morceau fait main en couches (écran titre, étages) : une piste par couche coupée aux mesures, queue repliée sur la boucle,…
 - `creatures-film.sh` : Avant/après du moteur de créatures (refonte des personnages, vague 1 A) : la même scène de combat du vrai jeu (tests/creatures_film.gd, graine et pas fixes), filmée…
 - `eclat-anim.sh` : GIF des moments forts (jalon Éclat, tâche A) : critique lourd, mort d'élite, Cœur purifié, phase et mort de boss.
 - `eclat-arbre.sh` : GIF de l'Arbre de vie (jalon Éclat G) : apprendre un petit nœud, un nœud clé, oublier, poser une greffe, basculer de build.

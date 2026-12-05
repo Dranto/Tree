@@ -266,6 +266,14 @@
       },
       "boss": {"eveil": "finale_boss_eveil", "phase": "finale_boss_phase", "mort": "finale_boss_mort", "exalte": "finale_boss_phase"}
     },
+    "titre": {
+      "_doc": "Thème de l'écran titre fait par Antoine, en couches (assets/music/hand/titre.json, layered_track.gd) : une couche par gardien vaincu. PROVISOIRE : maquette General MIDI en attendant son morceau. Ré dorien, 84 BPM.",
+      "hand_track": {"tonique": "ré", "mode": "dorien"}
+    },
+    "puits": {
+      "_doc": "Le Puits, musique des étages faite par Antoine, en couches (assets/music/hand/puits.json) : une couche de plus par étage (data/etages.json › couches). PROVISOIRE : maquette General MIDI. Ré phrygien, 80 BPM (le temps de la musique du code : il tient l'horloge des lois d'étage).",
+      "hand_track": {"tonique": "ré", "mode": "phrygien"}
+    },
     "mycelium": {
       "_doc": "Mycélium (vraie forme de l'Amanite-Mère) : variation PROVISOIRE de amanitemere.wav (tools/musiques-descente.py), même tonalité.",
       "hand_track": {"tonique": "la", "mode": "ionien"}
