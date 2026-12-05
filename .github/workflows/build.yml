@@ -1,4 +1,5 @@
-# Builds exportés (Windows et Linux, jeu et démo) en artefacts sur chaque PR vers develop.
+# Builds exportés (Windows et Linux, jeu et démo) en artefacts : sur develop, à la main, et sur une PR vers
+# develop seulement avec l'étiquette « build » (5/12 : inutile à chaque push, 2 runners de moins).
 # Le build Linux est lancé sous xvfb (tools/export-smoke.sh) : démarrage, 60 s de robot, sortie propre.
 # Les builds embarquent GodotSteam (tools/steam-fetch.sh) ; le job steam-windows vérifie que le build
 # Windows le charge (sans client Steam, l'initialisation est refusée : c'est attendu).
@@ -7,6 +8,7 @@ name: Builds
 on:
   pull_request:
     branches: [develop]
+    types: [opened, synchronize, reopened, labeled]
     # Documentation seule : rien à tester.
     paths-ignore:
       - "docs/**"
@@ -21,7 +23,8 @@ on:
 
 # Un nouveau push sur une PR annule les jobs en cours de l'ancien commit.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Une étiquette sans rapport (labeled) ne doit pas annuler un build en cours : groupe à part.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'build' && 'autre' || 'build' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -29,6 +32,10 @@ jobs:
   # (la limite du compte est de 20 jobs à la fois), même couverture qu'avec un job par build.
   build:
     name: build (${{ matrix.variant }})
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'build') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'build'))
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 30
     permissions:

@@ -2,15 +2,21 @@
 
 Ce qui tourne sur chaque PR vers `develop`, combien de temps, et comment fusionner vite.
 
-## Ce qui tourne (26/11)
+## Ce qui tourne (5/12)
 
-| Workflow | Jobs en parallèle | Durée d'un job | Lancé quand la PR touche |
+| Workflow | Jobs en parallèle | Durée d'un job | Lancé sur une PR quand |
 | --- | --- | --- | --- |
-| Banc de performance | 4 (jeu 1600×900, jeu 1280×800, pics + six régions, pics à six régions + finale) | ≈ 4 min | le jeu (`godot/` hors `godot/tests/`, sauf `tests/regions/`), les outils du banc |
-| Tests visuels | 5 parts + rapport | ≈ 4 min | tout sauf la documentation |
-| Tests de logique | 3 parts | ≈ 4 min | tout sauf la documentation |
-| Builds | 2 (jeu, démo ; Windows puis Linux) | ≈ 4 min | le jeu hors `godot/tests/` et `steam/` |
+| Tests de logique | 4 parts | ≈ 7 à 9 min | tout sauf la documentation |
+| Tests visuels | 5 parts + rapport | ≈ 7 min | tout sauf la documentation, les tests de logique et les outils sans effet sur l'image |
 | Arbre de vie | 1 | ≈ 2 min | tout sauf la documentation |
+| Banc de performance | 4 (jeu 1600×900, jeu 1280×800, pics + six régions, pics à six régions + finale) | ≈ 4 à 6 min | **étiquette `perf`** et le jeu touché (`godot/` hors `godot/tests/`, sauf `tests/regions/`) |
+| Builds | 2 (jeu, démo ; Windows puis Linux) | ≈ 3 min | **étiquette `build`** et le jeu touché (hors `godot/tests/` et `steam/`) |
+
+Sur `develop` (après chaque fusion) et à la main (`workflow_dispatch`), tout tourne, banc et builds
+compris. Le 5/12, un push lançait environ 17 jobs pour 8 runners : l'attente avant le démarrage
+d'un job montait à 10 min au 90e centile (26 min au pire) dès que deux PR poussaient ensemble. Le
+banc et les builds sur étiquette libèrent 6 jobs par push. Poser l'étiquette `perf` sur une PR qui
+vise un gain ou un risque de perf ; `build` quand Antoine veut tester le build de la PR.
 
 « Documentation » : `docs/`, tous les `*.md`, `prototype-web/`, `.claude/`.
 
@@ -25,15 +31,17 @@ machine (deux bancs sur une machine fausseraient les mesures). Les autres bancs 
 Un nouveau push sur une PR **annule** les runs en cours de l'ancien commit. Sur `develop`, les runs
 s'enchaînent sans annulation, mais un run en attente est remplacé par le plus récent.
 
-Limite du compte GitHub gratuit : 20 jobs à la fois. Une PR en occupe 14 au plus ; deux PR poussées
+Limite du compte GitHub : 20 jobs à la fois ; nos runners : 8 (docs/ci-runners.md). Une PR sans étiquette en occupe 11 ; deux PR poussées
 au même moment font donc attendre quelques jobs.
 
 ## Répartition des parts
 
 - Tests visuels : `SHARD=k/5 tools/visual-tests.sh`, répartition selon `WEIGHT` (durée de chaque
   scénario) dans `tools/visual-tests.sh`. Ajouter le poids d'un nouveau scénario long.
-- Tests de logique : `SHARD=k/3 tools/unit-tests.sh`, répartition selon `WEIGHT` dans
-  `tools/unit-tests.sh` ; les plus longs sont aussi lancés en premier. Un test sans poids compte 10 s.
+- Tests de logique : `SHARD=k/4 tools/unit-tests.sh`, répartition selon la durée mesurée de chaque
+  test dans `tools/test-durees.txt` ; les plus longs sont aussi lancés en premier. Un test absent
+  compte 30 s. Mettre le fichier à jour avec `tools/test-durees.sh` (lit les journaux du dernier run
+  réussi sur `develop` par `gh api`) quand des tests longs sont ajoutés ou que les parts se déséquilibrent.
   Les contrôles de traduction (`tools/i18n.sh`) tournent dans la part 1.
 
 ## Références visuelles sans les refaire en local
