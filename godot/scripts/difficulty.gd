@@ -14,6 +14,11 @@ static func data() -> Dictionary:
 	return Content._load("difficulty")
 
 
+## Une section de difficulty.json (dictionnaire vide si elle manque).
+static func section(name: String) -> Dictionary:
+	return _section(name)
+
+
 static func _section(name: String) -> Dictionary:
 	var d = data().get(name, {})
 	return d if d is Dictionary else {}
@@ -77,8 +82,35 @@ static func speed_factor(p: float) -> float:
 	return 1.0 + float(_section("scaling").get("speed", 0.04)) * (p - 1.0)
 
 
-static func xp_factor(p: float) -> float:
+## Expérience d'un ennemi de menace p. « scaling › xp_points » : part du surplus de menace dû aux points
+## d'arbre (menace sur les points, au-delà de ce que donnerait le niveau seul) qui compte pour l'expérience.
+## 1 : tout compte ; 0 (équilibrage du 5/12) : l'expérience suit le niveau, sans quoi plus de points
+## donnent plus d'expérience, donc plus de points (niveau 44 dès la troisième région au robot).
+static func xp_factor(p: float, points := -1, level := -1) -> float:
+	var share := float(_section("scaling").get("xp_points", 1.0))
+	if share < 1.0:
+		p = maxf(1.0, p - (1.0 - share) * points_surplus(points, level))
 	return 1.0 + float(_section("scaling").get("xp", 1.0)) * (p - 1.0)
+
+
+## Surplus de menace dû aux points d'arbre (menace sur les points activée) : écart entre la pente des points
+## et celle du niveau, jamais négatif. Sans points ni niveau donnés : ceux de la partie en cours.
+static func points_surplus(points := -1, level := -1) -> float:
+	var t := _section("threat")
+	var pt: Dictionary = t.get("points", {}) if t.get("points", {}) is Dictionary else {}
+	if not bool(pt.get("enabled", false)):
+		return 0.0
+	if points < 0 or level < 0:
+		var tree := Engine.get_main_loop() as SceneTree
+		var game = tree.root.get_node_or_null("Game") if tree != null else null  # i18n: non
+		if game == null:
+			return 0.0
+		points = int(game.total_points()) if points < 0 else points
+		level = int(game.level) if level < 0 else level
+	var over := maxf(float(points) - float(pt.get("free", 12.0)), 0.0)
+	var by_points := float(pt.get("per_point", t.get("per_level", 0.1))) * float(points - 1) + float(pt.get("quad", 0.0)) * over * over
+	var by_level := float(level - 1) * float(t.get("per_level", 0.1))
+	return maxf(0.0, by_points - by_level)
 
 
 ## Expérience pour passer du niveau donné au suivant.

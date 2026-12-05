@@ -74,6 +74,15 @@ func _run() -> void:
 	check(p30 - p12 > 0.1 * 18 and p45 - p30 > p30 - p12, "activée : la menace accélère au-delà de « free » (%.2f, %.2f, %.2f)" % [p12, p30, p45])
 	check(Difficulty.threat(1, 1.0, 9, 999) <= float(th["points"]["max"]) + 0.001, "activée : plafond propre (points › max)")
 	check(is_equal_approx(Difficulty.threat(50, 0.0, 0), 1.0 + 0.1 * 49), "activée sans points connus : retombe sur le niveau")
+	# Expérience (scaling › xp_points, 5/12) : le surplus de menace dû aux points ne donne pas d'expérience.
+	var p40: float = Difficulty.threat(30, 0.0, 0, 40)
+	var l30: float = 1.0 + 0.1 * 29
+	var share := float(Difficulty.data()["scaling"].get("xp_points", 1.0))
+	check(Difficulty.points_surplus(40, 30) > 0.0, "40 points au niveau 30 : surplus de menace dû aux points (%.2f)" % Difficulty.points_surplus(40, 30))
+	if share <= 0.0:
+		check(is_equal_approx(Difficulty.xp_factor(p40, 40, 30), 1.0 + float(Difficulty.data()["scaling"]["xp"]) * (l30 - 1.0)), "l'expérience suit le niveau, pas les points (%.2f)" % Difficulty.xp_factor(p40, 40, 30))
+	check(Difficulty.xp_factor(p40, 40, 30) <= 1.0 + float(Difficulty.data()["scaling"]["xp"]) * (p40 - 1.0) + 0.001, "l'expérience ne dépasse jamais celle de la menace")
+	check(int(Difficulty.section("siege").get("wave_max", 0)) > 0 and int(Difficulty.section("siege").get("alive_max", 0)) > 0, "plafonds des sièges présents (siege › wave_max, alive_max)")
 	th["points"]["enabled"] = false
 
 	game.level = 20

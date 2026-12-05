@@ -21,6 +21,7 @@ signal bloomed(with_wave: bool)
 
 const BossBar = preload("res://scripts/boss_bar.gd")
 const Assist = preload("res://scripts/assist.gd")
+const Difficulty = preload("res://scripts/difficulty.gd")
 const Content = preload("res://scripts/content.gd")
 const Regions = preload("res://scripts/regions.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
@@ -73,6 +74,12 @@ var wave_kinds: Array = ["fletri", "cendreux"]
 var second_share := 0.4
 var big_kind := "colosse"
 var big_from := 2
+## Plafonds du siège (équilibrage du 5/12, data/difficulty.json › siege, ou waves › max / max_alive de la
+## région) : une vague n'amène pas plus de wave_max créatures, et aucune ne naît tant que alive_max nées du
+## siège vivent encore. Sans eux, un siège qui traîne (le héros sort et rentre dans la zone) envoie des
+## vagues toujours plus grosses : 4 + 1 par vague, 79 créatures par vague au bout de 7 minutes.
+var wave_max := 99
+var alive_max := 999
 ## Grande vague de vie à la purification : rayon final et couleur des fleurs.
 var life_radius := 820.0
 var life_color := Color.WHITE
@@ -145,6 +152,9 @@ func configure(id: String) -> void:
 	second_share = float(w.get("second_share", second_share))
 	big_kind = str(w.get("big", big_kind))
 	big_from = int(w.get("big_from", big_from))
+	var sg: Dictionary = Difficulty.section("siege")
+	wave_max = int(w.get("max", sg.get("wave_max", wave_max)))
+	alive_max = int(w.get("max_alive", sg.get("alive_max", alive_max)))
 	var idle: Dictionary = h.get("idle", {})
 	spawn_every = float(idle.get("every", spawn_every))
 	idle_max = int(idle.get("max", idle_max))
@@ -312,7 +322,8 @@ func update_bar(inside: bool) -> void:
 ## Une vague arrive d'un même côté, en arc, juste hors de la zone.
 func _spawn_wave() -> void:
 	# Souffle (assist.gd) : un Cœur où le joueur a déjà échoué envoie des vagues un peu plus légères.
-	var count := maxi(1, wave_base + wave_growth * wave_index - Assist.heart_wave_cut(flag))
+	var count := maxi(1, mini(wave_base + wave_growth * wave_index, wave_max) - Assist.heart_wave_cut(flag))
+	count = mini(count, maxi(0, alive_max - spawned.size()))
 	var base := rng.randf() * TAU
 	for i in count:
 		var kind: String = wave_kinds[1] if rng.randf() < second_share else wave_kinds[0]

@@ -78,6 +78,24 @@ def main(paths):
         v = re.search(r"variante-(\d+)", name)
         for b in boss:
             print("| v{} | {} | {} | {} | {} | {} |".format(v.group(1) if v else "?", b["region"], b["niveau"], b["duree"], b["vie_perdue"], b["morts"]))
+    # Par boss : essais, durée, et durée estimée sans le verrou de phase (vie du boss / dégâts voulus par
+    # seconde) ; « verrou » = part de la vie du boss perdue au verrou (sondes d'après le 5/12).
+    print("\n## Par boss (tous passages)\n")
+    print("Durée sans verrou : vie du boss ÷ dégâts voulus par seconde (les dégâts perdus au verrou de phase comptent). Proche du plancher du verrou (≈ 8 s par phase) : le héros pourrait le tuer bien plus vite.\n")
+    print("| Boss | Combats | Perdus | Niveau méd. | Vie du boss méd. | Durée méd. (s) | Durée sans verrou méd. (s) | Verrou (part de la vie) | Vie perdue méd. |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    per = defaultdict(list)
+    for name, _, boss, _ in runs:
+        cyc = "c2 " if "cycle2" in name else ""
+        for b in boss:
+            per[cyc + b["region"]].append(b)
+    for r, bs in per.items():
+        free = [num(b, "duree") * num(b, "pv_max") / num(b, "degats") for b in bs if num(b, "degats") > 0 and num(b, "pv_max") > 0]
+        lock = [num(b, "verrou") / num(b, "pv_max") for b in bs if num(b, "pv_max") > 0]
+        print("| {} | {} | {} | {} | {} | {} | {} | {} | {} |".format(
+            r, len(bs), sum(1 for b in bs if num(b, "morts") > 0), fmt(med([num(b, "niveau") for b in bs]), 0),
+            fmt(med([num(b, "pv_max") for b in bs]), 0), fmt(med([num(b, "duree") for b in bs]), 0),
+            fmt(med(free), 0), fmt(med(lock) * 100 if lock else -1, 0, " %"), fmt(med([num(b, "vie_perdue") for b in bs]), 0)))
     # Moyennes par région sur tous les passages.
     by = defaultdict(list)
     for _, seg, _, _ in runs:

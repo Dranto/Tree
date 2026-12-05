@@ -7,7 +7,7 @@
     "per_heart": 0.25,
     "max": 6.0,
     "points": {
-      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Désactivée (enabled false) : la menace suit le niveau. Activée, elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max (9 → 12 le 02/12, retour du 2e testeur : en fin d'aventure les Flétris ne suivaient plus). Réglage à faire à l'équilibrage final.",
+      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Activée (enabled true ; false : la menace suit le niveau), elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max (9 → 12 le 02/12, retour du 2e testeur : en fin d'aventure les Flétris ne suivaient plus). L'expérience des ennemis ne suit pas ce surplus (scaling › xp_points).",
       "enabled": true,
       "per_point": 0.1,
       "free": 12,
@@ -20,7 +20,13 @@
     "damage": 0.3,
     "speed": 0.04,
     "xp": 1.0,
-    "damage_mult": 0.45
+    "damage_mult": 0.45,
+    "xp_points": 0.0
+  },
+  "siege": {
+    "_doc": "Plafonds des sièges des Cœurs (heart.gd, équilibrage du 5/12) : une vague n'amène pas plus de wave_max créatures, et aucune ne naît tant que alive_max créatures du siège vivent. Un siège tenu d'une traite (25-30 s) ne les atteint pas ; ils arrêtent la spirale d'un siège qui traîne (vagues de 4 + 1 par vague sans fin). Une région peut les changer (heart › waves › max, max_alive).",
+    "wave_max": 12,
+    "alive_max": 30
   },
   "xp": {
     "base": 100,

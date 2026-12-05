@@ -16,9 +16,10 @@ on:
     paths: ["tools/mesure-ci.txt"]
   workflow_dispatch:
 
+# Une mesure par commit : une série « après » peut tourner pendant la série « avant ».
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   plan:

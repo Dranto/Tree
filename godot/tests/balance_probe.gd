@@ -195,7 +195,7 @@ func _log_level(main, game) -> void:
 	var total: int = game.points + game.allocated.size() - 1
 	var depth := 0.5
 	var hearts: int = main.hearts_purified() if main != null and main.has_method("hearts_purified") else 0
-	level_log.append([_t, _seg, game.level, total, int(game.flags.get("points_hors_niveau", 0)), game.allocated.size(), Difficulty.threat(game.level, depth, hearts)])
+	level_log.append([_t, _seg, game.level, total, int(game.flags.get("points_hors_niveau", 0)), game.allocated.size(), Difficulty.threat(game.level, depth, hearts, int(game.total_points()))])
 
 
 ## Ferme la région (appelé à la fin de chaque région) : vide le combat de boss en cours.
