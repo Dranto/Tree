@@ -423,6 +423,13 @@ func _art_opts() -> Dictionary:
 	return {"t": loop_clock, "pose": _pose(), "flip": facing < 0.0, "terrier": not (flight and altitude > 20.0)}
 
 
+## Signe brûlé du Harfang (descente_traces.gd) : sur le plastron, qui suit le vol ; caché sous terre.
+func brand_point() -> Vector2:
+	if burrowed:
+		return Vector2.INF
+	return Vector2(0, -H * 0.36 - altitude)
+
+
 func draw_marks(c: CanvasItem) -> void:
 	draw_hazards(c)
 	if burrowed:

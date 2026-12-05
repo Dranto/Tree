@@ -299,7 +299,7 @@ func _free_pieces() -> void:
 
 ## Graine-boussole (gardiens_pierres.gd) : gardien de chaque pierre, posé à la mise en place.
 var guardian_kinds: Array = []
-## État de chaque gardien (« vaincu », « courant », « dormant »), relu avant chaque dessin.
+## État de chaque gardien (« racines », « vaincu », « courant », « dormant »), relu avant chaque dessin.
 var guardian_states: Array = []
 
 
@@ -407,7 +407,7 @@ func draw_piece(c: CanvasItem, i: int) -> void:
 		# Graine-boussole : le signe du gardien de la pierre, et des fleurs s'il est vaincu.
 		var kind: String = guardian_kinds[i]
 		var st: String = guardian_states[i] if i < guardian_states.size() else "dormant"
-		if st == "vaincu":
+		if Gardiens.defeated(st):
 			Gardiens.draw_flowers(c, kind, Vector2.ZERO, i)
 		Gardiens.draw_on_stone(c, kind, Vector2.ZERO, i, lean, st, t, call_beat() if st == "courant" else 0.0)
 		return

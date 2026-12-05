@@ -594,6 +594,24 @@ func _draw_heart() -> void:
 		D.coil(self, xf, PackedVector2Array([Vector2(0, -r * 0.3), Vector2(0, -r * 0.3).lerp(q, 0.5) + Vector2(0, -8), q]), 7.0, 5.0, fp, _thorn())
 
 
+## Signe brûlé de la Mère-Ronce (descente_traces.gd) : sur la galle du cœur quand il affleure, sinon sur
+## la tête sortie, ou sur la dernière tête qui perce le mur ; caché quand tout est sous terre.
+func brand_point() -> Vector2:
+	if heart:
+		return Vector2(0, -30.0 * S * 0.6)
+	if head_out:
+		return Vector2(0, -6)
+	var now := beats_now()
+	var at := Vector2.INF
+	for w in wall_heads:
+		if now < float(w["at"]):
+			continue
+		var k := clampf((now - float(w["at"])) / 0.4, 0.0, 1.0)
+		var from: Vector2 = w["from"] - position
+		at = from.lerp(w["to"] - position, 0.8 * Anim.ease_out(k)) + Vector2(0, -8)
+	return at
+
+
 func draw_marks(c: CanvasItem) -> void:
 	draw_hazards(c)
 

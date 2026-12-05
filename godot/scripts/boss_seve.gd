@@ -971,6 +971,7 @@ static func draw_sleeper(a: Node2D) -> void:
 	Art_.draw_sleeper(a, a.center + Vector2(0, 20.0), Art_.HEIGHT, a.t, a.state == "ouverte")
 
 
-## Après la victoire : une source claire et un jeune saule, là où se tenait le Saule exsangue.
+## Après la victoire : une source claire et un jeune saule, là où se tenait le Saule exsangue ; un grand
+## saule quand sa vraie forme (le Buveur de nappe) est vaincue aussi (arena.adult).
 static func draw_victory(a: Node2D) -> void:
-	Art_.draw_healed(a, a.center, 1.0, a.t)
+	Art_.draw_healed(a, a.center, 1.0, a.t, 1.0 if a.adult() else 0.0)

@@ -12,7 +12,8 @@
 ##   sol    : racines qui plongent dans la roche, l'ombre (pose : phase) ;
 ##   corps  : l'Ancien (pose : phase, t ; die 0 → 1 : l'écorce de pierre tombe, le bois vivant
 ##            apparaît) ; « dort » : endormi, la cime basse, les yeux clos ;
-##   vaincu : une clairière moussue et un jeune chêne.
+##   vaincu : une clairière moussue et un jeune chêne ;
+##   adulte : la même clairière, le chêne devenu grand, quand sa vraie forme est vaincue aussi.
 extends RefCounted
 
 const Ink = preload("res://scripts/creature_art/ink.gd")
@@ -44,6 +45,7 @@ static func groups() -> Dictionary:
 		"sol": {"rect": Rect2(-120, -34, 240, 66), "poses": sol},
 		"corps": {"rect": Rect2(-100, -184, 200, 196), "poses": corps},
 		"vaincu": {"rect": Rect2(-90, -90, 180, 110), "poses": [["vaincu", {}]]},
+		"adulte": {"rect": Rect2(-110, -190, 220, 210), "poses": [["adulte", {}]]},
 	}
 
 
@@ -51,7 +53,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	match str(o.get("groupe", "corps")):
 		"sol":
 			draw_ground(ci, feet, h, o)
-		"vaincu":
+		"vaincu", "adulte":
 			draw_victory(ci, feet, h, o)
 		_:
 			draw_body(ci, feet, h, o)
@@ -297,9 +299,11 @@ static func _crown(ci: CanvasItem, xf: Transform2D, t: float, rage: float, dk: f
 
 # --- Vaincu ---
 
-## Une clairière moussue, des débris de pierre couverts de mousse, un jeune chêne.
-static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, _o := {}) -> void:
+## Une clairière moussue, des débris de pierre couverts de mousse, un jeune chêne. Adulte (« groupe » =
+## « adulte ») : le chêne a grandi, tronc large, couronne ample, deux branches maîtresses de plus.
+static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var base := Ink.frame(feet, h, false)
+	var big := str(o.get("groupe", "")) == "adulte"
 	var moss := {"clair": Art.ec("racine", "clair").darkened(0.05), "ombre": Art.ec("racine", "clair").darkened(0.45), "reflet": Art.ec("racine", "clair").lightened(0.35)}
 	Ink.flat(ci, base, Ink.lumpy(Vector2(0, 0), 70.0, 22.0, 40, 0.06, 9.0), Color(Art.c("decor_vivant").darkened(0.2), 0.7))
 	var pale := R.pal("cendre")
@@ -310,6 +314,9 @@ static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, _o := {}) -> v
 		Ink.part(ci, base, rock, pale, 1.6, 1.0, 0.3)
 		Ink.part(ci, base, Ink.lumpy(p + Vector2(0, -5), 7.0, 3.0, 10, 0.2, 4.0, i), moss, 1.0, 1.0, 0.3)
 	var bark := {"clair": Color("8a6a46"), "ombre": Color("5a4430"), "reflet": Color("c9a77a")}
+	if big:
+		_grown_oak(ci, base, bark, moss)
+		return
 	var trunk := PackedVector2Array([Vector2(-6, 0), Vector2(-4, -30), Vector2(-3, -56), Vector2(3, -56), Vector2(4, -30), Vector2(7, 0)])
 	Ink.part(ci, base, trunk, bark, 1.8, 1.0, 0.4)
 	for b in [[Vector2(0, -44), Vector2(-16, -58)], [Vector2(1, -48), Vector2(16, -62)]]:
@@ -317,3 +324,23 @@ static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, _o := {}) -> v
 		Ink.brush(ci, base, PackedVector2Array([b[0], b[1]]), 2.6, bark["clair"], 1.0, 0.0)
 	for l in [[0, -74, 18], [-16, -64, 14], [16, -64, 14], [-8, -54, 12], [9, -54, 12]]:
 		Ink.part(ci, base, Ink.lumpy(Vector2(l[0], l[1]), l[2], l[2] * 0.85, 40, 0.05, 11.0, l[0]), moss, 2.0, 1.0, 0.6)
+
+
+## Le chêne devenu grand : racines qui empoignent la mousse, tronc large et noueux, quatre branches
+## maîtresses, une couronne ample de touffes, quelques glands clairs.
+static func _grown_oak(ci: CanvasItem, base: Transform2D, bark: Dictionary, moss: Dictionary) -> void:
+	for r in [[Vector2(-10, -4), Vector2(-30, 4)], [Vector2(10, -4), Vector2(32, 5)], [Vector2(-4, -2), Vector2(-12, 8)], [Vector2(5, -2), Vector2(16, 9)]]:
+		Ink.brush(ci, base, PackedVector2Array([r[0], r[0].lerp(r[1], 0.5) + Vector2(0, -3), r[1]]), 6.0, Ink.encre(), 1.0, 0.0)
+		Ink.brush(ci, base, PackedVector2Array([r[0], r[0].lerp(r[1], 0.5) + Vector2(0, -3), r[1]]), 4.0, bark["clair"], 1.0, 0.0)
+	var trunk := PackedVector2Array([Vector2(-14, 0), Vector2(-10, -40), Vector2(-9, -82), Vector2(-5, -100), Vector2(6, -100), Vector2(10, -80), Vector2(11, -40), Vector2(15, 0)])
+	Ink.part(ci, base, trunk, bark, 2.2, 1.0, 0.4)
+	Ink.brush(ci, base, PackedVector2Array([Vector2(-3, -12), Vector2(-4, -50), Vector2(-2, -84)]), 1.4, bark["ombre"], 1.0, 0.0)
+	for b in [[Vector2(-4, -78), Vector2(-40, -104)], [Vector2(4, -84), Vector2(42, -112)], [Vector2(-2, -94), Vector2(-20, -134)], [Vector2(3, -96), Vector2(22, -140)]]:
+		Ink.brush(ci, base, PackedVector2Array([b[0], b[1]]), 7.6, Ink.encre(), 1.0, 0.0)
+		Ink.brush(ci, base, PackedVector2Array([b[0], b[1]]), 5.0, bark["clair"], 1.0, 0.0)
+	for l in [[-44, -110, 22], [44, -116, 22], [0, -150, 28], [-26, -140, 22], [26, -142, 22], [-56, -128, 16], [56, -134, 16],
+			[-14, -118, 20], [16, -122, 20], [0, -170, 16]]:
+		Ink.part(ci, base, Ink.lumpy(Vector2(l[0], l[1]), l[2], l[2] * 0.85, 40, 0.05, 11.0, l[0]), moss, 2.0, 1.0, 0.6)
+	for k in 7:
+		var p := Vector2(-48 + 16 * k, -112 - 20 * (k % 3))
+		Ink.part(ci, base, Ink.oval(p, 2.6, 3.2, 10), {"clair": Color("d8c27a"), "ombre": Color("9a8452")}, 0.8, 1.0, 0.0)
