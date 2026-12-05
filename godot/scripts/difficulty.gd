@@ -39,13 +39,20 @@ static func threat(level: int, depth: float, hearts: int, points := -1) -> float
 		var over := maxf(float(points) - float(pt.get("free", 12.0)), 0.0)
 		steps = float(pt.get("per_point", t.get("per_level", 0.1))) * float(points - 1) + float(pt.get("quad", 0.0)) * over * over
 		max_v = float(pt.get("max", max_v))
+	var soft := float(pt.get("soft", t.get("soft", 0.0))) if bool(pt.get("enabled", false)) and points >= 0 else float(t.get("soft", 0.0))
 	var v: float = float(t.get("base", 1.0)) \
 		+ steps \
 		+ float(t.get("depth", 0.0)) * clampf(depth, 0.0, 1.0) \
 		+ float(t.get("per_heart", 0.0)) * hearts
 	# New Game+ : un plancher de menace par cycle (data/cycles.json › threat_floor), 0 au cycle 1.
 	v = maxf(v, float(cycle_value("threat_floor", 0.0)))
-	return minf(v, max_v)
+	return soft_cap(v, max_v, soft)
+
+
+## Plafond doux (équilibrage du 5/12, demande d'Antoine : un plafond en dur rend la fin trop simple une
+## fois atteint) : au-delà de cap, la valeur monte encore, à « soft » fois sa pente (0 : plafond en dur).
+static func soft_cap(v: float, cap: float, soft: float) -> float:
+	return v if v <= cap else cap + maxf(soft, 0.0) * (v - cap)
 
 
 ## Autoload Cycles (jalon 14), null hors du jeu (outils sans autoloads).
@@ -232,7 +239,7 @@ static func _boss_power(quad_key: String, max_key: String, points: int) -> float
 			return 1.0
 		points = int(game.total_points())
 	var over := maxf(float(points) - float(pw.get("free", 12.0)), 0.0)
-	return minf(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)))
+	return soft_cap(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)), float(pw.get("soft", 0.0)))
 
 
 ## Esquive en mesure pendant les boss (data/difficulty.json › esquive_mesure).
