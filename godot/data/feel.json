@@ -162,7 +162,26 @@
 			"rise": 0.9,
 			"glints": 36
 		},
-		"life": {
+		"fletris": {
+      "_doc": "Flétris de décor hors combat (fletris_vie.gd, worldbuilding W6) : apparence seulement. cap : au plus tant à la fois (un tiers avec « Réduire les effets ») ; tick : s entre deux tirages de place ; naissance hors de la vue, au plus beyond px au-delà de son bord ; margin : marge de la vue ; far : retiré au-delà (px du héros) ; notice : repéré à moins de notice px, il se tourne vers le héros notice_time s puis s'enfonce en cendre en sink_time s ; aucun autre ne naît à moins de quiet_radius px de là pendant quiet_time s ; bow_angle : inclinaison (rad) d'une révérence entière ; ash_time : durée de la cendre laissée. Par geste : max à la fois, speed (px/s), reach (distance du héros au Cœur ou à l'arène), give_up (s de marche avant d'abandonner). porteur : out_min/out_max (px du Cœur où il ramasse), pose_time (s pour ramasser ou déposer), ash_time (cendre déposée). rongeur : probe (px jusqu'à la terre vivante), rate (bouchées), bit_every, gnaw_time, watch_time. fidele : period (révérence lente hors appel), rest_bow, beat_gain (sur les temps de l'appel). kinds : sortes dessinées par région (commun sinon).",
+      "cap": 6,
+      "tick": 0.5,
+      "beyond": 260.0,
+      "margin": 50.0,
+      "far": 1500.0,
+      "notice": 240.0,
+      "notice_time": 0.45,
+      "sink_time": 0.9,
+      "quiet_radius": 650.0,
+      "quiet_time": 20.0,
+      "bow_angle": 0.62,
+      "ash_time": 4.0,
+      "porteur": {"max": 2, "speed": 34.0, "reach": 1300.0, "give_up": 14.0, "out_min": 170.0, "out_max": 320.0, "pose_time": 1.3, "ash_time": 9.0},
+      "rongeur": {"max": 2, "probe": 70.0, "rate": 7.0, "bit_every": 0.4, "gnaw_time": 2.2, "watch_time": 1.1},
+      "fidele": {"max": 3, "reach": 2200.0, "period": 3.4, "rest_bow": 0.8, "beat_gain": 1.1},
+      "kinds": {"commun": ["fletri", "cendreux"], "racine": ["termite", "fletri"]}
+    },
+    "life": {
 			"_doc": "Monde vivant (scripts/world_life.gd, refonte du monde vague 1 V) : balancement du décor (shader), rafales, petite vie cuite (débris, marques au sol, faune), réactions au héros, aux Flétris et aux combats. Réglages d'image seulement : aucun chiffre de jeu. Distances en pixels du monde, durées en secondes. « Réduire les effets » : un tiers de tout.",
 			"near": {
 				"_doc": "Rayon autour du héros où le monde réagit, et distance où la faune disparaît.",
