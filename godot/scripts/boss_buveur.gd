@@ -653,6 +653,15 @@ func _draw() -> void:
 			D.jet(self, Ink.frame(feet, ART_H, false), Vector2(0, -50), a, 60.0 + 30.0 * die, 2.0, t + k * 0.13, 3, 1.0 - die * 0.5)
 
 
+## Signe brûlé du Saule (descente_traces.gd) : sur le tronc, sous le visage.
+func brand_point() -> Vector2:
+	return Vector2(0, radius * 0.3 - ART_H * 0.5)
+
+
+func brand_size() -> float:
+	return 14.0
+
+
 func update_tint_safe() -> void:
 	if material != null:
 		update_tint()

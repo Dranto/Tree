@@ -305,9 +305,12 @@ static func draw_sleeper(ci: CanvasItem, feet: Vector2, h: float, t: float, open
 		S.sap_glow(ci, xf, Vector2(4, -40), 24.0, 0.5 * pulse)
 
 
-## Guéri (après la victoire) : une source claire et un jeune saule vert, sans braise ni sangsue.
-static func draw_healed(ci: CanvasItem, c: Vector2, s: float, t: float) -> void:
+## Guéri (après la victoire) : une source claire et un jeune saule vert, sans braise ni sangsue. grown
+## (0 → 1) : le saule grandit (sa vraie forme vaincue aussi, descente_traces.gd) : un grand saule au tronc
+## large, à la couronne ample et aux branches qui retombent jusqu'à l'eau.
+static func draw_healed(ci: CanvasItem, c: Vector2, s: float, t: float, grown := 0.0) -> void:
 	var xf := Transform2D(0.0, Vector2(s, s), 0.0, c)
+	var big := 1.0 + 0.85 * grown
 	var water := Color(Art.ec("seve", "sombre").lerp(Art.ec("vent", "sombre"), 0.35), 0.8)
 	Ink.flat(ci, xf, Ink.lumpy(Vector2.ZERO, 70.0, 70.0 * Art.OMBRE_APLATI, 26, 0.1, 6.0, 0.4), water)
 	for i in 2:
@@ -318,15 +321,49 @@ static func draw_healed(ci: CanvasItem, c: Vector2, s: float, t: float) -> void:
 		ci.draw_polyline(xf * ring, Color(Art.ec("seve", "clair"), 0.3 * (1.0 - u)), 1.5, true)
 	_pads(ci, xf, t, false)
 	var bark := {"clair": Art.ec("racine", "clair").lerp(Art.c("decor_vivant"), 0.25), "ombre": Art.ec("racine", "sombre").lerp(Art.c("decor_vivant"), 0.2)}
-	Ink.part(ci, xf, PackedVector2Array([Vector2(-6, 0), Vector2(-3, -26), Vector2(-4, -46), Vector2(3, -48), Vector2(4, -26), Vector2(7, 0)]), bark, 2.0, 1.0, 0.3)
 	var leaf := {"clair": Art.c("decor_vivant").lerp(Art.ec("seve"), 0.35).lightened(0.1), "ombre": Art.c("decor_vivant").darkened(0.15), "reflet": Art.ec("seve", "clair")}
-	Ink.part(ci, xf, Ink.lumpy(Vector2(0, -50), 26.0, 13.0, 20, 0.15, 6.0, 0.5), leaf, 1.8, 1.0, 0.6)
-	for i in 10:
-		var ang := PI + PI * (i + 0.5) / 10.0
-		var b := Vector2(0, -48) + Vector2(cos(ang) * 24.0, sin(ang) * 8.0 + 8.0)
-		var tip := b + Vector2(cos(ang) * 5.0 + 1.5 * sin(t * 1.2 + i), 30.0 - 4.0 * (i % 2))
-		Ink.brush(ci, xf, PackedVector2Array([b, b.lerp(tip, 0.5), tip]), 2.4, Ink.encre(), 1.0, 0.0)
-		Ink.brush(ci, xf, PackedVector2Array([b, b.lerp(tip, 0.5), tip]), 1.4, leaf["ombre"], 1.0, 0.0)
-		for j in 3:
-			Ink.flat(ci, xf, Ink.leaf(b.lerp(tip, 0.3 + 0.25 * j), PI / 2.0 + (0.5 if j % 2 else -0.5), 6.0, 2.0, 0.05), leaf["clair"])
-	Ink.halo(ci, xf * Vector2(0, -22), 34.0 * s, Art.ec("seve", "clair"), 0.8)
+	if grown > 0.0:
+		_grown_willow(ci, xf, t, bark, leaf)
+	else:
+		Ink.part(ci, xf, PackedVector2Array([Vector2(-6, 0), Vector2(-3, -26), Vector2(-4, -46), Vector2(3, -48), Vector2(4, -26), Vector2(7, 0)]), bark, 2.0, 1.0, 0.3)
+		Ink.part(ci, xf, Ink.lumpy(Vector2(0, -50), 26.0, 13.0, 20, 0.15, 6.0, 0.5), leaf, 1.8, 1.0, 0.6)
+		for i in 10:
+			var ang := PI + PI * (i + 0.5) / 10.0
+			var fb := Vector2(0, -48) + Vector2(cos(ang) * 24.0, sin(ang) * 8.0 + 8.0)
+			var tip := fb + Vector2(cos(ang) * 5.0 + 1.5 * sin(t * 1.2 + i), 30.0 - 4.0 * (i % 2))
+			_frond(ci, xf, fb, tip, leaf)
+	Ink.halo(ci, xf * Vector2(0, -22 * big), 34.0 * s * big, Art.ec("seve", "clair"), 0.8)
+
+
+## Une branche qui retombe, ses feuilles le long.
+static func _frond(ci: CanvasItem, xf: Transform2D, b: Vector2, tip: Vector2, leaf: Dictionary) -> void:
+	Ink.brush(ci, xf, PackedVector2Array([b, b.lerp(tip, 0.5), tip]), 2.4, Ink.encre(), 1.0, 0.0)
+	Ink.brush(ci, xf, PackedVector2Array([b, b.lerp(tip, 0.5), tip]), 1.4, leaf["ombre"], 1.0, 0.0)
+	for j in 3:
+		Ink.flat(ci, xf, Ink.leaf(b.lerp(tip, 0.3 + 0.25 * j), PI / 2.0 + (0.5 if j % 2 else -0.5), 6.0, 2.0, 0.05), leaf["clair"])
+
+
+## Le grand saule : tronc large qui se partage en deux, couronne en dôme de touffes, rideau de branches
+## qui retombent jusqu'à l'eau (devant et derrière le tronc).
+static func _grown_willow(ci: CanvasItem, xf: Transform2D, t: float, bark: Dictionary, leaf: Dictionary) -> void:
+	var back := {"clair": leaf["ombre"], "ombre": leaf["ombre"].darkened(0.2), "reflet": leaf["clair"]}
+	# Rideau du fond (derrière le tronc), plus sombre.
+	for i in 12:
+		var x := lerpf(-50.0, 52.0, (i + 0.5) / 12.0)
+		var fb := Vector2(x, -84.0 + absf(x) * 0.25)
+		_frond(ci, xf, fb, fb + Vector2(1.5 * sin(t * 1.1 + i), 48.0 - 6.0 * (i % 3)), back)
+	var trunk := PackedVector2Array([Vector2(-13, 2), Vector2(-9, -30), Vector2(-7, -62), Vector2(-16, -86), Vector2(-9, -88), Vector2(0, -70),
+		Vector2(9, -92), Vector2(16, -90), Vector2(8, -62), Vector2(9, -30), Vector2(15, 2)])
+	Ink.part(ci, xf, trunk, bark, 2.2, 1.0, 0.3)
+	Ink.brush(ci, xf, PackedVector2Array([Vector2(-2, -6), Vector2(-3, -36), Vector2(-1, -60)]), 1.2, bark["ombre"], 1.0, 0.0)
+	# Couronne en dôme : les touffes du fond, puis celles de devant.
+	for l in [[-36, -90, 18, 12], [38, -92, 18, 12], [-18, -108, 20, 13], [18, -110, 20, 13], [0, -118, 18, 11]]:
+		Ink.part(ci, xf, Ink.lumpy(Vector2(l[0], l[1]), l[2], l[3], 20, 0.15, 6.0, l[0] * 0.1), back, 1.6, 1.0, 0.5)
+	for l in [[-24, -96, 20, 13], [24, -98, 20, 13], [0, -102, 26, 15], [-44, -86, 13, 9], [46, -88, 13, 9]]:
+		Ink.part(ci, xf, Ink.lumpy(Vector2(l[0], l[1]), l[2], l[3], 20, 0.15, 6.0, l[0] * 0.1 + 2.0), leaf, 1.8, 1.0, 0.6)
+	# Rideau de devant : les longues branches qui retombent du dôme jusqu'à l'eau.
+	for i in 16:
+		var x := lerpf(-54.0, 56.0, (i + 0.5) / 16.0)
+		var fb := Vector2(x, -90.0 + absf(x) * 0.12 + 6.0 * (i % 2))
+		var tip := fb + Vector2(x * 0.06 + 1.6 * sin(t * 1.2 + i), 62.0 - 8.0 * (i % 3) - absf(x) * 0.25)
+		_frond(ci, xf, fb, tip, leaf)

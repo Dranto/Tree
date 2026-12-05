@@ -6,13 +6,16 @@
 ##   - « dormant » : le signe est gravé, éteint (région à venir, ou fermée dans la démo) ;
 ##   - « courant » : le gardien à vaincre maintenant (région de l'objectif suivi) ; son signe brille, bat
 ##     avec l'appel de son morceau (beat_pulse.gd) et un fil de sa couleur part de la pierre vers sa région ;
-##   - « vaincu » : le signe garde sa couleur, des fleurs poussent au pied de la pierre.
+##   - « vaincu » : le signe garde sa couleur, des fleurs poussent au pied de la pierre ;
+##   - « racines » : sa vraie forme aussi est vaincue, sous terre (descente_traces.gd) : en plus, des
+##     radicelles claires couvrent la pierre.
 ## Dessin seulement : sanctuary.gd lit stone_kinds() et state() pour celui de la Graine.
 extends RefCounted
 
 const Regions = preload("res://scripts/regions.gd")
 const Demo = preload("res://scripts/demo.gd")
 const Lieux = preload("res://scripts/world_art/lieux.gd")
+const Traces = preload("res://scripts/world_art/descente_traces.gd")
 
 ## Gardien de la pierre qui ne regarde aucune région : la Flétrissure, sous la graine.
 const FLETRISSURE := "fletrissure"
@@ -73,7 +76,7 @@ static func stone_angle(i: int) -> float:
 	return TAU * i / Lieux.STONES - PI / 2.0
 
 
-## État d'un gardien : "vaincu", "courant" ou "dormant".
+## État d'un gardien : "racines" (vraie forme vaincue aussi), "vaincu", "courant" ou "dormant".
 static func state(kind: String, flags = null) -> String:
 	if flags == null:
 		flags = _flags()
@@ -84,7 +87,7 @@ static func state(kind: String, flags = null) -> String:
 			return "courant"
 		return "dormant"
 	if bool(flags.get(Regions.boss_flag(kind), false)):
-		return "vaincu"
+		return "racines" if Traces.stage(kind, flags) == "apres" else "vaincu"
 	if not Demo.region_open(kind):
 		return "dormant"
 	return "courant" if current_region() == kind else "dormant"
@@ -165,6 +168,11 @@ static func sigil(ci: CanvasItem, kind: String, c: Vector2, s: float, col: Color
 				c + Vector2(-s * 0.2, s * 0.2), c + Vector2(s * 0.1, s * 0.8)]), col, w, true)
 
 
+## Vaincu, avec ou sans ses racines (« vaincu », « racines ») : couleurs gardées, fleurs au pied.
+static func defeated(st: String) -> bool:
+	return st == "vaincu" or st == "racines"
+
+
 ## Le signe sur la pierre (pied en p, penche lean) selon l'état ; beat : 0 à 1, pulsation de l'appel.
 static func draw_on_stone(ci: CanvasItem, kind: String, p: Vector2, i: int, lean: float, st: String, t: float, beat := 0.0) -> void:
 	var rc := Lieux.rune_pos(p, i, lean)
@@ -183,6 +191,8 @@ static func draw_on_stone(ci: CanvasItem, kind: String, p: Vector2, i: int, lean
 			sigil(ci, kind, rc, s * (1.0 + 0.18 * beat), Color(Art.c("contour"), 0.8), 3.0)
 			sigil(ci, kind, rc, s * (1.0 + 0.18 * beat), col.lightened(0.15 + 0.3 * beat), 1.7)
 		_:
+			if st == "racines":
+				Traces.draw_rootlets(ci, p, Lieux.stone_height(i), lean, i, col)
 			ci.draw_circle(rc, 8.0, Color(col, 0.14))
 			sigil(ci, kind, rc, s, Color(Art.c("contour"), 0.7), 2.8)
 			sigil(ci, kind, rc, s, col, 1.6)

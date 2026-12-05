@@ -2,7 +2,8 @@
 ##   - les sept pierres du sanctuaire de la Graine portent chacune un gardien : une par région, la pierre
 ##     qui reste à la Flétrissure ; chaque région a la pierre la plus proche de son axe ;
 ##   - au départ, seul le gardien de la Ronce est « courant » ; vaincu, sa pierre fleurit et le suivant
-##     s'allume ; toutes les régions libérées, c'est la Flétrissure ;
+##     s'allume ; toutes les régions libérées, c'est la Flétrissure ; sa vraie forme vaincue aussi, la
+##     pierre passe à « racines » ;
 ##   - l'appel de la Mère-Ronce s'entend dès la graine, monte en approchant, étouffé tant que ses Cœurs
 ##     ne sont pas purifiés, et se tait une fois vaincue ;
 ##   - six stèles au bord de l'îlot, une par région, de son côté : devant l'une, l'aperçu de son morceau
@@ -100,6 +101,10 @@ func _states() -> void:
 	check(Gardiens.state(Gardiens.FLETRISSURE) == "courant", "toutes libérées : la Flétrissure brille")
 	game().flags["finale_vaincue"] = true
 	check(Gardiens.state(Gardiens.FLETRISSURE) == "vaincu", "la Flétrissure vaincue")
+	# Sa vraie forme vaincue aussi, sous terre : radicelles sur la pierre (descente_traces.gd).
+	var Traces = load("res://scripts/world_art/descente_traces.gd")
+	game().flags[Traces.true_form_flag(first)] = true
+	check(Gardiens.state(first) == "racines" and Gardiens.defeated("racines"), "%s : vraie forme vaincue, la pierre se couvre de radicelles" % first)
 	game().flags = saved
 	Gardiens.forget()
 
