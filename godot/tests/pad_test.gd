@@ -114,6 +114,13 @@ func _run() -> void:
 	check(settings.set_pad_binding(2, JOY_BUTTON_A) != "" and settings.pad_bindings[2] == JOY_BUTTON_Y, "un bouton d'une commande du jeu (esquive) est refusé")
 	check(settings.set_pad_action("toggle_map", JOY_BUTTON_RIGHT_SHOULDER) != "", "une commande du jeu ne prend pas le bouton d'une compétence")
 	check(settings.set_pad_action("toggle_map", JOY_BUTTON_DPAD_UP) == "" and _has_pad("toggle_map", JOY_BUTTON_DPAD_UP), "carte réassignée à la croix")
+	check(not _has_pad("move_up", JOY_BUTTON_DPAD_UP) and _has_pad("move_down", JOY_BUTTON_DPAD_DOWN),
+		"croix haut donnée à la carte : elle ne fait plus avancer (un bouton, une seule chose)")
+	print("Touches du clavier en conflit")
+	check(settings.set_action_key("show_stats", KEY_UP) != "" and settings.action_keys["show_stats"] != KEY_UP, "une flèche (touche de secours d'Avancer) est refusée")
+	check(settings.set_action_key("toggle_map", KEY_T) != "", "T (touche de secours de l'arbre) est refusée pour la carte")
+	check(settings.set_action_key("move_up", KEY_UP) == "" and settings.action_keys["move_up"] == KEY_UP, "Avancer peut prendre sa propre flèche")
+	settings.set_action_key("move_up", KEY_W)
 	settings.pad_style = "playstation"
 	settings.save_settings()
 	settings.pad_bindings = settings.PAD_SLOT_DEFAULTS.duplicate()

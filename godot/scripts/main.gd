@@ -185,8 +185,10 @@ var zone_bot = null
 var resume_from := ""
 var deaths := 0
 ## Sauvegarde automatique (désactivée en autotest) : périodique et après chaque changement.
+## Coupée tant que _ready n'a pas chargé la partie : pendant l'écran de chargement (construction étalée
+## sur plusieurs images), fermer la fenêtre écrasait la sauvegarde par une partie vierge (Game.reset).
 const AUTOSAVE_EVERY := 60.0
-var autosave_enabled := true
+var autosave_enabled := false
 var autosave_timer := AUTOSAVE_EVERY
 var autosave_pending := false
 ## Banc de performance (« -- --benchmark ») : le robot joue face à 120 Flétris pendant
@@ -525,6 +527,8 @@ func _ready() -> void:
 	cycle_wave.main = self
 	add_child(cycle_wave)
 	Game.tree_changed.connect(request_autosave)
+	# Overlay Steam ouvert : la fenêtre garde le focus, la pause vient de Steam (même réglage).
+	SteamBridge.overlay_opened.connect(_pause_on_focus_loss)
 	if autotest_boss:
 		arena.autotest_begin()
 	# Banc lancé depuis un export (mesure sur une vraie machine) : affichage comme en jeu.
@@ -622,6 +626,8 @@ func _pause_on_focus_loss() -> bool:
 func _exit_tree() -> void:
 	Sfx.listener = null
 	Sfx.boss_region = ""
+	# Steam : plus de région affichée une fois revenu au titre (ou le jeu quitté).
+	SteamBridge.set_region("")
 	_set_direct_to_screen(false)
 	save_game()
 
@@ -1692,10 +1698,13 @@ func _place_replay_stones() -> void:
 				near = s
 		if near == null:
 			continue
+		# À côté du sanctuaire, du côté qui laisse de la place : la pierre de l'Épine tombait dans la
+		# clairière du Nid de l'aîné (s'y tenir pour rejouer réveillait le Nid, qui pondait pendant le rejeu).
 		var side: Vector2 = (a.center - near.position).normalized().rotated(PI / 2.0)
-		var pos: Vector2 = near.position + side * (Sanctuary.RADIUS + ReplayStone.RADIUS + 60.0)
-		for i in 6:
-			pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+		var pos := _replay_stone_spot(near.position, side)
+		var other := _replay_stone_spot(near.position, -side)
+		if _replay_stone_room(pos, a.region) < 0.0 and _replay_stone_room(other, a.region) > _replay_stone_room(pos, a.region):
+			pos = other
 		var st = ReplayStone.new()
 		st.main = self
 		st.arena = a
@@ -1704,6 +1713,31 @@ func _place_replay_stones() -> void:
 		add_child(st)
 		move_child(st, actors_layer.get_index())
 		replay_stones.append(st)
+
+
+func _replay_stone_spot(from: Vector2, side: Vector2) -> Vector2:
+	var pos: Vector2 = from + side * (Sanctuary.RADIUS + ReplayStone.RADIUS + 60.0)
+	for i in 6:
+		pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+	return pos
+
+
+## Place libre autour d'une pierre de rejeu (px), négative quand elle empiète sur une trouvaille (sa
+## clairière, sa zone ou ses racines) ou sur un autel de la région. Les lieux sont lus dans les données :
+## les pierres sont posées avant eux.
+static func _replay_stone_room(pos: Vector2, reg: String) -> float:
+	var room := INF
+	for e in Regions.def(reg).get("curiosites", []):
+		if not e is Dictionary:
+			continue
+		var r := maxf(float(e.get("rayon", 70.0)), maxf(float(e.get("clairiere", 0.0)), float(e.get("racines", 0.0))))
+		room = minf(room, pos.distance_to(Curiosite.surface_position(e, reg)) - r - ReplayStone.RADIUS)
+	for kind in ["altars", "secrets"]:
+		for e in Regions.def(reg).get(kind, []):
+			var spot: Dictionary = e.duplicate()
+			spot["region"] = reg
+			room = minf(room, pos.distance_to(Altar.position_of(spot)) - 70.0 - ReplayStone.RADIUS)
+	return room
 
 
 ## Sanctuaire d'identifiant donné, ou null.
