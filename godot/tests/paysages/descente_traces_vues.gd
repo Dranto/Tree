@@ -133,6 +133,12 @@ func _forme(game, n: int, id: String) -> void:
 		main.player.hp = game.stats["max_hp"]
 		main.player.invuln = 1.0
 	var b = a.boss
+	# Le signe peut être sous terre (Rhizome) : on attend qu'il affleure (10 s au plus).
+	for i in 600:
+		if b == null or not b.has_method("brand_point") or b.brand_point().is_finite():
+			break
+		await physics_frame
+		main.player.hp = game.stats["max_hp"]
 	var at: Vector2 = b.position if b != null else a.center
 	main.player.position = at + Vector2(-150, 230)
 	main.camera.zoom = Vector2(1.1, 1.1)
@@ -140,6 +146,8 @@ func _forme(game, n: int, id: String) -> void:
 	for i in 30:
 		await physics_frame
 		main.player.hp = game.stats["max_hp"]
+		if b != null and b.has_method("brand_point") and not b.brand_point().is_finite():
+			break
 	if b != null:
 		b.frozen = true
 		print("VUE signe : ", b.get("brand_region"), " ", b.get("brand"), " ", b.brand_point() if b.has_method("brand_point") else null, " enfants ", b.get_children().map(func(c): return c.name))
