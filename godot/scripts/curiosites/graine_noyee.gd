@@ -90,7 +90,7 @@ func tick(delta: float, dist: float) -> void:
 		solve(position)
 		return
 	if dist < VUE:
-		queue_redraw()
+		Redessin.une_fois(self)
 		_ripple_t -= delta
 		if not stranded and _ripple_t <= 0.0 and Maree.flooded(position):
 			_ripple_t = 0.7

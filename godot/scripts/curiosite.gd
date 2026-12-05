@@ -195,7 +195,7 @@ func solve(at = null) -> void:
 	Sfx.play("coeur", p)
 	on_solved()
 	solved.emit()
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 # --- À surcharger par la sorte ---

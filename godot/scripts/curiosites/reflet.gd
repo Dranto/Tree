@@ -120,8 +120,8 @@ func tick(delta: float, dist: float) -> void:
 	if cible != null and is_instance_valid(cible):
 		cible.position = rp
 	if dist < REDRAW_DIST:
-		queue_redraw()
-		body.queue_redraw()
+		Redessin.une_fois(self)
+		Redessin.une_fois(body)
 
 
 ## Le reflet sort de la vitre : il copie la forme d'attaque du moment.
@@ -295,7 +295,7 @@ func restore() -> void:
 func _process(delta: float) -> void:
 	if broken > 0.0 and broken < 1.0:
 		broken = minf(1.0, broken + delta * 1.5)
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 # --- Dessin ---

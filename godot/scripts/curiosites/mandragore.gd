@@ -53,7 +53,7 @@ func restore() -> void:
 	state = "partie"
 	at = den
 	under = 1.0
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func on_solved() -> void:
@@ -108,7 +108,7 @@ func tick(delta: float, dist: float) -> void:
 			# Elle sort d'abord, puis trotte vers la racine creuse en semant des pousses.
 			under = maxf(0.0, under - delta / DIVE)
 			if under > 0.0:
-				queue_redraw()
+				Redessin.une_fois(self)
 				return
 			var to := den - at
 			var step := float(data.get("vitesse", 120.0)) * delta
@@ -122,7 +122,7 @@ func tick(delta: float, dist: float) -> void:
 				trail.append([at, t])
 	# Redessin seulement quand le héros peut la voir (sa touffe frémit sans cesse).
 	if dist < VIEW or state == "fuite":
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 # --- Dessin ---

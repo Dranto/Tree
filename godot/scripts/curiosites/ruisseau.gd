@@ -61,13 +61,13 @@ func setup() -> void:
 func restore() -> void:
 	reached = pts.size() - 1
 	shown = reached
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func on_solved() -> void:
 	reached = pts.size() - 1
 	shown = reached
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 ## Point du filet le plus loin remonté (repère du monde).
@@ -106,7 +106,7 @@ func tick(delta: float, _dist: float) -> void:
 	_draw_clock -= delta
 	if _near and _draw_clock <= 0.0:
 		_draw_clock = 1.0 / 20.0
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 func _read_life() -> void:
@@ -114,7 +114,7 @@ func _read_life() -> void:
 	if main != null and main.get("flora") != null and main.flora.get("ground") != null:
 		live = main.flora.ground.life_at(position + pts[pts.size() / 2] if not pts.is_empty() else position) > main.flora.ALIVE
 	if was != live:
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 ## Catmull-Rom sur les points de contrôle, à pas à peu près réguliers (PAS).

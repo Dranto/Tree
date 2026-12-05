@@ -94,9 +94,9 @@ func _refresh(force := false) -> void:
 	var sig := Vector4(snappedf(k, 0.02), float(lit()), snappedf(ring, 0.05), 1.0 if done else 0.0)
 	if force or sig != _sig:
 		_sig = sig
-		queue_redraw()
-		_front.queue_redraw()
-	_bud.queue_redraw()
+		Redessin.une_fois(self)
+		Redessin.une_fois(_front)
+	Redessin.une_fois(_bud)
 
 
 # --- Horloge ---

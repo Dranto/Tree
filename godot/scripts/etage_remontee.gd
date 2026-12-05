@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 			pour_k += delta / POUR_TIME
 			if pour_k >= 1.0:
 				_finish()
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func _pick_up(p) -> void:

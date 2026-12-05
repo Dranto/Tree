@@ -104,7 +104,7 @@ func restore() -> void:
 	feather = points[leg]
 	height = 0.0
 	open = 1.0
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func cache() -> Vector2:
@@ -182,12 +182,12 @@ func _process(delta: float) -> void:
 	var hero: Vector2 = main.player.position
 	var near := hero.distance_to(position) < 1500.0 or hero.distance_to(to_global(feather)) < 1500.0
 	if near:
-		queue_redraw()
-		wing.queue_redraw()
+		Redessin.une_fois(self)
+		Redessin.une_fois(wing)
 		var e := _etat_at(position)
 		if e != _etat:
 			_etat = e
-			body.queue_redraw()
+			Redessin.une_fois(body)
 
 
 func _etat_at(p: Vector2) -> String:

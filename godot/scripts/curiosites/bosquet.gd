@@ -80,7 +80,7 @@ func restore() -> void:
 		if i < trees.size() and not trees[i].alive:
 			trees[i].revive(false)
 	fruit = -1.0
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 ## Vie moyenne du sol autour du pied de l'arbre i (0 à 1).
@@ -107,13 +107,13 @@ func tick(delta: float, _dist: float) -> void:
 		fruit = minf(1.0, fruit + delta / FRUIT_TIME)
 		if fruit >= 1.0:
 			solve(position + Vector2(0, -4))
-		queue_redraw()
+		Redessin.une_fois(self)
 		return
 	_check -= delta
 	if _check > 0.0:
 		# La lueur d'ambre court le long d'une racine pendant 1,2 s après un réveil.
 		if t - _last_woke < 1.3:
-			queue_redraw()
+			Redessin.une_fois(self)
 		return
 	_check = CHECK
 	var seuil := float(data.get("seuil", 0.55))
@@ -134,7 +134,7 @@ func tick(delta: float, _dist: float) -> void:
 		fruit = 0.0
 		Sfx.play("floraison", position, 1.3)
 	if changed:
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 # --- Dessin : la souche du milieu, les racines qui la relient aux arbres, le fruit ---

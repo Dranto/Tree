@@ -30,6 +30,9 @@ const TURN_TIME := 0.16
 const CHARGE := 0.9
 ## Distance au-delà de laquelle le lieu ne se redessine plus à chaque image.
 const REDRAW_DIST := 1100.0
+## Étendue du dessin autour du lieu (cristaux, porte, rayon perdu de RAY_LEN) : hors de la vue élargie
+## d'autant, le redessin ne changerait pas l'image.
+const VIEW_MARGIN := 640.0
 ## Les cristaux ne sont des cibles (main.big_enemies) qu'à moins de ACTIVE_DIST px du héros.
 const ACTIVE_DIST := 900.0
 
@@ -112,7 +115,7 @@ func turn(i: int) -> void:
 	_trace()
 	if chain.size() > before and main != null and main.get("fx") != null:
 		main.fx.ring(position + CRYSTALS[i], 8.0, 60.0, 0.4, Color("fff4c8"), 2.0)
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 ## Vrai si le cristal i renvoie déjà le rayon vers l'élément suivant du tracé (il ne tourne plus).
@@ -193,8 +196,8 @@ func tick(delta: float, dist: float) -> void:
 			solve(position + DOOR + Vector2(0, 46))
 	else:
 		charge = 0.0
-	if dist < REDRAW_DIST:
-		queue_redraw()
+	if dist < REDRAW_DIST and Redessin.vue(self, VIEW_MARGIN):
+		Redessin.une_fois(self)
 
 
 func _process(delta: float) -> void:
@@ -208,8 +211,8 @@ func _process(delta: float) -> void:
 	if done:
 		broken = minf(1.0, broken + delta * 1.5)
 	if (moving or done) and main != null and main.get("player") != null \
-			and main.player.position.distance_to(position) < REDRAW_DIST:
-		queue_redraw()
+			and main.player.position.distance_to(position) < REDRAW_DIST and Redessin.vue(self, VIEW_MARGIN):
+		Redessin.une_fois(self)
 
 
 func on_solved() -> void:

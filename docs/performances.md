@@ -498,3 +498,28 @@ les Flétris loin du héros (peu sont si loin), option « réduire les effets »
 120, la fin de partie ne gagne que 14 % : les Flétris pèsent environ un quart de l'image ; le reste vient
 du héros de niveau 41 (attaques cumulées, échos, effets), du HUD et du monde. Prochaine étape : profil
 d'un build instrumenté sur une vraie machine.
+
+## Étages de la descente (5/12)
+
+Banc : `-- --benchmark --bench-scene=etage1` (2, 3), 30 Flétris, le héros fait le tour de l'anneau.
+Avant : 48 à 66 ms par image dans le conteneur, plus que la surface avec 120 Flétris.
+
+- **La surface dormait mal** : les étages sont dans la même scène, hors du carré du monde ; sous terre,
+  autels, 18 Cœurs, 25 sanctuaires, arènes, bord du monde, sol et ~1500 nœuds du décor trié tournaient
+  ou passaient au tri du rendu. `surface_sommeil.gd` (appelé par `main._physics_process`) les endort à
+  l'entrée d'un étage (`process_mode` + `RenderingServer.canvas_item_set_visible`, la propriété visible ne
+  bouge pas) et les réveille à la sortie. Restent éveillés : la flore (fleurs des Flétris tués sous
+  terre, décor cuit), les trouvailles (les lucioles de l'humus, posées à l'origine, éclairent sa nuit) et
+  tout ce qui est posé dans l'étage, décor trié compris. Captures humus, nappe : identiques.
+- **Piège : un queue_redraw() au pas de jeu dessine à chaque pas.** La file des appels différés se vide
+  après chaque pas : 2 à 8 dessins par image quand l'image est en retard (~3 pas en fin de partie sur le
+  PC d'Antoine). `Redessin.une_fois(ci)` reporte la demande au début de l'image (signal process_frame) ;
+  hors du pas de jeu, il redessine tout de suite. Appliqué à la Larve (≈ 0,8 ms par pas), à la Remontée et
+  aux trouvailles. Repérer les autres : `tools/perf-profile.sh`, un `_draw` dont les appels par image
+  suivent le nombre de pas. `Redessin.vue(ci, marge)` : la caméra voit-elle le nœud (la Fenêtre de lumière
+  ne se redessine plus hors de la vue).
+- `etage_foes.cfg` relit `Etages.value("ennemis")` (fusion + copie profonde) une fois par pas, plus à
+  chaque appel.
+
+Paires contre develop 4476139 (conteneur, 20 s) : étage I −17 % (3 paires), étage II −7 % (2), étage III
+−9 % (2 paires, 99e centile −13 %) ; banc de jeu et fin de partie inchangés (dans le bruit, ±10 %).
