@@ -2,7 +2,10 @@
 # Changer ce fichier et pousser une branche claude/… lance la mesure ; les journaux arrivent sur
 # ci-mesure/<branche>/mesure/<étiquette>/.
 # Une ligne par job : nom|variante|cycle2 (oui/non)|arguments en plus pour le robot
-etiquette=serie-i2-cycle2
+etiquette=serie-j-fin-plus-dure
 base|0|oui|
 base|1|oui|
-base|3|oui|
+base|2|non|
+base|3|non|
+graine2|1|non|--seed=2
+graine2|2|non|--seed=2
