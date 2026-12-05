@@ -18,6 +18,12 @@ const PETIT := 14.0
 ## Au-delà de cette opacité, un disque est un objet (perle, cœur de lumière), pas un lavis.
 const OPAQUE := 0.6
 
+## Niveau de détail des effets (lot 7 du plan de performances, 5/12), posé par main.gd comme celui des
+## Flétris (Enemy.lod_level : beaucoup de Flétris à l'écran, en jeu et au banc ; 0 dans les captures) :
+## 0 : tout ; 1 : rubans (cercles, rayons, arcs) sans leurs deux bords lissés ; 2 : aussi des rayons
+## en deux fois moins de points, et des impacts de graine et d'épine à moins d'éclats (skill_fx.gd).
+static var leger := 0
+
 static var _tables := {}
 static var _tuned := false
 static var _force := 1.0
@@ -133,27 +139,83 @@ static func cercle(ci: CanvasItem, p: Vector2, r: float, col: Color, w := 1.0, s
 		return
 	var sd := seed if seed >= 0 else int(r * 0.53)
 	var n := _n(r)
+	var wid := maxf(w, 1.2) * 1.15
+	# Le tracé ne dépend que de (n, sd) : directions, rayon relatif, appui et pression gardés.
+	var tr: Array = _trace(n, sd)
+	var dirs: PackedVector2Array = tr[0]
+	var rel: PackedFloat64Array = tr[1]
+	var ends: PackedFloat64Array = tr[2]
+	var press: PackedFloat64Array = tr[3]
+	var m := dirs.size()
+	var pts := PackedVector2Array()
+	pts.resize(m)
+	var widths := PackedFloat32Array()
+	widths.resize(m)
+	for j in m:
+		pts[j] = p + dirs[j] * r * rel[j]
+		widths[j] = wid * ends[j] * press[j]
+	# En deux moitiés (un ruban qui se recouvre ne se triangule pas).
+	var half := m / 2
+	_ribbon(ci, pts.slice(0, half + 1), widths.slice(0, half + 1), col)
+	_ribbon(ci, pts.slice(half), widths.slice(half), col)
+
+
+static var _traces := {}
+
+
+## Tracé d'un cercle au pinceau de n points, graine sd : [directions, rayon relatif, appui, pression].
+static func _trace(n: int, sd: int) -> Array:
+	var key := n * 4096 + (sd & 4095)
+	if _traces.has(key) and _traces[key][4] == sd:
+		return _traces[key]
 	var t := _table(n, sd + 3)
 	var a0 := float(sd & 15) * 0.41
 	var over := 0.18
 	var total := TAU + over
 	var m := n + int(n * over / TAU) + 1
-	var wid := maxf(w, 1.2) * 1.15
-	var pts := PackedVector2Array()
-	var widths := PackedFloat32Array()
+	var dirs := PackedVector2Array()
+	dirs.resize(m)
+	var rel := PackedFloat64Array()
+	rel.resize(m)
+	var ends := PackedFloat64Array()
+	ends.resize(m)
+	var press := PackedFloat64Array()
+	press.resize(m)
 	for j in m:
 		var u := float(j) / (m - 1)
 		var ang := a0 + total * u
 		var ti: float = t[posmod(int(round(ang / TAU * n)), n)]
-		pts.append(p + Vector2(cos(ang), sin(ang)) * r * (1.0 + (ti - 1.0) * 0.6))
+		dirs[j] = Vector2(cos(ang), sin(ang))
+		rel[j] = 1.0 + (ti - 1.0) * 0.6
 		# Appuyé au départ, relâché à la fin ; la pression ondule le long du tour.
-		var ends := clampf(minf(u / 0.05, (1.0 - u) / 0.1), 0.1, 1.0)
-		var press := 0.85 + 0.35 * sin(u * TAU * 2.0 + float(sd)) + 6.0 * (ti - 1.0)
-		widths.append(wid * ends * clampf(press, 0.35, 1.5))
-	# En deux moitiés (un ruban qui se recouvre ne se triangule pas).
-	var half := m / 2
-	_ribbon(ci, pts.slice(0, half + 1), widths.slice(0, half + 1), col)
-	_ribbon(ci, pts.slice(half), widths.slice(half), col)
+		ends[j] = clampf(minf(u / 0.05, (1.0 - u) / 0.1), 0.1, 1.0)
+		press[j] = clampf(0.85 + 0.35 * sin(u * TAU * 2.0 + float(sd)) + 6.0 * (ti - 1.0), 0.35, 1.5)
+	var tr := [dirs, rel, ends, press, sd]
+	_traces[key] = tr
+	return tr
+
+
+## Couleur unique d'un ruban ou d'une forme (réutilisée d'un appel à l'autre).
+static var _one := PackedColorArray([Color.WHITE])
+static var _ribbon_idx := {}
+
+
+## Indices d'un ruban de n points (deux triangles par segment), gardés par taille.
+static func _ribbon_indices(n: int) -> PackedInt32Array:
+	if _ribbon_idx.has(n):
+		return _ribbon_idx[n]
+	var ix := PackedInt32Array()
+	ix.resize(6 * (n - 1))
+	for i in n - 1:
+		var j := 6 * i
+		ix[j] = 2 * i
+		ix[j + 1] = 2 * i + 1
+		ix[j + 2] = 2 * i + 2
+		ix[j + 3] = 2 * i + 1
+		ix[j + 4] = 2 * i + 3
+		ix[j + 5] = 2 * i + 2
+	_ribbon_idx[n] = ix
+	return ix
 
 
 ## Ruban de largeur variable en triangles, bords lissés par une ligne fine.
@@ -167,20 +229,20 @@ static func _ribbon(ci: CanvasItem, pts: PackedVector2Array, widths: PackedFloat
 	left.resize(n)
 	var right := PackedVector2Array()
 	right.resize(n)
+	var last := n - 1
 	for i in n:
-		var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
-		var o := d.orthogonal() * maxf(widths[i] * 0.5 - 0.35, 0.05)
-		left[i] = pts[i] + o
-		right[i] = pts[i] - o
-		verts[2 * i] = left[i]
-		verts[2 * i + 1] = right[i]
-	var ix := PackedInt32Array()
-	for i in n - 1:
-		ix.append_array([2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2])
-	var cols := PackedColorArray()
-	cols.resize(2 * n)
-	cols.fill(col)
-	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), ix, verts, cols)
+		var a := pts[i]
+		var o := (pts[i + 1 if i < last else last] - pts[i - 1 if i > 0 else 0]).normalized().orthogonal() * maxf(widths[i] * 0.5 - 0.35, 0.05)
+		var l := a + o
+		var r := a - o
+		left[i] = l
+		right[i] = r
+		verts[2 * i] = l
+		verts[2 * i + 1] = r
+	_one[0] = col
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _ribbon_indices(n), verts, _one)
+	if leger > 0:
+		return
 	var e := Color(col, col.a * 0.4)
 	ci.draw_polyline(left, e, 0.8, true)
 	ci.draw_polyline(right, e, 0.8, true)
@@ -196,18 +258,23 @@ static func pinceau(ci: CanvasItem, pts: PackedVector2Array, w: float, col: Colo
 static func forme(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	# Petite forme loin de l'origine (étages, à ~10 000 px) : la triangulation peut échouer (erreur
 	# « Invalid polygon data ») ; on la vérifie pour les formes de moins de 16 px.
-	if pts.size() >= 3:
-		var r := Rect2(pts[0], Vector2.ZERO)
-		for q in pts:
-			r = r.expand(q)
-		if minf(r.size.x, r.size.y) < 16.0 and Geometry2D.triangulate_polygon(pts).is_empty():
-			return
-	ci.draw_colored_polygon(pts, col)
-	if col.a >= OPAQUE or col.a <= 0.002 or pts.size() < 3 or not on():
+	# Une seule triangulation (draw_colored_polygon la refaisait) : mêmes triangles, mêmes pixels.
+	if pts.size() < 3:
+		ci.draw_colored_polygon(pts, col)
 		return
 	var box := Rect2(pts[0], Vector2.ZERO)
 	for q in pts:
 		box = box.expand(q)
+	var tri := Geometry2D.triangulate_polygon(pts)
+	if tri.is_empty():
+		if minf(box.size.x, box.size.y) < 16.0:
+			return
+		ci.draw_colored_polygon(pts, col)
+	else:
+		_one[0] = col
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), tri, pts, _one)
+	if col.a >= OPAQUE or col.a <= 0.002 or not on():
+		return
 	var sz := maxf(box.size.x, box.size.y)
 	if sz < 40.0:
 		return
@@ -259,21 +326,59 @@ static func ruban(ci: CanvasItem, pts: PackedVector2Array, widths: PackedFloat32
 static func rayon(ci: CanvasItem, from: Vector2, to: Vector2, w: float, col: Color, seed := 0.0, steps := 24) -> void:
 	if col.a <= 0.002 or w <= 0.0:
 		return
+	if leger >= 2:
+		steps = maxi(6, steps / 2)
 	if not on():
 		ci.draw_line(from, to, col, w, true)
 		return
-	var pts := PackedVector2Array()
-	var widths := PackedFloat32Array()
 	var d := to - from
 	var nrm := d.normalized().orthogonal()
+	# Pression, pointe, départ et ondulation ne dépendent que de (steps, seed) : gardés.
+	var pr: Array = _profil_rayon(steps, seed)
+	var us: PackedFloat64Array = pr[0]
+	var press: PackedFloat64Array = pr[1]
+	var tip: PackedFloat64Array = pr[2]
+	var start: PackedFloat64Array = pr[3]
+	var wave: PackedFloat64Array = pr[4]
+	var pts := PackedVector2Array()
+	pts.resize(steps + 1)
+	var widths := PackedFloat32Array()
+	widths.resize(steps + 1)
+	for i in steps + 1:
+		pts[i] = from + d * us[i] + nrm * w * 0.06 * wave[i]
+		widths[i] = w * press[i] * tip[i] * start[i]
+	_ribbon(ci, pts, widths, col)
+
+
+static var _profils := {}
+
+
+## Profil d'un rayon de steps segments, graine seed : [u, pression, pointe, départ, ondulation].
+static func _profil_rayon(steps: int, seed: float) -> Array:
+	var key := seed * 1024.0 + steps
+	if _profils.has(key):
+		var got: Array = _profils[key]
+		if got[5] == steps and got[6] == seed:
+			return got
+	var us := PackedFloat64Array()
+	var press := PackedFloat64Array()
+	var tip := PackedFloat64Array()
+	var start := PackedFloat64Array()
+	var wave := PackedFloat64Array()
+	for a in [us, press, tip, start, wave]:
+		a.resize(steps + 1)
 	for i in steps + 1:
 		var u := float(i) / steps
-		var press := 1.0 + 0.16 * sin(u * 11.0 + seed) + 0.08 * sin(u * 29.0 + seed * 2.3)
-		var tip := clampf((1.0 - u) / 0.1, 0.6, 1.0)
-		var start := clampf(u / 0.03, 0.6, 1.0)
-		pts.append(from + d * u + nrm * w * 0.06 * sin(u * 7.0 + seed))
-		widths.append(w * press * tip * start)
-	_ribbon(ci, pts, widths, col)
+		us[i] = u
+		press[i] = 1.0 + 0.16 * sin(u * 11.0 + seed) + 0.08 * sin(u * 29.0 + seed * 2.3)
+		tip[i] = clampf((1.0 - u) / 0.1, 0.6, 1.0)
+		start[i] = clampf(u / 0.03, 0.6, 1.0)
+		wave[i] = sin(u * 7.0 + seed)
+	var pr := [us, press, tip, start, wave, steps, seed]
+	if _profils.size() > 512:
+		_profils.clear()
+	_profils[key] = pr
+	return pr
 
 
 ## Arc tracé au pinceau de a0 à a1 (radians) : appuyé au départ, effilé à l'arrivée (recharge).

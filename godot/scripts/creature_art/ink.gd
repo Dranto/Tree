@@ -57,8 +57,17 @@ static func _size(w: PackedVector2Array) -> float:
 
 
 static func _poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
-	if pts.size() >= 3 and not Geometry2D.triangulate_polygon(pts).is_empty():
-		ci.draw_colored_polygon(pts, col)
+	if pts.size() < 3:
+		return
+	# Une seule triangulation (draw_colored_polygon la refaisait) : mêmes triangles, mêmes pixels.
+	var tri := Geometry2D.triangulate_polygon(pts)
+	if not tri.is_empty():
+		_one[0] = col
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), tri, pts, _one)
+
+
+## Couleur unique d'un polygone plein (réutilisée d'un appel à l'autre).
+static var _one := PackedColorArray([Color.WHITE])
 
 
 static func _shift(pts: PackedVector2Array, d: Vector2) -> PackedVector2Array:
@@ -118,15 +127,19 @@ static func brush(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, w: f
 	var k := xf.get_scale().abs().x
 	# Points intermédiaires (lissage simple de Chaikin) pour un trait souple.
 	for _i in 2:
-		var sm := PackedVector2Array([p[0]])
-		for i in p.size() - 1:
-			sm.append(p[i].lerp(p[i + 1], 0.25))
-			sm.append(p[i].lerp(p[i + 1], 0.75))
-		sm.append(p[p.size() - 1])
+		var m := p.size()
+		var sm := PackedVector2Array()
+		sm.resize(2 * m)
+		sm[0] = p[0]
+		for i in m - 1:
+			sm[2 * i + 1] = p[i].lerp(p[i + 1], 0.25)
+			sm[2 * i + 2] = p[i].lerp(p[i + 1], 0.75)
+		sm[2 * m - 1] = p[m - 1]
 		p = sm
 	var n := p.size()
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
+	# Contour : bord gauche à l'aller, bord droit au retour (dans un seul tableau).
+	var out := PackedVector2Array()
+	out.resize(2 * n)
 	for i in n:
 		var u := float(i) / (n - 1)
 		var d := (p[mini(i + 1, n - 1)] - p[maxi(i - 1, 0)]).normalized()
@@ -135,12 +148,10 @@ static func brush(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, w: f
 			prof = lerpf(prof, 1.0, taper_start)
 		if u >= 0.5 and taper_end > 0.0:
 			prof = lerpf(prof, 1.0, taper_end)
-		var half := w * k * 0.5 * maxf(prof, 0.12)
-		left.append(p[i] + d.orthogonal() * half)
-		right.append(p[i] - d.orthogonal() * half)
-	right.reverse()
-	left.append_array(right)
-	_poly(ci, left, shade(col) if col != encre() else col)
+		var o := d.orthogonal() * (w * k * 0.5 * maxf(prof, 0.12))
+		out[i] = p[i] + o
+		out[2 * n - 1 - i] = p[i] - o
+	_poly(ci, out, shade(col) if col != encre() else col)
 
 
 ## Ellipse locale (centre c, rayons rx, ry), n points, tournée de rot.
