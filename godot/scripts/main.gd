@@ -48,6 +48,7 @@ const MasquesGraine = preload("res://scripts/masques_graine.gd")
 const GraineOffrandes = preload("res://scripts/graine_offrandes.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
 const GuardianStele = preload("res://scripts/guardian_stele.gd")
+const DescenteRacines = preload("res://scripts/descente_racines.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
@@ -161,6 +162,8 @@ var graine_offrandes
 var replay_stones: Array = []
 ## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
 var steles: Array = []
+## Racines de cendre des gardiens vaincus dont la vraie forme attend (descente_racines.gd).
+var descente_racines: Node2D
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -1692,6 +1695,10 @@ func _place_steles() -> void:
 		add_child(st)
 		move_child(st, actors_layer.get_index())
 		steles.append(st)
+	descente_racines = DescenteRacines.new()
+	descente_racines.main = self
+	add_child(descente_racines)
+	move_child(descente_racines, actors_layer.get_index())
 
 
 ## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de
