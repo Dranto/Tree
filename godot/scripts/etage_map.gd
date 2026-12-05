@@ -490,6 +490,8 @@ func open_well() -> void:
 	main.screen_fx.glow(Art.c("decor"), 0.35, 1.6)
 	# Accroche son : « puits_ouvert » (synth.gd).
 	Sfx.play("puits_ouvert", WELL)
+	# Le motif de la Graine, grave, quand les cloches se sont tues (graine_motif_grave, synth.gd).
+	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.play("graine_motif_grave", WELL))
 	main.request_autosave()
 
 

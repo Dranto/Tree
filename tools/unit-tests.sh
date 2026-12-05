@@ -74,6 +74,7 @@ TESTS=(
   "etage_greffe|--headless --fixed-fps 60|"
   "curiosite|--headless --fixed-fps 60|"
   "masques|--headless --fixed-fps 60|"
+  "graine_offrandes|--headless --fixed-fps 60|"
   "curiosites_ronce|--headless --fixed-fps 60|"
   "curiosites_galeries|--headless --fixed-fps 60|"
   "curiosites_racine|--headless --fixed-fps 60|"
