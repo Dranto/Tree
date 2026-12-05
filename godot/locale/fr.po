@@ -1683,7 +1683,7 @@ msgid "Mutation : prisme vif"
 msgstr "Mutation : prisme vif"
 
 #. data/branches/aube.json › aube › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Aube"
 msgstr "Aube"
 
@@ -2650,7 +2650,7 @@ msgid "Mutation : écorce prompte"
 msgstr "Mutation : écorce prompte"
 
 #. data/branches/racine.json › racine › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Racine"
 msgstr "Racine"
 
@@ -3880,7 +3880,7 @@ msgid "Mutation : volée resserrée"
 msgstr "Mutation : volée resserrée"
 
 #. data/branches/ronce.json › ronce › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Ronce"
 msgstr "Ronce"
 
@@ -4881,7 +4881,7 @@ msgstr "Mutation : liane tenace"
 
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Sève"
 msgstr "Sève"
 
@@ -6003,7 +6003,7 @@ msgstr "Mutation : éclosion lointaine"
 
 #. data/branches/spore.json › spore › name
 #. data/branches/spore.json › spore › notable › names
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Spore"
 msgstr "Spore"
 
@@ -6944,7 +6944,7 @@ msgid "Mutation : tornade rapide"
 msgstr "Mutation : tornade rapide"
 
 #. data/branches/vent.json › vent › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Vent"
 msgstr "Vent"
 
@@ -9335,97 +9335,97 @@ msgctxt "nom du jeu"
 msgid "Arborescence"
 msgstr "Arborescence"
 
-#. scripts/attack.gd:1263
+#. scripts/attack.gd:1268
 msgid "Attaque de base : %s. %s"
 msgstr "Attaque de base : %s. %s"
 
-#. scripts/attack.gd:1267
+#. scripts/attack.gd:1272
 msgid "Attaque : %s"
 msgstr "Attaque : %s"
 
-#. scripts/attack.gd:1283
-#. scripts/attack.gd:1444
+#. scripts/attack.gd:1288
+#. scripts/attack.gd:1449
 #. scripts/skill_tree.gd:1051
 #. scripts/tree_ui.gd:1112
 msgid "%s : %s"
 msgstr "%s : %s"
 
-#. scripts/attack.gd:1286
+#. scripts/attack.gd:1291
 msgid "En écho, %s : %s"
 msgstr "En écho, %s : %s"
 
-#. scripts/attack.gd:1292
+#. scripts/attack.gd:1297
 msgid " (sans effet sur : %s)"
 msgstr " (sans effet sur : %s)"
 
-#. scripts/attack.gd:1292
+#. scripts/attack.gd:1297
 #. scripts/options_panel.gd:439
 msgid ", "
 msgstr ", "
 
-#. scripts/attack.gd:1295
-#. scripts/attack.gd:1475
+#. scripts/attack.gd:1300
+#. scripts/attack.gd:1480
 msgid "Synergie « %s » : %s"
 msgstr "Synergie « %s » : %s"
 
-#. scripts/attack.gd:1322
+#. scripts/attack.gd:1327
 msgid "Attaque : %s → %s"
 msgstr "Attaque : %s → %s"
 
-#. scripts/attack.gd:1324
+#. scripts/attack.gd:1329
 msgid " (%s continue en écho)"
 msgstr " (%s continue en écho)"
 
-#. scripts/attack.gd:1328
+#. scripts/attack.gd:1333
 msgid "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 msgstr "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 
-#. scripts/attack.gd:1331
-#. scripts/attack.gd:1349
+#. scripts/attack.gd:1336
+#. scripts/attack.gd:1354
 msgid "Attaque : − %s"
 msgstr "Attaque : − %s"
 
-#. scripts/attack.gd:1347
+#. scripts/attack.gd:1352
 msgid "Attaque : + %s (%s)"
 msgstr "Attaque : + %s (%s)"
 
-#. scripts/attack.gd:1351
+#. scripts/attack.gd:1356
 msgid "Attaque, %s : %s → %s"
 msgstr "Attaque, %s : %s → %s"
 
-#. scripts/attack.gd:1353
+#. scripts/attack.gd:1358
 msgid " (sans effet sur cette forme)"
 msgstr " (sans effet sur cette forme)"
 
-#. scripts/attack.gd:1357
+#. scripts/attack.gd:1362
 msgid "Synergie : + %s (%s)"
 msgstr "Synergie : + %s (%s)"
 
-#. scripts/attack.gd:1360
+#. scripts/attack.gd:1365
 msgid "Synergie : − %s"
 msgstr "Synergie : − %s"
 
-#. scripts/attack.gd:1417
+#. scripts/attack.gd:1422
 msgid "une attaque au corps à corps"
 msgstr "une attaque au corps à corps"
 
-#. scripts/attack.gd:1417
+#. scripts/attack.gd:1422
 msgid "une attaque de zone"
 msgstr "une attaque de zone"
 
-#. scripts/attack.gd:1417
+#. scripts/attack.gd:1422
 msgid "une attaque à projectiles"
 msgstr "une attaque à projectiles"
 
-#. scripts/attack.gd:1428
+#. scripts/attack.gd:1433
 msgid "une forme de %s"
 msgstr "une forme de %s"
 
-#. scripts/attack.gd:1430
+#. scripts/attack.gd:1435
 msgid "%d formes d'attaque"
 msgstr "%d formes d'attaque"
 
-#. scripts/attack.gd:1477
+#. scripts/attack.gd:1482
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
@@ -9683,27 +9683,27 @@ msgstr "Tu renais au sanctuaire."
 msgid "La suite pousse dans le jeu complet."
 msgstr "La suite pousse dans le jeu complet."
 
-#. scripts/effects.gd:312
+#. scripts/effects.gd:316
 msgid "Nouvelle compétence"
 msgstr "Nouvelle compétence"
 
-#. scripts/effects.gd:320
+#. scripts/effects.gd:324
 msgid "%s ×%s"
 msgstr "%s ×%s"
 
-#. scripts/effects.gd:324
+#. scripts/effects.gd:328
 msgid "%s%s %% %s"
 msgstr "%s%s %% %s"
 
-#. scripts/effects.gd:326
+#. scripts/effects.gd:330
 msgid "%s%s %s"
 msgstr "%s%s %s"
 
-#. scripts/effects.gd:332
+#. scripts/effects.gd:336
 msgid " (%s)"
 msgstr " (%s)"
 
-#. scripts/effects.gd:332
+#. scripts/effects.gd:336
 #. scripts/enemy.gd:261
 msgid " et "
 msgstr " et "
@@ -9758,27 +9758,27 @@ msgstr "étourdi"
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:706
+#. scripts/game.gd:730
 msgid "Dans le jeu complet."
 msgstr "Dans le jeu complet."
 
-#. scripts/game.gd:718
+#. scripts/game.gd:742
 msgid "Couvert de cendre : %s"
 msgstr "Couvert de cendre : %s"
 
-#. scripts/game.gd:718
+#. scripts/game.gd:742
 msgid "un évènement du monde doit le libérer."
 msgstr "un évènement du monde doit le libérer."
 
-#. scripts/game.gd:727
+#. scripts/game.gd:751
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "Tu portes déjà l'héritage d'un gardien : « %s »."
 
-#. scripts/game.gd:737
+#. scripts/game.gd:761
 msgid "Demande la compétence « %s »."
 msgstr "Demande la compétence « %s »."
 
-#. scripts/game.gd:740
+#. scripts/game.gd:764
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible avec « %s »."
 
@@ -9863,7 +9863,7 @@ msgstr "%d min"
 msgid "%d h %02d"
 msgstr "%d h %02d"
 
-#. scripts/main.gd:1507
+#. scripts/main.gd:1519
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
