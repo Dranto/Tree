@@ -190,7 +190,7 @@ func _finale_pos(main):
 ## Commandes du robot : {"move", "aim", "dash"}.
 func input(main, p) -> Dictionary:
 	if hold:
-		return {"move": Vector2.ZERO, "aim": p.position + Vector2.RIGHT, "dash": false}
+		return {"move": Vector2.ZERO, "aim": p.position + Vector2.RIGHT, "dash": false, "hold": true}
 	var target: Vector2 = p.position + Vector2.RIGHT * 100.0
 	var best := INF
 	for e in main.enemies:

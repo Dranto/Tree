@@ -430,7 +430,7 @@ func _begin_cycle() -> bool:
 	check(_graft_ids({"inventory": game.graft_inventory, "ground": []}) == _graft_ids({"inventory": grafts_before, "ground": []}), "greffes gardées")
 	check(game.crown_size() >= crown_before, "couronne gardée (%d emplacements, avant %d)" % [game.crown_size(), crown_before])
 	check(not game.flags.get("finale_vaincue", false) and not Regions.all_purified(game.flags) and Regions.hearts_done("ronce", game.flags) == 0, "Cœurs, boss et finale remis à zéro")
-	check(main.player.position.length() < 10.0, "le héros repart de la graine")
+	check(main.player.position.length() < 10.0, "le héros repart de la graine (%s)" % main.player.position.round())
 	check(main.finale.state == "fermee", "la brèche de la graine est refermée")
 	for r in Regions.ids():
 		check(main.arenas[r].state == "fermee", "arène %s fermée" % r)
