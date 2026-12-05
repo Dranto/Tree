@@ -523,3 +523,20 @@ Avant : 48 à 66 ms par image dans le conteneur, plus que la surface avec 120 Fl
 
 Paires contre develop 4476139 (conteneur, 20 s) : étage I −17 % (3 paires), étage II −7 % (2), étage III
 −9 % (2 paires, 99e centile −13 %) ; banc de jeu et fin de partie inchangés (dans le bruit, ±10 %).
+
+## Rendu sur un autre fil (5/12)
+
+Le jeu exporté rend sur un fil à part (`rendering/driver/threads/thread_model.template=2` dans
+`project.godot`) ; l'éditeur, les tests et les captures gardent le mode sûr. `--render-thread safe` ou
+`separate` force l'un ou l'autre pour une mesure.
+
+- Plantage d'avant (`Index p_index = 0 is out of bounds` dans `GLES3::TextureStorage::_texture_set_data`) :
+  bug moteur godotengine/godot#122206. Le moteur met en file l'`Image` elle-même ; si elle change avant
+  que le fil de rendu la lise, il lit un tableau vide. Contournements : `generate_mipmaps` sur la police
+  (`ui_theme.serif()`, le moteur envoie alors une copie des pages de lettres ; image identique) et une
+  `Image` neuve à chaque `tex.update` (`ground.gd`). Règle : ne jamais modifier une `Image` déjà donnée
+  à une texture.
+- Paires sur le PC d'Antoine (Godot 4.7.2, même projet) : fin de partie 42,3 → 26,3 ms (2,5 → 1,6 pas
+  de jeu par image), début 15,3 → 7,5 ms, 99e centile −35 à −43 %. Le compteur « objets » de la
+  dernière image n'est pas comparable entre les deux modes.
+- `get_image` (cuissons) attend le fil de rendu : juste, mais à surveiller pour les à-coups.

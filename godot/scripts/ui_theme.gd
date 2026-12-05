@@ -53,7 +53,12 @@ static func serif(weight := WEIGHT_REGULAR, spacing := 0) -> Font:
 	var key := "%d|%d" % [weight, spacing]
 	if not _fonts.has(key):
 		var v := FontVariation.new()
-		v.base_font = load(FONT_SERIF)
+		var base: FontFile = load(FONT_SERIF)
+		# Mipmaps des pages de lettres : le moteur envoie alors une copie de la page à la carte, pas la
+		# page elle-même, que le dessin suivant peut modifier pendant l'envoi (rendu sur un autre fil,
+		# godotengine/godot#122206). Sans effet visible : le filtre des textes n'utilise pas les mipmaps.
+		base.generate_mipmaps = true
+		v.base_font = base
 		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
 		# Chiffres alignés (« 100 / 100 ») plutôt que les chiffres elzéviriens de Cormorant.
 		v.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("lnum"): 1}
