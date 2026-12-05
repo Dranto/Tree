@@ -272,8 +272,11 @@ static func _bourrasque(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var a := 1.0 - clampf((k - 0.5) / 0.5, 0.0, 1.0)
 	var a0 := dir.angle() - arc / 2.0
 	var steps := maxi(6, int(arc * 8.0))
-	var wedge := PackedVector2Array([p])
-	for i in steps + 1:
+	# Secteur : le centre puis l'arc. Cercle entier (arc = TAU) : l'arc seul, sans le centre ni le point
+	# d'arrivée confondu avec le départ (sinon la triangulation échoue : « Invalid polygon data »).
+	var full := arc >= TAU - 0.001
+	var wedge := PackedVector2Array() if full else PackedVector2Array([p])
+	for i in (steps if full else steps + 1):
 		wedge.append(p + Vector2.from_angle(a0 + arc * i / steps) * r * g)
 	if e.get("empowered", false):
 		ci.draw_arc(p, r * g, a0, a0 + arc, steps, Color(Art.c("or"), 0.8 * a), 4.0, true)

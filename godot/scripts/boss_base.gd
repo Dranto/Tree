@@ -271,6 +271,12 @@ func _physics_process(delta: float) -> void:
 		if dying >= death_time:
 			queue_free()
 		return
+	# Le héros vient de tomber (dans cette image, sous le coup d'un ennemi ou de ce boss) : le boss est
+	# retiré à la fin de l'image. Il ne joue plus : une invocation ou une attaque lancée maintenant
+	# survivrait à la remise à zéro du combat (ennemis et tirs déjà vidés par main.player_died),
+	# et un poison qui l'achèverait maintenant ne donnerait pas la victoire à un héros tombé.
+	if is_queued_for_deletion():
+		return
 	_tick_statuses(delta)
 	if dead:
 		return
@@ -291,6 +297,8 @@ func _physics_process(delta: float) -> void:
 	var p = main.player
 	if p.position.distance_to(anchor) < radius + p.radius and not contact_off():
 		p.take_hit(contact_damage * damage_scale, self)
+		if is_queued_for_deletion():
+			return
 	if sync != null:
 		_follow_music(delta)
 	if intro > 0.0:
@@ -758,7 +766,8 @@ static func draw_victory(a: Node2D) -> void:
 # --- Interface d'un ennemi ---
 
 func take_damage(amount: float, crit: bool, dot := false) -> void:
-	if dead or music_waiting():
+	# Retiré à la fin de l'image (le héros est tombé) : un tir encore en vol ne l'achève plus.
+	if dead or music_waiting() or is_queued_for_deletion():
 		return
 	var floor_hp := phase_floor()
 	if floor_hp >= 0.0 and hp - amount < floor_hp:

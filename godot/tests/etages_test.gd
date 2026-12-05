@@ -143,6 +143,17 @@ func _descent() -> void:
 	print("Remontée")
 	m.player.position = em.landing() + Vector2(0, 200)
 	await _frames(2)
+	# Traverser la lumière lentement (un tiers de la marche, comme dans l'eau) ne remonte pas.
+	var slow: float = float(game.stats.get("move_speed", 220.0)) / 3.0
+	var across: Vector2 = em.shaft_point() + Vector2(0, em.SHAFT_RADIUS - 5.0)
+	m.player.position = across
+	await _frames(2)
+	for i in 160:
+		m.player.position = across + Vector2(0, -slow * i / 60.0)
+		await physics_frame
+	check(game.etage == 1 and em.built == 1, "traverser lentement la lumière ne remonte pas")
+	m.player.position = em.landing() + Vector2(0, 200)
+	await _frames(2)
 	ok = await _stand(m, em.shaft_point(), func(): return game.etage == 0)
 	check(ok and not m.in_etage() and em.built == 0, "se tenir dans la lumière remonte à la surface")
 	check(m.player.position.distance_to(em.WELL) < 200.0, "il ressort à côté du puits")
@@ -185,6 +196,14 @@ func _descent() -> void:
 	await _frames(3)
 	var fruit = m.cycle_fruit
 	check(fruit.ripe() and fruit.position == em.ending_center() + fruit.SPOT, "le fruit du cycle suivant pousse au fond")
+	check(m.surface_sommeil.asleep and fruit.can_process() and fruit.here(), "au fond, la surface dort mais le fruit reste éveillé (cueillable)")
+	em.go_to(1)
+	await _frames(2)
+	check(not fruit.here(), "le fruit du fond ne pousse pas au pied de la lumière de l'étage I")
+	check(not we.readable_here(), "le nom écrit au fond ne se lit pas à l'étage I")
+	em.go_to(etages.FOND)
+	await _frames(2)
+	check(we.readable_here() and fruit.here(), "au fond, le nom et le fruit sont là")
 	em.go_to(0)
 	await _frames(2)
 	fruit.grown = 1.0

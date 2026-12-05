@@ -54,6 +54,15 @@ func spot() -> Vector2:
 	return SPOT
 
 
+## Le fruit se voit et se cueille ici : partout à la surface, seulement au fond quand il y pousse (tous
+## les étages se superposent autour de etage_map.ORIGIN : sans ce garde, il poussait aussi au pied de la
+## lumière des étages I à III).
+func here() -> bool:
+	if main == null or main.get("etage_map") == null or not Etages.ending_at_fond():
+		return true
+	return Etages.current() >= Etages.FOND
+
+
 ## Le fruit est là : l'aventure est finie et sa fin jouée, hors de la démo.
 func ripe() -> bool:
 	if Demo.active() or picked:
@@ -83,7 +92,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if main == null or picked or grown < 1.0:
+	if main == null or picked or grown < 1.0 or not here():
 		progress = 0.0
 		return
 	var p = main.player
@@ -130,7 +139,7 @@ func fruit_center() -> Vector2:
 
 
 func _draw() -> void:
-	if grown <= 0.0:
+	if grown <= 0.0 or not here():
 		return
 	var k := ease(grown, -2.0)
 	var ink := Art.c("contour")

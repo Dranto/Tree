@@ -34,6 +34,14 @@ func _steps(n: int) -> void:
 		await physics_frame
 
 
+## Pas de physique jusqu'à ce que « done » soit vrai, au plus n (le test reste court sur un runner chargé).
+func _until(done: Callable, n: int) -> void:
+	for i in n:
+		if done.call():
+			return
+		await physics_frame
+
+
 func _place(pos: Vector2) -> void:
 	p.position = pos
 	p._step_start = pos
@@ -203,7 +211,7 @@ func _run() -> void:
 		var c: Vector2 = bush["pos"]
 		_place(c + Vector2(-float(bush["r"]) - 80.0, 0))
 		_right_click(c)
-		await _steps(120)
+		await _until(func(): return not p.has_dest, 120)
 		check(not p.has_dest, "destination dans un buisson : abandonnée quand le héros bute")
 	else:
 		check(false, "un buisson d'épines pour le test")
@@ -264,7 +272,7 @@ func _run() -> void:
 				Input.action_press("move_right")
 				await _steps(int(260.0 / speed * 60.0))
 				Input.action_release("move_right")
-		await _steps(260)
+		await _until(func(): return sanct.is_lit(), 260)
 		check(sanct.is_lit(), "%s : le sanctuaire est ravivé en s'y rendant" % mode)
 
 	await _auto_attack()

@@ -21,17 +21,17 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Trois parts jouées en parallèle (tools/unit-tests.sh, SHARD=k/3, réparties selon la durée de
-  # chaque test). Avec deux, une part durait 12 à 19 minutes (2/12) et le plafond de 20 minutes
-  # coupait le job sur les runners lents.
+  # Quatre parts jouées en parallèle (tools/unit-tests.sh, SHARD=k/4), réparties selon la durée mesurée
+  # de chaque test (tools/test-durees.txt, mis à jour par tools/test-durees.sh). Avec trois parts et des
+  # durées du 26/11, les parts duraient 9,7 / 13 / 12,3 minutes (5/12) : la plus longue bornait la CI.
   tests:
-    name: tests (part ${{ matrix.shard }} sur 3)
+    name: tests (part ${{ matrix.shard }} sur 4)
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
 
@@ -49,8 +49,8 @@ jobs:
         if: matrix.shard == 1
         run: tools/i18n.sh --complete en
 
-      - name: Lancer les tests (part ${{ matrix.shard }} sur 3)
-        run: SHARD=${{ matrix.shard }}/3 tools/unit-tests.sh
+      - name: Lancer les tests (part ${{ matrix.shard }} sur 4)
+        run: SHARD=${{ matrix.shard }}/4 tools/unit-tests.sh
 
       - name: Résumé du job
         if: always()
@@ -65,5 +65,6 @@ jobs:
           path: |
             godot/tests/unit-out/*.log
             godot/tests/unit-out/resume.md
+            godot/tests/unit-out/resultats.txt
           retention-days: 5
           if-no-files-found: ignore

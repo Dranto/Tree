@@ -81,6 +81,15 @@ func _run() -> void:
 	var DS := DisplayServer
 	check(settings.window_mode_for(false, DS.WINDOW_MODE_MAXIMIZED) == DS.WINDOW_MODE_MAXIMIZED, "hors plein écran, une fenêtre agrandie le reste")
 	check(settings.window_mode_for(false, DS.WINDOW_MODE_WINDOWED) == DS.WINDOW_MODE_WINDOWED, "hors plein écran, une fenêtre normale le reste")
+	var was_full: bool = settings.fullscreen
+	var alt_enter := InputEventKey.new()
+	alt_enter.keycode = KEY_ENTER
+	alt_enter.alt_pressed = true
+	alt_enter.pressed = true
+	settings._input(alt_enter)
+	check(settings.fullscreen != was_full, "Alt+Entrée bascule le plein écran")
+	settings._input(alt_enter)
+	check(settings.fullscreen == was_full, "Alt+Entrée une seconde fois : retour")
 	check(settings.window_mode_for(false, DS.WINDOW_MODE_FULLSCREEN) == DS.WINDOW_MODE_WINDOWED, "décocher le plein écran revient en fenêtre")
 	check(settings.window_mode_for(true, DS.WINDOW_MODE_MAXIMIZED) == DS.WINDOW_MODE_FULLSCREEN, "cocher le plein écran passe en plein écran")
 	check(settings.window_mode_for(true, DS.WINDOW_MODE_EXCLUSIVE_FULLSCREEN) == DS.WINDOW_MODE_EXCLUSIVE_FULLSCREEN, "un plein écran exclusif est gardé")
