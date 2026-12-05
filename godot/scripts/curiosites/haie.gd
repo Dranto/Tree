@@ -87,6 +87,10 @@ func tick(delta: float, dist: float) -> void:
 	if dist < 760.0 and tick10 != _last_draw:
 		_last_draw = tick10
 		queue_redraw()
+	# Les drapeaux font foi : une partie chargée après la création de la haie (Continuer, reprise)
+	# la retrouve ouverte là où la charge l'avait brisée, sans qu'un Chargeur en ouvre une autre.
+	if not is_open() and Game.flags.get(flag() + "_breche") != null:
+		open_breach(float(Game.flags[flag() + "_breche"]), true)
 	if is_open():
 		# Haie brisée : la souche se trouve en y entrant.
 		if dist < float(data.get("souche", 46.0)):

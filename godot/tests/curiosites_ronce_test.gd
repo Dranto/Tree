@@ -130,6 +130,25 @@ func _haie(m) -> void:
 	check(game.points == pts + 1, "pas de second point")
 	again.queue_free()
 	await _frames(1)
+	# Partie chargée après la création (Continuer) : brèche notée, souche pas trouvée ; la haie recréée
+	# sans ces drapeaux s'ouvre dès qu'ils arrivent, au même angle.
+	var angle: float = game.flags["curio_ronce_haie_breche"]
+	var keep: Dictionary = game.flags.duplicate()
+	game.flags.erase("curio_ronce_haie")
+	game.flags.erase("curio_ronce_haie_breche")
+	var late = load("res://scripts/curiosite.gd").create(h.data)
+	late.main = m
+	late.region = "ronce"
+	late.position = h.position + Vector2(4000, 0)
+	m.add_child(late)
+	await _frames(1)
+	check(not late.is_open(), "sans drapeau : haie fermée")
+	game.flags["curio_ronce_haie_breche"] = angle
+	await _frames(2)
+	check(late.is_open() and is_equal_approx(late.breach, angle) and is_equal_approx(float(game.flags["curio_ronce_haie_breche"]), angle), "drapeaux chargés ensuite : brèche rouverte au même angle")
+	game.flags = keep
+	late.queue_free()
+	await _frames(1)
 
 
 func _nid(m) -> void:
