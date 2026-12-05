@@ -93,7 +93,7 @@ func _run() -> void:
 			break
 	check(spot != Vector2.INF, "un point découvert existe")
 	L.make_noise(near, 300.0)
-	check(L.state == "chasse" and L.target.distance_to(near) < 1.0, "un bruit à portée la lance vers lui")
+	check(L.state == "chasse" and L.target.distance_to(L.center + (near - L.center).limit_length(L.room_r - 50.0)) < 1.0, "un bruit à portée la lance vers lui (au bord de sa chambre s'il vient d'ailleurs)")
 	L.state = "rode"
 	var mu: Vector2 = L.mushrooms[0]
 	L.head = mu + Vector2(250, 0)
