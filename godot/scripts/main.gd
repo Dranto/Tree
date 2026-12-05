@@ -527,6 +527,8 @@ func _ready() -> void:
 	cycle_wave.main = self
 	add_child(cycle_wave)
 	Game.tree_changed.connect(request_autosave)
+	# Overlay Steam ouvert : la fenêtre garde le focus, la pause vient de Steam (même réglage).
+	SteamBridge.overlay_opened.connect(_pause_on_focus_loss)
 	if autotest_boss:
 		arena.autotest_begin()
 	# Banc lancé depuis un export (mesure sur une vraie machine) : affichage comme en jeu.

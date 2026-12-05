@@ -33,6 +33,10 @@ var _mag := 0.0
 var _last_at := -100.0
 
 
+## L'impulsion en cours est l'essai du curseur des options (permis en pause, voir preview).
+var _menu := false
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Settings.device_changed.connect(func(): if not Settings.pad_active(): stop())
@@ -45,10 +49,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _mag > 0.0 and (get_tree().paused or _now() > _until):
-		if get_tree().paused:
+	if _mag > 0.0 and ((get_tree().paused and not _menu) or _now() > _until):
+		if get_tree().paused and not _menu:
 			stop()
 		_mag = 0.0
+		_menu = false
 
 
 func _now() -> float:
@@ -71,8 +76,8 @@ func target() -> int:
 
 
 ## Impulsion de vibration. Renvoie vrai si elle part.
-func pulse(faible: float, fort: float, duree: float) -> bool:
-	if Settings.rumble_scale <= 0.001 or get_tree() == null or get_tree().paused:
+func pulse(faible: float, fort: float, duree: float, menu := false) -> bool:
+	if Settings.rumble_scale <= 0.001 or get_tree() == null or (get_tree().paused and not menu):
 		return false
 	if not Settings.pad_active():
 		return false
@@ -104,6 +109,7 @@ func pulse(faible: float, fort: float, duree: float) -> bool:
 	_last_at = now
 	_until = now + dur
 	_mag = mag
+	_menu = menu
 	last = {"faible": w, "fort": s, "duree": dur, "device": dev}
 	count += 1
 	if sink.is_valid():
@@ -114,11 +120,11 @@ func pulse(faible: float, fort: float, duree: float) -> bool:
 
 
 ## Impulsion nommée de data/feel.json › rumble › <nom> (faible, fort, duree).
-func play(nom: String, k := 1.0) -> bool:
+func play(nom: String, k := 1.0, menu := false) -> bool:
 	var e: Dictionary = Content.feel().get("rumble", {}).get(nom, {})
 	if e.is_empty():
 		return false
-	return pulse(float(e.get("faible", 0.0)) * k, float(e.get("fort", 0.0)) * k, float(e.get("duree", 0.1)))
+	return pulse(float(e.get("faible", 0.0)) * k, float(e.get("fort", 0.0)) * k, float(e.get("duree", 0.1)), menu)
 
 
 ## Coup reçu : plus la part de vie perdue est grande, plus l'impulsion est forte et longue.
@@ -134,7 +140,8 @@ func hurt(frac: float) -> bool:
 
 ## Essai à la main du curseur des options.
 func preview() -> bool:
-	return play("preview")
+	# Le curseur se règle aussi depuis le menu pause (jeu en pause) : l'essai part quand même.
+	return play("preview", 1.0, true)
 
 
 func stop() -> void:

@@ -252,6 +252,12 @@ func _run() -> void:
 	bridge.ask_text("Nom du build", "x", 24, func(t: String): got[0] = t)
 	f.gamepad_text_input_dismissed.emit(false, "", 480)
 	check(got[0] == "Fouet sanglant", "saisie annulée : rien ne change")
+	var opened := [0]
+	bridge.overlay_opened.connect(func(): opened[0] += 1)
+	f.overlay_toggled.emit(true, true, 480)
+	f.overlay_toggled.emit(false, true, 480)
+	check(opened[0] == 1, "overlay Steam ouvert : la passerelle le dit au jeu (pause), une fois, pas à la fermeture")
+	check("SteamBridge.overlay_opened.connect(_pause_on_focus_loss)" in FileAccess.get_file_as_string("res://scripts/main.gd"), "main.gd met la partie en pause à l'ouverture de l'overlay")
 
 	# Crochets du jeu : arènes de boss (succès), boucle de main (présence), panneau des builds.
 	print("Dans le jeu")

@@ -3,6 +3,7 @@
 extends Object
 
 signal gamepad_text_input_dismissed(submitted: bool, entered_text: String, app_id: int)
+signal overlay_toggled(active: bool, user_initiated: bool, app_id: int)
 
 var init_ok := true
 var deck := false

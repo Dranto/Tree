@@ -65,6 +65,10 @@ const API := {"steamInitEx": 0, "run_callbacks": 0, "setAchievement": 1, "storeS
 const FLOATING_SINGLE_LINE := 0
 
 ## Le singleton Steam (ou un faux, dans les tests) ; null sans Steam.
+## L'overlay Steam vient de s'ouvrir (Maj+Tab, bouton Steam du Deck) : la partie se met en pause (main.gd),
+## la fenêtre gardant le focus pendant l'overlay.
+signal overlay_opened
+
 var _steam = null
 var _region := ""
 ## Succès déjà envoyés pendant cette session (évite de rappeler Steam à chaque chargement).
@@ -206,6 +210,8 @@ func _start(steam) -> bool:
 	print("Steam : actif (App ID %d)." % id)
 	if _steam.has_signal("gamepad_text_input_dismissed"):
 		_steam.connect("gamepad_text_input_dismissed", _on_text_dismissed)
+	if _steam.has_signal("overlay_toggled") and not _steam.is_connected("overlay_toggled", _on_overlay):  # i18n: non
+		_steam.connect("overlay_toggled", _on_overlay)  # i18n: non
 	cloud_pull()
 	return true
 
@@ -459,3 +465,9 @@ func _on_text_dismissed(submitted = false, text = null, _app_id = null) -> void:
 	if text is Dictionary:
 		text = text.get("text", "")
 	cb.call(str(text))
+
+
+## Overlay Steam ouvert ou fermé. Selon la version de GodotSteam : (actif) ou (actif, par le joueur, app).
+func _on_overlay(is_active = false, _user_initiated = null, _app_id = null) -> void:
+	if bool(is_active):
+		overlay_opened.emit()
