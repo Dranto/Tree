@@ -19,6 +19,7 @@ extends RefCounted
 const Ink = preload("res://scripts/creature_art/ink.gd")
 const K = preload("res://scripts/creature_art/heros/commun.gd")
 const O = preload("res://scripts/creature_art/heros/organique.gd")
+const Signe = preload("res://scripts/world_art/signe_porte_graine.gd")
 
 const IDS := ["ronce", "spore", "seve", "vent", "aube", "racine", "etage1", "etage2", "etage3", "fond"]
 
@@ -128,6 +129,17 @@ static func crack(id: String, mc: Vector2, rm: float) -> PackedVector2Array:
 	return out
 
 
+## Taille du signe des Porte-Graine au front (part du rayon du masque).
+const SIGN_SCALE := 0.032
+
+
+## Place du signe au front : du côté de la fente qui laisse le plus de place.
+static func sign_pos(id: String, mc: Vector2, rm: float) -> Vector2:
+	var cx: float = crack(id, mc, rm)[1].x - mc.x
+	var x := cx - rm * 0.3 if cx > -rm * 0.05 else cx + rm * 0.3
+	return mc + Vector2(x, -rm * 0.56)
+
+
 ## Dessine le masque id. xf : transformation vers la toile (comme esprit.gd).
 static func draw(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, id: String, o := {}) -> void:
 	var t: float = o.get("t", 0.0)
@@ -168,6 +180,8 @@ static func draw(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, id: St
 			Ink._poly(ci, poly, Color(pl["ombre"], 0.45))
 	# Trait de la zone, sur la face.
 	_face(ci, xf, id, mc, rm, pl, gl, t, gk, u, sd)
+	# Le signe des Porte-Graine, gravé au front, à côté de la fente (worldbuilding W5).
+	Signe.draw(ci, sign_pos(id, mc, rm), rm * SIGN_SCALE, Color(Ink.encre(), 0.6), maxf(0.7, 0.75 * u * rm / 13.0), xf)
 	# La fente : bord d'encre, lueur faible (un masque d'avant ne vit plus que par elle).
 	var cr := crack(id, mc, rm)
 	O.jag(ci, xf, cr, 2.0, Ink.encre())

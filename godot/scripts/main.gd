@@ -46,6 +46,8 @@ const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
 const MasquesGraine = preload("res://scripts/masques_graine.gd")
 const GraineOffrandes = preload("res://scripts/graine_offrandes.gd")
+const ArbreMonde = preload("res://scripts/arbre_monde.gd")
+const RuinePierre = preload("res://scripts/ruine_pierre.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
 const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const DescenteRacines = preload("res://scripts/descente_racines.gd")
@@ -159,6 +161,8 @@ var masques: Array = []
 var masques_graine
 ## Trouvailles premières posées entre les pierres et la vasque de la Graine (graine_offrandes.gd).
 var graine_offrandes
+## L'Arbre-Monde au centre de la Graine (arbre_monde.gd).
+var arbre_monde
 var replay_stones: Array = []
 ## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
 var steles: Array = []
@@ -1677,6 +1681,12 @@ func _place_sanctuaries() -> void:
 			graine_offrandes.main = self
 			graine_offrandes.sanct = s
 			s.add_child(graine_offrandes)
+			# L'Arbre-Monde : son pied dans le calque trié, juste derrière la vasque (arbre_monde.gd).
+			arbre_monde = ArbreMonde.new()
+			arbre_monde.main = self
+			arbre_monde.sanct = s
+			arbre_monde.position = s.position + ArbreMonde.FOOT
+			actors_layer.add_child(arbre_monde)
 
 
 ## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région
@@ -1698,6 +1708,15 @@ func _place_steles() -> void:
 	descente_racines = DescenteRacines.new()
 	descente_racines.main = self
 	add_child(descente_racines)
+	# Pierres de sanctuaire effondré au pied des ruines, gravées du signe des Porte-Graine (ruine_pierre.gd).
+	for reg in Regions.ids():
+		var at: Vector2 = RuinePierre.spot(reg, flora)
+		if at == Vector2.INF:
+			continue
+		var rp = RuinePierre.new()
+		rp.region = reg
+		rp.position = at
+		actors_layer.add_child(rp)
 	move_child(descente_racines, actors_layer.get_index())
 
 
@@ -2178,6 +2197,9 @@ func _benchmark_setup() -> void:
 		elif a == "--bench-at=ronce":
 			bench_origin = DecorCompose.test_center()
 			bench_orbit = 380.0
+		elif a == "--arbre-entier":
+			# Banc en paires de la Graine : l'Arbre-Monde à son plus grand dessin (arbre_monde.gd).
+			ArbreMonde.forced_full = true
 		elif a.begins_with("--bench-orbit="):
 			bench_orbit = float(a.substr(14))
 		elif a.begins_with("--bench-run="):

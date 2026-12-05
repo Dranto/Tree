@@ -278,6 +278,8 @@ const MONDE := {
 		# Cœur commun (régions sans Cœur à elles, world_art/lieux.gd) : écorce morte, puis vivante.
 		"ecorce": {"clair": Color("4d413c"), "ombre": Color("251c1b"), "reflet": Color("76645c")},
 		"ecorce_vive": {"clair": Color("7a5a44"), "ombre": Color("45322a"), "reflet": Color("a8866a")},
+		# Arbre-Monde à la Graine (arbre_monde.gd) : feuillage de la couronne, vert d'herbier un peu éteint.
+		"feuillage_monde": {"clair": Color("6f9a46"), "ombre": Color("33522a"), "reflet": Color("bcd88a")},
 		# Creux sous la graine (finale, vague 3 F ; world_art/finale_creux.gd) : terre autour, lèvre, strates de
 		# la paroi (haut → bas), sol de cendre tassée puis ravivé, lumière du puits, poussière qui tombe.
 		"creux": {

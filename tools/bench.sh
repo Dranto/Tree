@@ -44,6 +44,9 @@ elif [ -n "$SCENE" ]; then
 fi
 [ -n "$REGIONS" ] && SCENE_ARG+=(--regions=res://tests/regions/)
 [ -n "${CAMERA_ZOOM:-}" ] && SCENE_ARG+=(--camera-zoom="$CAMERA_ZOOM")
+# Arguments du jeu en plus, passés à la base comme à la branche (ex. BENCH_ARGS=--arbre-entier : la Graine
+# avec l'Arbre-Monde entier ; la base les ignore s'ils lui sont inconnus).
+[ -n "${BENCH_ARGS:-}" ] && read -r -a _extra <<< "$BENCH_ARGS" && SCENE_ARG+=("${_extra[@]}")
 # Suffixe des fichiers de résultat.
 TAG="${SCENE:+_$SCENE}${REGIONS:+_six}${RESOLUTION:+_$RESOLUTION}${CAMERA_ZOOM:+_$CAMERA_ZOOM}"
 OUT="$ROOT/godot/autotest/bench"

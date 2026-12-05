@@ -208,6 +208,7 @@ func _descent() -> void:
 	await _frames(2)
 	fruit.grown = 1.0
 	check(m.quest_ui.vein.fruit_target() == em.WELL, "à la surface, la veine mène au puits")
+	check(we.surface_echo() and we.readable_here() and we.draw_center() == m.finale.entrance(), "en remontant, le nom est aussi écrit au pied de l'Arbre-Monde (worldbuilding W5)")
 
 	print("Cycle suivant")
 	var cycles = m.get_node("/root/Cycles")
