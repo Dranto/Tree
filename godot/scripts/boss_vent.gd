@@ -1441,7 +1441,8 @@ static func _arena_cache(a: Node2D) -> Node2D:
 
 
 ## Après la victoire : un cercle de pierres levées couvertes de lichen, un jeune arbre couché par
-## le vent au milieu, et des plumes claires dans l'herbe.
+## le vent au milieu, et des plumes claires dans l'herbe. Quand sa vraie forme (le Harfang terré) est
+## vaincue aussi (arena.adult), un petit de chouette des neiges se tient sur la pierre voisine.
 static func draw_victory(a: Node2D) -> void:
 	var r := RADIUS
 	var c: Vector2 = a.center
@@ -1473,3 +1474,24 @@ static func draw_victory(a: Node2D) -> void:
 	var drawer := func(ci: CanvasItem) -> void:
 		Harfang.draw(ci, Vector2.ZERO, Harfang.HEIGHT * 0.32, o)
 	_arena_cache(a).show_pose("gueri/%d" % i, drawer, Transform2D(0.0, perch))
+	if a.adult():
+		# Le petit : plus rond, sur la pierre d'à côté, qui regarde vers sa mère (temps décalé).
+		var nest := c + Vector2.from_angle(0.3 + TAU / 6.0) * r * 1.6 * Vector2(1.0, 0.6) + Vector2(0, -40)
+		var j := (i + 5) % 12
+		var po := {"t": j * 0.3, "alt": 6.0, "fold": 1.0, "flap": -0.2, "gueri": true, "look": -0.3 + 0.3 * sin(TAU * j / 12.0), "flip": false}
+		var small := func(ci: CanvasItem) -> void:
+			Harfang.draw(ci, Vector2.ZERO, Harfang.HEIGHT * 0.19, po)
+		_petit_cache(a).show_pose("petit/%d" % j, small, Transform2D(0.0, nest))
+
+
+## Cache du petit (un cache ne montre qu'une pose : le sien, sur un nœud à part de l'arène).
+static func _petit_cache(a: Node2D) -> Node2D:
+	var host: Node2D = a.get_node_or_null("PetitHarfang")  # i18n: non (nom de nœud)
+	if host == null:
+		host = Node2D.new()
+		host.name = "PetitHarfang"  # i18n: non (nom de nœud)
+		a.add_child(host)
+	var cache := PoseCache.on(host)
+	if not cache.visible_if.is_valid():
+		cache.visible_if = func() -> bool: return a.state == "vaincue" and a.adult()
+	return cache

@@ -326,23 +326,31 @@ static func draw_sleeper(ci: CanvasItem, feet: Vector2, h: float, t: float, open
 
 
 ## Guérie (après la victoire) : un cercle de fées, amanites saines et pâles dans la mousse, une vesse
-## vivante au milieu ; aucune braise, la sève verte luit au pied (vivant).
-static func draw_healed(ci: CanvasItem, c: Vector2, s: float, t: float) -> void:
+## vivante au milieu ; aucune braise, la sève verte luit au pied (vivant). grown (0 → 1) : le cercle s'élargit
+## (sa vraie forme vaincue aussi, descente_traces.gd) : plus d'amanites, plus grandes, un second rang.
+static func draw_healed(ci: CanvasItem, c: Vector2, s: float, t: float, grown := 0.0) -> void:
 	var xf := Transform2D(0.0, Vector2(s, s), 0.0, c)
+	var wide := 1.0 + 0.55 * grown
 	var moss := {"clair": Art.c("decor_vivant").lightened(0.1), "ombre": Art.c("decor_vivant").darkened(0.2)}
-	Ink.flat(ci, xf, Ink.lumpy(Vector2.ZERO, 62.0, 62.0 * Art.OMBRE_APLATI, 26, 0.12, 5.0, 0.3), Color(moss["ombre"], 0.75))
-	Ink.flat(ci, xf, Ink.lumpy(Vector2(-8, -4), 44.0, 44.0 * Art.OMBRE_APLATI, 22, 0.12, 5.0, 1.1), Color(moss["clair"], 0.6))
+	Ink.flat(ci, xf, Ink.lumpy(Vector2.ZERO, 62.0 * wide, 62.0 * wide * Art.OMBRE_APLATI, 26, 0.12, 5.0, 0.3), Color(moss["ombre"], 0.75))
+	Ink.flat(ci, xf, Ink.lumpy(Vector2(-8, -4), 44.0 * wide, 44.0 * wide * Art.OMBRE_APLATI, 22, 0.12, 5.0, 1.1), Color(moss["clair"], 0.6))
 	Ink.halo(ci, xf * Vector2(0, -6), 34.0 * s, Art.ec("seve", "clair"), 0.9 + 0.2 * sin(t * 1.5))
 	var cap_ok := {"clair": Art.bc("spore", "chapeau"), "ombre": Art.bc("spore", "chapeau_ombre"), "reflet": Color.WHITE}
 	var stem_ok := Art.bc("spore", "chapeau").darkened(0.08)
 	var ring := []
-	for i in 9:
-		var ang := TAU * i / 9.0 + 0.2
-		ring.append(Vector2(cos(ang), sin(ang) * 0.42) * 52.0)
+	var n := 9 + int(5.0 * grown)
+	for i in n:
+		var ang := TAU * i / n + 0.2
+		ring.append(Vector2(cos(ang), sin(ang) * 0.42) * 52.0 * wide)
+	if grown > 0.0:
+		# Second rang, dedans : de petites amanites qui poussent entre les grandes.
+		for i in 6:
+			var ang := TAU * (i + 0.5) / 6.0 + 0.2
+			ring.append(Vector2(cos(ang), sin(ang) * 0.42) * 30.0 * wide)
 	ring.sort_custom(func(a, b): return a.y < b.y)
 	for i in ring.size():
 		var p: Vector2 = ring[i]
-		var sz := 0.8 + 0.25 * fposmod(i * 0.618, 1.0)
+		var sz := (0.8 + 0.25 * fposmod(i * 0.618, 1.0)) * (1.0 + 0.35 * grown * clampf((p.length() - 35.0) / 20.0, 0.0, 1.0))
 		var sway := 0.06 * sin(t * 1.2 + i)
 		var top := p + Vector2(sway * 10.0, -15.0 * sz)
 		Ink.brush(ci, xf, PackedVector2Array([p, top]), 4.6 * sz, Ink.encre(), 1.0, 1.0)

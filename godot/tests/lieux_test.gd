@@ -4,7 +4,9 @@
 ##   - les pierres du sanctuaire et la table de l'autel sont dans le calque trié en profondeur ;
 ##   - les pierres s'allument l'une après l'autre ;
 ##   - crochets visuels pour les événements du monde : siege_ticked, bloomed, lit ;
-##   - aucune logique de jeu changée (durées, zone, rayon du cercle).
+##   - aucune logique de jeu changée (durées, zone, rayon du cercle) ;
+##   - la Graine marquée par la descente : radicelles sur les pierres, vraies formes en filigrane sur les
+##     stèles (descente_traces.gd), sans tache blanche.
 ## Lancer : tools/godot.sh --xvfb --audio-driver Dummy --fixed-fps 60 -s res://tests/lieux_test.gd
 extends SceneTree
 
@@ -160,6 +162,22 @@ func _run() -> void:
 		await _steps(5)
 		LieuxBake.ready(s._bake_key())
 	check(LieuxBake._grave.is_empty(), "les textures rendues ne s'accumulent pas")
+
+	print("La descente marque la Graine (descente_traces.gd)")
+	var graine = main.sanctuary("graine")
+	var traces = load("res://scripts/world_art/descente_traces.gd")
+	var saved: Dictionary = main.get_node("/root/Game").flags.duplicate()
+	for reg in load("res://scripts/regions.gd").ids():
+		main.get_node("/root/Game").flags[reg + "_boss_vaincu"] = true
+		main.get_node("/root/Game").flags[traces.true_form_flag(reg)] = true
+	_put(graine.position + Vector2(0, 60))
+	await _steps(40)
+	check(graine.guardian_states.count("racines") == 6, "les six pierres des gardiens se couvrent de radicelles (%d)" % graine.guardian_states.count("racines"))
+	check((await _white_near(graine)) == 0, "radicelles : pas de tache blanche")
+	var ghosts: int = main.steles.filter(func(st): return st.state == "racines" and st._ghost).size()
+	check(ghosts == 6, "les six stèles montrent leur vraie forme en filigrane (%d)" % ghosts)
+	main.get_node("/root/Game").flags = saved
+	await _steps(20)
 
 	print("Libération")
 	var n: int = main.actors_layer.get_children().filter(func(c): return c.get("sanct") != null).size()

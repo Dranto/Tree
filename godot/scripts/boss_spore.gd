@@ -1029,6 +1029,7 @@ static func draw_sleeper(a: Node2D) -> void:
 	Art_.draw_sleeper(a, a.center + Vector2(0, 20.0), Art_.HEIGHT, a.t, a.state == "ouverte")
 
 
-## Après la victoire : un cercle de fées, amanites saines dans la mousse, à la place de l'Amanite-Mère.
+## Après la victoire : un cercle de fées, amanites saines dans la mousse, à la place de l'Amanite-Mère ;
+## plus large, sur deux rangs, quand sa vraie forme (le Mycélium) est vaincue aussi (arena.adult).
 static func draw_victory(a: Node2D) -> void:
-	Art_.draw_healed(a, a.center, 1.0, a.t)
+	Art_.draw_healed(a, a.center, 1.0, a.t, 1.0 if a.adult() else 0.0)

@@ -1055,15 +1055,17 @@ static func draw_sleeper(a: Node2D) -> void:
 			Ink.halo(a, ux * e[0], 12.0, Art.bc("braise"), 1.0 + 1.5 * pulse)
 
 
-## Après la victoire : une clairière moussue et un jeune chêne, là où se tenait l'Ancien.
+## Après la victoire : une clairière moussue et un jeune chêne, là où se tenait l'Ancien ; un grand chêne
+## quand sa vraie forme (le Socle) est vaincue aussi (arena.adult, groupe « adulte »).
 static func draw_victory(a: Node2D) -> void:
 	var feet: Vector2 = a.center
 	var xf := Transform2D(0.0, feet)
 	var atlas = BossBake.get_atlas(a, Ancien)
 	if BossBake.no_render():
 		return
-	if atlas == null or not atlas.draw_blend(a, "vaincu", "vaincu", 0.0, xf):
+	var g := "adulte" if a.adult() else "vaincu"
+	if atlas == null or not atlas.draw_blend(a, g, g, 0.0, xf):
 		a.draw_set_transform_matrix(xf)
-		Ancien.draw(a, Vector2.ZERO, Ancien.HEIGHT, {"groupe": "vaincu"})
+		Ancien.draw(a, Vector2.ZERO, Ancien.HEIGHT, {"groupe": g})
 		a.draw_set_transform_matrix(Transform2D.IDENTITY)
 	Art.glow(a, feet + Vector2(0, -20), 36.0, "racine")

@@ -10,7 +10,8 @@
 ##   sol     : les racines et tiges couchées au sol, l'ombre (pose : phase) ;
 ##   corps   : la Mère-Ronce (pose : phase, t ; die 0 → 1 pour la mort) ;
 ##   dort    : endormie, repliée, la rose en bouton (arène ouverte) ;
-##   vaincu  : à sa place, un roncier vivant en fleurs et en fruits.
+##   vaincu  : à sa place, un roncier vivant en fleurs et en fruits ;
+##   adulte  : le même roncier, grandi, quand sa vraie forme est vaincue aussi (descente_traces.gd).
 extends RefCounted
 
 const Ink = preload("res://scripts/creature_art/ink.gd")
@@ -46,6 +47,7 @@ static func groups() -> Dictionary:
 		"sol": {"rect": Rect2(-130, -36, 260, 76), "poses": sol},
 		"corps": {"rect": Rect2(-112, -150, 224, 164), "poses": corps},
 		"vaincu": {"rect": Rect2(-110, -138, 220, 160), "poses": [["vaincu", {"groupe": "vaincu"}]]},
+		"adulte": {"rect": Rect2(-140, -214, 280, 236), "poses": [["adulte", {}]]},
 	}
 
 
@@ -53,7 +55,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	match str(o.get("groupe", "corps")):
 		"sol":
 			draw_ground(ci, feet, h, o)
-		"vaincu":
+		"vaincu", "adulte":
 			draw_victory(ci, feet, h, o)
 		_:
 			draw_body(ci, feet, h, o)
@@ -376,14 +378,20 @@ static func _rose_heart(ci: CanvasItem, xf: Transform2D, c: Vector2, r: float, r
 # --- Vaincue ---
 
 ## À sa place : un roncier vivant, feuilles vertes, roses ouvertes et mûres mûres. Pas de braise.
-static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, _o := {}) -> void:
+## Adulte (« groupe » = « adulte ») : les tiges montent plus haut et s'écartent, deux tiges de plus, plus de
+## roses et de mûres.
+static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var base := Ink.frame(feet, h, false)
-	Ink.ground_shadow(ci, base, Vector2(0, 2), 80.0)
+	var big := str(o.get("groupe", "")) == "adulte"
+	Ink.ground_shadow(ci, base, Vector2(0, 2), 80.0 * (1.2 if big else 1.0))
 	var green := {"clair": Art.ec("racine", "clair").darkened(0.1), "ombre": Art.ec("racine", "clair").darkened(0.5), "reflet": Art.ec("racine", "clair").lightened(0.35)}
 	var stem := {"clair": Color("6f8f3a"), "ombre": Color("3e5a22"), "reflet": Color("b8d27a")}
 	var rose := {"clair": Color("f27f86"), "ombre": Color("b8475a"), "reflet": Color("ffd6d8")}
 	# Tiges arquées, vertes cette fois, avec leurs épines (la ronce reste une ronce).
 	var canes := [[Vector2(-96, 0), Vector2(-4, -6), 96.0], [Vector2(-40, -4), Vector2(84, 0), 116.0], [Vector2(-70, 2), Vector2(40, 4), 60.0], [Vector2(20, 2), Vector2(100, -2), 44.0]]
+	if big:
+		canes = [[Vector2(-120, 0), Vector2(-10, -6), 150.0], [Vector2(-50, -4), Vector2(104, 0), 186.0], [Vector2(-86, 2), Vector2(50, 4), 104.0],
+			[Vector2(16, 2), Vector2(122, -2), 76.0], [Vector2(-124, 4), Vector2(-40, 2), 62.0], [Vector2(-20, -2), Vector2(64, -4), 140.0]]
 	var tips := []
 	for c in canes:
 		var pts := PackedVector2Array()
@@ -406,12 +414,17 @@ static func draw_victory(ci: CanvasItem, feet: Vector2, h: float, _o := {}) -> v
 			for j in 3:
 				var a := -PI * 0.5 + (j - 1) * 0.9 + sin(i * 1.3) * 0.4
 				Ink.part(ci, base, Ink.leaf(q, a, 18.0, 9.0, 0.1 * (j - 1)), green, 1.4, 1.0, 0.6)
-	# Un buisson au pied.
-	for i in 7:
-		var p := Vector2((i - 3) * 22.0, -18.0 - 10.0 * (i % 2))
-		Ink.part(ci, base, Ink.lumpy(p, 22.0, 17.0, 40, 0.07, 9.0, i), green, 2.0, 1.0, 0.6)
+	# Un buisson au pied (plus large et plus haut, adulte).
+	var bush := 9 if big else 7
+	for i in bush:
+		var p := Vector2((i - (bush - 1) * 0.5) * 22.0, (-18.0 - 10.0 * (i % 2)) * (1.35 if big else 1.0))
+		var r := 22.0 * (1.15 if big else 1.0)
+		Ink.part(ci, base, Ink.lumpy(p, r, r * 0.77, 40, 0.07, 9.0, i), green, 2.0, 1.0, 0.6)
 	# Roses ouvertes et grappes de mûres mûres.
 	var spots := [Vector2(-62, -92), Vector2(-14, -116), Vector2(40, -118), Vector2(66, -80), Vector2(-40, -48), Vector2(10, -44), Vector2(58, -36)]
+	if big:
+		spots = [Vector2(-78, -140), Vector2(-18, -178), Vector2(46, -186), Vector2(84, -128), Vector2(-52, -76), Vector2(14, -70), Vector2(74, -56),
+			Vector2(-100, -60), Vector2(26, -132), Vector2(-46, -122), Vector2(104, -36)]
 	for i in spots.size():
 		var p: Vector2 = spots[i]
 		if i % 3 == 2:

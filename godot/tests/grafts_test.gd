@@ -11,6 +11,7 @@ extends SceneTree
 const Regions = preload("res://scripts/regions.gd")
 
 const Content = preload("res://scripts/content.gd")
+const Effects = preload("res://scripts/effects.gd")
 const PATH := "user://tests/greffes_test.json"
 
 var failures := 0
@@ -72,6 +73,19 @@ func _run() -> void:
 				with_play += 1
 				break
 	check(with_play >= 8, "%d greffes changent la façon de jouer (réaction, transformation de compétence ou de l'attaque)" % with_play)
+	# Une seule voix (W2) : chaque greffe dit en une phrase d'où elle vient ; l'effet se lit dans ses
+	# effets, qui s'affichent tous sans la phrase d'origine.
+	var bad_desc: Array = []
+	var bad_effect: Array = []
+	for id in grafts:
+		var desc := str(grafts[id].get("desc", ""))
+		if desc == "" or not desc.ends_with(".") or desc.length() > 100 or desc.count(". ") > 0 or desc.count(" : ") > 0:
+			bad_desc.append(id)
+		for e in grafts[id]["effects"]:
+			if not e.get("hidden", false) and Effects.describe(e) == "":
+				bad_effect.append(id)
+	check(bad_desc.is_empty(), "chaque greffe a une phrase d'origine, une seule, sans deux-points %s" % [bad_desc])
+	check(bad_effect.is_empty(), "chaque effet de greffe se lit dans la fiche sans la phrase d'origine %s" % [bad_effect])
 	var r := Content.rewards()
 	# Les lieux de la région de Ronce seulement (chaque région a les siens).
 	r["altars"] = r["altars"].filter(func(a): return a.get("region", "") == "ronce")

@@ -1192,7 +1192,8 @@ static func _arena_cache(a: Node2D) -> Node2D:
 
 
 ## Après la victoire : un lys de cristal clair au cœur d'or, entouré de fleurs d'aube et d'éclats
-## qui brillent.
+## qui brillent. Une petite phalène guérie tourne autour du lys ; quand sa vraie forme (la Nymphe) est
+## vaincue aussi (arena.adult), elle s'y pose, ailes ouvertes qui battent lentement.
 static func draw_victory(a: Node2D) -> void:
 	var r := RADIUS
 	var c: Vector2 = a.center
@@ -1210,6 +1211,14 @@ static func draw_victory(a: Node2D) -> void:
 		a.draw_colored_polygon(pet, Color(A.pal("verre_clair"), 0.85))
 		a.draw_polyline(PackedVector2Array([pet[0], pet[2]]), A.pal("verre_sombre"), 1.2, true)
 	Art.volume_circle(a, top, r * 0.16, A.pal("lumiere"), 0.9)
+	if a.adult():
+		# Posée sur le cœur du lys : ses ailes s'ouvrent et se ferment, doucement.
+		var k := int(fposmod(a.t * 0.9 / TAU, 1.0) * 6.0)
+		var rest := {"t": k * 0.1, "alt": 0.0, "beat": 0.35 * sin(TAU * k / 6.0), "gueri": true, "flip": false}
+		var sit := func(ci: CanvasItem) -> void:
+			Phalene.draw(ci, Vector2.ZERO, Phalene.HEIGHT * 0.2, rest)
+		_arena_cache(a).show_pose("posee/%d" % k, sit, Transform2D(0.0, top + Vector2(0, 8)))
+		return
 	# Une petite phalène guérie, aux yeux sombres, qui tourne autour du lys.
 	var ang: float = a.t * 0.8
 	var at := top + Vector2(cos(ang) * r * 0.9, -r * 0.2 + sin(ang) * r * 0.3)
