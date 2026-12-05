@@ -196,6 +196,13 @@ static func phase_lock_min_time() -> float:
 	return float(pl.get("min_time", 0.0)) if pl is Dictionary else 0.0
 
 
+## Durée minimale de la dernière phase (phase_lock › last_min_time, min_time sinon) : le boss y reste à 1
+## point de vie tant qu'elle n'a pas duré autant, au moment où ses attaques sont les plus denses.
+static func phase_lock_last_min_time() -> float:
+	var pl = _section("bosses").get("phase_lock", {})
+	return float(pl.get("last_min_time", pl.get("min_time", 0.0))) if pl is Dictionary else 0.0
+
+
 ## Boss selon la puissance (data/difficulty.json › bosses › power, retour du 2e testeur : un héros
 ## monté haut faisait fondre les boss, dont la vie ne suivait le niveau qu'en ligne droite). Au-delà de
 ## « free » points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts

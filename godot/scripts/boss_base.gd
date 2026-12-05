@@ -253,7 +253,7 @@ func phase_floor() -> float:
 		return -1.0
 	if phase <= phase_limits.size():
 		return max_hp * (float(phase_limits[phase - 1]) - 0.0005)
-	if phase_time < Difficulty.phase_lock_min_time():
+	if phase_time < Difficulty.phase_lock_last_min_time():
 		return 1.0
 	return -1.0
 
