@@ -48,5 +48,7 @@ dans `.claude/skills/` (`pr-develop`, `refs-visuelles`, `perf-paires`, `build-li
 - Équilibrage reporté à la fin : noter les écarts, ne pas corriger sans demande.
 - Pas de cinématique ni d'écran en plus : l'histoire et le tutoriel passent par le monde.
 - Tout son dans la gamme de la zone (`harmony.gd`).
+- Le jeu exporté rend sur un autre fil (`thread_model.template=2`) : une `Image` donnée à une texture
+  (`ImageTexture.update`, `create_from_image`) ne se modifie plus ensuite ; en créer une neuve à chaque envoi.
 - Nouveau script : un en-tête `##` d'une phrase, puis `tools/index-scripts.py` (la CI vérifie l'index).
 - Notes de version et listes de test anciennes : `docs/archives/`.
