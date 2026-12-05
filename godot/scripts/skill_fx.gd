@@ -294,8 +294,10 @@ static func _graine_impact(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	Encre.disque(ci, p, r * (1.0 + 1.2 * g), Color(Art.ec("seve", "clair"), 0.5 * Anim.flash(k * 2.0)))
 	Encre.cercle(ci, p, r * (1.0 + 2.6 * g), Color(Art.ec("seve"), 0.85 * a), maxf(2.5 * a, 1.0))
 	var d: Vector2 = e.get("dir", Vector2.RIGHT)
-	for i in 4:
-		var la := d.angle() + PI + (i - 1.5) * 0.7
+	# Détail réduit (foule, encre_fx.gd › leger) : deux feuilles au lieu de quatre.
+	var leaves := 2 if Encre.leger >= 2 else 4
+	for i in leaves:
+		var la := d.angle() + PI + (i - 0.5 * (leaves - 1)) * 0.7 * (1.6 if leaves == 2 else 1.0)
 		var q := p + Vector2.from_angle(la) * r * (0.8 + 3.0 * g) + Vector2(0, 6.0 * k * k)
 		Encre.forme(ci, HeroArt.leaf_pts(q, r * 0.45, la + k * 4.0), Color(Art.ec("seve"), a))
 
@@ -306,8 +308,10 @@ static func _epine_impact(ci: CanvasItem, e: Dictionary, k: float) -> void:
 	var d: Vector2 = e.get("dir", Vector2.RIGHT)
 	var a := 1.0 - k
 	var g := Anim.ease_out(k)
-	for i in 5:
-		var la := d.angle() + PI + (i - 2) * 0.55
+	# Détail réduit (foule, encre_fx.gd › leger) : trois épines au lieu de cinq.
+	var thorns := 3 if Encre.leger >= 2 else 5
+	for i in thorns:
+		var la := d.angle() + PI + (i - 0.5 * (thorns - 1)) * 0.55 * (1.6 if thorns == 3 else 1.0)
 		var q := p + Vector2.from_angle(la) * (4.0 + 18.0 * g)
 		Art._thorn(ci, q, Vector2.from_angle(la), 7.0 * a, Color(Art.ec("epine", "clair"), a))
 	for i in 2:
