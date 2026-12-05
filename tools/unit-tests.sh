@@ -131,7 +131,7 @@ TESTS=(
   "grafts|--headless --fixed-fps 60|"
   "marais|--headless --fixed-fps 60|"
   "moments|--headless --fixed-fps 60|"
-  "move|--xvfb --fixed-fps 60 --audio-driver Dummy|"
+  "move|--xvfb --fixed-fps 60 --audio-driver Dummy --resolution 640x360|"
   "node_types|--headless|"
   "pad|--xvfb --fixed-fps 60 --audio-driver Dummy|"
   "objectives|--headless --fixed-fps 60|"

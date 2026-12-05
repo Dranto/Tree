@@ -283,12 +283,14 @@ func _test_etages() -> void:
 	var old := {"etage3_socle": true}
 	Heritage.sync(old, 1, Regions.ids())
 	check(old.get("etage3_socle_heritage", false) and not old.has("etage3_buveur_heritage"), "partie d'avant : l'héritage du gardien vaincu seul")
-	var ng := {}
+	var ng := {"etage1_mycelium_heritage": true}
 	Heritage.sync(ng, 2, Regions.ids())
-	var all := true
+	var none := true
 	for flag in VRAIES_FORMES:
-		all = all and ng.get(flag + "_heritage", false)
-	check(all, "cycle 2 : tous les héritages (la descente a été finie)")
+		if flag != "etage1_mycelium":
+			none = none and not ng.get(flag + "_heritage", false)
+	check(none and ng.get("etage1_mycelium_heritage", false), "cycle 2 : seuls les héritages des gardiens battus (décision du 5/12)")
+	check(ng.get("ronce_heritage", false) and ng.get(Heritage.FINALE_FLAG, false), "cycle 2 : les héritages de surface, eux, sont tous ouverts")
 	check(Heritage.worn_regions(game.tree, {myc["id"]: true}).is_empty(), "les bras de la Flétrissure ne lisent que les héritages de région")
 	game.flags = {}
 
