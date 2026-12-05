@@ -596,8 +596,14 @@ const ETAGES := {
 		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
 		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
 	# Le fond : la nappe qui y monte avec la Racine (phases 4 et 5, etage_racine_lois.gd) est une eau de cendre,
-	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise.
+	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise. Décor (finitions
+	# D4 : parois, lèvres, abords de world_art/fond_abords.gd) : croûte et strates de cendre rougie, terre du
+	# dessus noire, racines brûlées, fils de cendre, lueur de braise.
 	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0"),
+		"croute": Color("33262a"), "strate_haut": Color("3f2d2c"), "strate_bas": Color("1d1315"), "fissure": Color("0a0506"),
+		"dessus": Color("130b0c"), "racine_ombre": Color("1f1416"), "racine_reflet": Color("8c6a58"),
+		"fil": Color("bdb4ad"), "chair": Color("d8c6b0"), "chair_ombre": Color("7a6a5e"), "chapeau": Color("6a4a52"),
+		"chapeau_ombre": Color("2e1c22"), "champi_lueur": Color("ffb070"), "nuit": Color("040203"), "yeux": Color("f29a3a"),
 		"eau": Color("4a3630"), "eau_fond": Color("1c1012"), "eau_reflet": Color("f0b27a"), "vase": Color("261a1a"),
 		"roche": Color("4a3e3c"), "roche_clair": Color("6e5f5a"), "mousse": Color("4d4a40"), "mousse_clair": Color("7a7464"),
 		"racine": Color("3e2a22"), "racine_clair": Color("6e4c3a"), "pale": Color("d8c6b0"), "algue": Color("3a2e28")},

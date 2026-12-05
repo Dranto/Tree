@@ -113,7 +113,7 @@ func open() -> void:
 	get_tree().paused = true
 	menu_panel.visible = true
 	options.visible = false
-	footer.text = tr("Niveau %d  ·  %d nœuds appris") % [Game.level, Game.allocated.size()]
+	footer.text = tr("Niveau %d  ·  %d nœuds appris") % [Game.level, maxi(0, Game.allocated.size() - 1)]  # sans la graine, comme partout
 	if main != null and is_instance_valid(main):
 		footer.text += "  ·  " + Loc.play_time(main.elapsed)
 	# Démo finie : la liste de souhaits d'abord, c'est ce que la carte du monde invitait à faire.

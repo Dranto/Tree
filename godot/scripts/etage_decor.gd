@@ -15,6 +15,7 @@ const GroundLayers = preload("res://scripts/world_bake/ground_layers.gd")
 const DecorCompose = preload("res://scripts/world_bake/decor_compose.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 const DecorBake = preload("res://scripts/world_bake/decor_bake.gd")
+const Abords = preload("res://scripts/world_art/fond_abords.gd")
 
 ## Carreaux cuits : côté (px du monde), suréchantillonnage, par image. Tous les carreaux qui touchent un
 ## creux sont cuits à l'arrivée dans l'étage (les plus proches du héros d'abord) et gardés jusqu'à la
@@ -50,6 +51,10 @@ var decor: Array = []
 var glows: Array = []
 ## Plaques de mousse qui luit (Paint.moss_spots, humus) : sources de lumière plus douces.
 var mosses: Array = []
+## Braises des veines de la Flétrissure dans les abords du fond (Abords.glows), animées en direct.
+var embers: Array = []
+## Carreaux des abords loin des creux, cuits à demi-résolution (assombris : rien ne s'y perd).
+var half_keys := {}
 var t := 0.0
 var _motes: Array = []
 var _glow_node: Node2D
@@ -84,6 +89,12 @@ func build(n: int) -> void:
 	glows = Paint.glow_spots(g) if map.palette == "humus" else []
 	mosses = Paint.moss_spots(g) if map.palette == "humus" else []
 	vie.build(g, map.palette)
+	# Le fond : ses abords cuits dans les mêmes carreaux (world_art/fond_abords.gd), braises des veines.
+	embers = []
+	if Abords.is_fond(g):
+		var full := g.duplicate()
+		g["abords"] = func(ci, rect): Abords.paint_tile(ci, rect, full)
+		embers = Abords.glows(full)
 	_place_decor()
 	_plan_tiles()
 	var r := RandomNumberGenerator.new()
@@ -114,6 +125,8 @@ func clear() -> void:
 	mosses = []
 	if vie != null:
 		vie.clear()
+	embers = []
+	half_keys.clear()
 	built = 0
 	queue_redraw()
 
@@ -268,7 +281,8 @@ func _process(delta: float) -> void:
 ## Tous les carreaux qui touchent un creux, du plus proche de l'arrivée au plus loin.
 func _plan_tiles() -> void:
 	todo_keys.clear()
-	var half: float = map.extent + 200.0
+	half_keys.clear()
+	var half: float = map.extent + 200.0 + (Abords.PORTEE if Abords.is_fond(g) else 0.0)
 	var o: Vector2 = map.ORIGIN
 	var k0 := Vector2i(floori((o.x - half) / TILE), floori((o.y - half) / TILE))
 	var k1 := Vector2i(floori((o.x + half) / TILE), floori((o.y + half) / TILE))
@@ -277,6 +291,10 @@ func _plan_tiles() -> void:
 			var k := Vector2i(x, y)
 			if Paint.rect_busy(g, tile_rect(k)):
 				todo_keys.append(k)
+			elif Abords.wants(g, tile_rect(k)):
+				todo_keys.append(k)
+				if Abords.is_far(g, tile_rect(k)):
+					half_keys[k] = true
 	var land: Vector2 = map.landing()
 	todo_keys.sort_custom(func(a, b): return tile_rect(a).get_center().distance_squared_to(land) < tile_rect(b).get_center().distance_squared_to(land))
 
@@ -377,7 +395,8 @@ func _bake(keys: Array) -> void:
 		if img == null or img.is_empty() or not is_inside_tree() or built != n:
 			continue
 		img.convert(Image.FORMAT_RGB8)
-		img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_BILINEAR)
+		var div := SS * (2 if half_keys.has(keys[i]) else 1)
+		img.resize(img.get_width() / div, img.get_height() / div, Image.INTERPOLATE_BILINEAR)
 		var tex := ImageTexture.create_from_image(img)
 		tex.set_meta("bytes", img.get_data_size())
 		tiles[keys[i]] = tex
@@ -406,7 +425,10 @@ func _draw() -> void:
 	for k in tiles:
 		var tr := tile_rect(k)
 		if tr.intersects(view):
-			draw_texture_rect_region(tiles[k], tr, Rect2(1, 1, TILE, TILE))
+			if half_keys.has(k):
+				draw_texture_rect_region(tiles[k], tr, Rect2(0.5, 0.5, TILE * 0.5, TILE * 0.5))
+			else:
+				draw_texture_rect_region(tiles[k], tr, Rect2(1, 1, TILE, TILE))
 	_draw_motes()
 
 
@@ -458,11 +480,13 @@ class Glow extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		if decor == null or decor.built <= 0 or (decor.glows.is_empty() and decor.mosses.is_empty()):
+		if decor == null or decor.built <= 0 or (decor.glows.is_empty() and decor.mosses.is_empty() and decor.embers.is_empty()):
 			return
 		var cam := get_viewport().get_camera_2d()
 		var c: Vector2 = cam.get_screen_center_position() if cam != null else Vector2.ZERO
 		var half := get_viewport().get_visible_rect().size * 0.5 / (cam.zoom if cam != null else Vector2.ONE) + Vector2(160, 160)
+		if not decor.embers.is_empty():
+			Abords.draw_live(self, decor.embers, decor.t, Rect2(c - half, half * 2.0), Settings.reduce_effects)
 		var lum := Art.etc(decor.map.palette, "champi_lueur")
 		for gl in decor.glows:
 			var p: Vector2 = gl["pos"]
