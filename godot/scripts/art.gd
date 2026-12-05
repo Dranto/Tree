@@ -559,8 +559,8 @@ const AIR_ETAT := {
 	"ravive": {"vignette": 0.30, "haut": 0.10, "bas": 0.10, "rayons": 0.025},
 }
 ## Étages de la descente (jalon 15, data/etages.json › palette) : terre (la masse hors des salles), sol
-## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). Palettes d'attente
-## du socle : la planche des étages (jalon 15 D) donnera les vraies.
+## (salles et couloirs), trait (bords à l'encre), lueur (puits de lumière, faille). L'humus a sa vraie
+## palette (finitions D1) ; les autres attendent la leur (D2 à D4).
 const ETAGES := {
 	# Clés du décor des chambres (etage_decor.gd, world_art/etage_paint.gd) : croûte de la lèvre, strates de la
 	# paroi (haut, bas), fissures, terre du dessus, racines, fils (mycélium), chair et chapeau des champignons,
@@ -571,13 +571,21 @@ const ETAGES := {
 		"fil": Color("d8d2c6"), "chair": Color("cfc6b6"), "chair_ombre": Color("7d7468"), "chapeau": Color("8a8078"),
 		"chapeau_ombre": Color("4a433e"), "champi_lueur": Color("bfe8f0"), "nuit": Color("050404"), "yeux": Color("f2a24a"),
 		"eau": Color("3d4446"), "eau_fond": Color("1a1e20"), "eau_reflet": Color("c9ccc6"), "vase": Color("23211e")},
-	# L'humus (planche D, palette d'attente) : terre noire, racines de la graine, fils blancs, chapeaux violets et
-	# pâles, lueur bleutée des champignons ; yeux des Flétris en braise.
-	"humus": {"terre": Color("110c08"), "sol": Color("3b3026"), "trait": Color("0a0705"), "lueur": Color("f0dfb4"),
-		"croute": Color("2a2119"), "strate_haut": Color("3a2c22"), "strate_bas": Color("1a130e"), "fissure": Color("0c0806"),
-		"dessus": Color("16100b"), "racine": Color("4a3628"), "racine_ombre": Color("241912"), "racine_reflet": Color("8a6c52"),
+	# L'humus (vraie palette, finitions D1) : terre de terreau presque noire et chaude, sol brun de feuilles
+	# mortes, racines de la graine rousses, fils blancs, chapeaux violets et pâles, lueur bleutée des
+	# champignons ; litière (feuilles tombées d'en haut, brindilles), mousses sombres et mousse qui luit
+	# (vert d'eau, de la famille de la lueur des champignons) ; yeux des Flétris en braise.
+	"humus": {"terre": Color("120b07"), "sol": Color("402d1f"), "trait": Color("0a0604"), "lueur": Color("f0dfb4"),
+		"croute": Color("33241a"), "strate_haut": Color("4a3324"), "strate_bas": Color("1b110b"), "fissure": Color("0c0705"),
+		"dessus": Color("190f0a"), "racine": Color("5a3d29"), "racine_ombre": Color("281a11"), "racine_reflet": Color("9c7656"),
 		"fil": Color("f2eee4"), "chair": Color("e9e1d0"), "chair_ombre": Color("8d8273"), "chapeau": Color("7c4aa6"),
 		"chapeau_ombre": Color("3a2152"), "champi_lueur": Color("bfe6f2"), "nuit": Color("040302"), "yeux": Color("f29a3a"),
+		"feuille": Color("6e4527"), "feuille_2": Color("8a5a2c"), "feuille_3": Color("4e3a24"), "feuille_ombre": Color("24170e"),
+		"brindille": Color("3a281a"), "terreau": Color("2a1c12"), "mousse": Color("252b1b"), "mousse_clair": Color("3d4a2b"),
+		"mousse_lueur": Color("a8f0d8"), "lichen": Color("8f9a78"), "polypore": Color("8a6a46"), "polypore_ombre": Color("4a3422"),
+		# Ce qui vit dans l'humus (etage_vie.gd) : vers de terre, cloportes, scarabées aux élytres violets.
+		"ver_terre": Color("8a5a4e"), "cloporte": Color("4a4038"), "cloporte_reflet": Color("7a6e60"),
+		"scarabee": Color("2a2436"), "scarabee_reflet": Color("6a5a8a"),
 		# Trouvailles de l'humus : traces des vers luisants (curiosites/fente.gd), lucioles égarées (lucioles.gd).
 		"ver": Color("b8ec8e"), "luciole": Color("f4d97a")},
 	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
