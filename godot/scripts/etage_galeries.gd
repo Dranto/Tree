@@ -157,16 +157,20 @@ func _bake_barriers() -> void:
 		p.xf = Transform2D(0.0, Vector2(SS, SS), 0.0, -rect.position * SS)
 		p.paint = func(ci): _hedge(ci, seg[0], seg[1], 1.0, 0.0, salt, P, gate, 6)
 		vp.add_child(p)
-		tree.root.add_child(vp)
+		# Enfant de ce nœud (comme etage_nappe.gd) : quitter les galeries pendant la cuisson les emporte.
+		add_child(vp)
 		vps.append(vp)
 	await tree.process_frame
 	await RenderingServer.frame_post_draw
+	var imgs: Array = []
+	for vp in vps:
+		var vt: ViewportTexture = vp.get_texture()
+		imgs.append(vt.get_image() if vt != null else null)
+		vp.queue_free()
+	if not is_inside_tree() or murs == null or not murs.active():
+		return
 	for i in count:
-		var vt: ViewportTexture = vps[i].get_texture()
-		var img: Image = vt.get_image() if vt != null else null
-		vps[i].queue_free()
-		if not is_inside_tree() or murs == null or not murs.active():
-			return
+		var img: Image = imgs[i]
 		if img == null or img.is_empty():
 			continue
 		img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_BILINEAR)

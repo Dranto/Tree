@@ -38,6 +38,9 @@ var _glint: Node2D
 var _cargo: Node2D
 var _near := false
 var _ripple_t := 0.0
+## Morts comptées par main à la prise de la perle (main.player_died fait renaître le héros dans
+## la même image : « hp <= 0 » seul ne se voit jamais).
+var _deaths_at_take := 0
 
 
 func setup() -> void:
@@ -94,7 +97,7 @@ func tick(delta: float, dist: float) -> void:
 			if dist < shoal_r + PRISE and Maree.depth(position) <= 0.0 and p.hp > 0.0:
 				_take(p)
 		"portee":
-			if p.hp <= 0.0:
+			if p.hp <= 0.0 or _deaths() != _deaths_at_take:
 				_back_to_shell(p.position)
 			elif dist > r and not deep:
 				_give(p)
@@ -123,8 +126,14 @@ func _throw_out(p) -> void:
 		_back_to_shell(from)
 
 
+func _deaths() -> int:
+	var d = main.get("deaths") if main != null else null
+	return int(d) if d != null else 0
+
+
 func _take(p) -> void:
 	pearl = "portee"
+	_deaths_at_take = _deaths()
 	_cargo = Node2D.new()
 	_cargo.name = "perle_portee"  # i18n: non (nom de nœud)
 	_cargo.z_index = 2

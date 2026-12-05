@@ -777,6 +777,31 @@ func _route(em, to: Vector2) -> Array:
 	while prev.has(k) and prev[k] >= 0:
 		out.push_front(nodes[k])
 		k = prev[k]
+	return _around_shaft(em, out)
+
+
+## Le centre de la salle du puits est la lumière : s'y tenir une seconde (ralenti dans l'eau, poussé
+## par un Flétri) remonte à la surface, et l'étage et ses arènes disparaissent (gardiens Harfang terré
+## et Socle jamais combattus). La route en fait le tour, par des points sur un cercle hors de la lumière.
+func _around_shaft(em, route: Array) -> Array:
+	var c: Vector2 = em.shaft_point()
+	# Hors de la lumière et de la faille, au nord de la lumière (la tenir descend d'un étage), dans la
+	# salle du puits (rayon 280 par défaut).
+	var r: float = minf(em.RIFT_OFFSET.length() + em.RIFT_RADIUS + 20.0, float(em.room("puits").get("r", 280.0)) - 40.0)
+	var out: Array = []
+	for i in route.size():
+		var w: Vector2 = route[i]
+		if i == route.size() - 1 or w.distance_to(c) > r - 10.0:
+			out.append(w)
+			continue
+		var from: Vector2 = out.back() if not out.is_empty() else main.player.position
+		var nxt: Vector2 = route[i + 1]
+		var a0: float = (from - c).angle() if from.distance_to(c) > 1.0 else (nxt - c).angle()
+		var a1: float = (nxt - c).angle()
+		var d: float = angle_difference(a0, a1)
+		var steps: int = maxi(1, int(ceil(absf(d) / (PI / 4.0))))
+		for j in steps + 1:
+			out.append(c + Vector2.from_angle(a0 + d * j / steps) * r)
 	return out
 
 
@@ -833,6 +858,14 @@ func _coups(rec: Dictionary) -> String:
 	return ", ".join(keys.map(func(k): return "%s %d" % [k, int(c[k])])) if not keys.is_empty() else "aucun"
 
 
+## Arène du gardien « id » sur la carte d'étage montée, null s'il n'y en a pas.
+func _arena_of(em, id: String):
+	for x in em.arenas:
+		if is_instance_valid(x) and x.guardian == id:
+			return x
+	return null
+
+
 func _gardien(em, a) -> bool:
 	var id: String = a.guardian
 	var n: int = game.etage
@@ -854,7 +887,17 @@ func _gardien(em, a) -> bool:
 		var w0 := t
 		if not main.in_boss_fight():
 			main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
-			if not await _walk(em, a.center):
+			var walked: bool = await _walk(em, a.center)
+			if not is_instance_valid(a):
+				# Arènes refaites pendant la marche (carte de l'étage remontée) : reprendre celle du même
+				# gardien, au lieu de lire une arène libérée.
+				rec["marche"] += t - w0
+				a = _arena_of(em, id)
+				if a == null:
+					_block("étage %d : l'arène du gardien %s a disparu pendant la marche (étage en cours %d)" % [n, id, game.etage])
+					return false
+				continue
+			if not walked:
 				rec["marche"] += t - w0
 				_block("étage %d : le robot n'arrive pas à la chambre du gardien %s (position %s, chambre %s)" % [n, id, main.player.position.round(), a.center.round()])
 				return false
