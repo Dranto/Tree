@@ -894,7 +894,9 @@ const SMALL_POLY := 1.0
 static func _thorn(ci, base: Vector2, d: Vector2, len: float, col: Color) -> void:
 	var n := Vector2(-d.y, d.x)
 	var pts := PackedVector2Array([base + n * len * 0.28, base + d * len, base - n * len * 0.28])
-	if len < SMALL_POLY and Geometry2D.triangulate_polygon(pts).is_empty():
+	# Petite pointe loin de l'origine (étages, à ~9000 px) : la triangulation peut échouer bien au-dessus
+	# de SMALL_POLY (robot d'aventure, jalon 15 R) ; vérifiée jusqu'à la taille d'un impact d'épine.
+	if len < SMALL_POLY * 8.0 and Geometry2D.triangulate_polygon(pts).is_empty():
 		return
 	ci.draw_colored_polygon(pts, col)
 

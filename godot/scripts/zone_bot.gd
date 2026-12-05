@@ -45,6 +45,9 @@ var _still := 0.0
 var _detour := 0.0
 var _detour_dir := Vector2.ZERO
 var _t := 0.0
+## Chemin imposé par le robot d'aventure (points à rejoindre l'un après l'autre : salles d'un étage),
+## suivi tant qu'aucun combat n'a lieu.
+var route: Array = []
 ## Vrai pendant une vérification du test : le robot ne joue plus et le jeu ne lui donne rien.
 var hold := false
 
@@ -97,12 +100,18 @@ func _nearest_keystone() -> String:
 	var ronce: int = Content.tree().get("branches", []).find(Regions.branch_of(region))
 	var best := ""
 	var best_len := 1 << 30
+	# Chemins hors des nœuds verrouillés (héritages des boss pas encore vaincus, exclusions) et, si
+	# possible, des mutations dont la compétence manque.
+	var locked: Dictionary = TreePlanner.locked_nodes(Game, Game.allocated)
+	var avoid: Dictionary = TreePlanner.with_mutations(Game.tree, Game.allocated, locked)
 	for n in Game.tree.nodes:
 		if n["branch"] != ronce or n["type"] != "keystone" or n["border"] >= 0:
 			continue
 		if Game.allocated.has(n["id"]):
 			return ""
-		var path: Array = TreePlanner.shortest_path(Game.tree, Game.allocated, n["id"])
+		var path: Array = TreePlanner.shortest_path(Game.tree, Game.allocated, n["id"], avoid)
+		if path.is_empty():
+			path = TreePlanner.shortest_path(Game.tree, Game.allocated, n["id"], locked)
 		if not path.is_empty() and path.size() < best_len:
 			best_len = path.size()
 			best = n["uid"]
@@ -181,7 +190,7 @@ func _finale_pos(main):
 ## Commandes du robot : {"move", "aim", "dash"}.
 func input(main, p) -> Dictionary:
 	if hold:
-		return {"move": Vector2.ZERO, "aim": p.position + Vector2.RIGHT, "dash": false}
+		return {"move": Vector2.ZERO, "aim": p.position + Vector2.RIGHT, "dash": false, "hold": true}
 	var target: Vector2 = p.position + Vector2.RIGHT * 100.0
 	var best := INF
 	for e in main.enemies:
@@ -191,7 +200,7 @@ func input(main, p) -> Dictionary:
 				best = d
 				target = e.position
 	var fight = main.active_arena()
-	if fight != null:
+	if fight != null and route.is_empty():
 		goal = "boss"
 		return fight.bot_input(p)
 	# Finale (sous la graine) : son robot mène à la graine puis au boss, ouverte ou en combat.
@@ -199,6 +208,16 @@ func input(main, p) -> Dictionary:
 	if fin != null and fin.state in ["ouverte", "combat"]:
 		goal = "finale"
 		return fin.bot_input(p)
+	if not route.is_empty():
+		while route.size() > 1 and p.position.distance_to(route[0]) < 50.0:
+			route.pop_front()
+		var to: Vector2 = route[0] - p.position
+		# Étage II : les portes de racines s'ouvrent et se ferment ; la loi donne le chemin ouvert.
+		if Murs.active():
+			to = Murs.steer(p.position, route[route.size() - 1]) - p.position
+		goal = "chemin (%d)" % route.size()
+		var mv0: Vector2 = _unstick(p, to.normalized() if to.length() > 8.0 else Vector2.ZERO)
+		return {"move": mv0.normalized() if mv0.length() > 0.05 else Vector2.ZERO, "aim": target, "dash": false}
 	var where = _goal_pos(main, p)
 	var hp_ratio: float = p.hp / Game.stats["max_hp"]
 	if hp_ratio < FLEE_BELOW:

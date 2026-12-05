@@ -24,7 +24,7 @@ const HeroLook = preload("res://scripts/hero_look.gd")
 const HeroBake = preload("res://scripts/hero_bake.gd")
 ## Illustrations des capsules (sans interface), à prendre en 3840x2160 : « --shots=illustration,illustration_v »
 ## (la seconde, le héros sous le gardien, pour les capsules en hauteur).
-const ART := ["illustration", "illustration_v", "succes", "succes_cycle", "heros_portrait"]
+const ART := ["illustration", "illustration_v", "succes", "succes_cycle", "succes_formes", "heros_portrait"]
 ## Succès Steam (un par boss, steam/succes.md) : région du boss, « finale » pour la Flétrissure.
 const ACHIEVEMENTS := {"BOSS_RONCE": "ronce", "BOSS_SPORE": "spore", "BOSS_VENT": "vent", "BOSS_SEVE": "seve",
 	"BOSS_AUBE": "aube", "BOSS_RACINE": "racine", "BOSS_FINALE": "finale"}
@@ -91,7 +91,7 @@ func _ready() -> void:
 			printerr("VITRINE capture inconnue : ", s)
 			continue
 		# Portraits des boss : partie neuve, sans build (rien n'est visé ni marqué).
-		await _boot("" if s in ["succes", "succes_cycle", "ronce_eveil"] else "fouet", HERO_LEVEL if s in HERO_SHOTS else LEVEL)
+		await _boot("" if s in ["succes", "succes_cycle", "succes_formes", "ronce_eveil"] else "fouet", HERO_LEVEL if s in HERO_SHOTS else LEVEL)
 		await call("_shot_" + str(s))
 		main.queue_free()
 		await _frames(2)
@@ -414,6 +414,43 @@ func _shot_succes_cycle() -> void:
 		return
 	_portrait = "CYCLE_%d" % n
 	await _replay(load("res://tests/visual/finale.gd"), "finale_arene", "")
+
+
+## Portraits des vraies formes des étages (succès FORME_*, jalon 15 S) : chaque gardien de près sur le sol
+## de son arène d'étage, puis DESCENTE = le portrait du fond (la Racine de la Flétrissure).
+func _shot_succes_formes() -> void:
+	main.hud.visible = false
+	main.player.visible = false
+	main.player.set_physics_process(false)
+	Game.flags[Etages.WELL_OPEN] = true
+	for ach in SteamBridge.FORME_ACHIEVEMENTS:
+		var e: Array = SteamBridge.FORME_ACHIEVEMENTS[ach]
+		Game.etage_max = maxi(int(Game.etage_max), e[0])
+		main.etage_map.go_to(e[0])
+		await _frames(2)
+		if Nuit.current != null:
+			Nuit.current.disabled = true   # le portrait se lit : pas de noir de l'humus
+		var arena = main.etage_map.arena_of(e[1])
+		if arena == null:
+			printerr("VITRINE succes_formes : pas d'arène ", e[1])
+			continue
+		arena.frozen = true
+		arena._start_fight()
+		var boss = arena.boss
+		boss.intro = 0.0
+		boss.t = 0.6
+		_place(arena.center + Vector2(0, 30), 1.0)
+		await _frames(90)   # le temps de sortir de terre
+		boss.frozen = true
+		boss.redraw()
+		main.fx.rings = []
+		await _frames(8)
+		await _save_square("succes_" + ach)
+		if ach == "FORME_RACINE":
+			await _save_square("succes_" + SteamBridge.DESCENTE_ACHIEVEMENT)
+		_clear_bosses()
+		main.etage_map.go_to(0)
+		await _frames(2)
 
 
 var _portrait := ""
