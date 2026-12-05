@@ -501,6 +501,9 @@ func _blink_target() -> Vector2:
 	var p = main.player
 	var half: float = float(main.WORLD_HALF) - 40.0
 	var at: Vector2 = p.position + Vector2.from_angle(randf() * TAU) * (float(c.get("distance", 150.0)) + radius)
+	# Sous terre : jamais dans la roche hors des chambres (l'annonce s'y dessinait, hors d'atteinte).
+	if main.has_method("in_etage") and main.in_etage() and main.get("etage_map") != null:
+		at = main.etage_map.keep_inside(at, radius)
 	return at.clamp(Vector2(-half, -half), Vector2(half, half))
 
 

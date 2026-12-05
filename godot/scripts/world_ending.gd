@@ -108,6 +108,8 @@ func begin(m) -> void:
 	_purified = {}
 	main.screen_fx.glow(Art.ec("seve"), 0.5, 3.0)
 	Sfx.play("coeur")
+	# Le motif de la Graine, grave, sous le cœur (graine_motif_grave, synth.gd).
+	main.get_tree().create_timer(1.2).timeout.connect(func(): Sfx.play("graine_motif_grave"))
 	main.save_game()
 
 
@@ -278,12 +280,22 @@ func _blades_for(w: float) -> Array:
 	return _blades
 
 
+## Le nom écrit au fond ne se lit qu'au fond : tous les étages se superposent autour du même centre
+## (sans ce garde, il poussait aussi au pied de la lumière des étages I à III).
+func readable_here() -> bool:
+	if main == null or not is_instance_valid(main) or main.get("etage_map") == null:
+		return true
+	return center != main.etage_map.ending_center() or Etages.current() >= Etages.FOND
+
+
 func _draw() -> void:
 	if t < 0.0 or title == "":
 		return
 	if main != null and is_instance_valid(main) and main.player != null:
 		# Loin de la graine, rien à dessiner.
 		if main.player.position.distance_to(center) > SEEN:
+			return
+		if not readable_here():
 			return
 	var k := title_k()
 	if k <= 0.0:

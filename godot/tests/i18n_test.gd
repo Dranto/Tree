@@ -87,6 +87,12 @@ func _settings() -> void:
 	var before: String = Settings.locale
 	check(Loc.resolve("") in Loc.LOCALES, "langue du système résolue parmi les langues proposées (%s)" % Loc.resolve(""))
 	check(Loc.resolve("en") == "en" and Loc.resolve("de") in Loc.LOCALES, "langue inconnue : repli")
+	check(Loc.system_choice("de") == "en" and Loc.system_choice("ja") == "en" and Loc.system_choice("fr") == "fr", "système ni français ni anglais : anglais")
+	Loc.steam_language = "german"
+	check(Loc.resolve("") == "en", "Steam en allemand : anglais")
+	Loc.steam_language = "french"
+	check(Loc.resolve("") == "fr" and Loc.resolve("en") == "en", "langue de Steam suivie en « Automatique », un choix du joueur passe avant")
+	Loc.steam_language = ""
 	Settings.locale = "en"
 	Settings.save_settings()
 	var cfg := ConfigFile.new()
