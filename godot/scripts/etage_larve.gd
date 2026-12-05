@@ -251,7 +251,9 @@ func make_noise(pos: Vector2, r: float) -> void:
 	if head.distance_to(pos) <= r:
 		if state == "rode" and _roar_cd <= 0.0:
 			_roar()
-		target = pos
+		# Un bruit hors de la chambre (couloir, chambre voisine) : elle file au bord le plus proche et y
+		# écoute ; sans cette borne, la tête restait collée au bord, en chasse, sans jamais écouter.
+		target = center + (pos - center).limit_length(room_r - 50.0)
 		state = "chasse"
 
 

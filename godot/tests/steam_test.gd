@@ -105,6 +105,7 @@ func _run() -> void:
 		all_flags[Regions.boss_flag(id)] = true
 		check(bridge.boss_achievement(id) in bridge.ACHIEVEMENTS, "région %s : succès %s" % [id, bridge.boss_achievement(id)])
 	check(bridge.earned({"etage2_rhizome": true, "etage4_racine": true, "fond_vaincu": true}) == ["FORME_RHIZOME", "FORME_RACINE", "DESCENTE"], "vraies formes et descente rattrapées d'après les drapeaux d'étage")
+	check(bridge.earned({"etage1_nymphe_heritage": true, "etage4_racine_heritage": true}, 2) == bridge.BOSS_ACHIEVEMENTS + ["FORME_NYMPHE", "FORME_RACINE", "DESCENTE"], "cycle suivant : vraies formes et descente des cycles passés rattrapées d'après leurs héritages")
 	check(bridge.earned(all_flags, 1).size() == 7, "tous les boss vaincus au cycle 1 : 7 succès, aucun de cycle")
 	check(bridge.earned(all_flags, 2).size() == 8 and "CYCLE_2" in bridge.earned(all_flags, 2) and not ("CYCLE_3" in bridge.earned(all_flags, 2)), "Flétrissure vaincue au cycle 2 : CYCLE_2")
 	check("CYCLE_2" in bridge.earned(all_flags, 3) and "CYCLE_3" in bridge.earned(all_flags, 3) and "CYCLE_3" in bridge.earned(all_flags, 5), "cycle 3 fini : CYCLE_2 et CYCLE_3 ; au-delà, rien de plus")
