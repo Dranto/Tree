@@ -7,11 +7,11 @@
     "per_heart": 0.15,
     "max": 6.0,
     "points": {
-      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Activée (enabled true ; false : la menace suit le niveau), elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max (9 → 12 le 02/12, retour du 2e testeur : en fin d'aventure les Flétris ne suivaient plus). L'expérience des ennemis ne suit pas ce surplus (scaling › xp_points).",
+      "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Activée (enabled true ; false : la menace suit le niveau), elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max (9 → 12 le 02/12, retour du 2e testeur : en fin d'aventure les Flétris ne suivaient plus). quad 0,004 → 0,0015 (équilibrage du 05/12) : avec 0,004 le plafond tombait dès le milieu de l'Aube (≈ 50 points) et ses sièges devenaient un mur ; il arrive maintenant vers la fin de la surface. L'expérience des ennemis ne suit pas ce surplus (scaling › xp_points).",
       "enabled": true,
       "per_point": 0.1,
       "free": 12,
-      "quad": 0.004,
+      "quad": 0.0015,
       "max": 12.0
     }
   },

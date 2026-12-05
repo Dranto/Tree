@@ -2,8 +2,11 @@
 # Changer ce fichier et pousser une branche claude/… lance la mesure ; les journaux arrivent sur
 # ci-mesure/<branche>/mesure/<étiquette>/.
 # Une ligne par job : nom|variante|cycle2 (oui/non)|arguments en plus pour le robot
-etiquette=serie-e-souffle
-souffle|1|non|--souffle
+etiquette=serie-f-quad
+base|0|oui|
+base|1|non|
+base|2|non|
+base|3|non|
+graine2|1|non|--seed=2
+graine2|2|non|--seed=2
 souffle|3|non|--souffle
-souffle2|1|non|--seed=2 --souffle
-souffle2|2|non|--seed=2 --souffle
