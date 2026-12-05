@@ -183,9 +183,11 @@ func on_solved() -> void:
 
 
 func restore() -> void:
-	# Résolue sans brèche notée (vieille partie) : la haie s'ouvre du côté de la graine.
+	# Résolue : la brèche notée (partie chargée après la création de la haie), sinon (vieille partie)
+	# du côté de la graine.
 	if not is_open():
-		open_breach((-position).angle(), true)
+		var saved = Game.flags.get(flag() + "_breche")
+		open_breach(float(saved) if saved != null else (-position).angle(), true)
 	queue_redraw()
 
 

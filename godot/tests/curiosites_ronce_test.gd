@@ -149,6 +149,22 @@ func _haie(m) -> void:
 	game.flags = keep
 	late.queue_free()
 	await _frames(1)
+	# Haie déjà résolue dans la partie chargée ensuite : même angle, pas celui de la graine.
+	game.flags.erase("curio_ronce_haie")
+	game.flags.erase("curio_ronce_haie_breche")
+	var solved = load("res://scripts/curiosite.gd").create(h.data)
+	solved.main = m
+	solved.region = "ronce"
+	solved.position = h.position + Vector2(4000, 0)
+	m.add_child(solved)
+	await _frames(1)
+	game.flags["curio_ronce_haie_breche"] = angle
+	game.flags["curio_ronce_haie"] = true
+	await _frames(2)
+	check(solved.done and is_equal_approx(solved.breach, angle) and is_equal_approx(float(game.flags["curio_ronce_haie_breche"]), angle), "résolue dans la partie chargée ensuite : brèche au même angle")
+	game.flags = keep
+	solved.queue_free()
+	await _frames(1)
 
 
 func _nid(m) -> void:
