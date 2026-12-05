@@ -67,13 +67,18 @@ func ripe() -> bool:
 	return true
 
 
+## Étendue du dessin autour du fruit (px) pour savoir s'il touche la vue.
+const VIEW_MARGIN := 420.0
+
+
 func _process(delta: float) -> void:
 	t += delta
 	position = spot()
 	var r := ripe()
 	var before := grown
 	grown = clampf(grown + (delta / GROW if r else -delta / 0.4), 0.0, 1.0)
-	if grown > 0.0 or before > 0.0:
+	# Hors de la vue (marge de son dessin comprise), pas de redessin : il est refait dès qu'il y revient.
+	if (grown > 0.0 or before > 0.0) and Redessin.vue(self, VIEW_MARGIN):
 		queue_redraw()
 
 
