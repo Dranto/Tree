@@ -209,6 +209,8 @@ func light() -> void:
 	Game.at_sanctuary = true
 	flash = 1.0
 	Sfx.play("floraison", position)
+	# La Graine répond : son motif, une fois la floraison posée (graine_motif, synth.gd).
+	get_tree().create_timer(0.9).timeout.connect(func(): Sfx.play("graine_motif", position))
 	main.fx.ring(position, 12.0, RADIUS * 2.4, 0.8, Color(Art.ec("seve"), 0.9), 5.0)
 	main.fx.pickup(position, "seve", 14, main.player.position)
 	main.screen_fx.glow(Art.ec("seve"), 0.3, 1.0)

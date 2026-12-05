@@ -143,6 +143,17 @@ const SOUNDS := {
 		{"inst": "bow", "f0": 73.4, "notes": [0, 7, 12], "dur": 2.2, "att": 0.7, "cut": 800.0, "vol": 0.36},
 		{"inst": "mallet", "kind": "bell", "f0": 146.8, "notes": [0, 7], "step": 0.35, "dur": 2.0, "vol": 0.32, "delay": 0.5},
 		{"inst": "choir", "vowel": "o", "f0": 146.8, "notes": [0, 7], "step": 0.0, "dur": 2.0, "vol": 0.2, "delay": 0.9}]},
+	# Motif de la Graine (graine_offrandes.gd, masques_graine.gd, sanctuary.gd) : quatre notes, ré la mi ré
+	# (tonique, quinte, seconde au-dessus, retour), transposées par harmony.gd sur la gamme de la zone. La version
+	# claire (kalimba, un souffle de chœur) dit qu'une trace, un masque ou un sanctuaire a rejoint la Graine ;
+	# la version grave (cloche, archet, chœur) marque le puits qui s'ouvre et la vraie fin.
+	"graine_motif": {"peak": 0.42, "verb": 0.55, "room": 0.8, "layers": [
+		{"inst": "mallet", "kind": "kalimba", "f0": 293.7, "notes": [0, 7, 14, 12], "step": 0.27, "dur": 1.0, "vol": 0.5},
+		{"inst": "choir", "vowel": "o", "f0": 146.8, "notes": [0, 7], "step": 0.0, "dur": 1.3, "vol": 0.14, "delay": 0.55}]},
+	"graine_motif_grave": {"peak": 0.6, "verb": 0.7, "room": 1.0, "layers": [
+		{"inst": "mallet", "kind": "bell", "f0": 146.8, "notes": [0, 7, 14, 12], "step": 0.55, "dur": 2.2, "vol": 0.34},
+		{"inst": "bow", "f0": 73.4, "notes": [0, 7], "dur": 2.6, "att": 0.9, "cut": 800.0, "vol": 0.26, "delay": 0.4},
+		{"inst": "choir", "vowel": "o", "f0": 146.8, "notes": [0, 7], "step": 0.0, "dur": 2.4, "vol": 0.16, "delay": 1.1}]},
 	# Larve aveugle (etage_larve.gd) : elle rugit (grondement et violoncelle bas), elle écoute (un souffle
 	# lent qui passe), la lueur d'un champignon l'attire (cloche voilée), elle chute (terre qui s'ébranle),
 	# un champignon crève (goutte dans la terre humide), l'épreuve finie (cordes qui se posent).
