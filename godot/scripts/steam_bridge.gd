@@ -13,7 +13,7 @@
 ##   - Steam Cloud : la sauvegarde (user://saves/partie.json) et les options (user://settings.cfg)
 ##     sont envoyées après chaque écriture ; au lancement, la copie la plus récente gagne (date
 ##     « saved_at » de la sauvegarde, date du fichier pour les options) ;
-##   - présence enrichie : la région où se trouve le héros (set_region, appelé par main.gd) ;
+##   - présence enrichie : la région où se trouve le héros (set_region, appelé par main.gd ; dans un étage : humus, galeries, nappe, fond) ;
 ##     les textes sont dans steam/rich_presence.vdf, à déposer sur Steamworks ;
 ##   - liste de souhaits de la démo : open_store() ouvre la page du jeu complet dans l'overlay (wishlist.gd) ;
 ##   - Steam Deck : is_deck() (échelle de texte par défaut, settings.gd) et clavier virtuel pour
@@ -37,7 +37,15 @@ const BOSS_ACHIEVEMENTS := ["BOSS_RONCE", "BOSS_SPORE", "BOSS_VENT", "BOSS_SEVE"
 ## Succès du New Game+ (jalon 14 S) : finir le cycle N, c'est vaincre la Flétrissure pendant ce cycle.
 ## Pas de succès au-delà du cycle 3 (contenu nouveau jusque-là) : finir le cycle 4 compte pour CYCLE_3.
 const CYCLE_ACHIEVEMENTS := {2: "CYCLE_2", 3: "CYCLE_3"}
-const ACHIEVEMENTS := BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"]
+## Succès de la descente (jalon 15, chantier S) : un par vraie forme (gardien d'étage), posé à
+## Etages.guardian_defeated, et DESCENTE à la vraie fin au fond (Etages.FOND_WON). Succès → [étage, gardien]
+## (le drapeau est Etages.flag(étage, gardien)).
+const FORME_ACHIEVEMENTS := {"FORME_MYCELIUM": [1, "mycelium"], "FORME_NYMPHE": [1, "nymphe"],
+	"FORME_RHIZOME": [2, "rhizome"], "FORME_HARFANG": [2, "harfang"],
+	"FORME_BUVEUR": [3, "buveur"], "FORME_SOCLE": [3, "socle"], "FORME_RACINE": [4, "racine"]}
+const DESCENTE_ACHIEVEMENT := "DESCENTE"
+const ACHIEVEMENTS := BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + ["FORME_MYCELIUM", "FORME_NYMPHE",
+	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"]
 ## Drapeau d'aventure de la Flétrissure vaincue (Objectives.FINALE_WON).
 const FINALE_FLAG := "finale_vaincue"
 ## Fichiers suivis par Steam Cloud : chemin local → nom dans le Cloud.
@@ -78,6 +86,9 @@ func _ready() -> void:
 		_start(Engine.get_singleton("Steam"))
 	if "--steam-probe" in args:
 		_probe.call_deferred()
+	var etages := get_node_or_null("/root/Etages")
+	if etages != null and not etages.guardian_defeated.is_connected(_on_guardian_defeated):
+		etages.guardian_defeated.connect(_on_guardian_defeated)
 
 
 ## Identifiant Steam de ce build : celui de la démo dans un build démo, sinon celui du jeu.
@@ -94,6 +105,24 @@ static func achievements() -> Array:
 		return ACHIEVEMENTS
 	var demo = Content._load("steam").get("demo_achievements", ["BOSS_RONCE"])
 	return ACHIEVEMENTS.filter(func(id): return id in demo)
+
+
+## Succès de la vraie forme du gardien « id » de l'étage n (« » si ce gardien n'en a pas).
+static func forme_achievement(n: int, id: String) -> String:
+	for a in FORME_ACHIEVEMENTS:
+		if FORME_ACHIEVEMENTS[a] == [n, id]:
+			return a
+	return ""
+
+
+## Un gardien d'étage vient de mourir (Etages.guardian_defeated) : sa vraie forme, et DESCENTE si c'était
+## la racine de la Flétrissure, au fond.
+func _on_guardian_defeated(n: int, id: String) -> void:
+	var a := forme_achievement(n, id)
+	if a != "":
+		unlock(a)
+	if n >= 4 and id == "racine":
+		unlock(DESCENTE_ACHIEVEMENT)
 
 
 ## Fonctions de API absentes d'un objet Steam, ou qui n'acceptent pas ce nombre d'arguments
@@ -224,14 +253,26 @@ func unlock(id: String) -> void:
 static func earned(flags: Dictionary, cycle := -1) -> Array:
 	var out: Array = []
 	var n: int = cycle if cycle >= 1 else Cycles.current()
+	# Les drapeaux d'aventure reviennent à zéro à chaque cycle, mais être au cycle n > 1, c'est avoir fini
+	# le cycle n - 1 : tous les boss de région sont vaincus et ses succès de cycle sont dus.
+	var past := cycle_achievements(n - 1) if n > 1 else []
 	for id in achievements():
+		if id == DESCENTE_ACHIEVEMENT:
+			if bool(flags.get("fond_vaincu", false)):  # Etages.FOND_WON
+				out.append(id)
+			continue
+		if FORME_ACHIEVEMENTS.has(id):
+			var e: Array = FORME_ACHIEVEMENTS[id]
+			if bool(flags.get("etage%d_%s" % [e[0], e[1]], false)):  # Etages.flag
+				out.append(id)
+			continue
 		if id.begins_with("CYCLE_"):
-			if bool(flags.get(FINALE_FLAG, false)) and id in cycle_achievements(n):
+			if id in past or (bool(flags.get(FINALE_FLAG, false)) and id in cycle_achievements(n)):
 				out.append(id)
 			continue
 		var region: String = id.trim_prefix("BOSS_").to_lower()
 		var flag: String = FINALE_FLAG if region == "finale" else region + "_boss_vaincu"
-		if bool(flags.get(flag, false)):
+		if n > 1 or bool(flags.get(flag, false)):
 			out.append(id)
 	return out
 
@@ -243,6 +284,11 @@ func sync_achievements(flags: Dictionary) -> void:
 
 
 # --- Présence enrichie ---
+
+## Jeton de présence de l'étage n (steam/rich_presence.vdf : #Region_humus…) ; « » hors des étages.
+static func etage_presence(n: int) -> String:
+	return ["", "humus", "galeries", "nappe", "fond"][clampi(n, 0, 4)]
+
 
 ## Région où se trouve le héros (« ronce »… ou « finale » sous la graine). Envoyé seulement s'il change.
 func set_region(region: String) -> void:

@@ -1500,8 +1500,8 @@
       "id": "heritage",
       "name": "Héritage de la Phalène",
       "theme": "Ce que la Flétrissure avait donné à la Phalène de verre, repris à sa mort : ses rayons brisés, ses ailes de verre (scripts/heritage.gd)",
-      "ring": 3.2,
-      "angle": 0.5,
+      "ring": 4.0,
+      "angle": 0.75,
       "entry": [
         "m1"
       ],

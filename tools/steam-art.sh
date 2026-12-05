@@ -65,6 +65,9 @@ fi
 # Les portraits des boss non plus.
 illustrations
 run 3840x2160 res://tools/steam/vitrine.tscn -- --shots=succes --out="$WORK"
+# Succès de la descente (FORME_*, DESCENTE) : chaque vraie forme sur le sol de son arène d'étage.
+run 3840x2160 res://tools/steam/vitrine.tscn -- --shots=succes_formes --out="$WORK"
+[ -f "$WORK/succes_DESCENTE.png" ] || { echo "Portraits des succès de la descente absents"; exit 1; }
 # Succès du New Game+ (CYCLE_2, CYCLE_3) : la Flétrissure dans le monde fané de ce cycle.
 for n in 2 3; do
   run 3840x2160 res://tools/steam/vitrine.tscn -- --shots=succes_cycle --out="$WORK" --cycle=$n
