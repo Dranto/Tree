@@ -24,6 +24,8 @@ var main: Node
 var asleep := false
 ## [nœud, process_mode d'avant] des nœuds endormis.
 var _slept: Array = []
+## Le héros vient d'arriver sous terre : la surface tourne encore un pas avant de dormir.
+var _pending := false
 
 
 func _init(m: Node) -> void:
@@ -31,14 +33,23 @@ func _init(m: Node) -> void:
 
 
 ## À chaque pas de jeu : endort la surface quand le héros entre dans un étage, la réveille quand il en sort.
+## Le sommeil attend un pas de jeu : main tourne avant ses enfants, et une partie chargée sous terre
+## endormait Cœurs, arènes et autels avant leur premier pas, celui où ils relisent leurs drapeaux (ils
+## restaient « flétri », « fermée », éteints pour la carte, les objectifs et le robot jusqu'au retour).
 func sync(under: bool) -> void:
-	if under == asleep:
+	if not under:
+		_pending = false
+		if asleep:
+			wake()
 		return
-	asleep = under
-	if under:
-		_sleep()
-	else:
-		wake()
+	if asleep:
+		return
+	if not _pending:
+		_pending = true
+		return
+	_pending = false
+	asleep = true
+	_sleep()
 
 
 ## Réveille tout ce qui dort (sortie d'un étage, ou avant de quitter la scène).
