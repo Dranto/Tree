@@ -17,6 +17,7 @@ const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
 const WorldFx = preload("res://scripts/world_fx.gd")
+const FletrisVie = preload("res://scripts/fletris_vie.gd")
 const ScreenFx = preload("res://scripts/screen_fx.gd")
 const PremierPlan = preload("res://scripts/premier_plan.gd")
 const Moments = preload("res://scripts/moments.gd")
@@ -103,6 +104,8 @@ var orbs_layer: Node2D
 var move_marker: Node2D
 var target_marker: Node2D
 var enemies_layer: Node2D
+## Flétris de décor hors combat : cendre portée au Cœur, lisière rongée, révérence vers l'arène (fletris_vie.gd).
+var fletris_vie
 ## Couche du sol des Flétris (enemy.gd › Part « ground »), sous les acteurs.
 var enemy_ground_layer: Node2D
 ## Dernière région dont les sortes ont été demandées à la cuisson.
@@ -342,6 +345,10 @@ func _ready() -> void:
 	enemies_layer = Node2D.new()
 	enemies_layer.y_sort_enabled = true
 	actors_layer.add_child(enemies_layer)
+	# Flétris de décor qui vivent hors combat, triés avec les acteurs (fletris_vie.gd ; apparence seulement).
+	fletris_vie = FletrisVie.new()
+	fletris_vie.main = self
+	actors_layer.add_child(fletris_vie)
 	player = Player.new()
 	player.main = self
 	player.position = bench_origin
