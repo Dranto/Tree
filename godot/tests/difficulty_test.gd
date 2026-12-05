@@ -162,7 +162,7 @@ func _run() -> void:
 	check(Difficulty.boss_power_hp(12) == 1.0 and Difficulty.boss_power_damage(5) == 1.0, "jusqu'à 12 points gagnés, ni vie ni dégâts en plus")
 	check(is_equal_approx(Difficulty.boss_power_hp(22), 1.15) and Difficulty.boss_power_hp(40) > 2.0, "vie ×1,15 à 22 points, plus de ×2 à 40 (%.2f)" % Difficulty.boss_power_hp(40))
 	var pw: Dictionary = Difficulty.data()["bosses"]["power"]
-	var soft := float(pw.get("soft", 0.0))
+	var soft := float(pw.get("soft_hp", pw.get("soft", 0.0)))
 	if soft > 0.0:
 		check(Difficulty.boss_power_hp(200) > float(pw["max_hp"]) and Difficulty.boss_power_hp(200) < 1.0 + float(pw["hp_quad"]) * 188.0 * 188.0, "plafond doux : au-delà de max_hp, la vie monte encore, moins vite (%.2f)" % Difficulty.boss_power_hp(200))
 	else:
