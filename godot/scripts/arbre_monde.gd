@@ -355,6 +355,8 @@ static func paint_foot(ci: CanvasItem, pr: Dictionary, t: float) -> void:
 	var wood: float = pr["wood"]
 	var bark := _bark(pr["life"], pr["bare"])
 	O.cast_shadow(ci, Vector2(0, 2), 96.0, 40.0 + 120.0 * wood, 0.3)
+	# Le creux de la fente, sombre, derrière la flamme.
+	O.poly(ci, PackedVector2Array([Vector2(-13, 2), Vector2(-9, -30), Vector2(-4, -46), Vector2(4, -47), Vector2(9, -31), Vector2(13, 2)]), Color(bark["ombre"].darkened(0.55), 0.95))
 	# Tronc et branches maîtresses, derrière la souche.
 	if tige > 0.0:
 		var f := _fork(wood)
