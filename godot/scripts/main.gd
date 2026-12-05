@@ -45,6 +45,7 @@ const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
 const MasquesGraine = preload("res://scripts/masques_graine.gd")
+const GraineOffrandes = preload("res://scripts/graine_offrandes.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
 const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
@@ -155,6 +156,8 @@ var sanctuaries: Array = []
 ## Masques d'avant de la surface (masque_avant.gd) et leurs pierres à la Graine (masques_graine.gd).
 var masques: Array = []
 var masques_graine
+## Trouvailles premières posées entre les pierres et la vasque de la Graine (graine_offrandes.gd).
+var graine_offrandes
 var replay_stones: Array = []
 ## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
 var steles: Array = []
@@ -1648,6 +1651,11 @@ func _place_sanctuaries() -> void:
 			masques_graine.main = self
 			masques_graine.sanct = s
 			s.add_child(masques_graine)
+			# Trouvailles premières : la trace de chaque secret de région (graine_offrandes.gd).
+			graine_offrandes = GraineOffrandes.new()
+			graine_offrandes.main = self
+			graine_offrandes.sanct = s
+			s.add_child(graine_offrandes)
 
 
 ## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région

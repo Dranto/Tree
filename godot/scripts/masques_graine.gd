@@ -163,6 +163,7 @@ func hang(id: String) -> void:
 
 ## Après un accrochage : la greffe à cinq, l'éclat à dix.
 func _after_hang() -> void:
+	Sfx.play("graine_motif", sanct.position)
 	var n := Masques.hung_count()
 	if n >= int(Masques.value("greffe_a", 5)) and not Game.flags.get(Masques.GRAFT_FLAG, false):
 		Game.flags[Masques.GRAFT_FLAG] = true

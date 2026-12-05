@@ -108,6 +108,8 @@ func begin(m) -> void:
 	_purified = {}
 	main.screen_fx.glow(Art.ec("seve"), 0.5, 3.0)
 	Sfx.play("coeur")
+	# Le motif de la Graine, grave, sous le cœur (graine_motif_grave, synth.gd).
+	main.get_tree().create_timer(1.2).timeout.connect(func(): Sfx.play("graine_motif_grave"))
 	main.save_game()
 
 
