@@ -499,6 +499,11 @@ func go_to(n: int) -> void:
 			e.dead = true
 			e.queue_free()
 	main.enemies = main.enemies.filter(func(e): return is_instance_valid(e) and not e.dead)
+	# Les tirs en vol restent aussi : tous les étages se superposent autour de ORIGIN, un tir parti
+	# juste avant la faille toucherait le héros à l'arrivée.
+	if main.get("projectiles_layer") != null:
+		for p in main.projectiles_layer.get_children():
+			p.queue_free()
 	var going_down := n > Etages.current()
 	Etages.set_current(n)
 	armed = false

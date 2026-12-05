@@ -45,6 +45,9 @@ var lost_count := 0
 var ready_ok := false
 var _cargo: Node2D
 var _drop_from := Vector2.ZERO
+## Morts comptées par main au moment de prendre la goutte : main.player_died fait renaître le
+## héros dans la même image (vie pleine, posé à l'arrivée), donc « hp <= 0 » ne se voit jamais ici.
+var _deaths_at_grab := 0
 
 
 func _init(etage_map = null) -> void:
@@ -125,6 +128,7 @@ func _physics_process(delta: float) -> void:
 func _pick_up(p) -> void:
 	state = "portee"
 	wet = 0.0
+	_deaths_at_grab = int(map.main.get("deaths")) if map.main.get("deaths") != null else 0
 	_cargo = Node2D.new()
 	_cargo.z_index = 2
 	_cargo.draw.connect(_draw_cargo)
@@ -134,7 +138,7 @@ func _pick_up(p) -> void:
 
 
 func _carry(p, delta: float) -> void:
-	if p.hp <= 0.0:
+	if p.hp <= 0.0 or _died_since_grab():
 		_lose(p.position, false)
 		return
 	var in_water: bool = Maree.depth(p.position) > 0.0 and p.dash_time <= 0.0
@@ -155,6 +159,11 @@ func _carry(p, delta: float) -> void:
 				Sfx.play(SFX_GRAB, halts[i], 1.3)
 	if halt_i == halts.size() - 1 and p.position.distance_to(rift()) < POUR_RADIUS and Maree.level() >= tide_min:
 		_pour(p)
+
+
+func _died_since_grab() -> bool:
+	var d = map.main.get("deaths")
+	return d != null and int(d) != _deaths_at_grab
 
 
 ## La goutte tombe : une ride, elle revient au départ du tronçon.

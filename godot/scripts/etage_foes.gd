@@ -200,8 +200,12 @@ func _murs_step(e, prev: Vector2) -> void:
 		return
 	# Le Termite de cendre suit le chemin ouvert quand un mur le sépare du héros.
 	if e.kind_id == "termite" and Murs.blocked(e.position, main.player.position):
+		# Même longueur de pas que son comportement vient de faire : un Termite ralenti (sol vivant,
+		# éblouissement) ou figé dans son élan ne file pas à pleine vitesse le long des murs.
+		var step: float = (e.position - prev).length()
 		var target: Vector2 = Murs.steer(e.position, main.player.position)
-		e.position = prev + (target - prev).normalized() * e.speed * get_physics_step()
+		if step > 0.0 and target != prev:
+			e.position = prev + (target - prev).normalized() * step
 
 
 func _maree_step(e, prev: Vector2) -> void:
@@ -215,7 +219,8 @@ func _maree_step(e, prev: Vector2) -> void:
 		# Le Crapaud saute d'îlot en îlot : dans l'eau, il file vers l'îlot le plus proche.
 		"crapaud":
 			var isle := _nearest_island(Maree.islands(), e.position)
-			if isle != Vector2.INF:
+			# Figé dans l'élan d'une attaque (pas de pas ce tour-ci) : il ne glisse pas vers l'îlot.
+			if isle != Vector2.INF and moved != Vector2.ZERO:
 				e.position += (isle - e.position).normalized() * e.speed * get_physics_step()
 
 

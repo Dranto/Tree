@@ -634,6 +634,8 @@ func allocate(id: int) -> bool:
 func can_refund(id: int) -> bool:
 	if id == 0 or not allocated.has(id):
 		return false
+	if lone_mutation_of(id) >= 0:
+		return false
 	var seen := {0: true}
 	var stack: Array = [0]
 	while stack.size() > 0:
@@ -643,6 +645,19 @@ func can_refund(id: int) -> bool:
 				seen[m] = true
 				stack.append(m)
 	return seen.size() == allocated.size() - 1
+
+
+## Mutation apprise dont le nœud id porte la seule compétence apprise (elle ne ferait plus rien
+## sans lui, et la sauvegarde la rendrait au chargement), -1 sinon : oublier id attend la mutation.
+func lone_mutation_of(id: int) -> int:
+	for m in allocated:
+		var sid: String = tree.nodes[m]["mutates"] if m < tree.nodes.size() else ""
+		if sid == "":
+			continue
+		var sources: Array = tree.skill_sources.get(sid, [])
+		if id in sources and not sources.any(func(o): return o != id and allocated.has(o)):
+			return m
+	return -1
 
 
 ## Essence (expérience du niveau en cours) que coûte l'oubli d'un nœud : 0 près de la graine
@@ -848,7 +863,9 @@ func effect_sources(owned: Dictionary, crown_override = null) -> Array:
 	for i in placed.size():
 		var g = Content.grafts().get(str(placed[i]))
 		if g is Dictionary:
-			out.append({"id": "greffe:%d:%s" % [i, placed[i]], "ring": 0, "effects": g.get("effects", [])})
+			# Sans le numéro d'emplacement : une greffe n'est posée qu'une fois, et la changer de place ne
+			# remet pas à zéro le temps de recharge de ses effets (clé des déclencheurs dans effects.gd).
+			out.append({"id": "greffe:%s" % placed[i], "ring": 0, "effects": g.get("effects", [])})
 	var per_branch := {}
 	for id in owned:
 		var n: Dictionary = tree.nodes[id]

@@ -125,7 +125,10 @@ func step(main, delta: float) -> void:
 	_t += delta
 	if main.in_boss_fight() or main.siege_heart() != null:
 		pass  # pas d'expérience offerte pendant un combat : il se joue au niveau atteint
-	elif Game.level < level_cap:
+	elif Game.level < level_cap or (goal.begins_with("apprendre") and Game.points == 0):
+		# Au plafond, un objectif « apprendre » sans point à placer (nœud clé loin dans l'arbre,
+		# comme ceux d'Aube) bloquerait le robot : il monte comme un joueur qui
+		# s'entraîne, jusqu'au point qui manque.
 		Game.add_xp(Game.xp_to_next() * delta / LEVEL_SECONDS)
 	if Game.points > 0:
 		var key := _nearest_keystone()
@@ -190,7 +193,7 @@ func _finale_pos(main):
 ## Commandes du robot : {"move", "aim", "dash"}.
 func input(main, p) -> Dictionary:
 	if hold:
-		return {"move": Vector2.ZERO, "aim": p.position + Vector2.RIGHT, "dash": false}
+		return {"move": Vector2.ZERO, "aim": p.position + Vector2.RIGHT, "dash": false, "hold": true}
 	var target: Vector2 = p.position + Vector2.RIGHT * 100.0
 	var best := INF
 	for e in main.enemies:

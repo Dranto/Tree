@@ -1316,17 +1316,22 @@ func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void
 	fx.hit_element = "racine" if root_hit_base > 0.0 or branch == "racine" else ("epine" if branch == "ronce" else ("lumiere" if branch == "aube" else ""))
 	fx.hit_branch = branch
 	fx.player_hit = true
+	# Coup porté ou non : un Flétri qui esquive (planeur en vol, fouisseur sous terre), un boss qui
+	# attend la musique ou se transforme ne perd rien, et ne donne ni poison, ni saignement, ni vol de vie.
+	var hp_before: float = float(e.hp)
+	var shield_before = e.get("shield")
 	e.take_damage(dmg, crit)
+	var landed: bool = e.dead or float(e.hp) < hp_before or (shield_before != null and float(e.shield) < float(shield_before))
 	fx.player_hit = false
 	fx.hit_branch = ""
 	world_fx.on_hit(e.position, branch, fx.hit_element, crit, s["poison"] > 0.0, s["bleed"] > 0.0)
 	fx.hit_element = ""
 	Sfx.play(enemy_sound(e, "sound_crit" if crit else "sound_hit", "critique" if crit else "impact"), e.position)
-	if s["poison"] > 0.0:
+	if s["poison"] > 0.0 and landed:
 		e.apply_poison(dmg * s["poison"], 3.0)
-	if s["bleed"] > 0.0 and not e.dead:
+	if s["bleed"] > 0.0 and landed and not e.dead:
 		e.apply_status("saignement", dmg * s["bleed"], BLEED_BASE_DURATION * s["bleed_duration"])
-	if s["lifesteal"] > 0.0:
+	if s["lifesteal"] > 0.0 and landed:
 		player.heal(dmg * s["lifesteal"])
 	if crit and can_explode:
 		Game.fire("crit", enemy_ctx(e, base))
@@ -1539,6 +1544,11 @@ func player_died() -> void:
 			reset = "coeur"
 	for e in enemies:
 		if is_instance_valid(e):
+			# Mort tout de suite : un poison ou un saignement ne le tue plus dans cette image (kill,
+			# orbes de sève au sol juste après la sève perdue, effets « kill »). Pas un boss : « dead »
+			# veut dire vaincu pour sa musique (boss_track.gd) ; son arène voit le combat perdu.
+			if not e is BossBase:
+				e.dead = true
 			e.queue_free()
 	enemies.clear()
 	for p in projectiles_layer.get_children():
@@ -1562,6 +1572,8 @@ func player_died() -> void:
 		Game.flags["seve_perdue"] = dropped
 		Game.flags["seve_perdue_x"] = sap_at.x
 		Game.flags["seve_perdue_y"] = sap_at.y
+		# Les étages se superposent autour du même centre : la flaque n'existe qu'à son étage.
+		Game.flags["seve_perdue_etage"] = Etages.current()
 	else:
 		_clear_lost_sap_flags()
 	_sync_lost_sap()
@@ -1590,6 +1602,11 @@ func _replay_died() -> void:
 	var fight = active_arena()
 	for e in enemies:
 		if is_instance_valid(e):
+			# Mort tout de suite : un poison ou un saignement ne le tue plus dans cette image (kill,
+			# orbes de sève au sol juste après la sève perdue, effets « kill »). Pas un boss : « dead »
+			# veut dire vaincu pour sa musique (boss_track.gd) ; son arène voit le combat perdu.
+			if not e is BossBase:
+				e.dead = true
 			e.queue_free()
 	enemies.clear()
 	for p in projectiles_layer.get_children():
@@ -1704,13 +1721,16 @@ func respawn_point() -> Vector2:
 
 
 func _clear_lost_sap_flags() -> void:
-	for k in ["seve_perdue", "seve_perdue_x", "seve_perdue_y"]:
+	for k in ["seve_perdue", "seve_perdue_x", "seve_perdue_y", "seve_perdue_etage"]:
 		Game.flags.erase(k)
 
 
 ## Fait correspondre le nœud de la sève perdue aux drapeaux (partie chargée, nouvelle partie, mort).
 func _sync_lost_sap() -> void:
 	var amount := float(Game.flags.get("seve_perdue", 0.0))
+	# Tombée à un autre étage (ou en surface) : elle attend là-bas, rien ne se montre ici.
+	if int(Game.flags.get("seve_perdue_etage", Etages.current())) != Etages.current():
+		amount = 0.0
 	var pos := Vector2(float(Game.flags.get("seve_perdue_x", 0.0)), float(Game.flags.get("seve_perdue_y", 0.0)))
 	if lost_sap != null and (not is_instance_valid(lost_sap) or amount <= 0.0 or lost_sap.position != pos or lost_sap.amount != amount):
 		if is_instance_valid(lost_sap):

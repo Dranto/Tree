@@ -98,6 +98,18 @@ func _run() -> void:
 	check(game.level == 3 and game.allocated.size() == 1, "valeurs par défaut pour les champs manquants")
 	_write({"autre": true})
 	check(not save.load_into(main, PATH), "un fichier étranger est refusé")
+	# Fichier tronqué (coupure pendant l'écriture) : la copie précédente (.bak) reprend la partie.
+	_write({"format": "seve-save", "version": 0, "game": {"level": 7}})
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(PATH), ProjectSettings.globalize_path(PATH + ".bak"))
+	var cut := FileAccess.open(PATH, FileAccess.WRITE)
+	cut.store_string("{\"format\": \"seve-save\", \"vers")
+	cut.close()
+	check(save.load_into(main, PATH) and game.level == 7, "une sauvegarde tronquée reprend depuis sa copie .bak")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH + ".bak"))
+	cut = FileAccess.open(PATH, FileAccess.WRITE)
+	cut.store_string("{\"format\": \"seve-sa")
+	cut.close()
+	check(not save.load_into(main, PATH), "sans copie, une sauvegarde tronquée reste refusée")
 	# Version 3 -> 4 (plusieurs régions) : la fin de la tranche de Ronce devient la séquence
 	# « région purifiée » de Ronce ; la fin de l'aventure reste à voir.
 	_write({"format": "seve-save", "version": 3, "game": {"level": 20, "flags": {"ronce_boss_vaincu": true, "fin_ronce_vue": true, "obj_boss": true}}})

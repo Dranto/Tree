@@ -41,6 +41,8 @@ const DEFAULT_PATH := "user://saves/partie.json"
 
 ## Dernière erreur de chargement, lisible (vide si tout va bien).
 var last_error := ""
+## Dernier fichier lu par _read illisible en JSON (tronqué, abîmé), et non simplement d'un autre format.
+var _garbled := false
 
 
 func has_save(path := DEFAULT_PATH) -> bool:
@@ -159,8 +161,18 @@ func load_into(main, path := DEFAULT_PATH) -> bool:
 		return false
 	var data := _read(path)
 	if data.is_empty():
+		var why := last_error
+		var garbled := _garbled
 		_set_aside(path)
-		return false
+		# Fichier tronqué ou abîmé (coupure pendant l'écriture, Cloud) : la copie d'avant (write › .bak)
+		# reprend la partie, au lieu d'en commencer une nouvelle à côté d'une copie saine.
+		var bak := path + ".bak"
+		if garbled and FileAccess.file_exists(bak):
+			data = _read(bak)
+		if data.is_empty():
+			last_error = why
+			return false
+		push_warning("Sauvegarde refusée (abîmée) : reprise depuis la copie précédente (%s)" % bak)
 	apply(data, main)
 	return true
 
@@ -179,6 +191,10 @@ func apply(data: Dictionary, main) -> void:
 	Game.crown_kept = maxi(0, int(g.get("crown_kept", 0)))
 	Game.etage = clampi(int(g.get("etage", 0)), 0, Etages.LAST)
 	Game.etage_max = clampi(maxi(int(g.get("etage_max", 0)), Game.etage), 0, Etages.LAST)
+	# Descente fermée (démo, etages.json › actif) : une partie du jeu complet enregistrée sous terre
+	# reprend en surface, au lieu de rouvrir un étage que rien d'autre ne sait montrer.
+	if not Etages.active():
+		Game.etage = 0
 	# Héritages des gardiens déjà vaincus (partie d'avant les héritages) : le format ne change pas.
 	Heritage.sync(Game.flags, Game.cycle, Regions.ids())
 	var t: Dictionary = data.get("tree", {})
@@ -223,7 +239,11 @@ func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		last_error = Loc.t("aucune sauvegarde")
 		return {}
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	# JSON.new().parse plutôt que JSON.parse_string : un fichier tronqué est un cas prévu (voir
+	# load_into), pas une erreur à crier dans la console.
+	var json := JSON.new()
+	var parsed = json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
+	_garbled = not (parsed is Dictionary)
 	if not (parsed is Dictionary) or parsed.get("format", "") != FORMAT:
 		last_error = Loc.t("fichier illisible ou d'un autre format")
 		return {}

@@ -100,6 +100,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	# Arène retirée en plein combat (carte refaite) : la musique du gardien s'arrête et les Flétris
+	# reviennent, comme après une défaite.
+	if state == "combat":
+		if sync != null:
+			sync.stop()
+			sync = null
+		if main != null:
+			main.spawn_paused = false
 	if is_instance_valid(bar):
 		bar.queue_free()
 	if is_instance_valid(boss):

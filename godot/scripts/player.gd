@@ -624,9 +624,11 @@ func _physics_process(delta: float) -> void:
 		aim_point = bot["aim"]
 		want_dash = bot["dash"]
 		want.clear()
-		# Le robot essaie toutes les compétences acquises, même sans emplacement.
-		for k in skills:
-			want[k] = true
+		# Le robot essaie toutes les compétences acquises, même sans emplacement, sauf pendant une
+		# vérification du test (« hold ») : une ruée y emporterait le héros.
+		if not bot.get("hold", false):
+			for k in skills:
+				want[k] = true
 	var to_aim := aim_point - global_position
 	if to_aim.length() > 1.0:
 		aim = to_aim.normalized()
@@ -1008,6 +1010,10 @@ func respawn(at := Vector2.ZERO) -> void:
 	leaves.clear()
 	hp = Game.stats["max_hp"]
 	invuln = 2.0
+	# Les gênes du combat restent là où il est tombé (ébloui, sonné, soins bloqués).
+	dazzle = 0.0
+	stagger = 0.0
+	heal_block = 0.0
 
 
 ## Regard du héros : vers sa cible juste après un tir automatique, sinon vers le curseur
