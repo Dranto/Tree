@@ -960,7 +960,12 @@ static func telegraph(ci: CanvasItem, forme: Dictionary, progression: float, fra
 	var full := telegraph_polygon(forme, 1.0)
 	ci.draw_colored_polygon(full, Color(danger, 0.10))
 	if p > 0.01:
-		ci.draw_colored_polygon(telegraph_polygon(forme, p), c("danger_annonce"))
+		# Au début de l'annonce, la forme est minuscule ; loin de l'origine (étages, ~10 000 px) sa
+		# triangulation peut échouer (robot d'aventure : Buveur, Socle) : vérifiée tant qu'elle est petite.
+		if p < 0.25:
+			fill_safe(ci, telegraph_polygon(forme, p), c("danger_annonce"))
+		else:
+			ci.draw_colored_polygon(telegraph_polygon(forme, p), c("danger_annonce"))
 	if motifs:
 		hatch(ci, telegraph_polygon(forme, 1.0), Color(danger, 0.35 + 0.4 * p))
 	var a := 0.55 + 0.45 * p
