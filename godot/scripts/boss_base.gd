@@ -184,7 +184,7 @@ func _ready() -> void:
 	# Puissance du héros (points d'arbre gagnés) : la vie et les dégâts montent plus vite après « free ».
 	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult() * Assist.boss_hp_mult(arena) * Difficulty.boss_power_hp()
 	hp = max_hp
-	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena) * Difficulty.boss_power_damage()
+	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena) * Difficulty.boss_power_damage() * Difficulty.boss_damage_factor(region)
 	xp_value = 40.0 + 12.0 * Game.level
 	marks = Layer.new()
 	marks.boss = self
@@ -253,7 +253,7 @@ func phase_floor() -> float:
 		return -1.0
 	if phase <= phase_limits.size():
 		return max_hp * (float(phase_limits[phase - 1]) - 0.0005)
-	if phase_time < Difficulty.phase_lock_min_time():
+	if phase_time < Difficulty.phase_lock_last_min_time():
 		return 1.0
 	return -1.0
 
@@ -757,12 +757,22 @@ static func draw_victory(a: Node2D) -> void:
 
 # --- Interface d'un ennemi ---
 
+## Dégâts reçus depuis le début du combat (sans l'excédent au-delà de la vie restante), et la part
+## perdue au verrou de phase : lus par la sonde d'équilibrage pour estimer le combat sans verrou.
+var damage_wanted := 0.0
+var damage_locked := 0.0
+
+
 func take_damage(amount: float, crit: bool, dot := false) -> void:
 	if dead or music_waiting():
 		return
 	var floor_hp := phase_floor()
+	var wanted := minf(amount, maxf(hp, 0.0))
 	if floor_hp >= 0.0 and hp - amount < floor_hp:
 		amount = maxf(0.0, hp - floor_hp)
+	# Mesure d'équilibrage (tests/balance_probe.gd) : dégâts voulus et part perdue au verrou de phase.
+	damage_wanted += wanted
+	damage_locked += maxf(wanted - amount, 0.0)
 	hp -= amount
 	if not dot:
 		hit_flash = 0.08

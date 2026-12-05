@@ -8761,7 +8761,7 @@ msgid "Phase {0} sur {1} : la rose s'embrase"
 msgstr "Phase {0} of {1}: the rose catches fire"
 
 #. data/regions/ronce.json › ronce › heart › name
-#. scripts/heart.gd:58
+#. scripts/heart.gd:59
 #. scripts/regions.gd:223
 #. scripts/world_map.gd:130
 msgid "Cœur de flétrissure"
@@ -9454,7 +9454,7 @@ msgstr "Phase 3 of 3: the brambles close in"
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:802
+#. scripts/boss_base.gd:812
 msgid "Entravée"
 msgstr "Snared"
 
@@ -9803,11 +9803,11 @@ msgstr "Goal reached"
 msgid "Secret découvert"
 msgstr "Secret found"
 
-#. scripts/heart.gd:309
+#. scripts/heart.gd:319
 msgid "Reviens dans la zone : la flétrissure regagne du terrain"
 msgstr "Return to the zone: the blight is gaining ground"
 
-#. scripts/heart.gd:309
+#. scripts/heart.gd:319
 msgid "Tiens la zone : %d s"
 msgstr "Hold the ground: %d s"
 
@@ -9863,7 +9863,7 @@ msgstr "%d min"
 msgid "%d h %02d"
 msgstr "%dh %02d"
 
-#. scripts/main.gd:1507
+#. scripts/main.gd:1531
 msgid "%s vaincu"
 msgstr "%s defeated"
 
