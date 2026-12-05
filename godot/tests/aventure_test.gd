@@ -770,6 +770,31 @@ func _route(em, to: Vector2) -> Array:
 	while prev.has(k) and prev[k] >= 0:
 		out.push_front(nodes[k])
 		k = prev[k]
+	return _around_shaft(em, out)
+
+
+## Le centre de la salle du puits est la lumière : s'y tenir une seconde (ralenti dans l'eau, poussé
+## par un Flétri) remonte à la surface, et l'étage et ses arènes disparaissent (gardiens Harfang terré
+## et Socle jamais combattus). La route en fait le tour, par des points sur un cercle hors de la lumière.
+func _around_shaft(em, route: Array) -> Array:
+	var c: Vector2 = em.shaft_point()
+	# Hors de la lumière et de la faille, au nord de la lumière (la tenir descend d'un étage), dans la
+	# salle du puits (rayon 280 par défaut).
+	var r: float = minf(em.RIFT_OFFSET.length() + em.RIFT_RADIUS + 20.0, float(em.room("puits").get("r", 280.0)) - 40.0)
+	var out: Array = []
+	for i in route.size():
+		var w: Vector2 = route[i]
+		if i == route.size() - 1 or w.distance_to(c) > r - 10.0:
+			out.append(w)
+			continue
+		var from: Vector2 = out.back() if not out.is_empty() else main.player.position
+		var nxt: Vector2 = route[i + 1]
+		var a0: float = (from - c).angle() if from.distance_to(c) > 1.0 else (nxt - c).angle()
+		var a1: float = (nxt - c).angle()
+		var d: float = angle_difference(a0, a1)
+		var steps: int = maxi(1, int(ceil(absf(d) / (PI / 4.0))))
+		for j in steps + 1:
+			out.append(c + Vector2.from_angle(a0 + d * j / steps) * r)
 	return out
 
 
