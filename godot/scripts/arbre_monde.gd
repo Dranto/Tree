@@ -9,7 +9,7 @@
 ##
 ## Dessin : le pied (souche, tronc, branches, pousses) est un nœud du calque trié (main.actors_layer),
 ## posé juste derrière la vasque pour que la flamme brûle dans la fente ; la couronne et ses branches sont
-## un autre nœud du calque, trié derrière les stèles du nord (leurs portraits restent lisibles). Les racines au sol sont un calque du sanctuaire
+## un autre nœud du calque, trié juste devant le pied (la couronne passe devant les stèles du nord). Les racines au sol sont un calque du sanctuaire
 ## (sous les acteurs). Rien n'est redessiné hors des pousses : les commandes de dessin restent en place.
 ## Aucun texte, aucun écran, aucun effet sur le jeu.
 extends Node2D
@@ -40,9 +40,10 @@ const GAP := 0.5
 ## Couronne (local au pied) : centre et demi-axes de l'ellipse des masses de feuilles.
 const CROWN_C := Vector2(0.0, -272.0)
 const CROWN_R := Vector2(168.0, 96.0)
-## Place de la couronne dans le tri en profondeur (par rapport au pied) : derrière les stèles du nord
-## (guardian_stele.gd, anneau de 270 px), pour que leurs portraits restent lisibles sous les feuilles.
-const CROWN_SORT := -430.0
+## Place de la couronne dans le tri en profondeur (par rapport au pied) : juste devant le pied, donc
+## devant les stèles du nord (guardian_stele.gd, anneau de 270 px) qu'elle recouvre, comme un arbre
+## planté devant elles ; le héros passe dessous quand il va au nord du tronc.
+const CROWN_SORT := 2.0
 ## Cuisson (world_bake/lieux_bake.gd) : boîtes des trois images d'un stade, autour de leur pied
 ## (couronne : pied de l'arbre ; racines : pied de l'arbre aussi). Hors pousse, l'arbre n'est que trois
 ## quadrilatères texturés (dessiné en direct, il doublait les appels de rendu à la Graine).
@@ -454,7 +455,7 @@ func _draw_crown(ci: CanvasItem) -> void:
 	ci.draw_set_transform(Vector2.ZERO)
 
 
-## Branches qui portent la couronne (bois adulte), dessinées avec elle derrière les stèles du nord.
+## Branches qui portent la couronne (bois adulte), dessinées avec elle.
 static func paint_branches(ci: CanvasItem, pr: Dictionary) -> void:
 	var wood: float = pr["wood"]
 	if wood <= 0.0 or pr["tige"] < 1.0:
