@@ -172,6 +172,9 @@ func spend(game) -> void:
 
 func _next(game) -> int:
 	var tree = game.tree
+	# Les nœuds verrouillés (héritage d'un boss pas encore vaincu…) sont contournés quand un autre
+	# chemin existe.
+	var locked: Dictionary = TreePlanner.locked_nodes(game, game.allocated)
 	for uid in targets:
 		var target: int = tree.id_for_uid(uid)
 		if target < 0:
@@ -180,7 +183,9 @@ func _next(game) -> int:
 			continue
 		if game.allocated.has(target):
 			continue
-		var path: Array = TreePlanner.shortest_path(tree, game.allocated, target, TreePlanner.with_mutations(tree, game.allocated))
+		var path: Array = TreePlanner.shortest_path(tree, game.allocated, target, TreePlanner.with_mutations(tree, game.allocated, locked))
+		if path.is_empty():
+			path = TreePlanner.shortest_path(tree, game.allocated, target, locked)
 		if path.is_empty():
 			path = TreePlanner.shortest_path(tree, game.allocated, target)
 		for id in path:
