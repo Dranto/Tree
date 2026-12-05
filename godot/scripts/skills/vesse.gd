@@ -62,8 +62,8 @@ func _burst(sh: Dictionary) -> void:
 	for e in p.main.enemies_near(pos, r):
 		if e.dead:
 			continue
-		p.main.player_hit_enemy(e, hit, true, "spore")
-		if venom > 0.0 and not e.dead:
+		var landed: bool = p.main.player_hit_enemy(e, hit, true, "spore")
+		if landed and venom > 0.0 and not e.dead:
 			e.apply_poison(hit * venom, 4.0)
 	var per_factor: float = p.current_damage() * p.skill_multiplier("vesse")
 	var tick := 0.5

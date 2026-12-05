@@ -508,6 +508,30 @@ func switch_build(i: int) -> bool:
 				else:
 					over.append(v)
 				queue.append(v)
+	# Points trop courts : une mutation gardée sans le nœud de sa compétence (resté dans le plan) ne
+	# ferait rien et serait rendue au chargement ; elle passe dans le plan, avec ce qui ne tient qu'à elle.
+	var dropped := true
+	while dropped:
+		dropped = false
+		for id in kept.keys():
+			var sid: String = tree.nodes[id]["mutates"]
+			if id != 0 and sid != "" and not tree.skill_sources.get(sid, []).any(func(o): return kept.has(o)):
+				kept.erase(id)
+				over.append(id)
+				dropped = true
+		if dropped:
+			var linked := {0: true}
+			var stack: Array = [0]
+			while not stack.is_empty():
+				var n: int = stack.pop_back()
+				for m in tree.nodes[n]["neighbors"]:
+					if kept.has(m) and not linked.has(m):
+						linked[m] = true
+						stack.append(m)
+			for id in kept.keys():
+				if not linked.has(id):
+					kept.erase(id)
+					over.append(id)
 	allocated = kept
 	points = total - (kept.size() - 1)
 	active_build = i
