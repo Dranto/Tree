@@ -239,6 +239,8 @@ var bench_cpu := {"process": 0.0, "physics": 0.0, "samples": 0}
 ## Temps de chaque image découpé : scripts et dessins (de process_frame à frame_pre_draw), puis
 ## rendu (de frame_pre_draw à frame_post_draw), en microsecondes cumulées.
 var bench_seg := {"script": 0, "render": 0, "n": 0}
+## « --bench-latence » : sonde de latence appui → image dessinée (scripts/latence_sonde.gd).
+var bench_latence: LatenceSonde = null
 var _seg_start := 0
 var _seg_pre := 0
 
@@ -1974,6 +1976,8 @@ func _benchmark_frame(delta: float) -> void:
 		_bench_phys0 = Engine.get_physics_frames()
 		_bench_tiles = [ground.tiles_built, ground.tiles_redrawn]
 		Ground.GroundLayers.reset_stats()
+		if bench_latence != null:
+			bench_latence.actif = true
 	if bench_clock > BENCH_WARMUP and bench_last_usec > 0:
 		var ms := (now - bench_last_usec) / 1000.0
 		bench_frames.append(ms)
@@ -2045,6 +2049,9 @@ func _finish_benchmark() -> void:
 	_bp("BENCHMARK pas de jeu par image : %.2f (carte : %s)" % [(Engine.get_physics_frames() - _bench_phys0) / maxf(1.0, n), RenderingServer.get_video_adapter_name()])
 	var sn: float = maxf(1.0, bench_seg["n"])
 	_bp("BENCHMARK découpage par image : scripts et dessins %.2f ms, rendu %.2f ms" % [bench_seg["script"] / 1000.0 / sn, bench_seg["render"] / 1000.0 / sn])
+	if bench_latence != null:
+		bench_latence.actif = false
+		_bp(bench_latence.rapport())
 	_bp("BENCHMARK rendu de la dernière image : %d appels de rendu, %d objets" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
 	for line in Prof.report(n):
 		_bp(line)
@@ -2177,6 +2184,9 @@ func _benchmark_setup() -> void:
 			bench_run = maxf(0.0, float(a.substr(12)))
 		elif a.begins_with("--bench-out="):
 			bench_out = a.substr(12)
+		elif a == "--bench-latence":
+			bench_latence = LatenceSonde.new()
+			add_child(bench_latence)
 		elif a.begins_with("--bench-save="):
 			# Fin de partie chargée : le build, les greffes et le monde d'une sauvegarde (le héros joue
 			# avec ses sorts et ses attaques cumulées face aux 120 Flétris).
