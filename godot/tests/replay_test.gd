@@ -126,6 +126,16 @@ func _run() -> void:
 		var boss = arena.boss
 		game.add_xp(500.0)
 		check(is_equal_approx(game.xp, before["xp"]) and game.level == level_before, "pendant le rejeu, la sève ne s'ajoute pas")
+		# Un coup du boss pendant le rejeu ne coûte pas de sève non plus (vu en CI sous charge : la Mère-Ronce
+		# touchait le héros et vidait sa sève).
+		game.xp = maxf(game.xp, 1.0)
+		var xp_hit: float = game.xp
+		main.player.invuln = 0.0
+		main.player.hp = game.stats["max_hp"]
+		main.player.take_hit(game.stats["max_hp"] * 0.3, boss)
+		check(is_equal_approx(game.xp, xp_hit), "pendant le rejeu, un coup reçu ne coûte pas de sève")
+		game.xp = before["xp"]
+		main.player.hp = 1.0e6
 		main.player.hp = 1.0e6
 		await _until(func(): return not boss.music_waiting(), 600)
 		boss.take_damage(boss.max_hp + 1.0, false)
