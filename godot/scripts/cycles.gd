@@ -12,6 +12,9 @@
 ## Pour essayer un cycle sans sauvegarde : « -- --cycle=2 » (impose le cycle pour toute la partie).
 extends Node
 
+const HeroLook = preload("res://scripts/hero_look.gd")
+const Traces = preload("res://scripts/world_art/descente_traces.gd")
+
 const PATH := "res://data/cycles.json"
 ## Premier cycle « exalté » (NG+).
 const EXALTED_FROM := 2
@@ -129,7 +132,9 @@ func end_wave() -> void:
 ## statistiques de la partie). Clés exactes, puis préfixes. « seve_bouture_cycles » : la bouture du
 ## Saule (curiosites/bouture.gd) est déjà là, plus haute, au cycle suivant.
 const KEEP_FLAGS := ["plan_arbre", "barre", "couronne_vue", "demo_sceau_vu", "points_hors_niveau", "seve_bouture_cycles"]
-const KEEP_PREFIXES := ["tuto_", "masque_"]
+## « masque_ » : masques d'avant et masques du héros de chaque cycle fini (masques.gd) ; « trace_ » : stade où
+## l'arène de chaque région a été guérie (souvenir fané, world_art/descente_traces.gd).
+const KEEP_PREFIXES := ["tuto_", "masque_", "trace_"]
 
 ## Cycle qui vient de commencer par le fruit, en attente de la scène de jeu rechargée (0 sinon) :
 ## Game.cycle_started part quand elle est prête (main_ready).
@@ -160,6 +165,10 @@ static func kept_flags(flags: Dictionary) -> Dictionary:
 ## Renvoie le nouveau cycle.
 func advance_state() -> int:
 	Game.store_active_build()
+	# Les souvenirs du cycle qui finit, avant la remise à zéro des drapeaux : son masque (posé à la Graine
+	# au cycle suivant) et le stade de chaque arène guérie (empreinte fanée).
+	Masques.cycle_note(maxi(1, int(Game.cycle)), HeroLook.current(), Game.flags)
+	Traces.note_cycle(Game.flags)
 	Game.crown_kept = maxi(Game.crown_kept, Game.crown_size(Game.flags))
 	var n := maxi(1, int(Game.cycle)) + 1
 	Game.cycle = n

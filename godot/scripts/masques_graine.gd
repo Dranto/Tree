@@ -1,15 +1,19 @@
-## Masques d'avant au sanctuaire de la Graine (masques.gd) : chaque masque ramassé s'y accroche à une pierre à la visite suivante ; à cinq, une greffe tombe ; à dix, se tenir devant une pierre fait porter son masque (cosmétique), s'y tenir de nouveau rend le masque du build.
+## Masques d'avant au sanctuaire de la Graine (masques.gd) : chaque masque ramassé s'y accroche à une pierre à la visite suivante ; à cinq, une greffe tombe ; à dix, se tenir devant une pierre fait porter son masque (cosmétique), s'y tenir de nouveau rend le masque du build ; le masque du héros, à la fin de chaque cycle, se pose intact au pied de la pierre de la Flétrissure.
 ##
 ## Enfant du sanctuaire de la Graine (sanctuary.gd), posé par main.gd. Les masques accrochés sont dessinés
 ## par un nœud par pierre (Hook) dans le calque trié des acteurs, juste devant sa pierre. Les places
 ## « devant les pierres » (où se tenir pour porter un masque) sont dessinées ici, au sol, avec l'invite
-## commune (prompt.gd), seulement quand les dix masques sont accrochés. Aucun texte, aucun écran.
+## commune (prompt.gd), seulement quand les dix masques sont accrochés (ou, pour le masque du héros, dès
+## qu'il est posé). Les masques des cycles d'avant (worldbuilding W4) sont posés au sol, à plat, au pied de
+## la pierre de la Flétrissure, l'un à côté de l'autre, du plus ancien au plus récent. Aucun texte, aucun écran.
 extends Node2D
 
 const Dessin = preload("res://scripts/creature_art/heros/masques_avant.gd")
 const Lieux = preload("res://scripts/world_art/lieux.gd")
 const Gardiens = preload("res://scripts/world_art/gardiens_pierres.gd")
 const Prompt = preload("res://scripts/prompt.gd")
+const Esprit = preload("res://scripts/creature_art/heros/esprit.gd")
+const K = preload("res://scripts/creature_art/heros/commun.gd")
 
 ## Distance au centre de la Graine à laquelle les masques ramassés s'accrochent (px).
 const VISIT := 150.0
@@ -19,6 +23,11 @@ const GAP := 0.45
 ## Rayon des masques accrochés (px), écart des places devant les pierres (px au-delà de la pierre),
 ## rayon d'une place et temps à s'y tenir pour changer de masque (s).
 const HUNG_R := 9.5
+## Masque du héros d'un cycle fini, posé à plat au pied de la pierre : rayon, écart entre deux (px), nombre
+## au plus montrés côte à côte (les plus récents).
+const LAID_R := 9.0
+const LAID_GAP := 17.0
+const LAID_MAX := 7
 const FRONT := 36.0
 const SPOT_R := 18.0
 const HOLD := 1.2
@@ -30,6 +39,8 @@ var sanct
 var t := 0.0
 ## Masque en train de s'accrocher ("" sinon) et son avancée (s).
 var hanging := ""
+## Dernier masque accroché (lu par _after_hang, quand « hanging » est déjà vide).
+var last_hung := ""
 var hang_t := 0.0
 var _gap := 0.0
 ## Place où le héros se tient (indice de pierre, -1 : aucune), avancée (s), et place déjà servie
@@ -63,6 +74,7 @@ func _ready() -> void:
 		if i < 0:
 			i = 0
 		where[str(e["id"])] = [i, int(e.get("crochet", 0))]
+	sync_cycles()
 	var layer: Node = main.get("actors_layer") if main != null else null
 	for i in Lieux.STONES:
 		var h := Hook.new()
@@ -78,6 +90,14 @@ func _ready() -> void:
 			add_child(h)
 		hooks.append(h)
 	tree_exiting.connect(_free_hooks)
+
+
+## Les masques du héros notés aux fins de cycle vont à la pierre de la Flétrissure, après les autres.
+func sync_cycles() -> void:
+	var i: int = sanct.guardian_kinds.find(Gardiens.FLETRISSURE)
+	for id in Masques.cycle_ids():
+		if not where.has(id):
+			where[id] = [maxi(i, 0), 10 + Masques.cycle_of(id)]
 
 
 func _free_hooks() -> void:
@@ -103,13 +123,28 @@ func spot_pos(i: int) -> Vector2:
 	return p + p.normalized() * FRONT
 
 
-## Pierres qui portent au moins un masque accroché.
+## Masques de la pierre i qu'on peut porter : accrochés, et les dix réunis (le masque du héros d'un cycle
+## fini n'attend pas les dix).
+func wearable_on(i: int) -> Array:
+	var all := Masques.can_wear()
+	return masks_on(i).filter(func(id): return Masques.hung(id) and (all or Masques.is_cycle(id)))
+
+
+## Pierres qui portent au moins un masque à porter.
 func stones_with_masks() -> Array:
 	var out: Array = []
 	for i in Lieux.STONES:
-		if masks_on(i).any(func(id): return Masques.hung(id)):
+		if not wearable_on(i).is_empty():
 			out.append(i)
 	return out
+
+
+## Couleur de la lueur d'un masque (d'avant ou du héros).
+func _glow(id: String) -> Color:
+	if Masques.is_cycle(id):
+		var voie: Dictionary = Masques.cycle_look(id).get("voie", {})
+		return K.glow(str(voie.keys()[0]) if not voie.is_empty() else "aucun")
+	return Dessin.glow_color(id)
 
 
 func _physics_process(delta: float) -> void:
@@ -128,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	_step_hang(delta, d)
 	_step_wear(delta, rel)
 	_since_draw += delta
-	if (d < SHOW and Masques.can_wear()) and _since_draw >= 1.0 / 15.0:
+	if (d < SHOW and Masques.wear_open()) and _since_draw >= 1.0 / 15.0:
 		_since_draw = 0.0
 		queue_redraw()
 
@@ -147,7 +182,11 @@ func _step_hang(delta: float, d: float) -> void:
 	_gap = maxf(0.0, _gap - delta)
 	if _gap > 0.0 or d > VISIT:
 		return
+	sync_cycles()
 	var todo := Masques.to_hang()
+	if todo.is_empty():
+		# Le masque du héros, fini avec le cycle d'avant, vient après.
+		todo = Masques.cycles_to_lay()
 	if todo.is_empty():
 		return
 	hang(str(todo[0]))
@@ -157,6 +196,7 @@ func _step_hang(delta: float, d: float) -> void:
 func hang(id: String) -> void:
 	Game.flags[Masques.PREFIX + id + "_pierre"] = true
 	hanging = id
+	last_hung = id
 	hang_t = 0.0
 	Sfx.play("ramasse", sanct.position)
 
@@ -164,6 +204,13 @@ func hang(id: String) -> void:
 ## Après un accrochage : la greffe à cinq, l'éclat à dix.
 func _after_hang() -> void:
 	Sfx.play("graine_motif", sanct.position)
+	if Masques.is_cycle(last_hung):
+		# Le masque du héros : un anneau d'or à son pied, rien d'autre (il ne compte pas parmi les dix).
+		if main.get("fx") != null:
+			main.fx.ring(sanct.position + sanct._piece_pos(where[last_hung][0]), 8.0, 90.0, 0.8, Art.c("or"), 3.0)
+		if main.has_method("request_autosave"):
+			main.request_autosave()
+		return
 	var n := Masques.hung_count()
 	if n >= int(Masques.value("greffe_a", 5)) and not Game.flags.get(Masques.GRAFT_FLAG, false):
 		Game.flags[Masques.GRAFT_FLAG] = true
@@ -185,7 +232,7 @@ func _after_hang() -> void:
 
 ## Porter : se tenir HOLD s devant une pierre. Masques de la pierre puis masque du build, en boucle.
 func _step_wear(delta: float, rel: Vector2) -> void:
-	if not Masques.can_wear():
+	if not Masques.wear_open():
 		spot = -1
 		hold = 0.0
 		return
@@ -210,7 +257,7 @@ func _step_wear(delta: float, rel: Vector2) -> void:
 
 ## Masque suivant de la pierre i : ses masques dans l'ordre des crochets, puis celui du build.
 func wear_next(i: int) -> String:
-	var ms := masks_on(i).filter(func(id): return Masques.hung(id))
+	var ms := wearable_on(i)
 	var cur := Masques.worn()
 	var k := ms.find(cur)
 	var next := ""
@@ -230,7 +277,7 @@ func wear(id: String) -> void:
 		_redraw_stone(i)
 	if main.get("player") != null and main.player.has_method("refresh_look"):
 		main.player.refresh_look()
-	var col: Color = Dessin.glow_color(id) if id != "" else Art.ec("seve", "clair")
+	var col: Color = _glow(id) if id != "" else Art.ec("seve", "clair")
 	if main.get("fx") != null:
 		main.fx.ring(main.player.position, 8.0, 70.0, 0.6, col, 3.0)
 	Sfx.play("noeud" if id != "" else "seve", main.player.position)
@@ -247,7 +294,7 @@ func _redraw_stone(i: int) -> void:
 
 ## Places devant les pierres (au sol) : seulement quand les dix masques sont accrochés.
 func _draw() -> void:
-	if not Masques.can_wear() or main == null or main.get("player") == null:
+	if not Masques.wear_open() or main == null or main.get("player") == null:
 		return
 	var rel: Vector2 = main.player.position - sanct.position
 	if rel.length() > SHOW:
@@ -256,7 +303,7 @@ func _draw() -> void:
 	for i in stones_with_masks():
 		var p := spot_pos(i)
 		var near := Prompt.nearness(rel.distance_to(p), SPOT_R)
-		var col: Color = Dessin.glow_color(masks_on(i)[0])
+		var col: Color = _glow(wearable_on(i)[0])
 		if masks_on(i).has(worn):
 			col = Art.ec("seve", "clair")
 		draw_set_transform(p, 0.0, Vector2(1.0, 0.6))
@@ -272,7 +319,9 @@ func draw_hook(c: CanvasItem, i: int) -> void:
 	var lean: float = sanct.stone_lean(i)
 	var hh := Lieux.stone_height(i)
 	var worn := Masques.worn()
-	var ms := masks_on(i).filter(func(id): return Masques.hung(id) or id == hanging)
+	var all := masks_on(i).filter(func(id): return Masques.hung(id) or id == hanging)
+	var ms := all.filter(func(id): return not Masques.is_cycle(id))
+	_draw_laid(c, all.filter(func(id): return Masques.is_cycle(id)), lean)
 	if ms.is_empty():
 		return
 	# Le lien autour de la pierre.
@@ -304,3 +353,31 @@ func draw_hook(c: CanvasItem, i: int) -> void:
 		for sd in [-1.0, 1.0]:
 			c.draw_line(knot, knot + (local + Vector2(sd * HUNG_R * 0.65, -HUNG_R * 0.55)).rotated(swing), Color(Art.c("contour"), 0.85), 1.0, true)
 		Dessin.draw(c, xf, local, HUNG_R, id, {"t": t, "glow": 0.3})
+
+
+## Les masques des cycles d'avant, posés à plat au pied de la pierre (hook : pied de la pierre), côte à côte
+## devant elle, les plus récents seuls s'ils sont nombreux ; chacun garde sa fente réparée à l'or. Celui qui se
+## pose descend du dessus de la pierre et se couche. Le masque porté laisse sa place vide (une ombre).
+func _draw_laid(c: CanvasItem, ids: Array, lean: float) -> void:
+	if ids.is_empty():
+		return
+	var worn := Masques.worn()
+	var shown: Array = ids.slice(maxi(0, ids.size() - LAID_MAX))
+	var n := shown.size()
+	for k in n:
+		var id: String = shown[k]
+		var at := Vector2((k - (n - 1) * 0.5) * LAID_GAP + lean * 20.0, 9.0 + (k % 2) * 2.0)
+		c.draw_circle(at + Vector2(0, 3.0), LAID_R * 1.15, Color(Art.c("contour"), 0.2))
+		if id == worn:
+			continue
+		var kk := 1.0
+		var drop := 0.0
+		if id == hanging:
+			kk = clampf(hang_t / HANG, 0.0, 1.0)
+			drop = (1.0 - Anim.ease_out(kk)) * 40.0
+		var tilt := -0.35 + 0.22 * sin(float(Masques.cycle_of(id)) * 2.3)
+		var xf := Transform2D(tilt, Vector2(1.0, 0.66), 0.0, at + Vector2(0, -drop))
+		Esprit.draw_cycle_mask(c, xf, Vector2.ZERO, LAID_R, Masques.cycle_look(id))
+		# Un souffle d'or sur le masque qui vient de se poser.
+		if id == hanging:
+			c.draw_circle(at + Vector2(0, -2.0), LAID_R * (1.2 + 1.4 * kk), Color(Art.c("or"), 0.22 * (1.0 - kk)))

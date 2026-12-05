@@ -11,6 +11,11 @@
 ##     couvre de radicelles claires (gardiens_pierres.gd › state « racines »), la stèle montre la vraie
 ##     forme en filigrane derrière le gardien (guardian_stele.gd), et l'arène guérie passe au stade adulte
 ##     (boss_<région>.gd › draw_victory, adult()).
+##
+## Le souvenir d'un cycle (worldbuilding W4, 5/12) : au New Game+, l'arène est de nouveau à guérir, mais le
+## sol garde l'empreinte fanée de ce qu'elle a été, comme une plante pressée dans un herbier. note_cycle
+## (Cycles.advance_state) note, par région, le stade le plus haut atteint (drapeau trace_<région> : 1 guérie,
+## 2 adulte) ; draw_souvenir l'imprime sous le gardien endormi (boss_arena.gd).
 ## Aucun effet sur la partie : dessin seulement. Hors de la descente (démo, « actif » faux), rien ne change.
 extends RefCounted
 
@@ -153,3 +158,67 @@ static func draw_rootlets(ci: CanvasItem, p: Vector2, hh: float, lean: float, i:
 		var b := p + Vector2(r.randf_range(-w * 0.3, w * 0.3) + lean * hh * 0.7, -hh * r.randf_range(0.65, 0.85))
 		ci.draw_circle(b, 2.2, Color(Art.c("contour"), 0.6))
 		ci.draw_circle(b, 1.5, Art.mc("commun", "", "seve").lightened(0.25))
+
+
+# --- Le souvenir d'un cycle ---
+
+## Drapeau du souvenir d'une région : 0 (rien), 1 (arène guérie), 2 (arène au stade adulte). Gardé d'un cycle
+## à l'autre (Cycles.KEEP_PREFIXES).
+const SOUVENIR_PREFIX := "trace_"
+
+
+static func souvenir(region: String, flags = null) -> int:
+	if flags == null:
+		flags = _flags()
+	return int(flags.get(SOUVENIR_PREFIX + region, 0))
+
+
+## Fin d'un cycle (avant la remise à zéro des drapeaux) : le stade atteint par chaque arène guérie, sans jamais
+## baisser (un cycle où l'on n'a pas guéri la région garde le souvenir du précédent).
+static func note_cycle(flags: Dictionary) -> void:
+	for reg in Regions.ids():
+		if not bool(flags.get(Regions.boss_flag(reg), false)):
+			continue
+		var level := 2 if stage(reg, flags) == "apres" else 1
+		flags[SOUVENIR_PREFIX + reg] = maxi(level, souvenir(reg, flags))
+
+
+## L'empreinte d'une arène guérie au cycle d'avant, centrée en c (arène de rayon rad) : des feuilles pressées,
+## pâles, en couronne sur le sol, à la couleur de la région. Niveau 1 : une couronne de neuf feuilles ; niveau 2
+## (adulte) : une seconde couronne plus large et une tige pressée qui monte du centre.
+static func draw_souvenir(ci: CanvasItem, region: String, c: Vector2, rad: float, level: int) -> void:
+	if level <= 0:
+		return
+	const Gardiens = preload("res://scripts/world_art/gardiens_pierres.gd")
+	const Ink = preload("res://scripts/creature_art/ink.gd")
+	var col: Color = Gardiens.color(region)
+	var paper := Color("e9dfc4")
+	var body := Color(col.lerp(paper, 0.55), 0.16)
+	var edge := Color(col.darkened(0.2).lerp(paper, 0.35), 0.28)
+	var rings := [[0.36, 9, 0.17]]
+	if level >= 2:
+		rings.append([0.62, 14, 0.15])
+	for ri in rings.size():
+		var r: float = rad * float(rings[ri][0])
+		var n: int = int(rings[ri][1])
+		var l: float = rad * float(rings[ri][2])
+		for i in n:
+			# Le même tirage à chaque image : pas de hasard, des feuilles un peu inégales.
+			var a := TAU * i / n + ri * 0.31 + 0.08 * sin(i * 2.7)
+			var b := c + Vector2.from_angle(a) * r * Vector2(1.0, 0.62)
+			var dir := a + PI * 0.5 * (1.0 if (i + ri) % 2 == 0 else -1.0) * 0.5
+			var ll := l * (0.85 + 0.25 * sin(i * 1.9 + ri))
+			var pts := Ink.leaf(b, dir, ll, ll * 0.42, 0.12 * (1.0 if i % 2 == 0 else -1.0))
+			ci.draw_colored_polygon(pts, body)
+			ci.draw_polyline(pts + PackedVector2Array([pts[0]]), edge, 1.2, true)
+			ci.draw_line(b, b + Vector2.from_angle(dir) * ll * 0.9, edge, 1.0, true)
+	if level >= 2:
+		# La tige pressée, de la souche à la couronne.
+		var base := c + Vector2(0, rad * 0.1)
+		var top := c + Vector2(0, -rad * 0.34)
+		ci.draw_line(base, top, edge, 2.2, true)
+		for sd in [-1.0, 1.0]:
+			var p0 := base.lerp(top, 0.6)
+			var pts := Ink.leaf(p0, -PI * 0.5 + sd * 0.9, rad * 0.16, rad * 0.07, 0.1 * sd)
+			ci.draw_colored_polygon(pts, body)
+			ci.draw_polyline(pts + PackedVector2Array([pts[0]]), edge, 1.0, true)

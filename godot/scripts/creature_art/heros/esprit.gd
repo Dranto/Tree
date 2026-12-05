@@ -215,7 +215,10 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 			O.opart(ci, xf, Ink.oval(core, 2.6 + 1.6 * k, 3.2 + 1.8 * k, 12), {"clair": gl, "ombre": gl.darkened(0.3), "reflet": Color.WHITE}, 1.0, 8.7, 0, 0.0, 2)
 		# --- Masque : la graine fendue, ou un masque d'avant porté (cosmétique, masques_avant.gd) ---
 		var avant: String = o.get("masque", "")
-		if avant != "":
+		if Masques.is_cycle(avant):
+			# Le masque d'un cycle d'avant (masques.gd › cycle_look) : la graine fendue d'alors, réparée à l'or.
+			draw_cycle_mask(ci, xf, mc, rm, Masques.cycle_look(avant), cast)
+		elif avant != "":
 			MasquesAvant.draw(ci, xf, mc, rm, avant, {"t": t, "glow": 0.55 + 0.45 * cast})
 		else:
 			_mask(ci, xf, mc, rm, p, acc, gl, cast)
@@ -384,7 +387,22 @@ static func mask_shape(mc: Vector2, rm: float) -> PackedVector2Array:
 	return pts
 
 
-static func _mask(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, p: float, acc: Color, gl: Color, cast: float) -> void:
+## Le masque du héros seul, comme il était à la fin d'un cycle (masques.gd › cycle_look : voie, evol) : la
+## graine fendue de sa branche dominante et de son palier, sa fente réparée à l'or (le cycle l'a refermée).
+## Posé au sanctuaire de la Graine (masques_graine.gd) ou porté (cosmétique).
+static func draw_cycle_mask(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, look: Dictionary, cast := 0.0) -> void:
+	var w := weights(look)
+	var dom := "aucun"
+	var best := 0.0
+	for b in BRANCHES:
+		if w[b] > best:
+			best = w[b]
+			dom = b
+	_mask(ci, xf, mc, rm, K.progress(look), K.accent(dom), K.glow(dom), cast, true)
+
+
+## mend : la fente est réparée à l'or (masque d'un cycle fini), quelle que soit la progression.
+static func _mask(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, p: float, acc: Color, gl: Color, cast: float, mend := false) -> void:
 	var mask := mask_shape(mc, rm)
 	O.opart(ci, xf, mask, MASQUE, 2.0, 17.0, 0, 0.1, 2)
 	var u := xf.get_scale().abs().x
@@ -409,13 +427,13 @@ static func _mask(ci: CanvasItem, xf: Transform2D, mc: Vector2, rm: float, p: fl
 	O.jag(ci, xf, crack, 1.7 + 0.9 * k, Ink.encre())
 	if not Ink.mono:
 		Ink.halo(ci, xf * crack[1], (3.0 + 3.0 * k) * u, gl, 0.4 + 0.5 * k + cast)
-	O.jag(ci, xf, crack, 0.7 + 0.6 * k, gl.lerp(Color.WHITE, 0.25))
-	if k > 0.45:
+	O.jag(ci, xf, crack, 0.7 + 0.6 * k, Color("e0b84e") if mend else gl.lerp(Color.WHITE, 0.25))
+	if k > 0.45 or mend:
 		# Deux rameaux, comme une réparation d'or.
 		for j in 2:
 			var b0 := crack[2 + j]
 			var sd := -1.0 if j == 0 else 1.0
-			var br := PackedVector2Array([b0, b0 + Vector2(sd * rm * 0.18, rm * 0.08), b0 + Vector2(sd * rm * 0.3 * (k - 0.3), rm * 0.2)])
+			var br := PackedVector2Array([b0, b0 + Vector2(sd * rm * 0.18, rm * 0.08), b0 + Vector2(sd * rm * 0.3 * (maxf(k - 0.3, 0.3) if mend else k - 0.3), rm * 0.2)])
 			O.jag(ci, xf, br, 1.1, Ink.encre())
 			O.jag(ci, xf, br, 0.45, gl)
 	# La pousse qui sort de la pointe grandit avec le héros.

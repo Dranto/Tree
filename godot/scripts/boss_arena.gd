@@ -571,6 +571,8 @@ func _draw() -> void:
 	draw_beat_ring(radius)
 	# Le boss endormi, puis ce qui pousse à sa place : dessinés par son script (BossBase).
 	if state == "ouverte" or state == "fermee":
+		# Au New Game+, l'empreinte fanée de l'arène guérie au cycle d'avant (descente_traces.gd).
+		Traces.draw_souvenir(self, region, center, max_radius, Traces.souvenir(region))
 		boss_script.draw_sleeper(self)
 	elif state == "vaincue":
 		boss_script.draw_victory(self)
