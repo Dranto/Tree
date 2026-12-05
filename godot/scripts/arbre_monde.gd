@@ -18,6 +18,7 @@ const Regions = preload("res://scripts/regions.gd")
 const Demo = preload("res://scripts/demo.gd")
 const O = preload("res://scripts/world_art/outils.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
+const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 
 ## Drapeau de ce qui est montré (bits : régions dans l'ordre de REGIONS, puis tige, puis arbre).
 const FLAG := "arbre_monde"
@@ -42,8 +43,17 @@ const CROWN_R := Vector2(168.0, 96.0)
 ## Place de la couronne dans le tri en profondeur (par rapport au pied) : derrière les stèles du nord
 ## (guardian_stele.gd, anneau de 270 px), pour que leurs portraits restent lisibles sous les feuilles.
 const CROWN_SORT := -430.0
+## Cuisson (world_bake/lieux_bake.gd) : boîtes des trois images d'un stade, autour de leur pied
+## (couronne : pied de l'arbre ; racines : pied de l'arbre aussi). Hors pousse, l'arbre n'est que trois
+## quadrilatères texturés (dessiné en direct, il doublait les appels de rendu à la Graine).
+const BOX_FOOT := Rect2(-84.0, -210.0, 196.0, 252.0)
+const BOX_CROWN := Rect2(-240.0, -460.0, 480.0, 352.0)
+const BOX_GROUND := Rect2(-104.0, -26.0, 208.0, 54.0)
 ## Dessin pendant une pousse : 30 images par seconde au plus.
 const DRAW_EVERY := 1.0 / 30.0
+
+## Banc (« -- --arbre-entier ») : l'arbre entier aux six pousses, quels que soient les drapeaux.
+static var forced_full := false
 
 var main
 var sanct
@@ -55,6 +65,10 @@ var _gap := 0.0
 var _since_draw := 1.0
 var crown: Node2D
 var ground: Node2D
+## Jeu cuit du stade montré, et numéro des lieux cuits au dernier dessin.
+var _set := ""
+var _epoch := -1
+var _touch := 0.0
 
 
 class Layer extends Node2D:
@@ -66,7 +80,9 @@ class Layer extends Node2D:
 
 func _ready() -> void:
 	shown = int(Game.flags.get(FLAG, 0))
+	LieuxBake.prepare(self)
 	crown = Layer.new()
+	LieuxBake.prepare(crown)
 	crown.fn = _draw_crown
 	crown.name = "Couronne"  # i18n: non (nom de nœud)
 	var layer: Node = main.get("actors_layer") if main != null else null
@@ -79,6 +95,7 @@ func _ready() -> void:
 		add_child(crown)
 	if sanct != null:
 		ground = Layer.new()
+		LieuxBake.prepare(ground)
 		ground.fn = _draw_ground
 		ground.name = "RacinesArbre"  # i18n: non (nom de nœud)
 		sanct.add_child(ground)
@@ -134,6 +151,15 @@ func _redraw_all() -> void:
 func _process(delta: float) -> void:
 	if main == null or main.get("player") == null:
 		return
+	# Une image cuite est apparue ou a été rendue : on se redessine (sinon les commandes gardées
+	# pointeraient vers une texture libérée).
+	if _epoch != LieuxBake.epoch:
+		_epoch = LieuxBake.epoch
+		_redraw_all()
+	_touch -= delta
+	if _touch <= 0.0 and _set != "":
+		_touch = 1.0
+		LieuxBake.touch(_set)
 	if growing != 0:
 		_since_draw += delta
 		if _since_draw >= DRAW_EVERY:
@@ -197,6 +223,11 @@ func crown_k() -> float:
 
 ## Paramètres du dessin : pousses par région, tige, bois adulte, feuilles, bourgeons.
 func params() -> Dictionary:
+	if forced_full:
+		var all := {}
+		for reg in REGIONS:
+			all[reg] = 1.0
+		return {"shoots": all, "tige": 1.0, "wood": 1.0, "leaf": 1.0, "buds": 0.0, "life": 1.0, "bare": false}
 	var shoots := {}
 	var life := 0.0
 	for i in REGIONS.size():
@@ -288,7 +319,35 @@ static func _fork(young: float) -> Dictionary:
 
 ## Pied : tronc, branches, souche, pousses, la graine dans la fente.
 func _draw() -> void:
-	paint_foot(self, params(), 0.0)
+	if not _baked(self, "pied", Vector2.ZERO):
+		paint_foot(self, params(), 0.0)
+
+
+## Jeu cuit du stade montré (« » pendant une pousse : dessin direct).
+func bake_key() -> String:
+	if growing != 0:
+		return ""
+	return "arbre/%d/%d/%d" % [shown, int(bare()), int(forced_full)]
+
+
+## Dessine l'image cuite « part » si elle est prête ; sinon demande la cuisson du stade et rend faux.
+func _baked(ci: CanvasItem, part: String, at: Vector2) -> bool:
+	var key := bake_key()
+	if key == "":
+		return false
+	if key != _set:
+		if _set != "":
+			LieuxBake.release(_set)
+		_set = key
+	if LieuxBake.draw(ci, key, part, at):
+		return true
+	if is_inside_tree():
+		var pr := params()
+		LieuxBake.request(self, key, [
+			{"key": "pied", "box": BOX_FOOT, "paint": func(c): paint_foot(c, pr, 0.0)},
+			{"key": "couronne", "box": BOX_CROWN, "paint": func(c): paint_crown(c, pr)},
+			{"key": "racines", "box": BOX_GROUND, "paint": func(c): paint_ground(c, pr, Vector2.ZERO)}], {"trim": true})
+	return false
 
 
 static func paint_foot(ci: CanvasItem, pr: Dictionary, t: float) -> void:
@@ -328,7 +387,7 @@ static func paint_foot(ci: CanvasItem, pr: Dictionary, t: float) -> void:
 				O.part(ci, Ink.leaf(tip, ang, 22.0 * young, 11.0 * young, 0.05 * (i % 3 - 1)), _elem_pal(REGIONS[i]), 1.3, 1.0, 0.5)
 	else:
 		# La graine dans la fente, dorée, qui attend.
-		var g := Vector2(0, -27)
+		var g := Vector2(0, -45)
 		ci.draw_circle(g, 9.0, Color(Art.c("butin"), 0.16))
 		O.part(ci, Ink.oval(g, 4.0, 6.0, 14), {"clair": Color(0.86, 0.68, 0.3), "ombre": Color(0.55, 0.38, 0.16), "reflet": Color(1.0, 0.92, 0.66)}, 1.2, 1.0, 0.6)
 		ci.draw_polyline(PackedVector2Array([g + Vector2(-0.5, -5.5), g + Vector2(0.8, -1.0), g + Vector2(-0.6, 2.0)]), Color(0.3, 0.2, 0.1, 0.8), 1.0, true)
@@ -386,6 +445,8 @@ static func _branch(ci: CanvasItem, from: Vector2, dir: Vector2, l: float, w: fl
 ## Couronne : masses de feuilles autour de CROWN_C, de l'arrière vers l'avant, et les fleurs des régions
 ## purifiées du côté de leur région.
 func _draw_crown(ci: CanvasItem) -> void:
+	if _baked(ci, "couronne", Vector2(0.0, -CROWN_SORT)):
+		return
 	ci.draw_set_transform(Vector2(0.0, -CROWN_SORT))
 	paint_crown(ci, params())
 	ci.draw_set_transform(Vector2.ZERO)
@@ -487,7 +548,8 @@ static func paint_crown(ci: CanvasItem, pr: Dictionary) -> void:
 
 ## Racines au sol (calque du sanctuaire) : elles s'étalent avec la vie de l'arbre.
 func _draw_ground(ci: CanvasItem) -> void:
-	paint_ground(ci, params(), FOOT)
+	if not _baked(ci, "racines", FOOT):
+		paint_ground(ci, params(), FOOT)
 
 
 static func paint_ground(ci: CanvasItem, pr: Dictionary, at: Vector2) -> void:

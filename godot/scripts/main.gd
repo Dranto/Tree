@@ -2197,6 +2197,9 @@ func _benchmark_setup() -> void:
 		elif a == "--bench-at=ronce":
 			bench_origin = DecorCompose.test_center()
 			bench_orbit = 380.0
+		elif a == "--arbre-entier":
+			# Banc en paires de la Graine : l'Arbre-Monde à son plus grand dessin (arbre_monde.gd).
+			ArbreMonde.forced_full = true
 		elif a.begins_with("--bench-orbit="):
 			bench_orbit = float(a.substr(14))
 		elif a.begins_with("--bench-run="):
