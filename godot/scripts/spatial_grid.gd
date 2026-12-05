@@ -7,15 +7,19 @@ extends RefCounted
 ## Côté d'une case : plus grand que le plus gros Flétri (diamètre 50).
 const CELL := 64.0
 
-var cells: Dictionary = {}  # Vector2i -> Array
+var cells: Dictionary = {}  # clé entière de la case -> Array
+
+## Clé d'une case : entière (plus rapide à hacher qu'un Vector2i), x et y décalés pour rester positifs.
+const KEY_OFF := 1 << 15
+const KEY_ROW := 1 << 16
 
 
 func clear() -> void:
 	cells.clear()
 
 
-func _key(p: Vector2) -> Vector2i:
-	return Vector2i(floori(p.x / CELL), floori(p.y / CELL))
+func _key(p: Vector2) -> int:
+	return (floori(p.x / CELL) + KEY_OFF) * KEY_ROW + floori(p.y / CELL) + KEY_OFF
 
 
 func insert(item, p: Vector2) -> void:
@@ -31,11 +35,15 @@ func insert(item, p: Vector2) -> void:
 ## À l'appelant de vérifier la distance exacte.
 func query(center: Vector2, radius: float) -> Array:
 	var out: Array = []
-	var a := _key(center - Vector2(radius, radius))
-	var b := _key(center + Vector2(radius, radius))
-	for y in range(a.y, b.y + 1):
-		for x in range(a.x, b.x + 1):
-			var list = cells.get(Vector2i(x, y))
+	var a := center - Vector2(radius, radius)
+	var b := center + Vector2(radius, radius)
+	var ax := floori(a.x / CELL)
+	var ay := floori(a.y / CELL)
+	var bx := floori(b.x / CELL)
+	var by := floori(b.y / CELL)
+	for y in range(ay, by + 1):
+		for x in range(ax, bx + 1):
+			var list = cells.get((x + KEY_OFF) * KEY_ROW + y + KEY_OFF)
 			if list != null:
 				out.append_array(list)
 	return out

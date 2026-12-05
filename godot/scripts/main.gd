@@ -831,10 +831,18 @@ func _first_fletri_step(delta: float) -> bool:
 
 func _rebuild_grid() -> void:
 	grid.clear()
+	# grid.insert() déroulé ici (un appel de moins par Flétri et par pas) : mêmes cases, même ordre.
+	var cells: Dictionary = grid.cells
 	for i in enemies.size():
 		var e = enemies[i]
 		e.index = i
-		grid.insert(e, e.position)
+		var p: Vector2 = e.position
+		var k: int = (floori(p.x / SpatialGrid.CELL) + SpatialGrid.KEY_OFF) * SpatialGrid.KEY_ROW + floori(p.y / SpatialGrid.CELL) + SpatialGrid.KEY_OFF
+		var list = cells.get(k)
+		if list == null:
+			cells[k] = [e]
+		else:
+			list.append(e)
 
 
 ## Flétris vivants dont le corps touche le disque donné (centre, rayon), trouvés par la grille.

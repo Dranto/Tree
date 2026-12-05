@@ -12,6 +12,9 @@
 extends RefCounted
 
 const Ink = preload("res://scripts/creature_art/ink.gd")
+const BordBake = preload("res://scripts/world_bake/bord_bake.gd")
+## En jeu : temps de dessin par image (µs) au-delà duquel la cuisson continue à l'image suivante.
+const SLICE_USEC := 6000
 
 ## Côté d'une case (px du jeu) et position des pieds dans la case.
 const CELL := 72
@@ -195,20 +198,54 @@ static func bake(host: Node, reg: String) -> void:
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
-	var painter := Painter.new()
-	painter.k = k
-	painter.sheet = sh
-	painter.pose = pose_of
-	vp.add_child(painter)
+	# En jeu : le dessin (~100 ms pour une région) est découpé sur plusieurs images (cible effacée une
+	# fois, chaque image ajoute les cases suivantes, dans le même ordre : mêmes pixels), et la réduction
+	# se fait sur un autre fil. Captures et tests : tout d'un coup, comme avant.
+	var sliced := BordBake.threaded
+	if sliced:
+		vp.render_target_clear_mode = SubViewport.CLEAR_MODE_ONCE
 	host.add_child(vp)
-	await RenderingServer.frame_post_draw
+	var from := 0
+	var prev: Node = null
+	while true:
+		var painter := Painter.new()
+		painter.k = k
+		painter.sheet = sh
+		painter.pose = pose_of
+		painter.from = from
+		painter.budget = SLICE_USEC if sliced else 0
+		if prev != null:
+			prev.visible = false
+			prev.queue_free()
+		vp.add_child(painter)
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(vp):
+			_pending.erase(reg)
+			return
+		from = painter.next
+		prev = painter
+		if from >= sh.order.size():
+			break
 	var img: Image = vp.get_texture().get_image() if vp.get_texture() != null else null
 	vp.queue_free()
-	_pending.erase(reg)
 	if img == null or img.is_empty():
+		_pending.erase(reg)
 		return
-	img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_TRILINEAR)
-	img.generate_mipmaps()
+	if sliced:
+		var task := WorkerThreadPool.add_task(func():
+			img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_TRILINEAR)
+			img.generate_mipmaps())
+		BordBake.resize_tasks.append(task)
+		while not WorkerThreadPool.is_task_completed(task):
+			await RenderingServer.frame_post_draw
+		if BordBake.resize_tasks.has(task):
+			BordBake.resize_tasks.erase(task)
+			WorkerThreadPool.wait_for_task_completion(task)
+	else:
+		img.resize(img.get_width() / SS, img.get_height() / SS, Image.INTERPOLATE_TRILINEAR)
+		img.generate_mipmaps()
+	_pending.erase(reg)
 	sh.tex = ImageTexture.create_from_image(img)
 	sh.bytes = img.get_data_size()
 	var px := CELL * SCALE
@@ -229,13 +266,22 @@ class Painter extends Node2D:
 	var k := 4
 	var sheet: Sheet
 	var pose: Callable
+	## Première case dessinée, et budget de temps (µs, 0 : tout) ; next : la case où reprendre.
+	var from := 0
+	var budget := 0
+	var next := 0
 
 	func _draw() -> void:
 		var prev_shadow := Ink.no_shadow
 		Ink.no_shadow = true
 		Ink.mono = false
 		Ink.flash = 0.0
-		for n in sheet.order.size():
+		var t0 := Time.get_ticks_usec()
+		next = sheet.order.size()
+		for n in range(from, sheet.order.size()):
+			if budget > 0 and n > from and Time.get_ticks_usec() - t0 > budget:
+				next = n
+				break
 			var e: Array = sheet.order[n]
 			var f: Dictionary = sheet.forms[e[0]]
 			var cnt := int(f["poses"][e[1]])
