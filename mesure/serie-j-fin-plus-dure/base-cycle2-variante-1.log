@@ -1,0 +1,181 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+Fin du cycle 1 (/home/runner/work/Tree/Tree/out/fin_v1.json)
+  ok   la sauvegarde est au cycle 1 (cycle 1)
+  ok   toutes les régions purifiées, finale vaincue
+  ok   la fin de l'aventure a été vue
+  ok   le fruit de la graine est mûr (ripe true, pousse 1.00, fin en cours false)
+  ok   le fruit est cueilli en 1.0 s : cycle 2
+Cycle 2 commencé
+  ok   cycle 2, exalté
+  ok   Game.cycle_started(2) émis une fois après le rechargement ([2])
+  ok   niveau 73 et 113 nœuds gardés (niveau 73, 113 nœuds)
+  ok   greffes gardées
+  ok   couronne gardée (20 emplacements, avant 19)
+  ok   Cœurs, boss et finale remis à zéro
+  ok   le héros repart de la graine ((0.0, 0.0))
+  ok   la brèche de la graine est refermée
+  ok   arène ronce fermée
+  ok   arène spore fermée
+  ok   arène seve fermée
+  ok   arène vent fermée
+  ok   arène aube fermée
+  ok   arène racine fermée
+  ok   début du cycle 2 : état cohérent 
+AVENTURE graine 1 : cycle 2, régions ronce > spore > aube > vent > seve > racine
+AVENTURE    0 s  région 1/6 : ronce, build « venin_sang », niveau 73
+AVENTURE    0 s  ronce  niveau 73  objectif sanctuaire       robot :                                vie 473/480  morts 0  à 0 px de la graine
+AVENTURE   28 s  objectif accompli : elites (niveau 73)
+AVENTURE   60 s  ronce  niveau 73  objectif sanctuaire       robot : sanctuaire                     vie 473/480  morts 0  à 2298 px de la graine
+AVENTURE  120 s  ronce  niveau 75  objectif sanctuaire       robot : sanctuaire                     vie 464/464  morts 0  à 2879 px de la graine
+AVENTURE  180 s  ronce  niveau 76  objectif sanctuaire       robot : sanctuaire                     vie 464/464  morts 0  à 3775 px de la graine
+AVENTURE  240 s  ronce  niveau 77  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 1962 px de la graine
+AVENTURE  300 s  ronce  niveau 79  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 1742 px de la graine
+AVENTURE  360 s  ronce  niveau 80  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 1404 px de la graine
+AVENTURE  420 s  ronce  niveau 82  objectif sanctuaire       robot : sanctuaire                     vie 464/464  morts 0  à 722 px de la graine
+AVENTURE  480 s  ronce  niveau 83  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 1021 px de la graine
+AVENTURE  540 s  ronce  niveau 84  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 1153 px de la graine
+AVENTURE  600 s  ronce  niveau 85  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 2285 px de la graine
+AVENTURE  660 s  ronce  niveau 87  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 2461 px de la graine
+AVENTURE  720 s  ronce  niveau 88  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 3820 px de la graine
+AVENTURE  780 s  ronce  niveau 89  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 3069 px de la graine
+AVENTURE  840 s  ronce  niveau 90  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 711 px de la graine
+AVENTURE  900 s  ronce  niveau 92  objectif sanctuaire       robot : sanctuaire                     vie 480/480  morts 0  à 1290 px de la graine
+  BLOCAGE [ronce] objectif inatteignable ? aucun objectif principal accompli depuis 900 s (objectif « sanctuaire », robot : sanctuaire, niveau 92, 0 points, 136 nœuds appris, position (745.0, -1053.0))
+AVENTURE : région ronce forcée (drapeaux du Cœur, du boss et de la fin) pour continuer
+AVENTURE  900 s  objectif accompli : coeur (niveau 92)
+AVENTURE  900 s  objectif accompli : boss (niveau 92)
+  ok   reprise région ronce forcée : sauvegarde écrite
+  ok   reprise région ronce forcée : partie retrouvée à l'identique 
+  ok   reprise région ronce forcée : état cohérent 
+AVENTURE  900 s  région ronce finie en 900 s, niveau 73 → 92, 0 morts, combats de boss 0 s (FORCÉE)
+PARTIEL MESURE region=ronce build=venin_sang temps=900 niveau=73>92 morts=0 vie_max_moy=476 vie_perdue=2313 vie_perdue_par_min=154.2 vie_max_par_min=0.32 part_commun=0.830 part_elite=0.034 part_boss=0.000 part_distance=0.137 vie_coeur=249 vie_expl=2065 temps_coeur=140 temps_boss=0 chemin_px_s=322.4 part_contact=0.195 part_fuite=0.632 part_libre=0.013 ttk_commun_med=0.98 ttk_commun_p90=6.15 ttk_commun_n=9531 elites_vues=192 elites_tuees=192 ttk_elite_med=2.38 ttk_elite_p90=13.02 ttk_elite_max=51.23
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=73 points_gagnes=112 points_hors_niveau=39 noeuds=113 menace=21.18
+PARTIEL MESURENIVEAU t=69 region=ronce niveau=74 points_gagnes=115 points_hors_niveau=41 noeuds=115 menace=21.91
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=75 points_gagnes=117 points_hors_niveau=42 noeuds=117 menace=22.40
+PARTIEL MESURENIVEAU t=157 region=ronce niveau=76 points_gagnes=118 points_hors_niveau=42 noeuds=118 menace=22.65
+PARTIEL MESURENIVEAU t=197 region=ronce niveau=77 points_gagnes=119 points_hors_niveau=42 noeuds=119 menace=22.90
+PARTIEL MESURENIVEAU t=246 region=ronce niveau=78 points_gagnes=120 points_hors_niveau=42 noeuds=120 menace=23.16
+PARTIEL MESURENIVEAU t=288 region=ronce niveau=79 points_gagnes=121 points_hors_niveau=42 noeuds=121 menace=23.41
+PARTIEL MESURENIVEAU t=329 region=ronce niveau=80 points_gagnes=122 points_hors_niveau=42 noeuds=122 menace=23.67
+PARTIEL MESURENIVEAU t=370 region=ronce niveau=81 points_gagnes=123 points_hors_niveau=42 noeuds=123 menace=23.93
+PARTIEL MESURENIVEAU t=408 region=ronce niveau=82 points_gagnes=124 points_hors_niveau=42 noeuds=124 menace=24.19
+PARTIEL MESURENIVEAU t=463 region=ronce niveau=83 points_gagnes=126 points_hors_niveau=43 noeuds=126 menace=24.72
+PARTIEL MESURENIVEAU t=514 region=ronce niveau=84 points_gagnes=127 points_hors_niveau=43 noeuds=127 menace=24.98
+PARTIEL MESURENIVEAU t=564 region=ronce niveau=85 points_gagnes=128 points_hors_niveau=43 noeuds=128 menace=25.25
+PARTIEL MESURENIVEAU t=608 region=ronce niveau=86 points_gagnes=129 points_hors_niveau=43 noeuds=129 menace=25.52
+PARTIEL MESURENIVEAU t=654 region=ronce niveau=87 points_gagnes=130 points_hors_niveau=43 noeuds=130 menace=25.79
+PARTIEL MESURENIVEAU t=695 region=ronce niveau=88 points_gagnes=131 points_hors_niveau=43 noeuds=131 menace=26.06
+PARTIEL MESURENIVEAU t=740 region=ronce niveau=89 points_gagnes=132 points_hors_niveau=43 noeuds=132 menace=26.34
+PARTIEL MESURENIVEAU t=787 region=ronce niveau=90 points_gagnes=133 points_hors_niveau=43 noeuds=133 menace=26.62
+PARTIEL MESURENIVEAU t=849 region=ronce niveau=91 points_gagnes=134 points_hors_niveau=43 noeuds=134 menace=26.90
+PARTIEL MESURENIVEAU t=890 region=ronce niveau=92 points_gagnes=135 points_hors_niveau=43 noeuds=135 menace=27.18
+  ok   reprise région ronce purifiée : sauvegarde écrite
+  ok   reprise région ronce purifiée : partie retrouvée à l'identique 
+  ok   reprise région ronce purifiée : état cohérent 
+AVENTURE  900 s  région 2/6 : spore, build « contagion », niveau 92
+  ok   reprise après « boss » : sauvegarde écrite
+  ok   reprise après « boss » : partie retrouvée à l'identique 
+  ok   reprise après « boss » : état cohérent 
+AVENTURE  960 s  spore  niveau 93  objectif spore_sanctuaire robot : spore_sanctuaire               vie 464/480  morts 0  à 564 px de la graine
+AVENTURE 1020 s  spore  niveau 94  objectif spore_sanctuaire robot : spore_sanctuaire               vie 480/480  morts 0  à 869 px de la graine
+AVENTURE 1034 s  objectif accompli : spore_autel (niveau 94)
+  ok   reprise après « spore_autel » : sauvegarde écrite
+  ok   reprise après « spore_autel » : partie retrouvée à l'identique 
+  ok   reprise après « spore_autel » : état cohérent 
+AVENTURE 1080 s  spore  niveau 94  objectif spore_sanctuaire robot : spore_sanctuaire               vie 480/480  morts 0  à 775 px de la graine
+AVENTURE 1140 s  spore  niveau 95  objectif spore_sanctuaire robot : spore_sanctuaire               vie 464/464  morts 0  à 1788 px de la graine
+AVENTURE 1200 s  spore  niveau 97  objectif spore_sanctuaire robot : spore_sanctuaire               vie 480/480  morts 0  à 1712 px de la graine
+AVENTURE 1260 s  spore  niveau 98  objectif spore_sanctuaire robot : spore_sanctuaire               vie 509/509  morts 0  à 2032 px de la graine
+AVENTURE 1320 s  spore  niveau 100  objectif spore_sanctuaire robot : spore_sanctuaire               vie 617/617  morts 0  à 1163 px de la graine
+AVENTURE 1380 s  spore  niveau 101  objectif spore_sanctuaire robot : spore_sanctuaire               vie 617/617  morts 0  à 1196 px de la graine
+AVENTURE 1408 s  objectif accompli : spore_secret (niveau 101)
+AVENTURE 1440 s  spore  niveau 102  objectif spore_sanctuaire robot : spore_sanctuaire               vie 702/702  morts 0  à 2242 px de la graine
+AVENTURE 1500 s  spore  niveau 104  objectif spore_sanctuaire robot : spore_sanctuaire               vie 702/702  morts 0  à 2804 px de la graine
+AVENTURE 1560 s  spore  niveau 105  objectif spore_sanctuaire robot : spore_sanctuaire               vie 735/735  morts 0  à 2302 px de la graine
+AVENTURE 1620 s  spore  niveau 106  objectif spore_sanctuaire robot : spore_sanctuaire               vie 735/735  morts 0  à 2367 px de la graine
+AVENTURE 1680 s  spore  niveau 108  objectif spore_sanctuaire robot : spore_sanctuaire               vie 753/753  morts 0  à 2406 px de la graine
+AVENTURE 1740 s  spore  niveau 109  objectif spore_sanctuaire robot : spore_sanctuaire               vie 753/753  morts 0  à 2119 px de la graine
+AVENTURE 1800 s  spore  niveau 111  objectif spore_sanctuaire robot : spore_sanctuaire               vie 753/753  morts 0  à 2185 px de la graine
+AVENTURE 1860 s  spore  niveau 112  objectif spore_sanctuaire robot : spore_sanctuaire               vie 753/753  morts 0  à 2148 px de la graine
+AVENTURE 1917 s  objectif accompli : spore_sanctuaire (niveau 113)
+  ok   reprise après « spore_sanctuaire » : sauvegarde écrite
+  ok   reprise après « spore_sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « spore_sanctuaire » : état cohérent 
+AVENTURE 1920 s  spore  niveau 113  objectif spore_coeur      robot : siège du Cœur                  vie 753/753  morts 0  à 2444 px de la graine
+AVENTURE 1980 s  spore  niveau 115  objectif spore_coeur      robot : siège du Cœur                  vie 753/753  morts 0  à 1499 px de la graine
+AVENTURE 2040 s  spore  niveau 116  objectif spore_coeur      robot : siège du Cœur                  vie 753/753  morts 0  à 1822 px de la graine
+AVENTURE 2076 s  objectif accompli : spore_coeur (niveau 117)
+  ok   reprise après « spore_coeur » : sauvegarde écrite
+  ok   reprise après « spore_coeur » : partie retrouvée à l'identique 
+  ok   reprise après « spore_coeur » : état cohérent 
+AVENTURE 2082 s  boss spore : phase 1 (cycle 2)
+AVENTURE 2100 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2198 px de la graine
+AVENTURE 2160 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2174 px de la graine
+AVENTURE 2220 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2354 px de la graine
+AVENTURE 2280 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2347 px de la graine
+AVENTURE 2340 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2421 px de la graine
+AVENTURE 2400 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2249 px de la graine
+AVENTURE 2460 s  spore  niveau 117  objectif spore_boss       robot : boss                           vie 753/753  morts 0  à 2172 px de la graine
+  BLOCAGE [spore] le boss ne meurt pas : combat de plus de 420 s (objectif « spore_boss », robot : boss, niveau 117, 0 points, 166 nœuds appris, position (2380.0, 113.0))
+AVENTURE : région spore forcée (drapeaux du Cœur, du boss et de la fin) pour continuer
+AVENTURE 2502 s  objectif accompli : spore_boss (niveau 117)
+  ok   reprise région spore forcée : sauvegarde écrite
+  ok   reprise région spore forcée : partie retrouvée à l'identique 
+  ok   reprise région spore forcée : état cohérent 
+AVENTURE 2502 s  région spore finie en 1602 s, niveau 92 → 117, 0 morts, combats de boss 420 s (FORCÉE)
+PARTIEL MESURE region=ronce build=venin_sang temps=900 niveau=73>92 morts=0 vie_max_moy=476 vie_perdue=2313 vie_perdue_par_min=154.2 vie_max_par_min=0.32 part_commun=0.830 part_elite=0.034 part_boss=0.000 part_distance=0.137 vie_coeur=249 vie_expl=2065 temps_coeur=140 temps_boss=0 chemin_px_s=322.4 part_contact=0.195 part_fuite=0.632 part_libre=0.013 ttk_commun_med=0.98 ttk_commun_p90=6.15 ttk_commun_n=9531 elites_vues=192 elites_tuees=192 ttk_elite_med=2.38 ttk_elite_p90=13.02 ttk_elite_max=51.23
+PARTIEL MESURE region=spore build=contagion temps=1602 niveau=92>117 morts=0 vie_max_moy=672 vie_perdue=3523 vie_perdue_par_min=131.9 vie_max_par_min=0.20 part_commun=0.267 part_elite=0.004 part_boss=0.663 part_distance=0.065 vie_coeur=298 vie_expl=889 temps_coeur=250 temps_boss=420 chemin_px_s=279.0 part_contact=0.217 part_fuite=0.526 part_libre=0.016 ttk_commun_med=0.97 ttk_commun_p90=3.80 ttk_commun_n=16921 elites_vues=368 elites_tuees=365 ttk_elite_med=2.53 ttk_elite_p90=6.72 ttk_elite_max=12.73
+PARTIEL MESUREBOSS region=spore debut=2082 duree=420.0 vie_perdue=2335 morts=0 niveau=117 pv_max=71782245 degats=18443546 verrou=0
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=73 points_gagnes=112 points_hors_niveau=39 noeuds=113 menace=21.18
+PARTIEL MESURENIVEAU t=69 region=ronce niveau=74 points_gagnes=115 points_hors_niveau=41 noeuds=115 menace=21.91
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=75 points_gagnes=117 points_hors_niveau=42 noeuds=117 menace=22.40
+PARTIEL MESURENIVEAU t=157 region=ronce niveau=76 points_gagnes=118 points_hors_niveau=42 noeuds=118 menace=22.65
+PARTIEL MESURENIVEAU t=197 region=ronce niveau=77 points_gagnes=119 points_hors_niveau=42 noeuds=119 menace=22.90
+PARTIEL MESURENIVEAU t=246 region=ronce niveau=78 points_gagnes=120 points_hors_niveau=42 noeuds=120 menace=23.16
+PARTIEL MESURENIVEAU t=288 region=ronce niveau=79 points_gagnes=121 points_hors_niveau=42 noeuds=121 menace=23.41
+PARTIEL MESURENIVEAU t=329 region=ronce niveau=80 points_gagnes=122 points_hors_niveau=42 noeuds=122 menace=23.67
+PARTIEL MESURENIVEAU t=370 region=ronce niveau=81 points_gagnes=123 points_hors_niveau=42 noeuds=123 menace=23.93
+PARTIEL MESURENIVEAU t=408 region=ronce niveau=82 points_gagnes=124 points_hors_niveau=42 noeuds=124 menace=24.19
+PARTIEL MESURENIVEAU t=463 region=ronce niveau=83 points_gagnes=126 points_hors_niveau=43 noeuds=126 menace=24.72
+PARTIEL MESURENIVEAU t=514 region=ronce niveau=84 points_gagnes=127 points_hors_niveau=43 noeuds=127 menace=24.98
+PARTIEL MESURENIVEAU t=564 region=ronce niveau=85 points_gagnes=128 points_hors_niveau=43 noeuds=128 menace=25.25
+PARTIEL MESURENIVEAU t=608 region=ronce niveau=86 points_gagnes=129 points_hors_niveau=43 noeuds=129 menace=25.52
+PARTIEL MESURENIVEAU t=654 region=ronce niveau=87 points_gagnes=130 points_hors_niveau=43 noeuds=130 menace=25.79
+PARTIEL MESURENIVEAU t=695 region=ronce niveau=88 points_gagnes=131 points_hors_niveau=43 noeuds=131 menace=26.06
+PARTIEL MESURENIVEAU t=740 region=ronce niveau=89 points_gagnes=132 points_hors_niveau=43 noeuds=132 menace=26.34
+PARTIEL MESURENIVEAU t=787 region=ronce niveau=90 points_gagnes=133 points_hors_niveau=43 noeuds=133 menace=26.62
+PARTIEL MESURENIVEAU t=849 region=ronce niveau=91 points_gagnes=134 points_hors_niveau=43 noeuds=134 menace=26.90
+PARTIEL MESURENIVEAU t=890 region=ronce niveau=92 points_gagnes=135 points_hors_niveau=43 noeuds=135 menace=27.18
+PARTIEL MESURENIVEAU t=948 region=spore niveau=93 points_gagnes=136 points_hors_niveau=43 noeuds=136 menace=27.55
+PARTIEL MESURENIVEAU t=1015 region=spore niveau=94 points_gagnes=137 points_hors_niveau=43 noeuds=137 menace=27.83
+PARTIEL MESURENIVEAU t=1088 region=spore niveau=95 points_gagnes=139 points_hors_niveau=44 noeuds=139 menace=28.41
+PARTIEL MESURENIVEAU t=1141 region=spore niveau=96 points_gagnes=140 points_hors_niveau=44 noeuds=140 menace=28.70
+PARTIEL MESURENIVEAU t=1184 region=spore niveau=97 points_gagnes=141 points_hors_niveau=44 noeuds=141 menace=28.99
+PARTIEL MESURENIVEAU t=1223 region=spore niveau=98 points_gagnes=142 points_hors_niveau=44 noeuds=142 menace=29.28
+PARTIEL MESURENIVEAU t=1262 region=spore niveau=99 points_gagnes=143 points_hors_niveau=44 noeuds=143 menace=29.57
+PARTIEL MESURENIVEAU t=1306 region=spore niveau=100 points_gagnes=144 points_hors_niveau=44 noeuds=144 menace=29.87
+PARTIEL MESURENIVEAU t=1359 region=spore niveau=101 points_gagnes=145 points_hors_niveau=44 noeuds=145 menace=30.17
+PARTIEL MESURENIVEAU t=1412 region=spore niveau=102 points_gagnes=147 points_hors_niveau=45 noeuds=147 menace=30.77
+PARTIEL MESURENIVEAU t=1450 region=spore niveau=103 points_gagnes=148 points_hors_niveau=45 noeuds=148 menace=31.08
+PARTIEL MESURENIVEAU t=1489 region=spore niveau=104 points_gagnes=149 points_hors_niveau=45 noeuds=149 menace=31.38
+PARTIEL MESURENIVEAU t=1528 region=spore niveau=105 points_gagnes=151 points_hors_niveau=46 noeuds=151 menace=32.00
+PARTIEL MESURENIVEAU t=1568 region=spore niveau=106 points_gagnes=152 points_hors_niveau=46 noeuds=152 menace=32.31
+PARTIEL MESURENIVEAU t=1624 region=spore niveau=107 points_gagnes=153 points_hors_niveau=46 noeuds=153 menace=32.62
+PARTIEL MESURENIVEAU t=1666 region=spore niveau=108 points_gagnes=154 points_hors_niveau=46 noeuds=154 menace=32.94
+PARTIEL MESURENIVEAU t=1706 region=spore niveau=109 points_gagnes=155 points_hors_niveau=46 noeuds=155 menace=33.25
+PARTIEL MESURENIVEAU t=1748 region=spore niveau=110 points_gagnes=156 points_hors_niveau=46 noeuds=156 menace=33.57
+PARTIEL MESURENIVEAU t=1790 region=spore niveau=111 points_gagnes=157 points_hors_niveau=46 noeuds=157 menace=33.89
+PARTIEL MESURENIVEAU t=1834 region=spore niveau=112 points_gagnes=158 points_hors_niveau=46 noeuds=158 menace=34.21
+PARTIEL MESURENIVEAU t=1878 region=spore niveau=113 points_gagnes=159 points_hors_niveau=46 noeuds=159 menace=34.54
+PARTIEL MESURENIVEAU t=1928 region=spore niveau=114 points_gagnes=160 points_hors_niveau=46 noeuds=160 menace=34.86
+PARTIEL MESURENIVEAU t=1975 region=spore niveau=115 points_gagnes=161 points_hors_niveau=46 noeuds=161 menace=35.19
+PARTIEL MESURENIVEAU t=2022 region=spore niveau=116 points_gagnes=162 points_hors_niveau=46 noeuds=162 menace=35.52
+PARTIEL MESURENIVEAU t=2067 region=spore niveau=117 points_gagnes=164 points_hors_niveau=47 noeuds=164 menace=36.18
+  ok   reprise région spore purifiée : sauvegarde écrite
+  ok   reprise région spore purifiée : partie retrouvée à l'identique 
+  ok   reprise région spore purifiée : état cohérent 
+AVENTURE 2502 s  région 3/6 : aube, build « aurore », niveau 117
+  ok   reprise après « spore_boss » : sauvegarde écrite
+  ok   reprise après « spore_boss » : partie retrouvée à l'identique 
+  ok   reprise après « spore_boss » : état cohérent 
