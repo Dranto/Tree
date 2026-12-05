@@ -65,13 +65,13 @@
       "last_min_time": 3.0
     },
     "power": {
-      "_doc": "Boss selon la puissance (retour du 2e testeur, 02/12 : arrivé haut, le héros faisait fondre les boss). Au-delà de free points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts × (1 + damage_quad × surplus²), plafonnés à max_hp et max_damage. Repères : 22 points → vie ×1,15 ; 30 → ×1,49 ; 40 → ×2,18. Spore : vie 2,2 → 2,6 le même jour (région trop vite finie). À régler à la mesure.",
+      "_doc": "Boss selon la puissance (retour du 2e testeur, 02/12 : arrivé haut, le héros faisait fondre les boss). Au-delà de free points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts × (1 + damage_quad × surplus²), plafonnés à max_hp et max_damage. Repères : 22 points → vie ×1,15 ; 30 → ×1,49 ; 40 → ×2,18. Spore : vie 2,2 → 2,6 le même jour (région trop vite finie). Plafonds 2,5 / 1,5 → 4 / 2,2 (équilibrage du 05/12) : atteints dès ≈ 44 points, ils laissaient la fin de la surface, la descente et le cycle 2 sans résistance.",
       "enabled": true,
       "free": 12,
       "hp_quad": 0.0015,
       "damage_quad": 0.0005,
-      "max_hp": 2.5,
-      "max_damage": 1.5
+      "max_hp": 4.0,
+      "max_damage": 2.2
     }
   },
   "esquive_mesure": {
