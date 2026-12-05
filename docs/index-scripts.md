@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-732 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+733 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -79,7 +79,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `etage_map.gd` [~600 l.] < Node2D : Carte des étages de la descente et puits (jalon 15 « Le puits », main.etage_map) : la carte compacte de l'étage en cours (six chambres en anneau autour du puits…
 - `etage_maree.gd` [~800 l.] `Maree` < Node2D : Loi de l'étage III « La nappe » (jalon 15, tâche T) : la marée, qui monte et descend sur la musique.
 - `etage_murs.gd` [~600 l.] < Node : Loi des galeries (étage II, data/etages.json › loi "murs", autoload « Murs ») : des racines ferment et rouvrent les couloirs en mesure.
-- `etage_nappe.gd` [~1000 l.] < Node2D : Décor de l'étage III « La nappe » (jalon 15, tâche T), autour de l'eau de la marée (etage_maree.gd) : deux couches, sous l'eau (under) et au-dessus (le reste).
+- `etage_nappe.gd` [~1600 l.] < Node2D : Décor de l'étage III « La nappe » (jalon 15, tâche T), autour de l'eau de la marée (etage_maree.gd) : deux couches, sous l'eau (under) et au-dessus (le reste).
 - `etage_nappe_reflets.gd` < Node2D : Reflets de l'étage III « La nappe » : à marée haute, l'eau de chaque chambre renvoie, à l'envers, la silhouette du gardien de surface de sa région.
 - `etage_nuit.gd` `Nuit` < CanvasLayer : Loi « nuit » de l'étage I, l'humus (jalon 15, tâche N) : le noir presque complet, ouvert par quelques sources de lumière, en une seule passe plein écran…
 - `etage_racine_lois.gd` < Node : Lois des étages mêlées au fond pendant le combat de la Racine de la Flétrissure (jalon 15 V4) : nuit, murs, marée, une par phase.
@@ -160,7 +160,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `sprite_bake.gd` [~1000 l.] < RefCounted : Moteur de créatures : cuisson des dessins des Flétris en sprites (refonte des personnages, vague 1 A).
 - `stats_card.gd` < PanelContainer : Étiquette d'herbier des statistiques (jalon 14.5, lot S) : tant qu'on maintient la touche « Statistiques » (C par défaut, clic du stick gauche à la manette ;…
 - `steam_bridge.gd` < Node : Passerelle Steam (autoload « SteamBridge », jalon 12 D).
-- `synth.gd` [~1100 l.] < RefCounted : Synthèse sonore par le code : bruitages (ici) et musique (music_synth.gd, appelée par les fonctions music_* plus bas).
+- `synth.gd` [~1200 l.] < RefCounted : Synthèse sonore par le code : bruitages (ici) et musique (music_synth.gd, appelée par les fonctions music_* plus bas).
 - `synth_dsp.gd` < RefCounted : Briques de synthèse partagées par les bruitages (synth.gd) et la musique (music_synth.gd) : oscillateurs sans repliement, filtre d'état variable, réverbération,…
 - `target_marker.gd` < Node2D : Lisibilité de l'attaque automatique, dessinée au sol sous les acteurs
 - `title.gd` < Control : Écran titre, direction « Herbier » : une planche botanique gravée (papier brun, filets et vrilles d'or, arbre de vie dessiné au trait qui bruisse doucement).
@@ -736,6 +736,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `humus_trouvailles.gd` < SceneTree : Captures des trouvailles de l'humus pour la PR (curiosites/fente.gd, curiosites/lucioles.gd, détails d'etage_paint.gd) : racines de surface et fossiles des chambres…
 - `lieux_film.gd` < SceneTree : Enregistre les lieux du jeu en action (refonte du monde, vague 1 C), image par image, pour des GIF avant/après (tools/lieux-film.sh) : le siège puis la purification…
 - `lieux_zoom.gd` < SceneTree : Planche rapprochée des lieux (refonte du monde, vague 1 C) : chaque Cœur (Roncier, Marais, Cœur commun d'une région de la vague 2) flétri, à mi-siège et purifié, puis…
+- `nappe_vie.gd` < SceneTree : Film de la vie de la nappe (finitions D3) : le héros posé dans une chambre de l'étage III, à marée haute, une suite d'images pour un GIF (patineurs, bulles, gouttes des…
 - `planche.gd` < SceneTree : Assemble les planches « Paysages d'herbier » (refonte du monde, vague 0, tâche W) à partir des captures de scene.gd (avant, vrai jeu) et de rendu.gd (après) rangées…
 - `rendu.gd` < SceneTree : Rendu « après » d'un paysage seul (sans le jeu ni l'interface), dessiné à ×2 puis réduit (Lanczos) : c'est l'aspect lissé qu'aura le décor cuit.
 - `reperes_zoom.gd` < SceneTree : Planche rapprochée des repères du Roncier et du Marais (refonte du monde, vague 2 R) : grand arbre, ruine, chapeau géant, flétris puis ravivés, dessinés par…

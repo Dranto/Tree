@@ -581,12 +581,20 @@ const ETAGES := {
 		# Trouvailles de l'humus : traces des vers luisants (curiosites/fente.gd), lucioles égarées (lucioles.gd).
 		"ver": Color("b8ec8e"), "luciole": Color("f4d97a")},
 	"galeries": {"terre": Color("16120c"), "sol": Color("46402f"), "trait": Color("0c0a06"), "lueur": Color("f2e6c0")},
-	"nappe": {"terre": Color("0b1014"), "sol": Color("2d3a40"), "trait": Color("06090b"), "lueur": Color("cfeaf2"),
+	# La nappe (planche D, palette vraie) : eau d'encre bleu-vert, pierre lavée froide, reflets de lune ; les
+	# parois sont de l'ardoise mouillée (croûte, strates), les racines de la graine y sont noyées et grisées.
+	"nappe": {"terre": Color("091013"), "sol": Color("2a383d"), "trait": Color("05090b"), "lueur": Color("cfeef2"),
+		"croute": Color("1b2629"), "strate_haut": Color("2c3a3e"), "strate_bas": Color("111a1d"), "fissure": Color("070b0d"),
+		"dessus": Color("0d1518"), "racine_ombre": Color("221d18"), "racine_reflet": Color("7d6a56"),
+		"fil": Color("c9e2de"), "chair": Color("dcd8c6"), "chair_ombre": Color("7b8682"), "chapeau": Color("8c9a96"),
+		"chapeau_ombre": Color("41504f"), "champi_lueur": Color("bff0f0"), "nuit": Color("030607"), "yeux": Color("f2a24a"),
 		# Eau de la nappe (etage_maree.gd, shaders/nappe_eau.gdshader) : lavis peu profond, fond, reflets,
-		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines.
-		"eau": Color("3f6a70"), "eau_fond": Color("0f262d"), "eau_reflet": Color("d6f1f0"), "vase": Color("1d2a2b"),
-		"roche": Color("4a5552"), "roche_clair": Color("6f7b74"), "mousse": Color("4f6a4a"), "mousse_clair": Color("7f9a6a"),
-		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d2bc"), "algue": Color("2f5a4c")},
+		# vase mouillée à marée basse ; décor de la nappe (etage_nappe.gd) : roche, mousse, racines ; laisse
+		# de la marée (sel et écume sur les berges, bande mouillée au pied des îles).
+		"eau": Color("2f6c74"), "eau_fond": Color("0b232a"), "eau_reflet": Color("c8f2ee"), "vase": Color("18252a"),
+		"roche": Color("4d585c"), "roche_clair": Color("7a878a"), "mousse": Color("4c6b48"), "mousse_clair": Color("8fae72"),
+		"racine": Color("4a3a2c"), "racine_clair": Color("7a6048"), "pale": Color("d9d8c6"), "algue": Color("2a5a4e"),
+		"laisse": Color("b9d6cf"), "mouille": Color("0e1a1e"), "basalte": Color("465154"), "basalte_clair": Color("6c797b")},
 	# Le fond : la nappe qui y monte avec la Racine (phases 4 et 5, etage_racine_lois.gd) est une eau de cendre,
 	# brune et sourde, aux reflets de braise ; roches brûlées, racines calcinées, mousse grise.
 	"fond": {"terre": Color("0c0708"), "sol": Color("2e2224"), "trait": Color("070405"), "lueur": Color("ffe6b0"),
