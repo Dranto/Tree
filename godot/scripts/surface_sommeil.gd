@@ -17,7 +17,7 @@ extends RefCounted
 ## des chambres passe par elle (DecorBake.install).
 const SCRIPTS := ["ground.gd", "world_edge.gd", "heart.gd", "boss_arena.gd", "finale_arena.gd",
 	"sanctuary.gd", "replay_stone.gd", "guardian_stele.gd", "cycle_fruit.gd", "marsh_puddles.gd",
-	"demo_wall.gd"]
+	"demo_wall.gd", "arbre_monde.gd", "ruine_pierre.gd"]
 
 var main: Node
 ## Vrai pendant le sommeil.

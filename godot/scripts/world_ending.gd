@@ -250,7 +250,20 @@ func title_k() -> float:
 
 ## Où s'écrit le nom : centré sous le pied de la graine.
 func title_pos() -> Vector2:
-	return center + Vector2(0.0, TITLE_Y)
+	return draw_center() + Vector2(0.0, TITLE_Y)
+
+
+## La vraie fin jouée au fond : en remontant, le nom est aussi écrit au pied de l'Arbre-Monde
+## (worldbuilding W5), à la place où le chiffre du cycle s'écrit. Il pousse avec l'arbre entier.
+func surface_echo() -> bool:
+	if numeral or active or t != INF or main == null or not is_instance_valid(main) or main.get("etage_map") == null:
+		return false
+	return center == main.etage_map.ending_center() and Etages.current() == 0 and main.get("finale") != null
+
+
+## Centre du nom dessiné ici : celui de la fin, ou le pied de la graine en écho de la vraie fin.
+func draw_center() -> Vector2:
+	return main.finale.entrance() if surface_echo() else center
 
 
 ## Brins d'herbe autour du nom, tirés une fois (graine fixe) : position le long du nom (-1 à 1),
@@ -285,7 +298,7 @@ func _blades_for(w: float) -> Array:
 func readable_here() -> bool:
 	if main == null or not is_instance_valid(main) or main.get("etage_map") == null:
 		return true
-	return center != main.etage_map.ending_center() or Etages.current() >= Etages.FOND
+	return center != main.etage_map.ending_center() or Etages.current() >= Etages.FOND or surface_echo()
 
 
 func _draw() -> void:
@@ -293,11 +306,15 @@ func _draw() -> void:
 		return
 	if main != null and is_instance_valid(main) and main.player != null:
 		# Loin de la graine, rien à dessiner.
-		if main.player.position.distance_to(center) > SEEN:
+		if main.player.position.distance_to(draw_center()) > SEEN:
 			return
 		if not readable_here():
 			return
 	var k := title_k()
+	if surface_echo():
+		var am = main.get("arbre_monde")
+		if am != null:
+			k = am.crown_k()
 	if k <= 0.0:
 		return
 	var font := UiTheme.serif(UiTheme.WEIGHT_BOLD, 6)

@@ -9853,17 +9853,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1531
+#. scripts/main.gd:1535
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:515
+#. scripts/main.gd:519
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:516
+#. scripts/main.gd:520
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 

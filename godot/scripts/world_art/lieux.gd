@@ -18,6 +18,7 @@ extends RefCounted
 
 const O = preload("res://scripts/world_art/outils.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
+const Signe = preload("res://scripts/world_art/signe_porte_graine.gd")
 
 ## Hauteur d'un Grand Cœur (taille 1), en pixels du monde (le héros en fait 56).
 const HEART_H := 120.0
@@ -429,10 +430,9 @@ static func sanct_stone(ci: CanvasItem, reg: String, p: Vector2, i: int, lit: bo
 	var col: Color = Art.mc("commun", "", "seve") if lit else Color(st["ombre"].darkened(0.4), 0.9)
 	if lit and rune:
 		ci.draw_circle(rc, 8.0, Color(col, 0.16))
-	# Graine gravée : une amande, une pousse qui en sort.
+	# Graine gravée : le signe des Porte-Graine (une amande, une pousse qui en sort).
 	if rune:
-		ci.draw_polyline(Ink.oval(rc + Vector2(0, 2), 2.6, 4.0, 12) + PackedVector2Array([rc + Vector2(0, -2)]), col, 1.2, true)
-		ci.draw_polyline(O.curve(rc + Vector2(0, -2), rc + Vector2(1, -6), rc + Vector2(3.5, -8), 4), col, 1.2, true)
+		Signe.draw(ci, rc, 1.0, col, 1.2)
 	if ravive:
 		var tt := touffe(reg)
 		O.tuft(ci, p + Vector2(w * 0.4, 1), 12.0, tt[0], tt[1], i * 13)
@@ -564,10 +564,8 @@ static func altar_table(ci: CanvasItem, reg: String, c: Vector2, ravive: bool) -
 	O.poly(ci, Ink.oval(c + Vector2(0, -2), 9.0, 3.0, 12), Color(0, 0, 0, 0.5))
 	var slab := PackedVector2Array([c + Vector2(-30, -18), c + Vector2(-27, -27), c + Vector2(-8, -31), c + Vector2(26, -28), c + Vector2(31, -20), c + Vector2(24, -15), c + Vector2(-22, -14)])
 	O.part(ci, slab, st, 1.6, 1.0, 0.5)
-	var g := c + Vector2(0, -23)
-	var dark := Color(st["ombre"].darkened(0.4), 0.9)
-	ci.draw_arc(g, 4.0, 0.0, TAU, 14, dark, 1.3, true)
-	ci.draw_line(g + Vector2(-7, 0), g + Vector2(7, 0), dark, 1.1, true)
+	# Le signe des Porte-Graine, gravé dans la dalle (worldbuilding W5).
+	Signe.draw(ci, altar_sign_pos(c), ALTAR_SIGN, Color(st["ombre"].darkened(0.4), 0.9), 1.3)
 	if not ravive and reg == "ronce":
 		var ron: Dictionary = Art.mc("ronce", "fletri", "ronce")
 		O.brush(ci, O.curve(c + Vector2(-34, 0), c + Vector2(-14, -34), c + Vector2(34, -12)), 2.4, ron["ombre"], 1.0, 0.0)
@@ -577,16 +575,21 @@ static func altar_table(ci: CanvasItem, reg: String, c: Vector2, ravive: bool) -
 		O.tuft(ci, c + Vector2(-27, 3), 9.0, tt[1], tt[0], 9)
 
 
+## Taille du signe des Porte-Graine sur la dalle de l'autel, et sa place.
+const ALTAR_SIGN := 1.15
+
+
+static func altar_sign_pos(c: Vector2) -> Vector2:
+	return c + Vector2(-1, -23)
+
+
 ## Signe gravé de l'autel qui luit (k : 0 éteint à 1 allumé), couleur « interactif ».
 static func altar_glyph(ci: CanvasItem, c: Vector2, k: float, t: float) -> void:
 	if k <= 0.0:
 		return
 	var glow: Color = Art.c("interactif")
-	var g := c + Vector2(0, -23)
 	var p := 0.85 + 0.15 * sin(t * 2.0)
-	ci.draw_circle(g, 9.0, Color(glow, 0.16 * k * p))
-	ci.draw_arc(g, 4.0, 0.0, TAU, 14, Color(glow, k), 1.3, true)
-	ci.draw_line(g + Vector2(-7, 0), g + Vector2(7, 0), Color(glow, k), 1.1, true)
+	Signe.glow(ci, altar_sign_pos(c), ALTAR_SIGN, glow, k * p)
 
 
 ## Planche : l'autel entier, la greffe flotte au-dessus.
