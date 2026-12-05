@@ -4,7 +4,7 @@
     "base": 1.0,
     "per_level": 0.1,
     "depth": 0.4,
-    "per_heart": 0.25,
+    "per_heart": 0.15,
     "max": 6.0,
     "points": {
       "_doc": "Menace sur les points d'arbre (jalon 14.5, retour du testeur : après le niveau 12-15 le build devient bien plus fort que les ennemis). Activée (enabled true ; false : la menace suit le niveau), elle suit les points gagnés (niveaux + boss, Cœurs, autels, secrets, soit Game.total_points) : 1 + per_point × (points − 1) + quad × max(0, points − free)², plafonnée à max (9 → 12 le 02/12, retour du 2e testeur : en fin d'aventure les Flétris ne suivaient plus). L'expérience des ennemis ne suit pas ce surplus (scaling › xp_points).",
