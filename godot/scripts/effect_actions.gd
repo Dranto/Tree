@@ -81,8 +81,9 @@ static func _explode(p: Dictionary, ctx: Dictionary) -> bool:
 static func _survive(p: Dictionary, ctx: Dictionary) -> bool:
 	var main = ctx["main"]
 	var player = main.player
-	player.hp = p["hp"]
-	player.invuln = p.get("invuln", 0.0)
+	# Jamais plus que la vie maximale (une greffe qui laisse 60 points à un héros qui en a moins).
+	player.hp = minf(float(p["hp"]), float(ctx.get("stats", {}).get("max_hp", p["hp"])))
+	player.invuln = maxf(player.invuln, float(p.get("invuln", 0.0)))
 	if p.has("label"):
 		main.fx.text(player.position + Vector2(0, -50), Loc.data(str(p["label"])), Color(p.get("color", "#ffffff")), 22, 1.5)
 	return true

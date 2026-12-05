@@ -31,7 +31,9 @@ func _wave(p, s: Dictionary, factor: float) -> void:
 	for e in p.main.enemies_near(p.position, r):
 		if e.dead:
 			continue
-		p.main.player_hit_enemy(e, p.skill_damage("aurore") * factor, true, "aube")
+		var landed: bool = p.main.player_hit_enemy(e, p.skill_damage("aurore") * factor, true, "aube")
+		if not landed:
+			continue
 		hits += 1
 		if not e.dead:
 			e.apply_status("ebloui", float(k["dazzle"]), float(k["dazzle_time"]))
