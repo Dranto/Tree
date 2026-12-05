@@ -624,9 +624,11 @@ func _physics_process(delta: float) -> void:
 		aim_point = bot["aim"]
 		want_dash = bot["dash"]
 		want.clear()
-		# Le robot essaie toutes les compétences acquises, même sans emplacement.
-		for k in skills:
-			want[k] = true
+		# Le robot essaie toutes les compétences acquises, même sans emplacement, sauf pendant une
+		# vérification du test (« hold ») : une ruée y emporterait le héros.
+		if not bot.get("hold", false):
+			for k in skills:
+				want[k] = true
 	var to_aim := aim_point - global_position
 	if to_aim.length() > 1.0:
 		aim = to_aim.normalized()

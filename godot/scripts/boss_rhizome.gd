@@ -452,6 +452,29 @@ func bot_ring(arena_radius: float) -> float:
 	return minf(260.0, arena_radius - 70.0)
 
 
+## Robot : la tête qui va jaillir de la percée (au 45 % de la ligne de morsure, au temps de la frappe)
+## blesse au contact : son point de sortie compte comme une zone annoncée.
+func danger_time(pos: Vector2, margin := 26.0) -> float:
+	var best: float = super.danger_time(pos, margin)
+	if attack == "percee" and not head_out and not (ad.get("lines", []) as Array).is_empty():
+		var l: Array = ad["lines"][0]
+		var at: Vector2 = _inside(l[0] + l[1] * PERCEE["longueur"] * 0.45, 40.0)
+		if pos.distance_to(at) < radius + margin + 20.0:
+			best = minf(best, maxf(0.0, (strike_at - beats_now()) * beat_len()))
+	return best
+
+
+## Robot (etage_arene.gd › bot_input) : le trajet de « a » à « b » bute sur une arche du corps.
+func bot_blocked(a: Vector2, b: Vector2, r: float) -> bool:
+	for ar in arches:
+		var lim: float = ARCHE["demi"] + r + 4.0
+		if Geometry2D.segment_intersects_segment(a, b, ar["a"], ar["b"]) != null:
+			return true
+		if Geometry2D.get_closest_point_to_segment(b, ar["a"], ar["b"]).distance_to(b) < lim:
+			return true
+	return false
+
+
 # --- Dessin ---
 
 func redraw() -> void:

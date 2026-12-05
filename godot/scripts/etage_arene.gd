@@ -185,6 +185,111 @@ func replay_data() -> Dictionary:
 	return {}
 
 
+## Robot (robot d'aventure, build_bot) : celui des arènes de surface (boss_arena.gd), avec en plus :
+##   - les tirs des vraies formes (« shots » de forme_galeries.gd) vus d'avance sur leur trajectoire ;
+##   - dès qu'une zone annoncée le couvre, le point voisin sûr le plus proche (atteint à pied avant le
+##     coup), sinon l'esquive (intouchable) au dernier moment ;
+##   - les obstacles : arches du corps (boss.bot_blocked), racines et bords de l'étage (keep_inside) ;
+##   - un gardien qui change de chambre : le robot le suit (le robot de surface ne sort pas de l'arène).
+func bot_input(p) -> Dictionary:
+	var inp: Dictionary = super.bot_input(p)
+	if state != "combat" or not is_instance_valid(boss) or boss.dead:
+		return inp
+	inp["dash"] = false
+	# Gestes où il faut seulement ne pas s'arrêter (les poings de la Racine) : le boss donne le pas.
+	var step: Vector2 = boss.bot_move(p) if boss.has_method("bot_move") else Vector2.ZERO
+	if step != Vector2.ZERO:
+		# Le pas donné, détourné seulement par les obstacles (racines des lois, arches).
+		var go: Vector2 = step
+		for k in 9:
+			var turn: float = (k + 1) / 2 * 0.35 * (1.0 if k % 2 == 1 else -1.0)
+			var c: Vector2 = p.position + step.rotated(turn) * 60.0
+			if _bot_free(p, c):
+				go = step.rotated(turn)
+				break
+		inp["move"] = go
+		inp["dash"] = boss.has_method("bot_dash") and boss.bot_dash(p)
+		return inp
+	var here := _bot_danger(p.position)
+	var calm := here >= 1.9
+	# Au calme : tourner autour du corps du gardien (anchor : il n'est pas toujours au centre de
+	# l'arène, la Racine pend au nord, la tête du Rhizome sort n'importe où), au corps à corps entre
+	# deux coups ; hors de l'arène, vers son centre.
+	var body: Vector2 = boss.anchor
+	var rel: Vector2 = p.position - body
+	var around: float = boss.bot_ring(radius)
+	if boss.attack == "" or boss.stage == "annonce":
+		around = minf(around, maxf(boss.radius + maxf(p.attack_range() * 0.4, 60.0), boss.radius + 55.0))
+	var want: Vector2 = body + Vector2.from_angle(rel.angle() + 0.45) * around
+	if want.distance_to(center) > radius - 50.0:
+		want = center + (want - center).limit_length(radius - 50.0)
+	if p.position.distance_to(center) > radius - 40.0:
+		want = center
+	var speed: float = maxf(float(Game.stats.get("move_speed", 220.0)), 60.0)
+	var best: Vector2 = p.position
+	var best_score := -INF
+	var best_reach := INF
+	for ring in [30.0, 60.0, 95.0, 140.0]:
+		for i in 16:
+			var c: Vector2 = p.position + Vector2.from_angle(TAU * i / 16.0) * ring
+			if not _bot_free(p, c):
+				continue
+			var dt: float = _bot_danger(c)
+			var safe: bool = dt >= 1.5 or dt > here + 0.6
+			var score: float
+			if calm:
+				score = (1000.0 if dt >= 1.5 else 0.0) - c.distance_to(want)
+			else:
+				# Le plus proche des points sûrs (sortir de la zone au plus vite), puis le plus sûr.
+				score = (1000.0 if safe else 0.0) - ring * 2.0 + minf(dt, 2.0) * 40.0
+				# Garder le cap choisi (pas d'hésitation d'une image à l'autre).
+				if _bot_goal != Vector2.INF and c.distance_to(_bot_goal) < 40.0:
+					score += 50.0
+			if score > best_score:
+				best_score = score
+				best = c
+				best_reach = ring / speed if safe else INF
+	_bot_goal = Vector2.INF if calm else best
+	var move: Vector2 = best - p.position
+	if calm and want.distance_to(p.position) < 8.0:
+		move = Vector2.ZERO
+	inp["move"] = move.normalized() if move.length() > 4.0 else Vector2.ZERO
+	# L'esquive (intouchable DASH_TIME + 0,08 s) au dernier moment : elle couvre la frappe, et n'est pas
+	# gâchée sur un coup qu'on pouvait fuir à pied (celle de boss_arena.gd part dès 0,2 s).
+	inp["dash"] = not calm and best_reach + 0.06 >= here and here < 0.12
+	return inp
+
+
+## Le héros peut-il aller tout droit jusqu'à « c » : dans l'arène (sauf trajet vers une autre chambre),
+## hors des arches du gardien, des racines et des bords de l'étage.
+func _bot_free(p, c: Vector2) -> bool:
+	if c.distance_to(center) > radius - 40.0 and c.distance_to(center) > p.position.distance_to(center) - 1.0:
+		return false
+	if boss.has_method("bot_blocked") and boss.bot_blocked(p.position, c, p.radius):
+		return false
+	var map = main.etage_map
+	var mid: Vector2 = (p.position + c) * 0.5
+	return map.keep_inside(c, p.radius).distance_to(c) <= 1.0 and map.keep_inside(mid, p.radius).distance_to(mid) <= 1.0
+
+
+var _bot_goal := Vector2.INF
+
+
+## Pire temps (s) avant qu'un coup touche « pos » : zones du gardien (danger_time) et tirs en vol.
+func _bot_danger(pos: Vector2) -> float:
+	var best: float = minf(boss.danger_time(pos), 2.0)
+	var shots = boss.get("shots")
+	if shots is Array:
+		for s in shots:
+			var v: Vector2 = s["vel"]
+			var rel: Vector2 = pos - (s["pos"] as Vector2)
+			var vv := v.length_squared()
+			var tt := clampf(rel.dot(v) / vv, 0.0, 1.2) if vv > 1.0 else 0.0
+			if (rel - v * tt).length() < float(s["r"]) + 34.0:
+				best = minf(best, tt)
+	return best
+
+
 func _physics_process(delta: float) -> void:
 	if frozen or main.etage_map.built != etage:
 		return
