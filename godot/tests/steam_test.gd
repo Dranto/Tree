@@ -181,6 +181,14 @@ func _run() -> void:
 	check(_saved_at(SAVE) == 300 and f.writes.has("partie.json"), "sauvegarde locale plus récente : envoyée au Cloud")
 	var sent = JSON.parse_string((f.cloud["partie.json"]["bytes"] as PackedByteArray).get_string_from_utf8())
 	check(sent is Dictionary and int(sent["saved_at"]) == 300, "le Cloud contient la sauvegarde locale")
+	# Disque tronqué (coupure pendant l'écriture), plus récent par sa date de fichier : il n'écrase pas le
+	# Cloud, c'est la copie saine du Cloud qui revient.
+	var cut := _save_bytes(500)
+	_write(SAVE, cut.slice(0, cut.size() / 2))
+	f = _fake()
+	f.cloud["partie.json"] = {"bytes": _save_bytes(450), "time": 1}
+	bridge.attach(f)
+	check(_saved_at(SAVE) == 450 and not f.writes.has("partie.json"), "sauvegarde locale tronquée : le Cloud n'est pas écrasé, sa copie saine revient")
 	# Rien sur le disque : le Cloud est repris (nouvelle machine).
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	f = _fake()
@@ -236,6 +244,7 @@ func _run() -> void:
 	check(not bridge.is_deck() and not bridge.text_input_available(), "PC sans Big Picture : pas de clavier virtuel")
 	f.deck = true
 	check(bridge.is_deck() and bridge.text_input_available(), "Deck détecté par l'API Steam : clavier virtuel disponible")
+	check(Loc.steam_language == "french", "la langue du jeu choisie dans Steam est lue au démarrage")
 	var got := [""]
 	check(bridge.ask_text("Nom du build", "Build 1", 24, func(t: String): got[0] = t), "clavier plein écran ouvert")
 	check(f.text_input.get("current") == "Build 1" and f.text_input.get("max") == 24, "le nom actuel et la longueur maximale sont transmis")
@@ -244,6 +253,12 @@ func _run() -> void:
 	bridge.ask_text("Nom du build", "x", 24, func(t: String): got[0] = t)
 	f.gamepad_text_input_dismissed.emit(false, "", 480)
 	check(got[0] == "Fouet sanglant", "saisie annulée : rien ne change")
+	var opened := [0]
+	bridge.overlay_opened.connect(func(): opened[0] += 1)
+	f.overlay_toggled.emit(true, true, 480)
+	f.overlay_toggled.emit(false, true, 480)
+	check(opened[0] == 1, "overlay Steam ouvert : la passerelle le dit au jeu (pause), une fois, pas à la fermeture")
+	check("SteamBridge.overlay_opened.connect(_pause_on_focus_loss)" in FileAccess.get_file_as_string("res://scripts/main.gd"), "main.gd met la partie en pause à l'ouverture de l'overlay")
 
 	# Crochets du jeu : arènes de boss (succès), boucle de main (présence), panneau des builds.
 	print("Dans le jeu")

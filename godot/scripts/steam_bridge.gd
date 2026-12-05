@@ -65,6 +65,10 @@ const API := {"steamInitEx": 0, "run_callbacks": 0, "setAchievement": 1, "storeS
 const FLOATING_SINGLE_LINE := 0
 
 ## Le singleton Steam (ou un faux, dans les tests) ; null sans Steam.
+## L'overlay Steam vient de s'ouvrir (Maj+Tab, bouton Steam du Deck) : la partie se met en pause (main.gd),
+## la fenêtre gardant le focus pendant l'overlay.
+signal overlay_opened
+
 var _steam = null
 var _region := ""
 ## Succès déjà envoyés pendant cette session (évite de rappeler Steam à chaque chargement).
@@ -177,6 +181,7 @@ func attach(steam) -> bool:
 	_steam = null
 	_unlocked = {}
 	_region = ""
+	Loc.steam_language = ""
 	if steam == null:
 		status = "absent"
 		set_process(false)
@@ -203,9 +208,14 @@ func _start(steam) -> bool:
 		return false
 	_steam = steam
 	set_process(true)
+	# Langue du jeu choisie dans Steam : elle passe avant celle du système (Loc.resolve, « Automatique »).
+	if _steam.has_method("getCurrentGameLanguage"):  # i18n: non
+		Loc.steam_language = str(_steam.getCurrentGameLanguage())
 	print("Steam : actif (App ID %d)." % id)
 	if _steam.has_signal("gamepad_text_input_dismissed"):
 		_steam.connect("gamepad_text_input_dismissed", _on_text_dismissed)
+	if _steam.has_signal("overlay_toggled") and not _steam.is_connected("overlay_toggled", _on_overlay):  # i18n: non
+		_steam.connect("overlay_toggled", _on_overlay)  # i18n: non
 	cloud_pull()
 	return true
 
@@ -363,11 +373,16 @@ func _cloud_read(name: String) -> PackedByteArray:
 
 
 ## Date d'une copie : « saved_at » pour la sauvegarde (la même sur toutes les machines), sinon
-## la date du fichier.
+## la date du fichier. Une sauvegarde illisible (tronquée par une coupure pendant l'écriture) est la
+## plus vieille : elle ne remplace jamais une copie saine, ni dans le Cloud ni sur le disque.
 static func _date(path: String, bytes: PackedByteArray, fallback: int) -> int:
 	if path == SAVE_PATH:
-		var parsed = JSON.parse_string(bytes.get_string_from_utf8())
-		if parsed is Dictionary and parsed.has("saved_at"):
+		# JSON.new().parse : une copie abîmée est un cas prévu, pas une erreur à crier dans la console.
+		var json := JSON.new()
+		var parsed = json.data if json.parse(bytes.get_string_from_utf8()) == OK else null
+		if not (parsed is Dictionary):
+			return -1
+		if parsed.has("saved_at"):
 			return int(parsed["saved_at"])
 	return fallback
 
@@ -454,3 +469,9 @@ func _on_text_dismissed(submitted = false, text = null, _app_id = null) -> void:
 	if text is Dictionary:
 		text = text.get("text", "")
 	cb.call(str(text))
+
+
+## Overlay Steam ouvert ou fermé. Selon la version de GodotSteam : (actif) ou (actif, par le joueur, app).
+func _on_overlay(is_active = false, _user_initiated = null, _app_id = null) -> void:
+	if bool(is_active):
+		overlay_opened.emit()

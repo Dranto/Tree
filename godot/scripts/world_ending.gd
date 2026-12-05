@@ -278,12 +278,22 @@ func _blades_for(w: float) -> Array:
 	return _blades
 
 
+## Le nom écrit au fond ne se lit qu'au fond : tous les étages se superposent autour du même centre
+## (sans ce garde, il poussait aussi au pied de la lumière des étages I à III).
+func readable_here() -> bool:
+	if main == null or not is_instance_valid(main) or main.get("etage_map") == null:
+		return true
+	return center != main.etage_map.ending_center() or Etages.current() >= Etages.FOND
+
+
 func _draw() -> void:
 	if t < 0.0 or title == "":
 		return
 	if main != null and is_instance_valid(main) and main.player != null:
 		# Loin de la graine, rien à dessiner.
 		if main.player.position.distance_to(center) > SEEN:
+			return
+		if not readable_here():
 			return
 	var k := title_k()
 	if k <= 0.0:
