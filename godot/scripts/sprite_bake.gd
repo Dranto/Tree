@@ -531,6 +531,15 @@ static func bake(host: Node, kinds: Array) -> void:
 			_finish(j[0], j[1])
 		finish_usec += Time.get_ticks_usec() - t2
 	bake_usec += Time.get_ticks_usec() - t0
+	# Tout ce que cette cuisson a fait ou relu compte comme servi maintenant : sur une machine lente, les
+	# premiers atlas finis dépassaient UNUSED_MSEC avant la fin et trim() les rendait aussitôt.
+	var now := Time.get_ticks_msec()
+	for kr in kinds:
+		var kind_id: String = kr[0] if kr is Array else str(kr)
+		var extra: Dictionary = kr[2] if kr is Array and kr.size() > 2 else {}
+		var key := kind_id if extra.is_empty() or script_of(kind_id) == null else elite_key(kind_id, str(extra.get("region", "")))
+		if atlases.has(key):
+			atlases[key].last_used = now
 	_busy = false
 	trim()
 
