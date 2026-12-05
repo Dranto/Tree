@@ -79,9 +79,9 @@ func rapport() -> String:
 	var m := _mesures.duplicate()
 	_verrou.unlock()
 	if m.is_empty():
-		return "BENCHMARK latence : aucune mesure"
+		return "BENCHMARK latence : aucune mesure"  # i18n: non
 	m.sort()
 	var total := 0.0
 	for v in m:
 		total += v
-	return "BENCHMARK latence appui → image dessinée : moyenne %.1f ms, médiane %.1f ms, 95e centile %.1f ms (%d appuis)" % [total / m.size(), m[m.size() / 2], m[mini(m.size() - 1, int(m.size() * 0.95))], m.size()]
+	return "BENCHMARK latence appui → image dessinée : moyenne %.1f ms, médiane %.1f ms, 95e centile %.1f ms (%d appuis)" % [total / m.size(), m[m.size() / 2], m[mini(m.size() - 1, int(m.size() * 0.95))], m.size()]  # i18n: non
