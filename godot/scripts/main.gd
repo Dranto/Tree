@@ -1131,6 +1131,10 @@ func _pick_kind(pos: Vector2):
 		var mixed := _cycle_mix_kind(reg, pos)
 		if mixed != "":
 			return mixed
+	elif _variety(pos) > 0.0:
+		var varied := _cycle_mix_kind(reg, pos, _variety_mix(), float(Difficulty.section("variety").get("share", 0.0)) * _variety(pos))
+		if varied != "":
+			return varied
 	if region_spawn.has(reg):
 		var regional := _region_kind(reg, pos)
 		if regional != "":
@@ -1141,9 +1145,10 @@ func _pick_kind(pos: Vector2):
 ## New Game+ (jalon 14 M) : Flétri d'une autre région mêlé aux habitués. data/cycles.json › mix,
 ## par région où naît l'ennemi (« ordinaires » hors région) : « share » des apparitions, sortes
 ## tirées selon leurs poids, « min_dist » : distance minimale à la graine par sorte. "" : pas de mélange.
-func _cycle_mix_kind(reg: String, pos: Vector2) -> String:
-	var entry = Cycles.value("mix", {}).get(reg if reg != "" else "ordinaires", null)
-	if not entry is Dictionary or rng.randf() >= float(entry.get("share", 0.0)):
+## mix et share : une autre table (même forme) et une autre part, pour la variété du cycle 1 (_variety).
+func _cycle_mix_kind(reg: String, pos: Vector2, mix = null, share := -1.0) -> String:
+	var entry = (Cycles.value("mix", {}) if mix == null else mix).get(reg if reg != "" else "ordinaires", null)
+	if not entry is Dictionary or rng.randf() >= (float(entry.get("share", 0.0)) if share < 0.0 else share):
 		return ""
 	var min_dist: Dictionary = entry.get("min_dist", {})
 	var kinds := {}
@@ -1162,10 +1167,28 @@ func _cycle_mix_kind(reg: String, pos: Vector2) -> String:
 
 ## Sortes mêlées aux habitués d'une région au cycle en cours (cuites à l'entrée dans la région).
 func _cycle_mix_kinds(reg: String) -> Array:
-	if not Cycles.exalted():
-		return []
-	var entry = Cycles.value("mix", {}).get(reg if reg != "" else "ordinaires", null)
+	var mix = Cycles.value("mix", {}) if Cycles.exalted() else (_variety_mix() if _variety(player.position if player != null else Vector2.ZERO) > 0.0 else {})
+	var entry = mix.get(reg if reg != "" else "ordinaires", null) if mix is Dictionary else null
 	return entry.get("kinds", {}).keys() if entry is Dictionary else []
+
+
+## Variété au cycle 1 (équilibrage du 5/12, demande d'Antoine : des monstres plus variés en plus de plus
+## gros quand le héros est fort). De 0 sous difficulty.json › variety › from (menace) à 1 à « full » ; au
+## cycle 1 seulement (le New Game+ a son propre mélange). Elle mêle aux habitués, pour « share » × ce
+## facteur des apparitions, les sortes du mélange du cycle 2 (cycles.json › mix), et rend les élites plus
+## fréquentes (× elite_mult au plein).
+func _variety(pos: Vector2) -> float:
+	var v: Dictionary = Difficulty.section("variety")
+	if v.is_empty() or Cycles.exalted() or not bool(v.get("enabled", false)):
+		return 0.0
+	var lo := float(v.get("from", 99.0))
+	var hi := maxf(float(v.get("full", lo + 1.0)), lo + 0.01)
+	return clampf((threat(pos) - lo) / (hi - lo), 0.0, 1.0)
+
+
+func _variety_mix() -> Dictionary:
+	var m = Cycles.value("mix", {}, 2)
+	return m if m is Dictionary else {}
 
 
 ## Flétri ordinaire tiré selon les poids de « ordinary », parmi les sortes permises à ce niveau
@@ -1201,6 +1224,7 @@ func _roll_elite(e, pos: Vector2) -> void:
 	# New Game+ : data/cycles.json › elites (chance × chance_mult, plus d'élites à la fois, plus de doubles).
 	var cyc: Dictionary = Cycles.value("elites", {})
 	chance *= float(cyc.get("chance_mult", 1.0))
+	chance *= lerpf(1.0, float(Difficulty.section("variety").get("elite_mult", 1.0)), _variety(pos))
 	if rng.randf() >= chance:
 		return
 	if enemies.filter(func(x): return x.get("elite") == true).size() >= int(cyc.get("max_alive", cfg.get("max_alive", 2))):

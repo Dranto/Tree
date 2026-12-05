@@ -24,6 +24,14 @@
     "damage_mult": 0.45,
     "xp_points": 0.5
   },
+  "variety": {
+    "_doc": "Variété au cycle 1 (5/12, demande d'Antoine : des monstres plus variés en plus de plus gros quand le héros est fort ; main.gd › _variety). Facteur 0 sous la menace « from », 1 à « full » ; il mêle aux habitués, pour share × facteur des apparitions, les sortes du mélange du cycle 2 (cycles.json › mix), et multiplie la chance d'élite jusqu'à elite_mult. Le New Game+ garde son propre mélange.",
+    "enabled": true,
+    "from": 9.0,
+    "full": 13.0,
+    "share": 0.25,
+    "elite_mult": 1.6
+  },
   "siege": {
     "_doc": "Plafonds des sièges des Cœurs (heart.gd, équilibrage du 5/12) : une vague n'amène pas plus de wave_max créatures, et aucune ne naît tant que alive_max créatures du siège vivent. Un siège tenu d'une traite (25-30 s) ne les atteint pas ; ils arrêtent la spirale d'un siège qui traîne (vagues de 4 + 1 par vague sans fin). Une région peut les changer (heart › waves › max, max_alive).",
     "wave_max": 12,
