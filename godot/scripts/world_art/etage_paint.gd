@@ -210,6 +210,9 @@ static func paint_base(ci: CanvasItem, rect: Rect2, g: Dictionary) -> void:
 	g = local(g, rect)
 	ci.draw_rect(rect, ec(g, "terre"))
 	_paint_dessus(ci, rect, g)
+	# Abords d'un lieu (le fond : world_art/fond_abords.gd), sur la terre du dessus et sous les creux.
+	if g.has("abords"):
+		(g["abords"] as Callable).call(ci, rect)
 	if not rect_busy(g, rect):
 		return
 	_paint_rims(ci, g)

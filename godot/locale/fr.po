@@ -10111,7 +10111,7 @@ msgstr "Compétence secondaire 4"
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
 #. scripts/settings.gd:883
-#. scripts/title.gd:74
+#. scripts/title.gd:76
 msgid "Options"
 msgstr "Options"
 
@@ -10132,7 +10132,7 @@ msgid "Reprendre"
 msgstr "Reprendre"
 
 #. scripts/pause_menu.gd:59
-#. scripts/title.gd:81
+#. scripts/title.gd:83
 #. scripts/wishlist_card.gd:50
 msgid "Liste de souhaits"
 msgstr "Liste de souhaits"
@@ -10142,7 +10142,7 @@ msgid "Retour au titre"
 msgstr "Retour au titre"
 
 #. scripts/pause_menu.gd:66
-#. scripts/title.gd:87
+#. scripts/title.gd:89
 msgid "Quitter"
 msgstr "Quitter"
 
@@ -10532,45 +10532,50 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/title.gd:143
+#. scripts/title.gd:145
 msgid "niveau %d"
 msgstr "niveau %d"
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d · cycle %d"
 msgstr "niveau %d · cycle %d"
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d · cycle %d · fin"
 msgstr "niveau %d · cycle %d · fin"
 
-#. scripts/title.gd:147
+#. scripts/title.gd:149
 msgid "niveau %d · fin"
 msgstr "niveau %d · fin"
 
-#. scripts/title.gd:188
+#. scripts/title.gd:172
+msgid "Écraser la partie enregistrée ?"
+msgstr "Écraser la partie enregistrée ?"
+
+#. scripts/title.gd:179
+#. scripts/title.gd:71
+msgid "Nouvelle partie"
+msgstr "Nouvelle partie"
+
+#. scripts/title.gd:212
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr "PLANCHE %s  ·  L'ARBRE DE VIE"
 
-#. scripts/title.gd:209
+#. scripts/title.gd:233
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBIER  DES  TERRES  FLÉTRIES"
 
-#. scripts/title.gd:221
+#. scripts/title.gd:245
 msgid "Un monde désolé reprend vie"
 msgstr "Un monde désolé reprend vie"
 
-#. scripts/title.gd:222
+#. scripts/title.gd:246
 msgid "au rythme de ton arbre"
 msgstr "au rythme de ton arbre"
 
 #. scripts/title.gd:68
 msgid "Continuer"
 msgstr "Continuer"
-
-#. scripts/title.gd:71
-msgid "Nouvelle partie"
-msgstr "Nouvelle partie"
 
 #. scripts/tree_builds.gd:101
 msgid ""
