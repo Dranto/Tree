@@ -181,7 +181,7 @@ func _marks() -> Array:
 func measure_seconds() -> float:
 	var temps := 8.0
 	if Murs.active():
-		temps = float(Etages.value("murs", {}, ETAGE).get("temps", 8))
+		temps = float(Murs.temps)   # même garde (au moins 2 temps) que la loi elle-même
 	return BEAT * temps
 
 

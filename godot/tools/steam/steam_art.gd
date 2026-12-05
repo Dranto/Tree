@@ -284,6 +284,8 @@ func _ready() -> void:
 		m.size_px = Vector2(256, 256)
 		if id.begins_with("CYCLE_"):
 			m.numeral = "I".repeat(int(id.trim_prefix("CYCLE_")))
+		elif id == "DESCENTE":
+			m.numeral = "IV"   # le fond, quatrième étage
 		m.art = ImageTexture.create_from_image(Image.load_from_file(illus.get_base_dir().path_join(f)))
 		var med := await _render(m, Vector2i(256, 256), false)
 		med.convert(Image.FORMAT_RGB8)

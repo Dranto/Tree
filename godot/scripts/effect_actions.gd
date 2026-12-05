@@ -144,6 +144,10 @@ static func _overflow(p: Dictionary, ctx: Dictionary) -> bool:
 	var main = ctx["main"]
 	var pl = main.player
 	var s: Dictionary = ctx["stats"]
+	# Le soin rendu par l'onde elle-même (vol de vie sur ses coups) ne remplit pas la réserve : sinon
+	# onde → vol de vie → trop-plein → onde… sans fin dans une foule (pile d'appels saturée).
+	if pl.has_meta("overflow_wave"):
+		return false
 	pl.sap_charge += float(ctx.get("base", 0.0)) * float(p["ratio"])
 	var need: float = float(p["threshold"]) * float(s.get("max_hp", 100.0))
 	if pl.sap_charge < need:
@@ -153,9 +157,11 @@ static func _overflow(p: Dictionary, ctx: Dictionary) -> bool:
 	var radius: float = float(p["radius"]) * s.get("area", 1.0)
 	main.fx.ring(pl.position, 14.0, radius, 0.4, Color(p.get("color", "#7fd36b")), 5.0)
 	var dmg: float = charge * float(p["factor"]) * s.get("area_damage", 1.0)
+	pl.set_meta("overflow_wave", true)
 	for other in main.enemies_near(pl.position, radius):
 		if not other.dead:
 			main.player_hit_enemy(other, dmg, false, str(p.get("branch", "seve")))
+	pl.remove_meta("overflow_wave")
 	return true
 
 

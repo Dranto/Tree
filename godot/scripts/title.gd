@@ -168,7 +168,8 @@ func _open_options() -> void:
 func _close_options() -> void:
 	menu.visible = true
 	controls_card.visible = true
-	_focus_first()
+	# Retour sur l'entrée « Options » (à la manette, le curseur reste où il était).
+	options_button.grab_focus()
 
 
 func _process(delta: float) -> void:

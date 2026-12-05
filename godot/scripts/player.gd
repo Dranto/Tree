@@ -1008,6 +1008,10 @@ func respawn(at := Vector2.ZERO) -> void:
 	leaves.clear()
 	hp = Game.stats["max_hp"]
 	invuln = 2.0
+	# Les gênes du combat restent là où il est tombé (ébloui, sonné, soins bloqués).
+	dazzle = 0.0
+	stagger = 0.0
+	heal_block = 0.0
 
 
 ## Regard du héros : vers sa cible juste après un tir automatique, sinon vers le curseur

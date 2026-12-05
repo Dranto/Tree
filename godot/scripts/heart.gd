@@ -363,7 +363,10 @@ func purify() -> void:
 	for i in 3:
 		main.fx.ring(center, body_radius, life_radius * (0.4 + 0.3 * i), 0.9 + 0.5 * i, Color(Art.ec("seve"), 0.9), 6.0)
 	for e in main.enemies_near(center, zone + 420.0):
-		e.take_damage(e.hp + 1.0, false)
+		if e.has_method("purge"):
+			e.purge()
+		else:
+			e.take_damage(e.hp + 1.0, false)
 	main.request_autosave()
 	purified.emit()
 

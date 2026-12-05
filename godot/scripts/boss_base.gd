@@ -872,7 +872,10 @@ func _die() -> void:
 	main.big_enemies.erase(self)
 	for e in minions:
 		if is_instance_valid(e) and not e.dead:
-			e.take_damage(e.hp + 1.0, false)
+			if e.has_method("purge"):
+				e.purge()
+			else:
+				e.take_damage(e.hp + 1.0, false)
 	main.on_enemy_killed(self)
 	_eclat("die")
 	main.fx.boss_kill(position, radius)

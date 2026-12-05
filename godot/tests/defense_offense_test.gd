@@ -130,6 +130,33 @@ func _run() -> void:
 	p.hp = game.stats["max_hp"] * 0.5
 	p.heal(10.0)
 	check(p.sap_charge == 0.0, "un soin sous la vie maximale ne remplit rien")
+	# Vol de vie énorme sur les coups de l'onde : son soin en trop ne relance pas une onde (boucle sans
+	# fin trouvée par le robot au cycle 2, pile d'appels saturée).
+	_with([{"stat": "lifesteal", "op": "add", "value": 5.0},
+		{"on": "overheal", "do": "overflow", "ratio": 1.0, "threshold": 0.1, "radius": 150, "factor": 2.0, "text": "t"}])
+	p.position = Vector2.ZERO
+	var crowd: Array = [foe]
+	for i in 6:
+		var c = _spawn(Vector2(40 + 10 * i, 20))
+		c.max_hp = 1.0e7
+		c.hp = c.max_hp
+		c.speed = 0.0
+		crowd.append(c)
+	await _frames(1)
+	p.hp = game.stats["max_hp"]
+	p.sap_charge = 0.0
+	var big = crowd[1]
+	var big_hp: float = big.hp
+	p.heal_block = 0.0
+	p.heal(game.stats["max_hp"] * 0.2)
+	# Une onde : 2 × la réserve (0,2 × vie max), au plus critique ; plusieurs ondes en chaîne, bien plus.
+	var one_wave: float = 0.4 * game.stats["max_hp"] * float(game.stats.get("area_damage", 1.0)) * maxf(1.0, float(game.stats["crit_mult"]))
+	check(big_hp - big.hp <= one_wave * 1.01 and p.sap_charge == 0.0, "l'onde et son vol de vie ne se relancent pas sans fin (%.0f dégâts, une onde ≤ %.0f)" % [big_hp - big.hp, one_wave])
+	for c in crowd.slice(1):
+		if is_instance_valid(c):
+			c.queue_free()
+	main.enemies = main.enemies.filter(func(x): return is_instance_valid(x) and not x.is_queued_for_deletion())
+	await _frames(1)
 
 	print("Onde à l'échelle d'une statistique")
 	_with([{"stat": "armor", "op": "add", "value": 0.5},
