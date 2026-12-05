@@ -21,7 +21,7 @@ const PIXEL_TOLERANCE := 24
 const MAX_DIFF_RATIO := 0.0005
 
 ## Chaque scénario est une partie lancée dans un processus neuf (l'état global repart de zéro).
-const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe", "secrets_aube", "carte_etage", "graine_offrandes"]
+const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe", "secrets_aube", "carte_etage", "graine_offrandes", "cycle_souvenirs"]
 const GalleryScript = preload("res://tests/visual/gallery.gd")
 const CharteScript = preload("res://tests/visual/charte.gd")
 const HerosScript = preload("res://tests/visual/galerie_heros.gd")
@@ -47,6 +47,7 @@ const NappeScript = preload("res://tests/visual/nappe.gd")
 const SecretsAubeScript = preload("res://tests/visual/secrets_aube.gd")
 const CarteEtageScript = preload("res://tests/visual/carte_etage.gd")
 const GraineOffrandesScript = preload("res://tests/visual/graine_offrandes.gd")
+const CycleSouvenirsScript = preload("res://tests/visual/cycle_souvenirs.gd")
 const Demo = preload("res://scripts/demo.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Orb = preload("res://scripts/orb.gd")
@@ -213,6 +214,8 @@ func _ready() -> void:
 			await CarteEtageScript.new().run(self)
 		"graine_offrandes":
 			await GraineOffrandesScript.new().run(self)
+		"cycle_souvenirs":
+			await CycleSouvenirsScript.new().run(self)
 		"textes", "textes_en":
 			await TextesScript.new().run(self)
 		"barre":

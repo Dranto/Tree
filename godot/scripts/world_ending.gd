@@ -30,6 +30,11 @@ const DURATION := 22.0
 const SEEN := 2200.0
 ## Taille du chiffre du cycle (New Game+), plus grand que le nom : il est court.
 const NUMERAL_SIZE := 230
+## Le nom du jeu, écrit pâle sous le chiffre du cycle (il y reste de la fin du cycle d'avant) : taille des
+## lettres, ligne de base sous le pied du chiffre (px), opacité de l'encre.
+const MEMORY_SIZE := 78
+const MEMORY_Y := 168.0
+const MEMORY_ALPHA := 0.26
 ## Nombre de vagues de vie qui partent de la graine, et leur écart (s).
 const WAVES := 4
 const WAVE_GAP := 1.4
@@ -162,7 +167,7 @@ func _process(delta: float) -> void:
 static var settled_period := 0.0
 var _settled_wait := 0.0
 ## Boîte du nom et de son herbe autour de title_pos (pixels du monde, large pour le chiffre).
-const SETTLED_BOX := Rect2(-1100.0, -200.0, 2200.0, 330.0)
+const SETTLED_BOX := Rect2(-1100.0, -200.0, 2200.0, 430.0)
 
 
 func _settled_redraw(delta: float) -> void:
@@ -332,6 +337,19 @@ func _draw() -> void:
 			draw_string(tf, Vector2(at.x - tw / 2.0, at.y + 82.0), ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 34,
 				Color(0.1, 0.14, 0.07, 0.8 * a * line_k))
 	_draw_blades(blades, at, k, true)
+	if numeral:
+		_draw_memory(font, at, a)
+
+
+## Le souvenir du cycle d'avant (worldbuilding W4) : sous le chiffre, le nom du jeu qu'y a écrit la fin du cycle
+## précédent, pâli, sans herbe, plus petit ; la vraie fin du cycle en cours le fera de nouveau pousser en grand.
+func _draw_memory(font: Font, at: Vector2, a: float) -> void:
+	var nom := Loc.game_name()
+	var w := font.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, MEMORY_SIZE).x
+	var o := Vector2(at.x - w / 2.0, at.y + MEMORY_Y)
+	var al := MEMORY_ALPHA * a
+	draw_string_outline(font, o, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, MEMORY_SIZE, 6, Color(0.93, 0.95, 0.82, 0.4 * al))
+	draw_string(font, o, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, MEMORY_SIZE, Color(0.1, 0.14, 0.07, al))
 
 
 ## Les brins (derrière ou devant les lettres), qui poussent du milieu vers les bouts et ondulent.

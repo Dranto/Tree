@@ -18,7 +18,7 @@ SEED=1234
 export GODOT_GPU=0
 # Scénarios : « nom » ou « nom:LARGEURxHAUTEUR » (résolution de la fenêtre, 1600x900 par défaut).
 # Seul le premier est joué si TEST_ONLY est défini (ex. TEST_ONLY=galerie tools/visual-tests.sh).
-SCENARIOS=(depart combat galerie competences boss roncier resolution:1280x720 resolution:1920x1080 resolution:2560x1440 resolution:3440x1440 quetes:1280x720 quetes:1920x1080 quetes:2560x1440 quetes:3440x1440 charte:2560x1440 interactions heros:2560x1440 monde attaque regions marais plateaux carte5:1280x720 carte5:1920x1080 falaises vallee finale foret bord paysages menus:1280x720 menus:3440x1440 cumul manette:1280x800 langue:1280x720 langue:1280x800 langue:3440x1440 anglais:1280x720 anglais:1280x800 anglais:3440x1440 eclat reaction vivant demo:1280x720 demo:1280x800 bestiaire:2560x1440 frontieres cycle cycle_ui:1280x800 cycle_ui:3440x1440 textes:1280x720 textes:3440x1440 textes_en:1280x720 textes_en:3440x1440 barre:1280x800 barre:3440x1440 humus nappe secrets_aube carte_etage:1280x720 carte_etage:1920x1080 graine_offrandes)
+SCENARIOS=(depart combat galerie competences boss roncier resolution:1280x720 resolution:1920x1080 resolution:2560x1440 resolution:3440x1440 quetes:1280x720 quetes:1920x1080 quetes:2560x1440 quetes:3440x1440 charte:2560x1440 interactions heros:2560x1440 monde attaque regions marais plateaux carte5:1280x720 carte5:1920x1080 falaises vallee finale foret bord paysages menus:1280x720 menus:3440x1440 cumul manette:1280x800 langue:1280x720 langue:1280x800 langue:3440x1440 anglais:1280x720 anglais:1280x800 anglais:3440x1440 eclat reaction vivant demo:1280x720 demo:1280x800 bestiaire:2560x1440 frontieres cycle cycle_ui:1280x800 cycle_ui:3440x1440 textes:1280x720 textes:3440x1440 textes_en:1280x720 textes_en:3440x1440 barre:1280x800 barre:3440x1440 humus nappe secrets_aube carte_etage:1280x720 carte_etage:1920x1080 graine_offrandes cycle_souvenirs)
 
 # Durée approximative de chaque scénario (s), pour répartir les parts : chaque scénario va à la part la moins
 # chargée, du plus long au plus court. Moyenne de 3 runs de la CI (GitHub Actions, 2-4 déc.) ; les anciens poids
@@ -32,7 +32,7 @@ declare -A WEIGHT=(
   [cycle]=74 [cycle_ui:1280x800]=24 [cycle_ui:3440x1440]=37 [demo:1280x720]=49 [demo:1280x800]=45 [depart]=32
   [eclat]=15 [falaises]=47 [finale]=35 [foret]=51 [frontieres]=65 [galerie]=37 [heros:2560x1440]=19 [humus]=29
   [interactions]=32 [langue:1280x720]=30 [langue:1280x800]=33 [langue:3440x1440]=76 [manette:1280x800]=22 [marais]=47
-  [menus:1280x720]=21 [menus:3440x1440]=42 [monde]=15 [nappe]=31 [paysages]=43 [plateaux]=43 [graine_offrandes]=15 [quetes:1280x720]=16
+  [menus:1280x720]=21 [menus:3440x1440]=42 [monde]=15 [nappe]=31 [paysages]=43 [plateaux]=43 [graine_offrandes]=15 [cycle_souvenirs]=30 [quetes:1280x720]=16
   [quetes:1920x1080]=21 [quetes:2560x1440]=24 [quetes:3440x1440]=23 [reaction]=13 [regions]=36
   [resolution:1280x720]=19 [resolution:1920x1080]=23 [resolution:2560x1440]=31 [resolution:3440x1440]=41 [roncier]=65
   [secrets_aube]=22 [textes:1280x720]=14 [textes:3440x1440]=18 [textes_en:1280x720]=13 [textes_en:3440x1440]=18
