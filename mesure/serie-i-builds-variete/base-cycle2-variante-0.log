@@ -1,0 +1,10 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+Fin du cycle 1 (/home/runner/work/Tree/Tree/out/fin_v0.json)
+  ok   la sauvegarde est au cycle 1 (cycle 1)
+  ok   toutes les régions purifiées, finale vaincue
+  ok   la fin de l'aventure a été vue
+  ÉCHEC le fruit de la graine est mûr (ripe true, pousse 0.01, fin en cours false)
+  ÉCHEC le fruit est cueilli en 10.0 s : cycle 0
+  BLOCAGE [ronce] le fruit n'est pas cueilli après 10 s au contact
+RÉSULTAT : 3 échec(s)
