@@ -76,9 +76,9 @@ func _exit_tree() -> void:
 
 
 func _redraw() -> void:
-	queue_redraw()
+	Redessin.une_fois(self)
 	if is_instance_valid(body):
-		body.queue_redraw()
+		Redessin.une_fois(body)
 
 
 func tick(delta: float, dist: float) -> void:

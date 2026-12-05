@@ -70,7 +70,7 @@ func restore() -> void:
 	reveal = 1.0
 	hits = int(data.get("coups", 3))
 	_drop_target()
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func on_solved() -> void:
@@ -138,7 +138,7 @@ func tick(delta: float, dist: float) -> void:
 		reveal = maxf(0.0, reveal - delta / 2.5)
 	if reveal >= 1.0:
 		_show()
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 ## La fente apparaît : elle devient frappable (le tir automatique la prend).
@@ -166,12 +166,12 @@ func _on_hit(_c, _amount: float, _crit: bool) -> void:
 		Nuit.add_light(global_position + Vector2(0, -40), 70.0, 0.25, 0.6)
 	if hits >= int(data.get("coups", 3)):
 		solve(global_position + Vector2(0, 46))
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func _process(_delta: float) -> void:
 	if state == "visible" or flash > 0.0:
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 ## Ouverture de la fente (0 : trait, 1 : ouverte).

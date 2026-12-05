@@ -108,6 +108,10 @@ var _sprites_region := "?"
 var projectiles_layer: Node2D
 ## Calque trié en profondeur (Y-sort) : arbres du décor, Flétris et joueur.
 var actors_layer: Node2D
+## Calque des lieux à récompense de la surface (autels, trouvailles, masques).
+var rewards_layer: Node2D
+## Sous terre, la surface dort (surface_sommeil.gd).
+var surface_sommeil: SurfaceSommeil
 ## Flétris rangés par cases, reconstruite à chaque pas de jeu (voir enemies_near).
 var grid = SpatialGrid.new()
 var enemies: Array = []
@@ -447,6 +451,7 @@ func _ready() -> void:
 		arena = finale
 	# La descente (jalon 15) : la carte des étages, hors du carré du monde, et le puits de la surface.
 	etage_foes = EtageFoes.new(self)
+	surface_sommeil = SurfaceSommeil.new(self)
 	Game.etage_entered.connect(func(_n): etage_foes.reset())
 	etage_map = EtageMap.new()
 	etage_map.main = self
@@ -468,7 +473,7 @@ func _ready() -> void:
 	cycle_fruit.main = self
 	add_child(cycle_fruit)
 	move_child(cycle_fruit, actors_layer.get_index())
-	var rewards_layer := Node2D.new()
+	rewards_layer = Node2D.new()
 	add_child(rewards_layer)
 	move_child(rewards_layer, actors_layer.get_index())
 	altars = Altar.spawn_all(self, rewards_layer)
@@ -665,6 +670,8 @@ static var catch_up_light := false
 func _physics_process(delta: float) -> void:
 	_death_fx_step()
 	elapsed += delta
+	if surface_sommeil != null:
+		surface_sommeil.sync(in_etage())
 	# La musique suit la vie du sol sous le joueur ; sous la graine, celle de la finale
 	# (data/audio.json › regions › finale, la musique du monde tant qu'elle n'est pas écrite).
 	var under := underground()

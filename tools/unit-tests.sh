@@ -85,6 +85,7 @@ TESTS=(
   "etage_nuit|--headless --fixed-fps 60|"
   "etage_maree|--headless --fixed-fps 60|"
   "etage_remontee|--headless --fixed-fps 60|"
+  "surface_sommeil|--headless --fixed-fps 60|"
   "etage_arene|--headless --fixed-fps 60|"
   "vraie_forme_harfang|--headless --fixed-fps 60|"
   "vraie_forme_rhizome|--headless --fixed-fps 60|"

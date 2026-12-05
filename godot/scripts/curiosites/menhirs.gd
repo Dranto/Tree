@@ -85,9 +85,9 @@ func _physics_process(delta: float) -> void:
 
 func restore() -> void:
 	reveal = 1.0
-	queue_redraw()
+	Redessin.une_fois(self)
 	for s in stones:
-		s["body"].queue_redraw()
+		Redessin.une_fois(s["body"])
 
 
 ## Vent de la région, ou null (tests sans région à vent).
@@ -116,7 +116,7 @@ func tick(delta: float, dist: float) -> void:
 		if s["hum"] > 0.0:
 			s["hum"] = maxf(0.0, s["hum"] - delta)
 			if s["hum"] <= 0.0:
-				s["body"].queue_redraw()
+				Redessin.une_fois(s["body"])
 	var w = _wind()
 	if w == null or dist > 600.0:
 		return
@@ -140,7 +140,7 @@ func sing(i: int) -> void:
 	Sfx.play("vent_appel", at, NOTES[i % NOTES.size()])
 	if main != null and main.get("fx") != null:
 		main.fx.ring(at, 6.0, 60.0, 0.7, Art.ec("vent", "clair"), 3.0)
-	s["body"].queue_redraw()
+	Redessin.une_fois(s["body"])
 	if singing() >= stones.size():
 		solve(position)
 
@@ -148,7 +148,7 @@ func sing(i: int) -> void:
 func on_solved() -> void:
 	for s in stones:
 		s["hum"] = tenue
-		s["body"].queue_redraw()
+		Redessin.une_fois(s["body"])
 
 
 func _process(delta: float) -> void:
@@ -158,13 +158,13 @@ func _process(delta: float) -> void:
 		return
 	if main.player.position.distance_to(position) > 1500.0:
 		return
-	queue_redraw()
+	Redessin.une_fois(self)
 	var e := _etat_at(position)
 	var any := e != _etat
 	_etat = e
 	for s in stones:
 		if any or s["hum"] > 0.0 or done:
-			s["body"].queue_redraw()
+			Redessin.une_fois(s["body"])
 	# Après l'accord, les menhirs continuent de chanter doucement.
 	if done:
 		for s in stones:

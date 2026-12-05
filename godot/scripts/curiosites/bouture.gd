@@ -37,13 +37,13 @@ func setup() -> void:
 func restore() -> void:
 	shown = CRANS
 	visible = true
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func on_solved() -> void:
 	Game.flags[GARDE] = kept() + 1
 	shown = CRANS
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 ## Cycles où elle a déjà donné sa greffe (New Game+).
@@ -80,7 +80,7 @@ func tick(delta: float, dist: float) -> void:
 	_draw_clock -= delta
 	if dist < VUE and _draw_clock <= 0.0:
 		_draw_clock = 1.0 / 15.0
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 ## Le héros revient se tenir dans un sanctuaire ravivé de la vallée : un cran de plus.

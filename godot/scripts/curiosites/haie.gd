@@ -86,7 +86,7 @@ func tick(delta: float, dist: float) -> void:
 	var tick10 := int(t * 10.0)
 	if dist < 760.0 and tick10 != _last_draw:
 		_last_draw = tick10
-		queue_redraw()
+		Redessin.une_fois(self)
 	if is_open():
 		# Haie brisée : la souche se trouve en y entrant.
 		if dist < float(data.get("souche", 46.0)):
@@ -159,7 +159,7 @@ func open_breach(angle: float, quiet: bool, charger = null) -> void:
 		else:
 			keep.append(b)
 	bushes = keep
-	queue_redraw()
+	Redessin.une_fois(self)
 	if quiet or main == null:
 		return
 	var at: Vector2 = position + Vector2.from_angle(angle) * ring()
@@ -175,14 +175,14 @@ func open_breach(angle: float, quiet: bool, charger = null) -> void:
 
 
 func on_solved() -> void:
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 func restore() -> void:
 	# Résolue sans brèche notée (vieille partie) : la haie s'ouvre du côté de la graine.
 	if not is_open():
 		open_breach((-position).angle(), true)
-	queue_redraw()
+	Redessin.une_fois(self)
 
 
 # --- Dessin : la souche au milieu, les buissons arrachés de la brèche ---

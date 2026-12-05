@@ -71,7 +71,7 @@ func tick(delta: float, dist: float) -> void:
 	var p = main.player
 	_near = dist < VUE
 	if _near:
-		_glint.queue_redraw()
+		Redessin.une_fois(_glint)
 	if p == null:
 		return
 	# Le courant : rester dans l'eau de la cuvette ramène au bord (l'esquive y échappe).
@@ -99,7 +99,7 @@ func tick(delta: float, dist: float) -> void:
 			elif dist > r and not deep:
 				_give(p)
 	if _cargo != null:
-		_cargo.queue_redraw()
+		Redessin.une_fois(_cargo)
 
 
 ## Le courant rejette le héros sur la pente de la cuvette, du côté où il était ; la perle retombe.
@@ -133,7 +133,7 @@ func _take(p) -> void:
 	Sfx.play("ramasse", position)
 	if main.get("fx") != null:
 		main.fx.ring(position, 8.0, 70.0, 0.5, Color(_pal("eau_reflet"), 0.8), 3.0)
-	_glint.queue_redraw()
+	Redessin.une_fois(_glint)
 
 
 func _back_to_shell(at: Vector2) -> void:
@@ -141,7 +141,7 @@ func _back_to_shell(at: Vector2) -> void:
 	pearl = "moule"
 	if main != null and main.get("fx") != null:
 		main.fx.ring(at, 6.0, 40.0, 0.4, Color(_pal("eau_reflet"), 0.6), 2.0)
-	_glint.queue_redraw()
+	Redessin.une_fois(_glint)
 
 
 func _give(p) -> void:
@@ -158,17 +158,17 @@ func _drop_cargo() -> void:
 
 func on_solved() -> void:
 	pearl = "prise"
-	_glint.queue_redraw()
-	_bed.queue_redraw()
+	Redessin.une_fois(_glint)
+	Redessin.une_fois(_bed)
 
 
 func restore() -> void:
 	pearl = "prise"
 	_drop_cargo()
 	if _glint != null:
-		_glint.queue_redraw()
+		Redessin.une_fois(_glint)
 	if _bed != null:
-		_bed.queue_redraw()
+		Redessin.une_fois(_bed)
 
 
 # --- Dessin ---
