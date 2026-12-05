@@ -84,8 +84,8 @@ static func speed_factor(p: float) -> float:
 
 ## Expérience d'un ennemi de menace p. « scaling › xp_points » : part du surplus de menace dû aux points
 ## d'arbre (menace sur les points, au-delà de ce que donnerait le niveau seul) qui compte pour l'expérience.
-## 1 : tout compte ; 0 (équilibrage du 5/12) : l'expérience suit le niveau, sans quoi plus de points
-## donnent plus d'expérience, donc plus de points (niveau 44 dès la troisième région au robot).
+## 1 : tout compte (avant le 5/12 : plus de points donnaient plus d'expérience, donc plus de points, niveau
+## 57-65 au bout de la surface au robot) ; 0 : l'expérience suit le niveau (niveau 35-37 : trop lent) ; 0,5.
 static func xp_factor(p: float, points := -1, level := -1) -> float:
 	var share := float(_section("scaling").get("xp_points", 1.0))
 	if share < 1.0:
