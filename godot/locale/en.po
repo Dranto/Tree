@@ -9863,7 +9863,7 @@ msgstr "%d min"
 msgid "%d h %02d"
 msgstr "%dh %02d"
 
-#. scripts/main.gd:1497
+#. scripts/main.gd:1500
 msgid "%s vaincu"
 msgstr "%s defeated"
 

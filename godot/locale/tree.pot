@@ -9853,7 +9853,7 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1497
+#. scripts/main.gd:1500
 msgid "%s vaincu"
 msgstr ""
 

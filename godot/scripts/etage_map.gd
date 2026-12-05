@@ -43,6 +43,7 @@ const HOLD := 1.0
 func _check_fond() -> void:
 	if Etages.current() >= Etages.FOND and Etages.done(Etages.FOND) and not bool(Game.flags.get(Etages.FOND_WON, false)):
 		Game.flags[Etages.FOND_WON] = true
+		SteamBridge.unlock(SteamBridge.DESCENTE_ACHIEVEMENT)
 		main.request_autosave()
 
 
