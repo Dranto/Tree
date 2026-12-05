@@ -197,7 +197,21 @@ func _run() -> void:
 	await _steps(2)
 
 	print("Mort face au boss")
+	# Le héros tombe au milieu de l'image : le boss, retiré à la fin de l'image, ne joue plus (une
+	# invocation lancée là survivait à la remise à zéro du combat).
+	var gone = arena.boss
 	main.player_died()
+	if is_instance_valid(gone):
+		gone.sync = null
+		gone.intro = 0.0
+		gone.transition = 0.0
+		var gone_hp: float = gone.hp
+		gone.poison_dps = gone.max_hp
+		gone.poison_time = 5.0
+		for i in 10:
+			gone._physics_process(0.1)
+		gone.take_damage(gone.max_hp * 2.0, false)
+		check(gone.hp == gone_hp and not gone.dead and not game.flags.get(arena.flag, false), "le boss retiré ne joue plus : un poison ou un tir en vol ne l'achève pas après la chute du héros")
 	await _steps(5)
 	check(arena.state == "ouverte" and not main.spawn_paused, "le combat s'arrête, l'arène reste ouverte")
 	check(game.flags.get(heart.flag, false) == true and heart.state == "purifie", "le Cœur reste purifié")

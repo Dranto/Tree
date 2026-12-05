@@ -45,6 +45,7 @@ const QuestUi = preload("res://scripts/quest_ui.gd")
 const CycleWave = preload("res://scripts/cycle_wave.gd")
 const Sanctuary = preload("res://scripts/sanctuary.gd")
 const MasquesGraine = preload("res://scripts/masques_graine.gd")
+const GraineOffrandes = preload("res://scripts/graine_offrandes.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
 const GuardianStele = preload("res://scripts/guardian_stele.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
@@ -155,6 +156,8 @@ var sanctuaries: Array = []
 ## Masques d'avant de la surface (masque_avant.gd) et leurs pierres à la Graine (masques_graine.gd).
 var masques: Array = []
 var masques_graine
+## Trouvailles premières posées entre les pierres et la vasque de la Graine (graine_offrandes.gd).
+var graine_offrandes
 var replay_stones: Array = []
 ## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
 var steles: Array = []
@@ -185,8 +188,10 @@ var zone_bot = null
 var resume_from := ""
 var deaths := 0
 ## Sauvegarde automatique (désactivée en autotest) : périodique et après chaque changement.
+## Coupée tant que _ready n'a pas chargé la partie : pendant l'écran de chargement (construction étalée
+## sur plusieurs images), fermer la fenêtre écrasait la sauvegarde par une partie vierge (Game.reset).
 const AUTOSAVE_EVERY := 60.0
-var autosave_enabled := true
+var autosave_enabled := false
 var autosave_timer := AUTOSAVE_EVERY
 var autosave_pending := false
 ## Banc de performance (« -- --benchmark ») : le robot joue face à 120 Flétris pendant
@@ -525,6 +530,8 @@ func _ready() -> void:
 	cycle_wave.main = self
 	add_child(cycle_wave)
 	Game.tree_changed.connect(request_autosave)
+	# Overlay Steam ouvert : la fenêtre garde le focus, la pause vient de Steam (même réglage).
+	SteamBridge.overlay_opened.connect(_pause_on_focus_loss)
 	if autotest_boss:
 		arena.autotest_begin()
 	# Banc lancé depuis un export (mesure sur une vraie machine) : affichage comme en jeu.
@@ -622,6 +629,8 @@ func _pause_on_focus_loss() -> bool:
 func _exit_tree() -> void:
 	Sfx.listener = null
 	Sfx.boss_region = ""
+	# Steam : plus de région affichée une fois revenu au titre (ou le jeu quitté).
+	SteamBridge.set_region("")
 	_set_direct_to_screen(false)
 	save_game()
 
@@ -1217,12 +1226,21 @@ func make_elite(e, two := false) -> void:
 		for a in pool:
 			total += float(Enemy.ELITES["affixes"][a].get("weight", 1.0))
 		var pick := rng.randf() * total
+		var chosen := ""
 		for a in pool:
 			pick -= float(Enemy.ELITES["affixes"][a].get("weight", 1.0))
 			if pick <= 0.0:
-				picked.append(a)
-				pool.erase(a)
+				chosen = a
 				break
+		# Arrondi des poids : le dernier tirage peut finir juste au-dessus de zéro.
+		if chosen == "" and not pool.is_empty():
+			chosen = pool.back()
+		if chosen != "":
+			picked.append(chosen)
+			pool.erase(chosen)
+	# Aucun modificateur permis à cette sorte : pas d'élite (sans nom ni signe).
+	if picked.is_empty():
+		return
 	e.make_elite(picked)
 
 
@@ -1303,7 +1321,9 @@ func spawn_projectile(pos: Vector2, vel: Vector2, damage: float, pierce: int, si
 ## Applique un coup du joueur : critique, poison, vol de vie, effets déclenchés par un critique.
 ## « branch » : branche de l'arbre d'où vient le coup (« ronce » pour les épines, la Couronne
 ## d'épines et les compétences de Ronce), pour les résistances des ennemis de région.
-func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void:
+## Renvoie true si le coup a porté (vie ou bouclier entamé, ou ennemi tué) : un Flétri qui esquive
+## (planeur en vol, fouisseur sous terre) ou un boss qui attend ne prend ni les effets au coup ni les états.
+func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> bool:
 	# Loi « nuit » (etage_nuit.gd) : un coup porté éclaire un instant.
 	Nuit.add_light(e.position, Nuit.HIT_LIGHT[0], Nuit.HIT_LIGHT[1])
 	var s: Dictionary = Game.stats
@@ -1333,8 +1353,9 @@ func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void
 		e.apply_status("saignement", dmg * s["bleed"], BLEED_BASE_DURATION * s["bleed_duration"])
 	if s["lifesteal"] > 0.0 and landed:
 		player.heal(dmg * s["lifesteal"])
-	if crit and can_explode:
+	if crit and can_explode and landed:
 		Game.fire("crit", enemy_ctx(e, base))
+	return landed
 
 
 ## Chance de critique en plus contre un ennemi ébloui (état « ebloui » d'Aube), 0 sinon.
@@ -1648,6 +1669,11 @@ func _place_sanctuaries() -> void:
 			masques_graine.main = self
 			masques_graine.sanct = s
 			s.add_child(masques_graine)
+			# Trouvailles premières : la trace de chaque secret de région (graine_offrandes.gd).
+			graine_offrandes = GraineOffrandes.new()
+			graine_offrandes.main = self
+			graine_offrandes.sanct = s
+			s.add_child(graine_offrandes)
 
 
 ## Stèles des gardiens : une par région, au bord de l'îlot de la Graine, du côté de sa région
@@ -1680,10 +1706,13 @@ func _place_replay_stones() -> void:
 				near = s
 		if near == null:
 			continue
+		# À côté du sanctuaire, du côté qui laisse de la place : la pierre de l'Épine tombait dans la
+		# clairière du Nid de l'aîné (s'y tenir pour rejouer réveillait le Nid, qui pondait pendant le rejeu).
 		var side: Vector2 = (a.center - near.position).normalized().rotated(PI / 2.0)
-		var pos: Vector2 = near.position + side * (Sanctuary.RADIUS + ReplayStone.RADIUS + 60.0)
-		for i in 6:
-			pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+		var pos := _replay_stone_spot(near.position, side)
+		var other := _replay_stone_spot(near.position, -side)
+		if _replay_stone_room(pos, a.region) < 0.0 and _replay_stone_room(other, a.region) > _replay_stone_room(pos, a.region):
+			pos = other
 		var st = ReplayStone.new()
 		st.main = self
 		st.arena = a
@@ -1692,6 +1721,31 @@ func _place_replay_stones() -> void:
 		add_child(st)
 		move_child(st, actors_layer.get_index())
 		replay_stones.append(st)
+
+
+func _replay_stone_spot(from: Vector2, side: Vector2) -> Vector2:
+	var pos: Vector2 = from + side * (Sanctuary.RADIUS + ReplayStone.RADIUS + 60.0)
+	for i in 6:
+		pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+	return pos
+
+
+## Place libre autour d'une pierre de rejeu (px), négative quand elle empiète sur une trouvaille (sa
+## clairière, sa zone ou ses racines) ou sur un autel de la région. Les lieux sont lus dans les données :
+## les pierres sont posées avant eux.
+static func _replay_stone_room(pos: Vector2, reg: String) -> float:
+	var room := INF
+	for e in Regions.def(reg).get("curiosites", []):
+		if not e is Dictionary:
+			continue
+		var r := maxf(float(e.get("rayon", 70.0)), maxf(float(e.get("clairiere", 0.0)), float(e.get("racines", 0.0))))
+		room = minf(room, pos.distance_to(Curiosite.surface_position(e, reg)) - r - ReplayStone.RADIUS)
+	for kind in ["altars", "secrets"]:
+		for e in Regions.def(reg).get(kind, []):
+			var spot: Dictionary = e.duplicate()
+			spot["region"] = reg
+			room = minf(room, pos.distance_to(Altar.position_of(spot)) - 70.0 - ReplayStone.RADIUS)
+	return room
 
 
 ## Sanctuaire d'identifiant donné, ou null.

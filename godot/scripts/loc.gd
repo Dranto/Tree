@@ -63,13 +63,29 @@ static func setup() -> void:
 				_known[String(m).get_slice(char(4), String(m).get_slice_count(char(4)) - 1)] = true
 
 
-## Langue réellement utilisée pour une préférence (Settings.locale) : "" = langue du système si elle
-## est proposée, sinon le français.
+## Langue de repli d'un joueur dont la langue n'est pas proposée (allemand, japonais…) : l'anglais,
+## plus lu que le français (choix d'Antoine, 5/12).
+const FALLBACK := "en"
+## Langue du jeu choisie dans Steam (« french », « english », « german »…), posée par SteamBridge au
+## démarrage ; « » sans Steam.
+static var steam_language := ""
+## Langues de Steam proposées par le jeu (API getCurrentGameLanguage).
+const STEAM_LANGUAGES := {"french": "fr", "english": "en"} # i18n: non
+
+
+## Langue réellement utilisée pour une préférence (Settings.locale) : "" = langue choisie dans Steam,
+## sinon celle du système, si elle est proposée ; sinon l'anglais (FALLBACK).
 static func resolve(pref: String) -> String:
 	if pref == PSEUDO or pref in LOCALES:
 		return pref
-	var sys := OS.get_locale_language()
-	return sys if sys in LOCALES else SOURCE
+	if steam_language != "":
+		return STEAM_LANGUAGES.get(steam_language, FALLBACK)
+	return system_choice(OS.get_locale_language())
+
+
+## Langue proposée pour une langue du système (code ISO « fr », « de »…).
+static func system_choice(sys: String) -> String:
+	return sys if sys in LOCALES else FALLBACK
 
 
 ## Applique une langue (déjà résolue). Les Control se retraduisent d'eux-mêmes ; les textes

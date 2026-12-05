@@ -46,6 +46,6 @@ func tick(delta: float) -> void:
 		live.remove_at(i)
 		p.main.fx.shake(0.15)
 		for e in p.main.enemies_near(c, r * 0.45):
-			p.main.player_hit_enemy(e, a["dmg"], true, "vent")
-			if not e.dead and a["root"] > 0.0:
+			var landed: bool = p.main.player_hit_enemy(e, a["dmg"], true, "vent")
+			if landed and not e.dead and a["root"] > 0.0:
 				e.apply_status("enracine", 1.0, a["root"])

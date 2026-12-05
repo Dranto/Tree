@@ -1683,7 +1683,7 @@ msgid "Mutation : prisme vif"
 msgstr "Mutation : prisme vif"
 
 #. data/branches/aube.json › aube › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Aube"
 msgstr "Aube"
 
@@ -2650,7 +2650,7 @@ msgid "Mutation : écorce prompte"
 msgstr "Mutation : écorce prompte"
 
 #. data/branches/racine.json › racine › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Racine"
 msgstr "Racine"
 
@@ -3880,7 +3880,7 @@ msgid "Mutation : volée resserrée"
 msgstr "Mutation : volée resserrée"
 
 #. data/branches/ronce.json › ronce › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Ronce"
 msgstr "Ronce"
 
@@ -4881,7 +4881,7 @@ msgstr "Mutation : liane tenace"
 
 #. data/branches/seve.json › seve › name
 #. data/branches/seve.json › seve › notable › names
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Sève"
 msgstr "Sève"
 
@@ -6003,7 +6003,7 @@ msgstr "Mutation : éclosion lointaine"
 
 #. data/branches/spore.json › spore › name
 #. data/branches/spore.json › spore › notable › names
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Spore"
 msgstr "Spore"
 
@@ -6944,7 +6944,7 @@ msgid "Mutation : tornade rapide"
 msgstr "Mutation : tornade rapide"
 
 #. data/branches/vent.json › vent › name
-#. scripts/attack.gd:1416
+#. scripts/attack.gd:1421
 msgid "Vent"
 msgstr "Vent"
 
@@ -9335,97 +9335,97 @@ msgctxt "nom du jeu"
 msgid "Arborescence"
 msgstr "Arborescence"
 
-#. scripts/attack.gd:1263
+#. scripts/attack.gd:1268
 msgid "Attaque de base : %s. %s"
 msgstr "Attaque de base : %s. %s"
 
-#. scripts/attack.gd:1267
+#. scripts/attack.gd:1272
 msgid "Attaque : %s"
 msgstr "Attaque : %s"
 
-#. scripts/attack.gd:1283
-#. scripts/attack.gd:1444
+#. scripts/attack.gd:1288
+#. scripts/attack.gd:1449
 #. scripts/skill_tree.gd:1051
 #. scripts/tree_ui.gd:1112
 msgid "%s : %s"
 msgstr "%s : %s"
 
-#. scripts/attack.gd:1286
+#. scripts/attack.gd:1291
 msgid "En écho, %s : %s"
 msgstr "En écho, %s : %s"
 
-#. scripts/attack.gd:1292
+#. scripts/attack.gd:1297
 msgid " (sans effet sur : %s)"
 msgstr " (sans effet sur : %s)"
 
-#. scripts/attack.gd:1292
+#. scripts/attack.gd:1297
 #. scripts/options_panel.gd:439
 msgid ", "
 msgstr ", "
 
-#. scripts/attack.gd:1295
-#. scripts/attack.gd:1475
+#. scripts/attack.gd:1300
+#. scripts/attack.gd:1480
 msgid "Synergie « %s » : %s"
 msgstr "Synergie « %s » : %s"
 
-#. scripts/attack.gd:1322
+#. scripts/attack.gd:1327
 msgid "Attaque : %s → %s"
 msgstr "Attaque : %s → %s"
 
-#. scripts/attack.gd:1324
+#. scripts/attack.gd:1329
 msgid " (%s continue en écho)"
 msgstr " (%s continue en écho)"
 
-#. scripts/attack.gd:1328
+#. scripts/attack.gd:1333
 msgid "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 msgstr "Attaque : + %s, en écho (tire en plus, à sa cadence)"
 
-#. scripts/attack.gd:1331
-#. scripts/attack.gd:1349
+#. scripts/attack.gd:1336
+#. scripts/attack.gd:1354
 msgid "Attaque : − %s"
 msgstr "Attaque : − %s"
 
-#. scripts/attack.gd:1347
+#. scripts/attack.gd:1352
 msgid "Attaque : + %s (%s)"
 msgstr "Attaque : + %s (%s)"
 
-#. scripts/attack.gd:1351
+#. scripts/attack.gd:1356
 msgid "Attaque, %s : %s → %s"
 msgstr "Attaque, %s : %s → %s"
 
-#. scripts/attack.gd:1353
+#. scripts/attack.gd:1358
 msgid " (sans effet sur cette forme)"
 msgstr " (sans effet sur cette forme)"
 
-#. scripts/attack.gd:1357
+#. scripts/attack.gd:1362
 msgid "Synergie : + %s (%s)"
 msgstr "Synergie : + %s (%s)"
 
-#. scripts/attack.gd:1360
+#. scripts/attack.gd:1365
 msgid "Synergie : − %s"
 msgstr "Synergie : − %s"
 
-#. scripts/attack.gd:1417
+#. scripts/attack.gd:1422
 msgid "une attaque au corps à corps"
 msgstr "une attaque au corps à corps"
 
-#. scripts/attack.gd:1417
+#. scripts/attack.gd:1422
 msgid "une attaque de zone"
 msgstr "une attaque de zone"
 
-#. scripts/attack.gd:1417
+#. scripts/attack.gd:1422
 msgid "une attaque à projectiles"
 msgstr "une attaque à projectiles"
 
-#. scripts/attack.gd:1428
+#. scripts/attack.gd:1433
 msgid "une forme de %s"
 msgstr "une forme de %s"
 
-#. scripts/attack.gd:1430
+#. scripts/attack.gd:1435
 msgid "%d formes d'attaque"
 msgstr "%d formes d'attaque"
 
-#. scripts/attack.gd:1477
+#. scripts/attack.gd:1482
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
@@ -9450,11 +9450,11 @@ msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:669
+#. scripts/boss_base.gd:677
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:802
+#. scripts/boss_base.gd:811
 msgid "Entravée"
 msgstr "Entravée"
 
@@ -9485,7 +9485,7 @@ msgstr "Souris"
 
 #. scripts/controls_text.gd:123
 #. scripts/controls_text.gd:8
-#. scripts/settings.gd:522
+#. scripts/settings.gd:542
 msgid "Clic droit"
 msgstr "Clic droit"
 
@@ -9564,27 +9564,27 @@ msgid "Réserve de compétences"
 msgstr "Réserve de compétences"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:569
+#. scripts/settings.gd:590
 msgid "Ctrl"
 msgstr "Ctrl"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:569
+#. scripts/settings.gd:590
 msgid "Entrée"
 msgstr "Entrée"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:569
+#. scripts/settings.gd:590
 msgid "Espace"
 msgstr "Espace"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:569
+#. scripts/settings.gd:590
 msgid "Maj"
 msgstr "Maj"
 
 #. scripts/controls_text.gd:19
-#. scripts/settings.gd:569
+#. scripts/settings.gd:590
 msgid "Retour arrière"
 msgstr "Retour arrière"
 
@@ -9594,12 +9594,12 @@ msgid "Échap"
 msgstr "Échap"
 
 #. scripts/controls_text.gd:36
-#. scripts/settings.gd:526
+#. scripts/settings.gd:546
 msgid "Souris %d"
 msgstr "Souris %d"
 
 #. scripts/controls_text.gd:7
-#. scripts/settings.gd:521
+#. scripts/settings.gd:541
 msgid "Clic gauche"
 msgstr "Clic gauche"
 
@@ -9683,27 +9683,27 @@ msgstr "Tu renais au sanctuaire."
 msgid "La suite pousse dans le jeu complet."
 msgstr "La suite pousse dans le jeu complet."
 
-#. scripts/effects.gd:312
+#. scripts/effects.gd:316
 msgid "Nouvelle compétence"
 msgstr "Nouvelle compétence"
 
-#. scripts/effects.gd:320
+#. scripts/effects.gd:324
 msgid "%s ×%s"
 msgstr "%s ×%s"
 
-#. scripts/effects.gd:324
+#. scripts/effects.gd:328
 msgid "%s%s %% %s"
 msgstr "%s%s %% %s"
 
-#. scripts/effects.gd:326
+#. scripts/effects.gd:330
 msgid "%s%s %s"
 msgstr "%s%s %s"
 
-#. scripts/effects.gd:332
+#. scripts/effects.gd:336
 msgid " (%s)"
 msgstr " (%s)"
 
-#. scripts/effects.gd:332
+#. scripts/effects.gd:336
 #. scripts/enemy.gd:261
 msgid " et "
 msgstr " et "
@@ -9758,27 +9758,27 @@ msgstr "étourdi"
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:706
+#. scripts/game.gd:730
 msgid "Dans le jeu complet."
 msgstr "Dans le jeu complet."
 
-#. scripts/game.gd:718
+#. scripts/game.gd:742
 msgid "Couvert de cendre : %s"
 msgstr "Couvert de cendre : %s"
 
-#. scripts/game.gd:718
+#. scripts/game.gd:742
 msgid "un évènement du monde doit le libérer."
 msgstr "un évènement du monde doit le libérer."
 
-#. scripts/game.gd:727
+#. scripts/game.gd:751
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "Tu portes déjà l'héritage d'un gardien : « %s »."
 
-#. scripts/game.gd:737
+#. scripts/game.gd:761
 msgid "Demande la compétence « %s »."
 msgstr "Demande la compétence « %s »."
 
-#. scripts/game.gd:740
+#. scripts/game.gd:764
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible avec « %s »."
 
@@ -9855,25 +9855,25 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "Le monde se prépare…"
 
-#. scripts/loc.gd:154
+#. scripts/loc.gd:170
 msgid "%d min"
 msgstr "%d min"
 
-#. scripts/loc.gd:155
+#. scripts/loc.gd:171
 msgid "%d h %02d"
 msgstr "%d h %02d"
 
-#. scripts/main.gd:1507
+#. scripts/main.gd:1528
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
-#. scripts/main.gd:507
+#. scripts/main.gd:512
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
-#. scripts/main.gd:508
+#. scripts/main.gd:513
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
@@ -10060,7 +10060,7 @@ msgid "%s est déjà utilisé : %s."
 msgstr "%s est déjà utilisé : %s."
 
 #. scripts/options_panel.gd:62
-#. scripts/settings.gd:880
+#. scripts/settings.gd:908
 msgid "Affichage"
 msgstr "Affichage"
 
@@ -10110,7 +10110,7 @@ msgstr "Compétence secondaire 4"
 
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
-#. scripts/settings.gd:883
+#. scripts/settings.gd:911
 #. scripts/title.gd:76
 msgid "Options"
 msgstr "Options"
@@ -10278,60 +10278,60 @@ msgstr "Large"
 msgid "Rapproché"
 msgstr "Rapproché"
 
-#. scripts/settings.gd:424
-#. scripts/settings.gd:931
+#. scripts/settings.gd:432
+#. scripts/settings.gd:959
 msgid "compétence %d"
 msgstr "compétence %d"
 
-#. scripts/settings.gd:426
+#. scripts/settings.gd:434
 msgid "compétence principale 2 (MOBA)"
 msgstr "compétence principale 2 (MOBA)"
 
-#. scripts/settings.gd:436
+#. scripts/settings.gd:444
 msgid "le menu"
 msgstr "le menu"
 
-#. scripts/settings.gd:509
+#. scripts/settings.gd:529
 msgid "Clic G"
 msgstr "Clic G"
 
-#. scripts/settings.gd:510
+#. scripts/settings.gd:530
 msgid "Clic D"
 msgstr "Clic D"
 
-#. scripts/settings.gd:511
+#. scripts/settings.gd:531
 msgid "Clic M"
 msgstr "Clic M"
 
-#. scripts/settings.gd:523
+#. scripts/settings.gd:543
 msgid "Clic milieu"
 msgstr "Clic milieu"
 
-#. scripts/settings.gd:524
+#. scripts/settings.gd:544
 msgid "Bouton 4"
 msgstr "Bouton 4"
 
-#. scripts/settings.gd:525
+#. scripts/settings.gd:545
 msgid "Bouton 5"
 msgstr "Bouton 5"
 
-#. scripts/settings.gd:568
+#. scripts/settings.gd:589
 msgid "Flèche bas"
 msgstr "Flèche bas"
 
-#. scripts/settings.gd:568
+#. scripts/settings.gd:589
 msgid "Flèche droite"
 msgstr "Flèche droite"
 
-#. scripts/settings.gd:568
+#. scripts/settings.gd:589
 msgid "Flèche gauche"
 msgstr "Flèche gauche"
 
-#. scripts/settings.gd:568
+#. scripts/settings.gd:589
 msgid "Flèche haut"
 msgstr "Flèche haut"
 
-#. scripts/settings.gd:569
+#. scripts/settings.gd:590
 msgid "Tab"
 msgstr "Tab"
 
@@ -10363,103 +10363,103 @@ msgstr "Normale"
 msgid "Très grande"
 msgstr "Très grande"
 
-#. scripts/settings.gd:795
+#. scripts/settings.gd:816
 msgid "L'attaque de base part toute seule vers la souris, même sans ennemi."
 msgstr "L'attaque de base part toute seule vers la souris, même sans ennemi."
 
-#. scripts/settings.gd:796
+#. scripts/settings.gd:817
 msgid "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 msgstr "L'attaque de base part toute seule sur l'ennemi à portée le plus proche du curseur. Sans ennemi à portée, elle ne part pas."
 
-#. scripts/settings.gd:804
+#. scripts/settings.gd:825
 msgid "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 msgstr "Clic droit : le héros marche jusqu'à l'endroit cliqué (un repère s'affiche au sol) ; clic droit tenu : il suit le curseur. La compétence du clic droit passe sur %s ; Espace reste l'esquive, vers le curseur."
 
-#. scripts/settings.gd:806
+#. scripts/settings.gd:827
 msgid "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 msgstr "Le héros marche vers la souris et s'arrête quand elle est tout près de lui. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur. L'esquive part vers le curseur."
 
-#. scripts/settings.gd:807
+#. scripts/settings.gd:828
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 
-#. scripts/settings.gd:880
+#. scripts/settings.gd:908
 msgid "Menu"
 msgstr "Menu"
 
-#. scripts/settings.gd:881
+#. scripts/settings.gd:909
 msgid "Stick D"
 msgstr "Stick D"
 
-#. scripts/settings.gd:881
+#. scripts/settings.gd:909
 msgid "Stick G"
 msgstr "Stick G"
 
-#. scripts/settings.gd:882
+#. scripts/settings.gd:910
 msgid "Carré"
 msgstr "Carré"
 
-#. scripts/settings.gd:882
+#. scripts/settings.gd:910
 msgid "Croix"
 msgstr "Croix"
 
-#. scripts/settings.gd:882
+#. scripts/settings.gd:910
 msgid "Rond"
 msgstr "Rond"
 
-#. scripts/settings.gd:882
+#. scripts/settings.gd:910
 msgid "Triangle"
 msgstr "Triangle"
 
-#. scripts/settings.gd:883
+#. scripts/settings.gd:911
 msgid "Partage"
 msgstr "Partage"
 
-#. scripts/settings.gd:885
+#. scripts/settings.gd:913
 msgid "Croix bas"
 msgstr "Croix bas"
 
-#. scripts/settings.gd:885
+#. scripts/settings.gd:913
 msgid "Croix gauche"
 msgstr "Croix gauche"
 
-#. scripts/settings.gd:885
+#. scripts/settings.gd:913
 msgid "Croix haut"
 msgstr "Croix haut"
 
-#. scripts/settings.gd:886
+#. scripts/settings.gd:914
 msgid "Croix droite"
 msgstr "Croix droite"
 
-#. scripts/settings.gd:886
+#. scripts/settings.gd:914
 msgid "Palette 1"
 msgstr "Palette 1"
 
-#. scripts/settings.gd:886
+#. scripts/settings.gd:914
 msgid "Palette 2"
 msgstr "Palette 2"
 
-#. scripts/settings.gd:887
+#. scripts/settings.gd:915
 msgid "Palette 3"
 msgstr "Palette 3"
 
-#. scripts/settings.gd:887
+#. scripts/settings.gd:915
 msgid "Palette 4"
 msgstr "Palette 4"
 
-#. scripts/settings.gd:887
+#. scripts/settings.gd:915
 msgid "Stick droit"
 msgstr "Stick droit"
 
-#. scripts/settings.gd:887
+#. scripts/settings.gd:915
 msgid "Stick gauche"
 msgstr "Stick gauche"
 
-#. scripts/settings.gd:888
+#. scripts/settings.gd:916
 msgid "Croix directionnelle"
 msgstr "Croix directionnelle"
 
-#. scripts/settings.gd:898
+#. scripts/settings.gd:926
 msgid "Bouton %d"
 msgstr "Bouton %d"
 
