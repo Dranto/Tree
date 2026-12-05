@@ -902,7 +902,8 @@ func _punish(taken: float, source, pz: Dictionary) -> void:
 	var lost := 0.0
 	# Souffle (assist.gd) : le joueur qui bute dans cette région perd moins de sève à chaque coup.
 	var loss := float(pz.get("sap_loss", 0.0)) * boss_k * Assist.sap_loss_mult(main.region_at(position), main.elapsed)
-	if loss > 0.0 and Game.xp > 0.0:
+	# Rejeu d'un boss (replay_stone.gd) : il ne coûte rien, pas plus un coup reçu qu'une mort.
+	if loss > 0.0 and Game.xp > 0.0 and not Game.replay:
 		lost = minf(Game.xp, Game.xp_to_next() * loss)
 		Game.xp -= lost
 	var block := float(pz.get("heal_block", 0.0))

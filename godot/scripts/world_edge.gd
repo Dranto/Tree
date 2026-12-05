@@ -160,6 +160,10 @@ func ensure(area: Rect2, budget := 0) -> void:
 		if t == null:
 			if budget > 0 and made >= budget:
 				continue
+			# En jeu, un fond pas encore construit (état des régions changé depuis la préparation) se
+			# construit d'abord sur un autre fil : 20 à 80 ms sur le fil principal sinon.
+			if budget > 0 and BordBake.threaded and not _fields_ready(side, i):
+				continue
 			t = _make_tile(side, i, budget == 0)
 			made += 1
 		t.used = now
@@ -467,6 +471,24 @@ func _restate_step() -> void:
 				return
 	_restate.remove_at(at)
 	_restate_tile(key)
+
+
+## Vrai si le fond et le voile de la tuile sont construits dans l'état actuel ; sinon lance la
+## construction du premier manquant sur un autre fil (une à la fois, finie par _restate_step).
+func _fields_ready(side: int, i: int) -> bool:
+	var st := Painter.state_key(side, i, _states)
+	for veil in [false, true]:
+		var fk := "%d/%d/%s/%d/%s" % [side, i, st, int(veil), Art.mode_daltonien]
+		if fields.has(fk):
+			continue
+		if _field_task < 0:
+			var b := DrawBatch.new()
+			var states := _states.duplicate()
+			_field_task_key = fk
+			_field_task_batch = b
+			_field_task = WorkerThreadPool.add_task(func(): Painter.build_field(b, side, i, states, veil))
+		return false
+	return true
 
 
 ## Construction d'un fond sur un autre fil (_restate_step) : tâche, clé du fond, lot rempli.
