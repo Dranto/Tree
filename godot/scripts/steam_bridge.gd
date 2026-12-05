@@ -363,11 +363,16 @@ func _cloud_read(name: String) -> PackedByteArray:
 
 
 ## Date d'une copie : « saved_at » pour la sauvegarde (la même sur toutes les machines), sinon
-## la date du fichier.
+## la date du fichier. Une sauvegarde illisible (tronquée par une coupure pendant l'écriture) est la
+## plus vieille : elle ne remplace jamais une copie saine, ni dans le Cloud ni sur le disque.
 static func _date(path: String, bytes: PackedByteArray, fallback: int) -> int:
 	if path == SAVE_PATH:
-		var parsed = JSON.parse_string(bytes.get_string_from_utf8())
-		if parsed is Dictionary and parsed.has("saved_at"):
+		# JSON.new().parse : une copie abîmée est un cas prévu, pas une erreur à crier dans la console.
+		var json := JSON.new()
+		var parsed = json.data if json.parse(bytes.get_string_from_utf8()) == OK else null
+		if not (parsed is Dictionary):
+			return -1
+		if parsed.has("saved_at"):
 			return int(parsed["saved_at"])
 	return fallback
 

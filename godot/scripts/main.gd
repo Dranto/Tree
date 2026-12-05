@@ -185,8 +185,10 @@ var zone_bot = null
 var resume_from := ""
 var deaths := 0
 ## Sauvegarde automatique (désactivée en autotest) : périodique et après chaque changement.
+## Coupée tant que _ready n'a pas chargé la partie : pendant l'écran de chargement (construction étalée
+## sur plusieurs images), fermer la fenêtre écrasait la sauvegarde par une partie vierge (Game.reset).
 const AUTOSAVE_EVERY := 60.0
-var autosave_enabled := true
+var autosave_enabled := false
 var autosave_timer := AUTOSAVE_EVERY
 var autosave_pending := false
 ## Banc de performance (« -- --benchmark ») : le robot joue face à 120 Flétris pendant
@@ -622,6 +624,8 @@ func _pause_on_focus_loss() -> bool:
 func _exit_tree() -> void:
 	Sfx.listener = null
 	Sfx.boss_region = ""
+	# Steam : plus de région affichée une fois revenu au titre (ou le jeu quitté).
+	SteamBridge.set_region("")
 	_set_direct_to_screen(false)
 	save_game()
 

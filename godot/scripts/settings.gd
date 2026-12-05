@@ -342,10 +342,13 @@ func _pad_events(a: String) -> Array:
 	var out: Array = []
 	if MOVE_PAD.has(a):
 		out.append(_axis_event(MOVE_PAD[a][0], MOVE_PAD[a][1]))
-		var b := InputEventJoypadButton.new()
-		b.device = -1
-		b.button_index = MOVE_PAD[a][2]
-		out.append(b)
+		# La croix marche aussi, sauf une direction donnée à une compétence ou à une commande : un bouton
+		# ne fait qu'une chose.
+		if pad_user(MOVE_PAD[a][2]) == "":
+			var b := InputEventJoypadButton.new()
+			b.device = -1
+			b.button_index = MOVE_PAD[a][2]
+			out.append(b)
 	elif pad_actions.has(a):
 		var ev := pad_event(pad_actions[a])
 		if ev != null:
@@ -417,7 +420,12 @@ func action_key_name(a: String) -> String:
 ## Commande du jeu ou emplacement de la barre qui utilise déjà cette touche (hors `except`), ou "".
 func key_user(code: int, except := "") -> String:
 	for a in GAME_ACTIONS:
-		if a != except and action_keys[a] == code:
+		if a == except:
+			continue
+		# Touche principale (la carte par défaut est une lettre logique : comparée selon la disposition),
+		# puis touches de secours (flèches, T pour l'arbre), sinon une touche ferait deux choses.
+		var main_hit: bool = _logical_hit(code, action_keys[a]) if a in LOGICAL_DEFAULTS and action_keys[a] == ACTION_DEFAULTS[a] else action_keys[a] == code
+		if main_hit or code in ACTION_EXTRAS.get(a, []):
 			return tr(GAME_ACTION_NAMES[a])
 	for i in SLOT_COUNT:
 		if SLOT_ACTIONS[i] != except and effective_binding(i) == code:
@@ -452,6 +460,18 @@ func reset_bindings() -> void:
 	pad_actions = PAD_ACTION_DEFAULTS.duplicate()
 	apply_bindings()
 	changed.emit()
+
+
+## La touche physique « code » donne-t-elle la lettre logique « keycode » dans la disposition du clavier ?
+## (La carte par défaut suit la lettre M, où qu'elle soit : AZERTY, QWERTY…)
+static func _logical_hit(code: int, keycode: int) -> bool:
+	if code <= 0 or keycode <= 0:
+		return false
+	# Sans fenêtre (tests), pas de disposition du clavier : QWERTY.
+	if DisplayServer.get_name() == "headless":
+		return code == keycode
+	var logical := DisplayServer.keyboard_get_keycode_from_physical(code)
+	return logical == keycode or (logical == KEY_NONE and code == keycode)
 
 
 ## Une touche déjà prise par la barre (la touche du clic droit en mode « moba », par exemple).
@@ -533,7 +553,8 @@ func set_binding(i: int, code: int) -> void:
 	if not _valid_binding(code):
 		return
 	for j in SLOT_COUNT:
-		if j != i and bindings[j] == code:
+		# Liaison en service (en mode « moba », celle du clic droit est moba_main_2_key).
+		if j != i and code != KEY_NONE and (bindings[j] == code or effective_binding(j) == code):
 			bindings[j] = KEY_NONE
 	bindings[i] = code
 	apply_bindings()
@@ -579,7 +600,7 @@ func key_owner(code: int) -> String:
 			continue
 		for ev in InputMap.action_get_events(action):
 			var k := ev as InputEventKey
-			if k and k.physical_keycode == code:
+			if k and (k.physical_keycode == code or (k.physical_keycode == KEY_NONE and _logical_hit(code, k.keycode))):
 				return str(action)
 			var m := ev as InputEventMouseButton
 			if m and -m.button_index == code:

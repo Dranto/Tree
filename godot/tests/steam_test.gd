@@ -181,6 +181,14 @@ func _run() -> void:
 	check(_saved_at(SAVE) == 300 and f.writes.has("partie.json"), "sauvegarde locale plus récente : envoyée au Cloud")
 	var sent = JSON.parse_string((f.cloud["partie.json"]["bytes"] as PackedByteArray).get_string_from_utf8())
 	check(sent is Dictionary and int(sent["saved_at"]) == 300, "le Cloud contient la sauvegarde locale")
+	# Disque tronqué (coupure pendant l'écriture), plus récent par sa date de fichier : il n'écrase pas le
+	# Cloud, c'est la copie saine du Cloud qui revient.
+	var cut := _save_bytes(500)
+	_write(SAVE, cut.slice(0, cut.size() / 2))
+	f = _fake()
+	f.cloud["partie.json"] = {"bytes": _save_bytes(450), "time": 1}
+	bridge.attach(f)
+	check(_saved_at(SAVE) == 450 and not f.writes.has("partie.json"), "sauvegarde locale tronquée : le Cloud n'est pas écrasé, sa copie saine revient")
 	# Rien sur le disque : le Cloud est repris (nouvelle machine).
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	f = _fake()
