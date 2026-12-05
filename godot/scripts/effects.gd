@@ -266,6 +266,10 @@ func fire(event: String, ctx: Dictionary = {}) -> bool:
 			_cooldowns[t["uid"]] = float(e["cooldown"])
 		if Actions.run(e["do"], e, ctx):
 			handled = true
+			# Un coup mortel n'est évité qu'une fois : les autres « survive » (nœud, greffe) gardent
+			# leur recharge pour le prochain, au lieu de partir tous ensemble sur le même coup.
+			if event == "lethal_hit":
+				break
 	return handled
 
 

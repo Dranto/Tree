@@ -71,8 +71,8 @@ func _strike(e, from: Vector2, hit: Dictionary) -> void:
 	hit[e.get_instance_id()] = true
 	var dmg: float = p.skill_damage("essaim")
 	var per_factor: float = p.current_damage() * p.skill_multiplier("essaim")
-	p.main.player_hit_enemy(e, dmg, true, "spore")
-	if not e.dead:
+	var landed: bool = p.main.player_hit_enemy(e, dmg, true, "spore")
+	if landed and not e.dead:
 		e.apply_poison(per_factor * (float(k["poison"]) + float(Game.stats["poison"])), float(k["duration"]))
 	_sig(e.position, from)
 

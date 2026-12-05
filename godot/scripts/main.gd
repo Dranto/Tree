@@ -1217,12 +1217,21 @@ func make_elite(e, two := false) -> void:
 		for a in pool:
 			total += float(Enemy.ELITES["affixes"][a].get("weight", 1.0))
 		var pick := rng.randf() * total
+		var chosen := ""
 		for a in pool:
 			pick -= float(Enemy.ELITES["affixes"][a].get("weight", 1.0))
 			if pick <= 0.0:
-				picked.append(a)
-				pool.erase(a)
+				chosen = a
 				break
+		# Arrondi des poids : le dernier tirage peut finir juste au-dessus de zéro.
+		if chosen == "" and not pool.is_empty():
+			chosen = pool.back()
+		if chosen != "":
+			picked.append(chosen)
+			pool.erase(chosen)
+	# Aucun modificateur permis à cette sorte : pas d'élite (sans nom ni signe).
+	if picked.is_empty():
+		return
 	e.make_elite(picked)
 
 
@@ -1303,7 +1312,9 @@ func spawn_projectile(pos: Vector2, vel: Vector2, damage: float, pierce: int, si
 ## Applique un coup du joueur : critique, poison, vol de vie, effets déclenchés par un critique.
 ## « branch » : branche de l'arbre d'où vient le coup (« ronce » pour les épines, la Couronne
 ## d'épines et les compétences de Ronce), pour les résistances des ennemis de région.
-func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void:
+## Renvoie true si le coup a porté (vie ou bouclier entamé, ou ennemi tué) : un Flétri qui esquive
+## (planeur en vol, fouisseur sous terre) ou un boss qui attend ne prend ni les effets au coup ni les états.
+func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> bool:
 	# Loi « nuit » (etage_nuit.gd) : un coup porté éclaire un instant.
 	Nuit.add_light(e.position, Nuit.HIT_LIGHT[0], Nuit.HIT_LIGHT[1])
 	var s: Dictionary = Game.stats
@@ -1333,8 +1344,9 @@ func player_hit_enemy(e, base: float, can_explode := true, branch := "") -> void
 		e.apply_status("saignement", dmg * s["bleed"], BLEED_BASE_DURATION * s["bleed_duration"])
 	if s["lifesteal"] > 0.0 and landed:
 		player.heal(dmg * s["lifesteal"])
-	if crit and can_explode:
+	if crit and can_explode and landed:
 		Game.fire("crit", enemy_ctx(e, base))
+	return landed
 
 
 ## Chance de critique en plus contre un ennemi ébloui (état « ebloui » d'Aube), 0 sinon.

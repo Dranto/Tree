@@ -582,11 +582,13 @@ static func _strike(player, st: Dictionary, shot: Dictionary) -> void:
 		var d: Vector2 = e.position - player.position
 		if arc < TAU and d.length() > 1.0 and absf(dir.angle_to(d)) > arc / 2.0 + e.radius / maxf(d.length(), 1.0):
 			continue
-		struck += 1
 		touched[e.get_instance_id()] = true
+		# Un Flétri qui esquive (en vol, sous terre) ne prend ni effets au coup, ni recul, ni secousse.
+		if not hit(main, e, dmg, str(f.get("branch", "")), on_hit):
+			continue
+		struck += 1
 		if first == null:
 			first = e
-		hit(main, e, dmg, str(f.get("branch", "")), on_hit)
 		apply_on_hit(main, on_hit, e, dmg, e.position)
 		if e.dead:
 			continue
@@ -627,8 +629,7 @@ static func mother_lash(player, st: Dictionary, dir: Vector2) -> int:
 		if v.length() > 1.0 and absf(dir.angle_to(v)) > arc / 2.0 + e.radius / maxf(v.length(), 1.0):
 			continue
 		struck += 1
-		hit(main, e, dmg, "ronce", {"form": "fouet"})
-		if not e.dead:
+		if hit(main, e, dmg, "ronce", {"form": "fouet"}) and not e.dead:
 			e.apply_status("saignement", dmg * bleed, dur)
 	return struck
 
@@ -682,8 +683,8 @@ static func guardian_gesture(player, st: Dictionary, name: String, dir: Vector2,
 				var v: Vector2 = e.position - at
 				if v.length() > 1.0 and absf(back.angle_to(v)) > arc / 2.0 + e.radius / maxf(v.length(), 1.0):
 					continue
-				struck += 1
-				hit(main, e, dmg, "seve", {"form": "rideau"})
+				if hit(main, e, dmg, "seve", {"form": "rideau"}):
+					struck += 1
 			_heal(main, dmg * struck * float(d.get("leech", 0.03)))
 			return struck
 		"rayons_brises":
@@ -728,8 +729,8 @@ static func deferred_end(main, z: Dictionary) -> void:
 			for e in main.enemies_near(z["pos"], z["r"]):
 				if e.dead:
 					continue
-				main.player_hit_enemy(e, float(then.get("dmg", 0.0)), false, branch)
-				if not e.dead and float(then.get("root", 0.0)) > 0.0:
+				var landed: bool = main.player_hit_enemy(e, float(then.get("dmg", 0.0)), false, branch)
+				if landed and not e.dead and float(then.get("root", 0.0)) > 0.0:
 					e.apply_status("enracine", 1.0, float(then["root"]))
 
 
@@ -792,7 +793,8 @@ static func beam_line(main, from: Vector2, dir: Vector2, length: float, width: f
 	for e in beam_targets(main, from, dir, length, width, skip):
 		if e.dead:
 			continue
-		hit(main, e, dmg, branch, m)
+		if not hit(main, e, dmg, branch, m):
+			continue
 		apply_on_hit(main, m, e, dmg, e.position)
 		out.append(e)
 	if m.has("refraction") and not out.is_empty():
@@ -829,7 +831,8 @@ static func beam_targets(main, from: Vector2, dir: Vector2, length: float, width
 
 ## Un coup de l'attaque de base : la forme peut viser plus juste (« crit » de attack.json) et
 ## l'incandescence ajoute des dégâts aux critiques (main.hit_crit_bonus / hit_crit_extra).
-static func hit(main, e, dmg: float, branch: String, m: Dictionary) -> void:
+## Renvoie true si le coup a porté (main.player_hit_enemy) : sinon, pas d'effets au coup.
+static func hit(main, e, dmg: float, branch: String, m: Dictionary) -> bool:
 	var tuned: bool = "hit_crit_bonus" in main
 	if tuned:
 		main.hit_crit_bonus = float(forms().get(str(m.get("form", "")), {}).get("crit", 0.0))
@@ -838,12 +841,13 @@ static func hit(main, e, dmg: float, branch: String, m: Dictionary) -> void:
 	var fx = main.get("fx")
 	if fx != null and "hit_form" in fx:
 		fx.hit_form = str(m.get("form", ""))
-	main.player_hit_enemy(e, dmg, true, branch)
+	var landed = main.player_hit_enemy(e, dmg, true, branch)
 	if fx != null and "hit_form" in fx:
 		fx.hit_form = ""
 	if tuned:
 		main.hit_crit_bonus = 0.0
 		main.hit_crit_extra = 0.0
+	return landed != false
 
 
 # --- Effets au coup ---
@@ -1067,8 +1071,8 @@ static func _chain(main, m: Dictionary, from, dmg: float, n: int, name: String, 
 		dmg *= float(def.get("factor", 0.8))
 		seen[best.get_instance_id()] = true
 		_afx(main, name, {"pos": cur.position, "to": best.position, "element": _element(m)})
-		hit(main, best, dmg, branch, calm)
-		apply_on_hit(main, calm, best, dmg, best.position)
+		if hit(main, best, dmg, branch, calm):
+			apply_on_hit(main, calm, best, dmg, best.position)
 		cur = best
 
 
@@ -1180,9 +1184,10 @@ static func land(p) -> void:
 		if e.dead:
 			continue
 		touched[e.get_instance_id()] = true
+		if not hit(main, e, p.damage, p.branch, m):
+			continue
 		if first == null:
 			first = e
-		hit(main, e, p.damage, p.branch, m)
 		apply_on_hit(main, m, e, p.damage, e.position)
 	if first != null:
 		first_hit(main, m, first, p.damage, p.position, p.vel.normalized(), "lob", p.branch, touched)
