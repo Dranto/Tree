@@ -166,6 +166,45 @@ func _run() -> void:
 	p.take_hit(1.0, null)
 	check(foe.hp < foe_hp, "coup reçu : l'onde blesse selon l'armure")
 
+	print("Coup mortel évité : une seule « survive » à la fois")
+	_with([{"on": "lethal_hit", "do": "survive", "hp": 1, "invuln": 1, "cooldown": 60, "text": "t"},
+		{"on": "lethal_hit", "do": "survive", "hp": 1.0e6, "invuln": 1, "cooldown": 60, "text": "t"}])
+	p.invuln = 0.0
+	p.hp = 1.0
+	var deaths_before: int = main.deaths
+	p.take_hit(1.0e5, null)
+	check(p.hp == 1.0 and main.deaths == deaths_before, "le premier « survive » laisse à 1 point de vie")
+	p.invuln = 0.0
+	p.hp = 1.0
+	p.take_hit(1.0e5, null)
+	check(main.deaths == deaths_before and p.hp <= game.stats["max_hp"], "le second gardait sa recharge, sans dépasser la vie maximale (%.0f)" % p.hp)
+	p.hp = game.stats["max_hp"]
+	p.invuln = 0.0
+
+	print("Flétri qui esquive : pas d'effets au coup")
+	_with([])
+	_clear_enemies()
+	await _frames(1)
+	var gl = main.spawn_enemy_kind("planeur", Vector2(120, 0), 50.0)
+	gl.speed = 0.0
+	gl.set_physics_process(false)
+	gl.state = "vol"
+	var At = load("res://scripts/attack.gd")
+	check(not At.hit(main, gl, 10.0, "", {}), "en vol haut, le coup ne porte pas")
+	p.hp = game.stats["max_hp"] * 0.5
+	p.heal_block = 0.0
+	p.bark = 0.0
+	var hp_mid: float = p.hp
+	var shot = main.spawn_projectile(gl.position, Vector2(10, 0), 30.0, 0)
+	shot.attack = {"form": "graine", "sangsue": 1.0, "aubier": 1.0, "saignement": 1.0, "poison": 1.0}
+	await _frames(3)
+	print("    vie %.1f/%.1f écorce %.1f saignements %d poison %.1f tir vivant %s" % [p.hp, hp_mid, p.bark, gl.bleed_stacks.size(), gl.poison_time, is_instance_valid(shot)])
+	# (la régénération rend un peu de vie pendant ces trois pas ; la sangsue en rendrait 30)
+	check(p.hp - hp_mid < 5.0 and p.bark == 0.0 and gl.bleed_stacks.is_empty() and gl.poison_time <= 0.0,
+		"le tir arrêté par l'esquive ne soigne pas, ne couvre pas d'écorce, ni saignement ni poison")
+	gl.state = ""
+	check(At.hit(main, gl, 1.0, "", {}), "posé, le coup porte")
+
 	game.test_attack = []
 	print("Échecs : %d" % failures)
 	quit(1 if failures > 0 else 0)

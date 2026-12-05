@@ -20,10 +20,10 @@ func cast(p, s := {}) -> void:
 		var fx = p.main.get("fx")
 		if fx != null:
 			fx.hit_form = "fouet"
-		p.main.player_hit_enemy(e, base, true, "ronce")
+		var landed: bool = p.main.player_hit_enemy(e, base, true, "ronce")
 		if fx != null:
 			fx.hit_form = ""
-		if e.dead:
+		if e.dead or not landed:
 			continue
 		e.apply_status("saignement", base * k["bleed"], k["bleed_duration"] * s["bleed_duration"])
 		if d.length() > 0.1:
