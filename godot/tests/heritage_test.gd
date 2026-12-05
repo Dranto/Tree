@@ -8,6 +8,8 @@ extends SceneTree
 
 const AttackScript = preload("res://scripts/attack.gd")
 const Regions = preload("res://scripts/regions.gd")
+## Détour toléré autour des grappes fermées (héritages) sur le chemin d'un build, depuis la graine.
+const DETOUR_MAX := 4
 
 var failures := 0
 var game
@@ -96,6 +98,24 @@ func _test_cluster() -> void:
 				seen[m] = true
 				stack.append(m)
 	check(seen.size() + locked.size() >= game.tree.nodes.size(), "tout nœud libre se rejoint sans traverser une grappe fermée")
+	# Une grappe fermée ne barre pas le chemin d'un build : contournée, elle l'allonge de peu (la
+	# grappe de la Phalène, posée sur le chemin du prisme, le faisait passer de 6 à 28 nœuds).
+	var TP = load("res://scripts/tree_planner.gd")
+	var builds: Dictionary = load("res://scripts/build_bot.gd").load_all()
+	var worst := ""
+	var worst_d := 0
+	for b in builds:
+		for uid in builds[b]["targets"]:
+			var id: int = game.tree.id_for_uid(uid)
+			if id < 0 or locked.has(id):
+				continue
+			var free: Array = TP.shortest_path(game.tree, {0: true}, id)
+			var around: Array = TP.shortest_path(game.tree, {0: true}, id, locked)
+			var d: int = (around.size() if not around.is_empty() else 999) - free.size()
+			if d > worst_d:
+				worst_d = d
+				worst = "%s, build %s : %d → %d nœuds" % [uid, b, free.size(), around.size()]
+	check(worst_d <= DETOUR_MAX, "les grappes fermées allongent les chemins des builds d'au plus %d nœuds (pire : %s)" % [DETOUR_MAX, worst if worst != "" else "aucun"])
 
 
 func _test_keystone_limit() -> void:

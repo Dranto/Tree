@@ -7,7 +7,9 @@
 ##
 ## Blocages signalés clairement (BLOCAGE …) et fatals, sauf avec --continue-on-block, qui force la
 ## région bloquée (drapeaux posés) pour voir la suite :
-## - objectif inatteignable : aucun objectif principal accompli pendant STALL secondes de jeu ;
+## - objectif inatteignable : aucun objectif principal accompli pendant STALL secondes de jeu (un
+##   nœud appris en chemin vers le nœud clé demandé compte comme un progrès : le robot gagne ses
+##   niveaux lentement, et le nœud clé le plus proche peut être loin) ;
 ## - boss qui ne meurt pas : un combat de boss plus long que BOSS_MAX secondes ;
 ## - joueur coincé : il ne bouge presque pas pendant STUCK_TIME secondes alors qu'il a un but ;
 ## - région trop longue (REGION_MAX), trop de morts (DEATHS_MAX) ;
@@ -74,6 +76,8 @@ var seed_n := 1
 var path := ""
 var t := 0.0
 var last_progress := 0.0
+## Nœuds appris au dernier contrôle de blocage (objectif « apprendre » : chaque nœud est un progrès).
+var _learned := 0
 var pending_reload := ""
 var order: Array = []
 var idx := 0
@@ -426,7 +430,7 @@ func _begin_cycle() -> bool:
 	check(_graft_ids({"inventory": game.graft_inventory, "ground": []}) == _graft_ids({"inventory": grafts_before, "ground": []}), "greffes gardées")
 	check(game.crown_size() >= crown_before, "couronne gardée (%d emplacements, avant %d)" % [game.crown_size(), crown_before])
 	check(not game.flags.get("finale_vaincue", false) and not Regions.all_purified(game.flags) and Regions.hearts_done("ronce", game.flags) == 0, "Cœurs, boss et finale remis à zéro")
-	check(main.player.position.length() < 10.0, "le héros repart de la graine")
+	check(main.player.position.length() < 10.0, "le héros repart de la graine (%s)" % main.player.position.round())
 	check(main.finale.state == "fermee", "la brèche de la graine est refermée")
 	for r in Regions.ids():
 		check(main.arenas[r].state == "fermee", "arène %s fermée" % r)
@@ -501,6 +505,9 @@ func _blocked() -> String:
 	var r := _region()
 	var cur: Dictionary = obj.current(r)
 	var info := "objectif « %s », robot : %s, niveau %d, %d points, %d nœuds appris, position %s" % [cur.get("id", "—"), bot.goal, game.level, game.points, game.allocated.size(), main.player.position.round()]
+	if bot.goal.begins_with("apprendre") and game.allocated.size() > _learned:
+		last_progress = t
+	_learned = game.allocated.size()
 	if t - last_progress > STALL:
 		if bot.goal.begins_with("apprendre"):
 			info += "\n    " + _learn_debug()
