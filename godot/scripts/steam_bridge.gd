@@ -257,13 +257,16 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 	# le cycle n - 1 : tous les boss de région sont vaincus et ses succès de cycle sont dus.
 	var past := cycle_achievements(n - 1) if n > 1 else []
 	for id in achievements():
+		# Les drapeaux d'étage reviennent à zéro au cycle suivant ; l'héritage du gardien (gardé d'un cycle à
+		# l'autre, Heritage.etage_flag) dit qu'il a été vaincu à un cycle passé.
 		if id == DESCENTE_ACHIEVEMENT:
-			if bool(flags.get("fond_vaincu", false)):  # Etages.FOND_WON
+			if bool(flags.get("fond_vaincu", false)) or bool(flags.get("etage4_racine_heritage", false)):  # Etages.FOND_WON
 				out.append(id)
 			continue
 		if FORME_ACHIEVEMENTS.has(id):
 			var e: Array = FORME_ACHIEVEMENTS[id]
-			if bool(flags.get("etage%d_%s" % [e[0], e[1]], false)):  # Etages.flag
+			var g := "etage%d_%s" % [e[0], e[1]]  # Etages.flag
+			if bool(flags.get(g, false)) or bool(flags.get(g + "_heritage", false)):
 				out.append(id)
 			continue
 		if id.begins_with("CYCLE_"):
