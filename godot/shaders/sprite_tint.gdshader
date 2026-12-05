@@ -46,11 +46,11 @@ vec4 variant(vec4 c) {
 	}
 	vec3 b = c.rgb / c.a;
 	float lum = dot(b, vec3(0.299, 0.587, 0.114));
-	// Braise : clair, chaud, saturé (yeux, fentes d'écorce).
-	float ember = smoothstep(0.08, 0.3, b.r - b.b) * smoothstep(0.45, 0.7, b.r);
+	// Braise : très clair, chaud, saturé (yeux, cœurs de braise), pas les corps ocre.
+	float ember = smoothstep(0.2, 0.4, b.r - b.b) * smoothstep(0.66, 0.8, lum);
 	if (look == 1) {
 		// Humus : le corps se délave sans s'éclaircir (dans la nuit, il ne doit pas se voir mieux qu'avant), les yeux se couvrent d'un voile de lait.
-		b = mix(b, vec3(lum) * 0.95 + col_a.rgb * 0.1, 0.45);
+		b = mix(b, vec3(lum) * 0.92 + col_a.rgb * 0.1, 0.6);
 		b = mix(b, col_b.rgb, ember * 0.75);
 	} else if (look == 2) {
 		// Galeries : l'argile tient en plaques, plus épaisse vers les pieds, bordées d'une ombre, et laisse les yeux.
