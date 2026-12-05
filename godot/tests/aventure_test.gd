@@ -17,7 +17,8 @@
 ##   tools/godot.sh --headless --fixed-fps 60 -s res://tests/aventure_test.gd -- --autotest=aventure[:<build>] --seed=1
 ## Options : --variante=N (le N-ième build de chaque autre branche, 0 par défaut), --ordre=a,b,c,
 ## --jusqua=<région> (s'arrête après cette région), --continue-on-block, --niveau-max=N (niveau offert
-## au robot dans la première région, CAP_BASE par défaut), --demo (la démo : Ronce seule, puis sa fin).
+## au robot dans la première région, CAP_BASE par défaut), --demo (la démo : Ronce seule, puis sa fin),
+## --souffle (le robot garde le Souffle d'un joueur en Normal).
 ## Sauvegarde dans user://tests/ : la partie du joueur n'est pas touchée.
 ##
 ## Cycle 2 (jalon 14 R) : « --cycle=2 » part d'une sauvegarde de fin d'aventure (cycle 1, finale vaincue,
@@ -115,6 +116,9 @@ var from_path := ""
 ## « --etage=N » : le héros est celui de la sauvegarde de fin d'aventure (END_FIXTURE : niveau, arbre,
 ## greffes et couronne d'un joueur qui a fini la surface), sauf avec « --heros-neuf » (niveau 1).
 var fresh_hero := false
+## « --souffle » : le robot garde le Souffle (assist.gd) comme un joueur en Normal, pour mesurer
+## ce que vit un joueur qui échoue ; sans, il en est privé et ses mesures restent comparables.
+var with_souffle := false
 var cycles
 var _next_data: Dictionary = {}
 var _next_n := 0
@@ -157,6 +161,8 @@ func _new_main(resume := "") -> void:
 	root.add_child(main)
 	# Le robot joue les combats de boss pour de vrai : verrou de phase actif comme en jeu.
 	main.Difficulty.phase_lock_off = false
+	if with_souffle:
+		main.Assist.disabled = false
 	await _frames(3)
 
 
@@ -186,6 +192,8 @@ func _args() -> void:
 			etage_n = int(a.trim_prefix("--etage="))
 		elif a == "--heros-neuf":
 			fresh_hero = true
+		elif a == "--souffle":
+			with_souffle = true
 
 
 ## Régions jouées : l'ordre demandé (ou ORDER), complété par les autres régions du monde.
