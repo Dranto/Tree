@@ -826,6 +826,14 @@ func _coups(rec: Dictionary) -> String:
 	return ", ".join(keys.map(func(k): return "%s %d" % [k, int(c[k])])) if not keys.is_empty() else "aucun"
 
 
+## Arène du gardien « id » sur la carte d'étage montée, null s'il n'y en a pas.
+func _arena_of(em, id: String):
+	for x in em.arenas:
+		if is_instance_valid(x) and x.guardian == id:
+			return x
+	return null
+
+
 func _gardien(em, a) -> bool:
 	var id: String = a.guardian
 	var n: int = game.etage
@@ -847,7 +855,17 @@ func _gardien(em, a) -> bool:
 		var w0 := t
 		if not main.in_boss_fight():
 			main.player.hp = maxf(main.player.hp, float(game.stats["max_hp"]))
-			if not await _walk(em, a.center):
+			var walked: bool = await _walk(em, a.center)
+			if not is_instance_valid(a):
+				# Arènes refaites pendant la marche (carte de l'étage remontée) : reprendre celle du même
+				# gardien, au lieu de lire une arène libérée.
+				rec["marche"] += t - w0
+				a = _arena_of(em, id)
+				if a == null:
+					_block("étage %d : l'arène du gardien %s a disparu pendant la marche (étage en cours %d)" % [n, id, game.etage])
+					return false
+				continue
+			if not walked:
 				rec["marche"] += t - w0
 				_block("étage %d : le robot n'arrive pas à la chambre du gardien %s (position %s, chambre %s)" % [n, id, main.player.position.round(), a.center.round()])
 				return false
