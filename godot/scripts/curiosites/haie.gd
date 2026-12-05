@@ -87,6 +87,10 @@ func tick(delta: float, dist: float) -> void:
 	if dist < 760.0 and tick10 != _last_draw:
 		_last_draw = tick10
 		queue_redraw()
+	# Les drapeaux font foi : une partie chargée après la création de la haie (Continuer, reprise)
+	# la retrouve ouverte là où la charge l'avait brisée, sans qu'un Chargeur en ouvre une autre.
+	if not is_open() and Game.flags.get(flag() + "_breche") != null:
+		open_breach(float(Game.flags[flag() + "_breche"]), true)
 	if is_open():
 		# Haie brisée : la souche se trouve en y entrant.
 		if dist < float(data.get("souche", 46.0)):
@@ -179,9 +183,11 @@ func on_solved() -> void:
 
 
 func restore() -> void:
-	# Résolue sans brèche notée (vieille partie) : la haie s'ouvre du côté de la graine.
+	# Résolue : la brèche notée (partie chargée après la création de la haie), sinon (vieille partie)
+	# du côté de la graine.
 	if not is_open():
-		open_breach((-position).angle(), true)
+		var saved = Game.flags.get(flag() + "_breche")
+		open_breach(float(saved) if saved != null else (-position).angle(), true)
 	queue_redraw()
 
 

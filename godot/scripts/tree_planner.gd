@@ -198,9 +198,13 @@ func learn(target: int) -> bool:
 
 func forget(id: int) -> bool:
 	_check_stack()
+	var xp_before: float = game.xp
+	var uid := str(game.tree.nodes[id]["uid"])
+	var choice = game.choices.get(uid)
 	if not game.refund(id):
 		return false
-	_push({"type": "forget", "ids": [id]})
+	# L'annulation rend l'essence payée et le choix d'une mutation (refund l'efface).
+	_push({"type": "forget", "ids": [id], "paid": xp_before - game.xp, "uid": uid, "choice": choice})
 	sync()
 	return true
 
@@ -256,6 +260,11 @@ func undo() -> bool:
 				_undo.clear()
 				_expected = game.allocated.size()
 				return false
+			game.xp += float(e.get("paid", 0.0))
+			if e.get("choice") != null and not game.choices.has(e["uid"]):
+				game.choices[e["uid"]] = e["choice"]
+				game.recompute()
+				game.tree_changed.emit()
 		"plan":
 			_set_plan(e["plan"])
 	_expected = game.allocated.size()

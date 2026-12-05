@@ -515,7 +515,15 @@ func _leave_afterblast() -> void:
 	b.damage = float(c.get("damage", 18.0)) * damage_scale
 	b.enemy_damage = float(c.get("enemy_damage", 30.0)) * power
 	b.color = Art.ec("saignement")
-	main.projectiles_layer.call_deferred("add_child", b)
+	# Différé (on est dans le parcours des ennemis) ; pas posé si le héros est mort entre-temps
+	# (main.player_died a vidé les tirs).
+	var m = main
+	var deaths = m.get("deaths")
+	(func():
+		if is_instance_valid(m) and m.get("deaths") == deaths:
+			m.projectiles_layer.add_child(b)
+		else:
+			b.free()).call_deferred()
 
 
 ## Progression de l'annonce d'un modificateur d'élite, de 0 à 1.
@@ -533,10 +541,25 @@ func apply_poison(dps: float, duration: float) -> void:
 	poison_time = maxf(poison_time, duration)
 
 
+## Tué d'office (Cœur purifié, boss vaincu : tout ce qui est près tombe) : ni esquive, ni garde,
+## ni écorce ne le sauvent ; même mort et mêmes restes qu'un coup direct.
+func purge() -> void:
+	if dead:
+		return
+	guard_time = 0.0
+	shield = 0.0
+	_purging = true
+	take_damage(hp + 1.0, false)
+	_purging = false
+
+
+var _purging := false
+
+
 func take_damage(amount: float, crit: bool, dot := false) -> void:
 	if dead:
 		return
-	if not dot and _behavior.dodge(self):
+	if not dot and not _purging and _behavior.dodge(self):
 		return
 	if guard_time > 0.0:
 		amount *= 1.0 - guard_cut

@@ -69,7 +69,9 @@ func _ready() -> void:
 	continue_button.pressed.connect(Flow.continue_game)
 	menu.add_child(continue_button)
 	new_button = UiTheme.menu_item(Loc.key("Nouvelle partie"), 32)
-	new_button.pressed.connect(Flow.new_game)
+	new_button.pressed.connect(_on_new_game)
+	new_button.focus_exited.connect(_disarm_new_game)
+	new_button.mouse_exited.connect(_disarm_new_game)
 	menu.add_child(new_button)
 	options_button = UiTheme.menu_item(Loc.key("Options"), 32)
 	options_button.pressed.connect(_open_options)
@@ -155,6 +157,28 @@ func _notification(what: int) -> void:
 		_update_note()
 
 
+## « Nouvelle partie » quand une partie est enregistrée : la première pression demande confirmation
+## sur le bouton lui-même (pas d'écran en plus), la seconde lance la partie. La sauvegarde serait
+## remplacée par la première sauvegarde automatique de la nouvelle partie.
+var new_game_armed := false
+
+
+func _on_new_game() -> void:
+	if continue_button.disabled or new_game_armed:
+		new_game_armed = false
+		Flow.new_game()
+		return
+	new_game_armed = true
+	new_button.text = Loc.key("Écraser la partie enregistrée ?")
+
+
+func _disarm_new_game() -> void:
+	if not new_game_armed:
+		return
+	new_game_armed = false
+	new_button.text = Loc.key("Nouvelle partie")
+
+
 func _focus_first() -> void:
 	(new_button if continue_button.disabled else continue_button).grab_focus()
 
@@ -168,7 +192,8 @@ func _open_options() -> void:
 func _close_options() -> void:
 	menu.visible = true
 	controls_card.visible = true
-	_focus_first()
+	# Retour sur l'entrée « Options » (à la manette, le curseur reste où il était).
+	options_button.grab_focus()
 
 
 func _process(delta: float) -> void:

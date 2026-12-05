@@ -165,6 +165,14 @@ func _maree_basse(m, law) -> void:
 	p.position = c.position
 	await _frames(3)
 	check(c.pearl == "portee", "reprise à la grande marée basse suivante")
+	# Mort en la portant (renaissance dans la même image) : la perle retombe dans sa moule.
+	m.player_died()
+	await _frames(3)
+	check(c.pearl == "moule", "mort en portant la perle : elle retombe dans sa moule")
+	_tide_at(law, 7.0, 1.0)
+	p.position = c.position
+	await _frames(3)
+	check(c.pearl == "portee", "reprise après la mort")
 	var pts: int = game.points
 	p.position = c.position + Vector2(c.r + 30.0, 0.0)
 	await _frames(3)

@@ -9721,7 +9721,7 @@ msgstr "Enragé !"
 msgid "Sous terre"
 msgstr "Sous terre"
 
-#. scripts/etage_arene.gd:337
+#. scripts/etage_arene.gd:345
 msgid "Phase %d sur %d"
 msgstr "Phase %d sur %d"
 
@@ -9758,27 +9758,27 @@ msgstr "étourdi"
 msgid "Build %d"
 msgstr "Build %d"
 
-#. scripts/game.gd:691
+#. scripts/game.gd:706
 msgid "Dans le jeu complet."
 msgstr "Dans le jeu complet."
 
-#. scripts/game.gd:703
+#. scripts/game.gd:718
 msgid "Couvert de cendre : %s"
 msgstr "Couvert de cendre : %s"
 
-#. scripts/game.gd:703
+#. scripts/game.gd:718
 msgid "un évènement du monde doit le libérer."
 msgstr "un évènement du monde doit le libérer."
 
-#. scripts/game.gd:712
+#. scripts/game.gd:727
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr "Tu portes déjà l'héritage d'un gardien : « %s »."
 
-#. scripts/game.gd:722
+#. scripts/game.gd:737
 msgid "Demande la compétence « %s »."
 msgstr "Demande la compétence « %s »."
 
-#. scripts/game.gd:725
+#. scripts/game.gd:740
 msgid "Incompatible avec « %s »."
 msgstr "Incompatible avec « %s »."
 
@@ -9863,13 +9863,13 @@ msgstr "%d min"
 msgid "%d h %02d"
 msgstr "%d h %02d"
 
-#. scripts/main.gd:1495
+#. scripts/main.gd:1500
 msgid "%s vaincu"
 msgstr "%s vaincu"
 
 #. scripts/main.gd:502
-#. scripts/save_game.gd:158
-#. scripts/save_game.gd:224
+#. scripts/save_game.gd:160
+#. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
@@ -10111,7 +10111,7 @@ msgstr "Compétence secondaire 4"
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
 #. scripts/settings.gd:883
-#. scripts/title.gd:74
+#. scripts/title.gd:76
 msgid "Options"
 msgstr "Options"
 
@@ -10132,7 +10132,7 @@ msgid "Reprendre"
 msgstr "Reprendre"
 
 #. scripts/pause_menu.gd:59
-#. scripts/title.gd:81
+#. scripts/title.gd:83
 #. scripts/wishlist_card.gd:50
 msgid "Liste de souhaits"
 msgstr "Liste de souhaits"
@@ -10142,7 +10142,7 @@ msgid "Retour au titre"
 msgstr "Retour au titre"
 
 #. scripts/pause_menu.gd:66
-#. scripts/title.gd:87
+#. scripts/title.gd:89
 msgid "Quitter"
 msgstr "Quitter"
 
@@ -10234,11 +10234,11 @@ msgstr "sanctuaire %s"
 msgid "de la Graine"
 msgstr "de la Graine"
 
-#. scripts/save_game.gd:228
+#. scripts/save_game.gd:248
 msgid "fichier illisible ou d'un autre format"
 msgstr "fichier illisible ou d'un autre format"
 
-#. scripts/save_game.gd:232
+#. scripts/save_game.gd:252
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 
@@ -10527,50 +10527,55 @@ msgid "Nœud notable"
 msgstr "Nœud notable"
 
 #. scripts/stats_card.gd:54
-#. scripts/tree_panels.gd:755
+#. scripts/tree_panels.gd:758
 #. scripts/tree_panels.gd:98
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/title.gd:143
+#. scripts/title.gd:145
 msgid "niveau %d"
 msgstr "niveau %d"
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d · cycle %d"
 msgstr "niveau %d · cycle %d"
 
-#. scripts/title.gd:145
+#. scripts/title.gd:147
 msgid "niveau %d · cycle %d · fin"
 msgstr "niveau %d · cycle %d · fin"
 
-#. scripts/title.gd:147
+#. scripts/title.gd:149
 msgid "niveau %d · fin"
 msgstr "niveau %d · fin"
 
-#. scripts/title.gd:187
+#. scripts/title.gd:172
+msgid "Écraser la partie enregistrée ?"
+msgstr "Écraser la partie enregistrée ?"
+
+#. scripts/title.gd:179
+#. scripts/title.gd:71
+msgid "Nouvelle partie"
+msgstr "Nouvelle partie"
+
+#. scripts/title.gd:212
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr "PLANCHE %s  ·  L'ARBRE DE VIE"
 
-#. scripts/title.gd:208
+#. scripts/title.gd:233
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBIER  DES  TERRES  FLÉTRIES"
 
-#. scripts/title.gd:220
+#. scripts/title.gd:245
 msgid "Un monde désolé reprend vie"
 msgstr "Un monde désolé reprend vie"
 
-#. scripts/title.gd:221
+#. scripts/title.gd:246
 msgid "au rythme de ton arbre"
 msgstr "au rythme de ton arbre"
 
 #. scripts/title.gd:68
 msgid "Continuer"
 msgstr "Continuer"
-
-#. scripts/title.gd:71
-msgid "Nouvelle partie"
-msgstr "Nouvelle partie"
 
 #. scripts/tree_builds.gd:101
 msgid ""
@@ -10621,7 +10626,7 @@ msgid "Vide"
 msgstr "Vide"
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:221
+#. scripts/tree_planner.gd:225
 msgid "%d nœud(s) appris"
 msgstr "%d nœud(s) appris"
 
@@ -10957,128 +10962,132 @@ msgstr "%d nœuds appris d'un coup"
 msgid "Nœud oublié : %d essence"
 msgstr "Nœud oublié : %d essence"
 
-#. scripts/tree_panels.gd:435
+#. scripts/tree_panels.gd:436
+msgid "Ce nœud porte la compétence de la mutation « %s » : oublie d'abord la mutation."
+msgstr "Ce nœud porte la compétence de la mutation « %s » : oublie d'abord la mutation."
+
+#. scripts/tree_panels.gd:438
 msgid "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 msgstr "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 
-#. scripts/tree_panels.gd:437
+#. scripts/tree_panels.gd:440
 msgid "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 msgstr "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 
-#. scripts/tree_panels.gd:443
+#. scripts/tree_panels.gd:446
 msgid "Annulé : %s"
 msgstr "Annulé : %s"
 
-#. scripts/tree_panels.gd:457
+#. scripts/tree_panels.gd:460
 msgid "Plan validé : %d nœuds appris"
 msgstr "Plan validé : %d nœuds appris"
 
-#. scripts/tree_panels.gd:571
+#. scripts/tree_panels.gd:574
 msgid "  ·  clic droit pour l'oublier (%d essence)"
 msgstr "  ·  clic droit pour l'oublier (%d essence)"
 
-#. scripts/tree_panels.gd:571
+#. scripts/tree_panels.gd:574
 msgid "  ·  clic droit pour l'oublier (gratuit)"
 msgstr "  ·  clic droit pour l'oublier (gratuit)"
 
-#. scripts/tree_panels.gd:572
+#. scripts/tree_panels.gd:575
 msgid "Appris%s"
 msgstr "Appris%s"
 
-#. scripts/tree_panels.gd:578
+#. scripts/tree_panels.gd:581
 msgid "Après ce nœud :"
 msgstr "Après ce nœud :"
 
-#. scripts/tree_panels.gd:580
+#. scripts/tree_panels.gd:583
 msgid "Après tout le plan (%d nœuds) :"
 msgstr "Après tout le plan (%d nœuds) :"
 
-#. scripts/tree_panels.gd:582
+#. scripts/tree_panels.gd:585
 msgid "Après le plan et ce chemin (%d nœuds) :"
 msgstr "Après le plan et ce chemin (%d nœuds) :"
 
-#. scripts/tree_panels.gd:584
+#. scripts/tree_panels.gd:587
 msgid "Après ce chemin (%d nœuds) :"
 msgstr "Après ce chemin (%d nœuds) :"
 
-#. scripts/tree_panels.gd:589
+#. scripts/tree_panels.gd:592
 msgid "Dans le plan  ·  clic pour l'en retirer"
 msgstr "Dans le plan  ·  clic pour l'en retirer"
 
-#. scripts/tree_panels.gd:591
+#. scripts/tree_panels.gd:594
 msgid "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 msgstr "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 
-#. scripts/tree_panels.gd:594
+#. scripts/tree_panels.gd:597
 msgid "Clic pour apprendre (1 point)"
 msgstr "Clic pour apprendre (1 point)"
 
-#. scripts/tree_panels.gd:596
+#. scripts/tree_panels.gd:599
 msgid "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 msgstr "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 
-#. scripts/tree_panels.gd:598
+#. scripts/tree_panels.gd:601
 msgid "Pas de point disponible : monte de niveau"
 msgstr "Pas de point disponible : monte de niveau"
 
-#. scripts/tree_panels.gd:600
+#. scripts/tree_panels.gd:603
 msgid "Chemin de %d nœuds : il te manque %d point(s)"
 msgstr "Chemin de %d nœuds : il te manque %d point(s)"
 
-#. scripts/tree_panels.gd:676
+#. scripts/tree_panels.gd:679
 msgid "aucun"
 msgstr "aucun"
 
-#. scripts/tree_panels.gd:680
+#. scripts/tree_panels.gd:683
 msgid "%d trouvé(s)"
 msgstr "%d trouvé(s)"
 
-#. scripts/tree_panels.gd:686
+#. scripts/tree_panels.gd:689
 msgid "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 msgstr "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 
-#. scripts/tree_panels.gd:688
+#. scripts/tree_panels.gd:691
 msgid "Plan : %d nœuds, %d points. Il t'en manque %d."
 msgstr "Plan : %d nœuds, %d points. Il t'en manque %d."
 
-#. scripts/tree_panels.gd:690
+#. scripts/tree_panels.gd:693
 msgid "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 msgstr "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 
-#. scripts/tree_panels.gd:703
+#. scripts/tree_panels.gd:706
 msgid "Statistiques du build"
 msgstr "Statistiques du build"
 
-#. scripts/tree_panels.gd:704
+#. scripts/tree_panels.gd:707
 msgid "%d nœuds appris sur %d  ·  %d point(s) à placer"
 msgstr "%d nœuds appris sur %d  ·  %d point(s) à placer"
 
-#. scripts/tree_panels.gd:707
+#. scripts/tree_panels.gd:710
 msgid "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 msgstr "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 
-#. scripts/tree_panels.gd:709
+#. scripts/tree_panels.gd:712
 msgid "Branches"
 msgstr "Branches"
 
-#. scripts/tree_panels.gd:741
+#. scripts/tree_panels.gd:744
 msgid "Compétences"
 msgstr "Compétences"
 
-#. scripts/tree_panels.gd:743
+#. scripts/tree_panels.gd:746
 msgid "Aucune pour l'instant : elles viennent des nœuds clés."
 msgstr "Aucune pour l'instant : elles viennent des nœuds clés."
 
-#. scripts/tree_panels.gd:745
-#. scripts/tree_panels.gd:753
+#. scripts/tree_panels.gd:748
+#. scripts/tree_panels.gd:756
 msgid "  (plan)"
 msgstr "  (plan)"
 
-#. scripts/tree_panels.gd:747
+#. scripts/tree_panels.gd:750
 msgid "Nœuds clés"
 msgstr "Nœuds clés"
 
-#. scripts/tree_panels.gd:749
+#. scripts/tree_panels.gd:752
 msgid "Aucun pour l'instant."
 msgstr "Aucun pour l'instant."
 
@@ -11102,11 +11111,11 @@ msgstr "Mode plan"
 msgid "Annuler"
 msgstr "Annuler"
 
-#. scripts/tree_planner.gd:223
+#. scripts/tree_planner.gd:227
 msgid "nœud oublié"
 msgstr "nœud oublié"
 
-#. scripts/tree_planner.gd:224
+#. scripts/tree_planner.gd:228
 msgid "modification du plan"
 msgstr "modification du plan"
 
@@ -11118,15 +11127,15 @@ msgstr "origine graine"
 msgid "fletri cendre"
 msgstr "fletri cendre"
 
-#. scripts/tree_planner.gd:370
+#. scripts/tree_planner.gd:379
 msgid "%s : %s → %s"
 msgstr "%s : %s → %s"
 
-#. scripts/tree_planner.gd:379
+#. scripts/tree_planner.gd:388
 msgid "%s %%"
 msgstr "%s %%"
 
-#. scripts/tree_planner.gd:427
+#. scripts/tree_planner.gd:436
 msgid "frontière %s"
 msgstr "frontière %s"
 

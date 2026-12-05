@@ -140,6 +140,14 @@ func _play(m, em, tr, law) -> void:
 	p.position = tr.drop
 	await _frames(3)
 	check(tr.state == "portee", "reprise à l'île du puits")
+	# Mort en portant la goutte : main.player_died fait renaître le héros dans la même image (vie
+	# pleine, posé à l'arrivée) ; la goutte ne voyage pas avec lui.
+	m.player_died()
+	await _frames(3)
+	check(tr.state == "attend" and tr.drop == tr.halts[1], "mort en la portant : la goutte retombe à l'île du puits")
+	p.position = tr.drop
+	await _frames(3)
+	check(tr.state == "portee", "reprise après la mort")
 	print("Faille")
 	law.fixed = 0.0
 	await _frames(3)

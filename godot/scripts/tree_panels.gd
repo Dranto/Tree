@@ -431,7 +431,10 @@ func right_click(id: int) -> void:
 			if cost > 0:
 				say(Loc.t("Nœud oublié : %d essence") % cost)
 		elif id != 0:
-			if not Game.can_refund(id):
+			var lone: int = Game.lone_mutation_of(id)
+			if lone >= 0:
+				say(Loc.t("Ce nœud porte la compétence de la mutation « %s » : oublie d'abord la mutation.") % Game.SkillTree.node_name(Game.tree.nodes[lone]))
+			elif not Game.can_refund(id):
 				say(Loc.t("Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."))
 			else:
 				say(Loc.t("Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit.") % [cost, cost - Game.essence()])
