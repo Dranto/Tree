@@ -141,6 +141,7 @@ TESTS=(
   "racine|--headless --fixed-fps 60|"
   "region_engine|--headless --fixed-fps 60|"
   "region|--headless|"
+  "emplacements|--headless|"
   "region_ui|--headless --fixed-fps 60|"
   "carte_etage|--headless --fixed-fps 60|"
   "rumble|--headless|"

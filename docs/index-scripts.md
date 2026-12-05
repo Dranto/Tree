@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-742 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+743 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -525,6 +525,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `eclat_anim.gd` < SceneTree : Animation des moments forts (jalon Éclat, tâche A) : critique lourd, mort d'élite, phase et mort de boss, Cœur purifié.
 - `eclat_f_gif.gd` < SceneTree : Enregistre les scènes du jalon Éclat, tâche F (« un monde qui réagit »), image par image, pour en faire des GIF avant/après (tools/eclat-f-gif.sh).
 - `eclat_skills_test.gd` < SceneTree : Test du jalon Éclat, tâche D (compétences et esquive plus fortes à l'œil).
+- `emplacements_test.gd` < SceneTree : Test des lieux de la surface : sanctuaires, autels, secrets, trouvailles, masques d'avant et pierres de rejeu sont posés dans le monde, atteignables et sans se gêner.
 - `enemies_test.gd` < SceneTree : Test des ennemis variés et des élites (jalon 4, tâche D) : Cracheur de cendre, Gardien d'écorce, Boursouflé, tirage des sortes ordinaires, élites et chacun de leurs…
 - `esquive_mesure_test.gd` < SceneTree : Esquive en mesure (jalon Vitrine E, player.gd › _dash_on_beat, beat_pulse.gd › on_beat) : - hors combat de boss, une esquive reste une esquive (pas d'éclat, pas de…
 - `etage_arene_test.gd` < SceneTree : Test du socle des arènes de gardien d'étage (jalon 15, vague 2, etage_arene.gd) : arènes créées depuis etages.json › gardiens_cfg, réveil à l'entrée de la chambre, mur…
