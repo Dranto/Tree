@@ -143,6 +143,17 @@ func _descent() -> void:
 	print("Remontée")
 	m.player.position = em.landing() + Vector2(0, 200)
 	await _frames(2)
+	# Traverser la lumière lentement (un tiers de la marche, comme dans l'eau) ne remonte pas.
+	var slow: float = float(game.stats.get("move_speed", 220.0)) / 3.0
+	var across: Vector2 = em.shaft_point() + Vector2(0, em.SHAFT_RADIUS - 5.0)
+	m.player.position = across
+	await _frames(2)
+	for i in 160:
+		m.player.position = across + Vector2(0, -slow * i / 60.0)
+		await physics_frame
+	check(game.etage == 1 and em.built == 1, "traverser lentement la lumière ne remonte pas")
+	m.player.position = em.landing() + Vector2(0, 200)
+	await _frames(2)
 	ok = await _stand(m, em.shaft_point(), func(): return game.etage == 0)
 	check(ok and not m.in_etage() and em.built == 0, "se tenir dans la lumière remonte à la surface")
 	check(m.player.position.distance_to(em.WELL) < 200.0, "il ressort à côté du puits")
