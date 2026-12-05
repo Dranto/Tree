@@ -200,6 +200,10 @@ func _descent() -> void:
 	em.go_to(1)
 	await _frames(2)
 	check(not fruit.here(), "le fruit du fond ne pousse pas au pied de la lumière de l'étage I")
+	check(not we.readable_here(), "le nom écrit au fond ne se lit pas à l'étage I")
+	em.go_to(etages.FOND)
+	await _frames(2)
+	check(we.readable_here() and fruit.here(), "au fond, le nom et le fruit sont là")
 	em.go_to(0)
 	await _frames(2)
 	fruit.grown = 1.0
