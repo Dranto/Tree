@@ -1,0 +1,18 @@
+{
+  "bpm": 84.0,
+  "bar_beats": 4,
+  "intro_mesures": 4,
+  "boucle_mesures": 16,
+  "source": "maquette General MIDI (provisoire)",
+  "couches": {
+    "aube": "titre/aube.ogg",
+    "finale": "titre/finale.ogg",
+    "puits": "titre/puits.ogg",
+    "racine": "titre/racine.ogg",
+    "ronce": "titre/ronce.ogg",
+    "seve": "titre/seve.ogg",
+    "socle": "titre/socle.ogg",
+    "spore": "titre/spore.ogg",
+    "vent": "titre/vent.ogg"
+  }
+}

@@ -16,14 +16,21 @@
 ## Musiques de boss faites à la main (boss_track.gd, assets/music/hand/) : quand le boss du combat en a
 ## une, elle joue seule à la place des couches du code, qui se taisent (HAND_FADE, HAND_WORLD_OUT) ;
 ## l'ambiance descend à BED_HAND à l'approche, et se tait au combat (BED_BOSS). Un boss sans morceau garde la couche « boss » du code.
+##
+## Morceaux faits main en couches (layered_track.gd) : l'écran titre (play_title, une couche par gardien
+## vaincu) et les étages de la descente (set_layered, une couche de plus par étage). Ils prennent la place
+## des couches du code, qui se taisent d'autant ; leur gamme (audio.json › regions › <id> › hand_track)
+## devient celle des bruitages. Sans fichier, rien ne change.
 extends Node
 
 const BUS := "Musique" # i18n: non (bus audio)
 const AMB_BUS := "Ambiance" # i18n: non (bus audio)
 const SfxScript = preload("res://scripts/sfx.gd")
 const BossTrack = preload("res://scripts/boss_track.gd")
+const LayeredTrack = preload("res://scripts/layered_track.gd")
 const RegionAudio = preload("res://scripts/region_audio.gd")
 const Harmony = preload("res://scripts/harmony.gd")
+const MusicSynth = preload("res://scripts/music_synth.gd")
 ## Durée des couches de musique (music_synth.gd › LOOP) ; les nappes d'ambiance bouclent sur 12 s.
 const LOOP := 24.0
 ## Vitesses des fondus (part du mélange par seconde).
@@ -61,6 +68,12 @@ const HAND_WORLD_OUT := 0.6
 ## pas ensemble, et les bruitages passent sur la gamme du morceau dès qu'il domine (harmony).
 const HAND_WORLD_OUT_CLASH := 0.15
 const BED_HAND := 0.15
+## Morceau en couches de l'écran titre (assets/music/hand/titre.json) : le socle toujours, puis une couche
+## par gardien vaincu (même nom que sa région, « finale » pour la Flétrissure), toutes au cycle 2 et plus,
+## et la couche « puits » quand la partie reprend sous terre.
+const TITLE_TRACK := "titre" # i18n: non (fichier)
+const TITLE_BASE := "socle" # i18n: non (couche)
+const TITLE_BELOW := "puits" # i18n: non (couche)
 
 var enabled := true
 var started := false
@@ -91,6 +104,8 @@ var _missing: Dictionary = {}
 ## Lecteur des morceaux de boss faits à la main, et part (0 à 1) dont ils remplacent les couches du code.
 var hand: Node
 var hand_k := 0.0
+## Lecteur des morceaux en couches (écran titre, étages).
+var layered: Node
 
 
 func _ready() -> void:
@@ -102,6 +117,8 @@ func _ready() -> void:
 		return
 	hand = BossTrack.new()
 	add_child(hand)
+	layered = LayeredTrack.new()
+	add_child(layered)
 	_ensure_group("")
 	_ensure_bed("")
 	groups[""]["gain"] = 1.0
@@ -185,6 +202,8 @@ func stop() -> void:
 	started = false
 	if hand != null:
 		hand.stop()
+	if layered != null:
+		layered.stop()
 	if enabled:
 		for p in _all_players():
 			p.stop()
@@ -244,6 +263,51 @@ func approach_boss(arena, level: float, preview := false) -> void:
 		hand.approach(arena, level, preview)
 
 
+## Écran titre : son morceau en couches, selon la partie enregistrée (SaveGame.peek). Rend faux sans
+## fichier : la couche sombre de la musique du monde joue alors comme avant.
+func play_title(summary: Dictionary = {}) -> bool:
+	if layered == null:
+		return false
+	var data := LayeredTrack.data_of(TITLE_TRACK)
+	if data.is_empty():
+		return false
+	return layered.play(TITLE_TRACK, title_layers(summary, (data["couches"] as Dictionary).keys()), true)
+
+
+## Couches de l'écran titre gagnées par une partie (résumé de SaveGame.peek) : nom -> 1.
+static func title_layers(summary: Dictionary, names: Array = []) -> Dictionary:
+	var out := {TITLE_BASE: 1.0}
+	var won: Array = summary.get("gardiens", [])
+	for nm in names:
+		if nm == TITLE_BASE or nm == TITLE_BELOW:
+			continue
+		if int(summary.get("cycle", 1)) >= 2 or str(nm) in won:
+			out[nm] = 1.0
+	if int(summary.get("etage", 0)) > 0:
+		out[TITLE_BELOW] = 1.0
+	return out
+
+
+## Morceau en couches à jouer ("" : aucun, celui qui joue s'éteint) et ses couches entendues.
+## Appelé à chaque pas par main.gd (étages de la descente).
+func set_layered(id: String, names: Array) -> void:
+	if layered == null:
+		return
+	if id == "":
+		layered.stop()
+		return
+	var want := {}
+	for nm in names:
+		want[str(nm)] = 1.0
+	# Le morceau part où en est l'horloge de la musique : les lois d'étage ne sautent pas.
+	layered.play(id, want, false, clock)
+
+
+## Vrai pendant qu'un morceau en couches tient la musique.
+func layered_playing() -> bool:
+	return layered != null and layered.active()
+
+
 ## Vrai pendant qu'un morceau de boss fait à la main tient la musique.
 func hand_playing() -> bool:
 	return hand != null and hand.active()
@@ -267,7 +331,17 @@ func harmony() -> Dictionary:
 		var h := Harmony.hand_track(str(hand.boss_id))
 		if not h.is_empty():
 			return Harmony.context(h)
+	var lay := _layered_harmony()
+	if not lay.is_empty():
+		return Harmony.context(lay)
 	return Harmony.context(Harmony.region(heard_region()), clock)
+
+
+## Gamme du morceau en couches quand il tient la musique ({} sinon, ou s'il n'en déclare pas).
+func _layered_harmony() -> Dictionary:
+	if layered == null or str(layered.track_id) == "" or layered.level() < 0.5:
+		return {}
+	return Harmony.hand_track(str(layered.track_id))
 
 
 ## Part du morceau de boss à laquelle la musique du monde s'est tue.
@@ -282,7 +356,8 @@ func hand_in_key() -> bool:
 	var h := Harmony.hand_track(str(hand.boss_id))
 	if h.is_empty():
 		return true
-	var mine: Array = Harmony.region(region)["scale"].duplicate()
+	var lay := _layered_harmony()
+	var mine: Array = (lay["scale"] if not lay.is_empty() else Harmony.region(region)["scale"]).duplicate()
 	var theirs: Array = h["scale"].duplicate()
 	mine.sort()
 	theirs.sort()
@@ -328,6 +403,11 @@ func _process(delta: float) -> void:
 
 ## Horloge musicale : recalée sur une couche qui joue, sinon avancée à la main.
 func _tick_clock(delta: float) -> void:
+	# Un morceau en couches au temps du code (le Puits des étages, 80 BPM) tient l'horloge : les lois
+	# d'étage (murs, marée, Larve) restent calées sur ce qu'on entend.
+	if layered != null and layered.keeps_grid(MusicSynth.CHORD_TIME / 4.0, int(round(LOOP / (MusicSynth.CHORD_TIME / 4.0)))):
+		clock = fposmod(layered.song_time(), LOOP)
+		return
 	for id in groups:
 		for p in groups[id]["players"].values():
 			if p.playing:
@@ -359,10 +439,14 @@ func _apply() -> void:
 	# Le morceau d'un boss passe seul : la musique du monde s'efface plus vite qu'il ne monte.
 	var world_k := cos(clampf(hand_k / _world_out(), 0.0, 1.0) * PI / 2.0)
 	var bed_k := 1.0 - (1.0 - BED_HAND) * hand_k
+	# Un morceau en couches (titre, étages) prend la place des couches du code, et cède à un morceau de boss.
+	var lay_k: float = layered.level() if layered != null else 0.0
+	if layered != null:
+		layered.outer = duck_gain * world_k
 	for id in groups:
 		var g: Dictionary = groups[id]
 		var gains := layer_gains(g["players"])
-		var reg_g := sin(float(g["gain"]) * PI / 2.0) * duck_gain * world_k
+		var reg_g := sin(float(g["gain"]) * PI / 2.0) * duck_gain * world_k * cos(lay_k * PI / 2.0)
 		for layer in g["players"]:
 			_set_volume(g["players"][layer], float(gains.get(layer, 0.0)) * reg_g)
 	for id in beds:

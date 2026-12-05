@@ -150,6 +150,7 @@ TESTS=(
   "skills|--headless|"
   "sound|--headless|"
   "harmony|--headless|"
+  "couches_musique|--headless|"
   "steam|--headless --fixed-fps 60|"
   "user_dir|--headless|"
   "spore|--headless --fixed-fps 60|"

@@ -5,6 +5,8 @@
 		"loi": "",
 		"palette": "gris",
 		"musique": "finale",
+		"musique_couches": "puits",
+		"couches": [],
 		"carte": {
 			"rayon_anneau": 1150.0,
 			"rayon_chambre": 340.0,
@@ -33,6 +35,7 @@
 			"larve": {"chutes": 3, "vitesse_chasse": 250.0},
 			"ennemis": {"menace_plancher": 1.5, "menace_facteur": 1.2, "plafond": 14},
 			"musique": "humus",
+			"couches": ["socle"],
 			"curiosites": [
 				{"id": "humus_fente", "sorte": "fente", "couloir": ["seve", "vent"], "t": 0.5, "decalage": [0, -86], "graft": "greffe_ver_luisant"},
 				{"id": "humus_lucioles", "sorte": "lucioles", "chambre": "puits", "decalage": [150, 110], "vu": 1, "caches": {"spore": ["ronce", 0.5], "aube": ["racine", 0.5]}, "graft": "greffe_lucioles"}
@@ -58,6 +61,7 @@
 			"decor_chambres": {"bord": 12, "grappe": 6, "grand": 1}, "decor_couloirs": 0.6,
 			"ennemis": {"menace_plancher": 1.9, "menace_facteur": 1.4, "plafond": 18},
 			"musique": "galeries",
+			"couches": ["socle", "galeries"],
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
 			"epreuve": "greffe",
 			"greffe": {"mesures": 8, "zone": 175.0, "bouches_max": 3, "base": 3, "grand_des": 3},
@@ -91,6 +95,7 @@
 			"palette": "nappe",
 			"ennemis": {"menace_plancher": 2.3, "menace_facteur": 1.6, "plafond": 22},
 			"musique": "nappe",
+			"couches": ["socle", "galeries", "nappe"],
 			"gardiens": ["buveur", "socle"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.18, "haute": 0.8, "ralenti": 0.55, "grande": {"toutes": 4, "basse": 0.02}},
 			"epreuve": "remontee",
@@ -118,6 +123,7 @@
 			"palette": "fond",
 			"ennemis": {"menace_plancher": 2.7, "menace_facteur": 1.8, "plafond": 16},
 			"musique": "fond",
+			"couches": ["socle", "galeries", "nappe", "fond"],
 			"maree": {"temps_montee": 16, "palier": 0.12, "basse": 0.2, "haute": 0.75, "ralenti": 0.6},
 			"carte": {
 				"rayon_anneau": 1080.0,

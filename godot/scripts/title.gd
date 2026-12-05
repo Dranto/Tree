@@ -31,7 +31,9 @@ var menutest := false
 
 
 func _ready() -> void:
+	# Le thème du titre, en couches selon la partie enregistrée (sans fichier : la musique du monde).
 	Music.set_mood(0.0)
+	Music.play_title(Flow.save_summary())
 	Music.start()
 	font = UiTheme.font(true)
 	if Flow.skip_title:
