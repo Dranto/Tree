@@ -156,10 +156,17 @@ func duration() -> float:
 	return _end
 
 
+## Étendue du dessin autour des restes (px) pour savoir s'ils touchent la vue.
+const VIEW_MARGIN := 360.0
+
+
 func _process(delta: float) -> void:
 	t += delta
 	if t >= _end:
 		queue_free()
+		return
+	# Hors de la vue (marge de son dessin comprise), pas de redessin : il est refait dès qu'il y revient.
+	if not Redessin.vue(self, VIEW_MARGIN + radius * 6.0):
 		return
 	queue_redraw()
 	if _spr != null:

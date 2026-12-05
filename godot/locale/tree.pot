@@ -8760,7 +8760,7 @@ msgstr ""
 
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:58
-#. scripts/regions.gd:223
+#. scripts/regions.gd:270
 #. scripts/world_map.gd:130
 msgid "Cœur de flétrissure"
 msgstr ""
@@ -9853,17 +9853,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1531
+#. scripts/main.gd:1542
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:515
+#. scripts/main.gd:516
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:516
+#. scripts/main.gd:517
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
