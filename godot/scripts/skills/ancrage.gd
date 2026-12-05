@@ -60,8 +60,8 @@ func tick(delta: float) -> void:
 	for e in player.main.enemies_near(player.position, r):
 		if e.dead:
 			continue
-		player.main.player_hit_enemy(e, dmg, false, "racine")
-		if not e.dead:
+		var landed: bool = player.main.player_hit_enemy(e, dmg, false, "racine")
+		if landed and not e.dead:
 			e.apply_status("enracine", 1.0, hold)
 			held += 1
 	player.main.root_hit_base = 0.0
