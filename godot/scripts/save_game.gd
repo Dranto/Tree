@@ -74,7 +74,22 @@ func peek(path := DEFAULT_PATH) -> Dictionary:
 		"ended": bool(g.get("flags", {}).get("finale_vaincue", false)) if g.get("flags") is Dictionary else false,
 		# Étage de la descente où la partie reprend (0 = surface).
 		"etage": clampi(int(g.get("etage", 0)), 0, 4),
+		# Gardiens vaincus (régions, « finale » pour la Flétrissure) : les couches du thème du titre.
+		"gardiens": _guardians_won(g.get("flags", {})),
 	}
+
+
+## Régions dont le gardien est vaincu (drapeaux « <région>_boss_vaincu »), plus « finale ».
+static func _guardians_won(flags) -> Array:
+	var out: Array = []
+	if not flags is Dictionary:
+		return out
+	for k in flags:
+		if str(k).ends_with("_boss_vaincu") and flags[k]:
+			out.append(str(k).trim_suffix("_boss_vaincu"))
+	if flags.get("finale_vaincue", false):
+		out.append("finale")
+	return out
 
 
 ## Construit le dictionnaire de sauvegarde à partir de l'état du jeu.

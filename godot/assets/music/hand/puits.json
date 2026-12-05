@@ -1,0 +1,13 @@
+{
+  "bpm": 80.0,
+  "bar_beats": 4,
+  "intro_mesures": 0,
+  "boucle_mesures": 16,
+  "source": "maquette General MIDI (provisoire)",
+  "couches": {
+    "fond": "puits/fond.ogg",
+    "galeries": "puits/galeries.ogg",
+    "nappe": "puits/nappe.ogg",
+    "socle": "puits/socle.ogg"
+  }
+}
