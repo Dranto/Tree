@@ -196,6 +196,10 @@ func _descent() -> void:
 	await _frames(3)
 	var fruit = m.cycle_fruit
 	check(fruit.ripe() and fruit.position == em.ending_center() + fruit.SPOT, "le fruit du cycle suivant pousse au fond")
+	check(m.surface_sommeil.asleep and fruit.can_process() and fruit.here(), "au fond, la surface dort mais le fruit reste éveillé (cueillable)")
+	em.go_to(1)
+	await _frames(2)
+	check(not fruit.here(), "le fruit du fond ne pousse pas au pied de la lumière de l'étage I")
 	em.go_to(0)
 	await _frames(2)
 	fruit.grown = 1.0

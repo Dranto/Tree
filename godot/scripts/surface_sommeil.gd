@@ -56,7 +56,8 @@ func _sleep() -> void:
 	_slept.clear()
 	var etage = main.get("etage_map")
 	for n in main.get_children():
-		if n is Node2D and _surface_script(n):
+		# Ce qui se tient dans l'étage reste éveillé : le fruit du cycle suivant pousse au fond (cycle_fruit.gd).
+		if n is Node2D and _surface_script(n) and not (etage != null and etage.holds(n.global_position)):
 			_put(n)
 	# Le calque des lieux à récompense : autels et masques de la surface. Les trouvailles restent éveillées :
 	# certaines, posées à l'origine, agissent dans un étage (les lucioles de l'humus éclairent sa nuit).
