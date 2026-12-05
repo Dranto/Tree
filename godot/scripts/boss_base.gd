@@ -184,7 +184,7 @@ func _ready() -> void:
 	# Puissance du héros (points d'arbre gagnés) : la vie et les dégâts montent plus vite après « free ».
 	max_hp = (base_hp + hp_per_level * Game.level) * Difficulty.boss_hp_factor(region) * Difficulty.hp_mult() * level_hp_mult() * Assist.boss_hp_mult(arena) * Difficulty.boss_power_hp()
 	hp = max_hp
-	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena) * Difficulty.boss_power_damage()
+	damage_scale = (1.0 + damage_per_level * (Game.level - 1)) * Difficulty.damage_mult() * Assist.boss_damage_mult(arena) * Difficulty.boss_power_damage() * Difficulty.boss_damage_factor(region)
 	xp_value = 40.0 + 12.0 * Game.level
 	marks = Layer.new()
 	marks.boss = self

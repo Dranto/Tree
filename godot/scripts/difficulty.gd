@@ -172,6 +172,12 @@ static func damage_mult() -> float:
 
 
 ## Multiplicateur de vie d'un boss régional (data/difficulty.json › bosses › hp).
+## Multiplicateur des dégâts d'un boss par région (bosses › damage, 1 sinon ; gardiens d'étage : leur id).
+static func boss_damage_factor(region_id: String) -> float:
+	var h = _section("bosses").get("damage", {})
+	return float(h.get(region_id, 1.0)) if h is Dictionary else 1.0
+
+
 static func boss_hp_factor(region_id: String) -> float:
 	var h = _section("bosses").get("hp", {})
 	return float(h.get(region_id, 1.0)) if h is Dictionary else 1.0

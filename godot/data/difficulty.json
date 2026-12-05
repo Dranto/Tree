@@ -55,8 +55,9 @@
     }
   },
   "bosses": {
-    "_doc": "Multiplicateur de la vie des six boss régionaux (jalon 10 C), par région. La finale a le sien (boss_finale.gd). Se cumule avec le mode Facile / Normal / Difficile.",
-    "hp": {"ronce": 2.4, "spore": 2.6, "vent": 1.3, "seve": 2.4, "aube": 1.9, "racine": 1.8},
+    "_doc": "Multiplicateur de la vie des six boss régionaux (jalon 10 C), par région, et des gardiens d'étage par leur id (5/12 : Mycélium, Nymphe, Buveur, Socle tombaient au plancher du verrou de phase, la Racine durait 7 à 24 min) ; « damage » : multiplicateur de leurs dégâts (Rhizome et Harfang terré : jusqu'à 20 essais au robot). La finale a le sien (boss_finale.gd). Se cumule avec le mode Facile / Normal / Difficile.",
+    "hp": {"ronce": 2.4, "spore": 2.6, "vent": 1.3, "seve": 2.4, "aube": 1.9, "racine": 1.8, "mycelium": 1.8, "nymphe": 1.8, "buveur": 2.0, "socle": 2.0, "racine_fletrissure": 0.6},
+    "damage": {"rhizome": 0.8, "harfang_terre": 0.8},
     "phase_lock": {
       "_doc": "Verrou de phase (retour du 2e testeur, 02/12 : un build fort sautait les phases 2 et 3). Un coup ne fait jamais passer le seuil de la phase suivante avant que le boss y soit entré (le surplus est perdu) ; chaque phase dure au moins min_time secondes de combat, la dernière last_min_time (3 s depuis le 5/12 : à 8 s, le boss restait à 1 point de vie pendant ses attaques les plus denses et la Racine, le Rhizome tuaient le héros « à 0 % ») (hors intro, transitions et attente de la musique). boss_base.gd › phase_for, phase_floor.",
       "enabled": true,
