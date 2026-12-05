@@ -9855,11 +9855,11 @@ msgstr ""
 msgid "Le monde se prépare…"
 msgstr "The world is getting ready…"
 
-#. scripts/loc.gd:154
+#. scripts/loc.gd:170
 msgid "%d min"
 msgstr "%d min"
 
-#. scripts/loc.gd:155
+#. scripts/loc.gd:171
 msgid "%d h %02d"
 msgstr "%dh %02d"
 
@@ -10060,7 +10060,7 @@ msgid "%s est déjà utilisé : %s."
 msgstr "%s is already used: %s."
 
 #. scripts/options_panel.gd:62
-#. scripts/settings.gd:901
+#. scripts/settings.gd:908
 msgid "Affichage"
 msgstr "Display"
 
@@ -10110,7 +10110,7 @@ msgstr "Secondary skill 4"
 
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
-#. scripts/settings.gd:904
+#. scripts/settings.gd:911
 #. scripts/title.gd:76
 msgid "Options"
 msgstr "Options"
@@ -10279,7 +10279,7 @@ msgid "Rapproché"
 msgstr "Close"
 
 #. scripts/settings.gd:432
-#. scripts/settings.gd:952
+#. scripts/settings.gd:959
 msgid "compétence %d"
 msgstr "skill %d"
 
@@ -10383,83 +10383,83 @@ msgstr "The hero walks toward the mouse and stops when it is very close. The att
 msgid "Z Q S D (W A S D en QWERTY) ou les flèches. L'attaque part toute seule ; clic gauche et clic droit lancent les compétences vers le curseur."
 msgstr "W A S D (Z Q S D on AZERTY) or the arrow keys. The attack fires on its own; left and right click cast skills toward the cursor."
 
-#. scripts/settings.gd:901
+#. scripts/settings.gd:908
 msgid "Menu"
 msgstr "Menu"
 
-#. scripts/settings.gd:902
+#. scripts/settings.gd:909
 msgid "Stick D"
 msgstr "R stick"
 
-#. scripts/settings.gd:902
+#. scripts/settings.gd:909
 msgid "Stick G"
 msgstr "L stick"
 
-#. scripts/settings.gd:903
+#. scripts/settings.gd:910
 msgid "Carré"
 msgstr "Square"
 
-#. scripts/settings.gd:903
+#. scripts/settings.gd:910
 msgid "Croix"
 msgstr "Cross"
 
-#. scripts/settings.gd:903
+#. scripts/settings.gd:910
 msgid "Rond"
 msgstr "Circle"
 
-#. scripts/settings.gd:903
+#. scripts/settings.gd:910
 msgid "Triangle"
 msgstr "Triangle"
 
-#. scripts/settings.gd:904
+#. scripts/settings.gd:911
 msgid "Partage"
 msgstr "Share"
 
-#. scripts/settings.gd:906
+#. scripts/settings.gd:913
 msgid "Croix bas"
 msgstr "D-pad down"
 
-#. scripts/settings.gd:906
+#. scripts/settings.gd:913
 msgid "Croix gauche"
 msgstr "D-pad left"
 
-#. scripts/settings.gd:906
+#. scripts/settings.gd:913
 msgid "Croix haut"
 msgstr "D-pad up"
 
-#. scripts/settings.gd:907
+#. scripts/settings.gd:914
 msgid "Croix droite"
 msgstr "D-pad right"
 
-#. scripts/settings.gd:907
+#. scripts/settings.gd:914
 msgid "Palette 1"
 msgstr "Paddle 1"
 
-#. scripts/settings.gd:907
+#. scripts/settings.gd:914
 msgid "Palette 2"
 msgstr "Paddle 2"
 
-#. scripts/settings.gd:908
+#. scripts/settings.gd:915
 msgid "Palette 3"
 msgstr "Paddle 3"
 
-#. scripts/settings.gd:908
+#. scripts/settings.gd:915
 msgid "Palette 4"
 msgstr "Paddle 4"
 
-#. scripts/settings.gd:908
+#. scripts/settings.gd:915
 msgid "Stick droit"
 msgstr "Right stick"
 
-#. scripts/settings.gd:908
+#. scripts/settings.gd:915
 msgid "Stick gauche"
 msgstr "Left stick"
 
-#. scripts/settings.gd:909
+#. scripts/settings.gd:916
 msgid "Croix directionnelle"
 msgstr "D-pad"
 
-#. scripts/settings.gd:919
+#. scripts/settings.gd:926
 msgid "Bouton %d"
 msgstr "Button %d"
 

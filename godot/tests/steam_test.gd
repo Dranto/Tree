@@ -244,6 +244,7 @@ func _run() -> void:
 	check(not bridge.is_deck() and not bridge.text_input_available(), "PC sans Big Picture : pas de clavier virtuel")
 	f.deck = true
 	check(bridge.is_deck() and bridge.text_input_available(), "Deck détecté par l'API Steam : clavier virtuel disponible")
+	check(Loc.steam_language == "french", "la langue du jeu choisie dans Steam est lue au démarrage")
 	var got := [""]
 	check(bridge.ask_text("Nom du build", "Build 1", 24, func(t: String): got[0] = t), "clavier plein écran ouvert")
 	check(f.text_input.get("current") == "Build 1" and f.text_input.get("max") == 24, "le nom actuel et la longueur maximale sont transmis")

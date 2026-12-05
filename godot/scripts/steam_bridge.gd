@@ -181,6 +181,7 @@ func attach(steam) -> bool:
 	_steam = null
 	_unlocked = {}
 	_region = ""
+	Loc.steam_language = ""
 	if steam == null:
 		status = "absent"
 		set_process(false)
@@ -207,6 +208,9 @@ func _start(steam) -> bool:
 		return false
 	_steam = steam
 	set_process(true)
+	# Langue du jeu choisie dans Steam : elle passe avant celle du système (Loc.resolve, « Automatique »).
+	if _steam.has_method("getCurrentGameLanguage"):  # i18n: non
+		Loc.steam_language = str(_steam.getCurrentGameLanguage())
 	print("Steam : actif (App ID %d)." % id)
 	if _steam.has_signal("gamepad_text_input_dismissed"):
 		_steam.connect("gamepad_text_input_dismissed", _on_text_dismissed)

@@ -848,6 +848,13 @@ func hitstop_strength() -> float:
 ## Suit l'appareil de la dernière entrée (voir last_device) : un bouton ou un stick franchement
 ## poussé passe à la manette, une touche, un clic ou un vrai mouvement de souris au clavier.
 func _input(event: InputEvent) -> void:
+	# Alt+Entrée bascule le plein écran, partout (jeu, menus, arbre), et l'enregistre.
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.alt_pressed and key.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		get_viewport().set_input_as_handled()
+		set_fullscreen(not fullscreen)
+		save_settings()
+		return
 	var dev := ""
 	if event is InputEventJoypadButton and event.pressed:
 		dev = "manette"

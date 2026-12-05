@@ -21,10 +21,15 @@ var writes: Array = []
 var callbacks := 0
 var floating_rect := Rect2()
 var text_input := {}
+var game_language := "french"
 
 
 func steamInitEx() -> Dictionary:
 	return {"status": 0 if init_ok else 2, "verbal": "Steamworks active." if init_ok else "Steam is not running."}
+
+
+func getCurrentGameLanguage() -> String:
+	return game_language
 
 
 func run_callbacks() -> void:
