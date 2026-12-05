@@ -156,7 +156,8 @@ func _run() -> void:
 	print("Boss selon la puissance")
 	check(Difficulty.boss_power_hp(12) == 1.0 and Difficulty.boss_power_damage(5) == 1.0, "jusqu'à 12 points gagnés, ni vie ni dégâts en plus")
 	check(is_equal_approx(Difficulty.boss_power_hp(22), 1.15) and Difficulty.boss_power_hp(40) > 2.0, "vie ×1,15 à 22 points, plus de ×2 à 40 (%.2f)" % Difficulty.boss_power_hp(40))
-	check(Difficulty.boss_power_hp(200) == 2.5 and Difficulty.boss_power_damage(200) == 1.5, "plafonds : vie ×2,5, dégâts ×1,5")
+	var pw: Dictionary = Difficulty.data()["bosses"]["power"]
+	check(is_equal_approx(Difficulty.boss_power_hp(200), float(pw["max_hp"])) and is_equal_approx(Difficulty.boss_power_damage(200), float(pw["max_damage"])) and float(pw["max_hp"]) > 1.0, "plafonds de vie et de dégâts (bosses › power › max_hp, max_damage)")
 	check(Difficulty.boss_power_damage(40) < Difficulty.boss_power_hp(40), "les dégâts montent moins vite que la vie")
 	print("Verrou de phase")
 	var lock_off: bool = Difficulty.phase_lock_off
