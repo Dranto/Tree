@@ -309,6 +309,15 @@ class Over extends Node2D:
 			var a := (1.0 - l / LIT) * blink
 			var gap := maxf(2.0, r * 0.3 * z)
 			var s := maxf(1.2, r * 0.09 * z)
+			# Flétri terré de l'humus (W7) : ses yeux sont voilés de lait, une pupille sombre sous la taie.
+			if int(e.get("etage_look")) == 1:
+				var milk := Art.etc("humus", "chair")
+				for sx in [-1.0, 1.0]:
+					var q := c + Vector2(sx * gap, 0)
+					draw_circle(q, s * 2.4, Color(milk, 0.14 * a))
+					draw_circle(q, s * 1.35, Color(milk, 0.85 * a))
+					draw_circle(q + Vector2(0, s * 0.15), s * 0.5, Color(Art.etc("humus", "trait"), 0.7 * a))
+				continue
 			for sx in [-1.0, 1.0]:
 				draw_circle(c + Vector2(sx * gap, 0), s * 2.2, Color(eyes, 0.18 * a))
 				draw_circle(c + Vector2(sx * gap, 0), s, Color(eyes.lightened(0.3), 0.95 * a))
