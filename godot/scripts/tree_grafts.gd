@@ -32,7 +32,7 @@ const CELL := 36.0
 const ROWS_VISIBLE := 4
 ## Hauteur fixe de la fiche (et de la consigne) : le panneau ne grandit ni ne rétrécit au survol ;
 ## le texte, lui, rapetisse pour s'y tenir (jamais sous MIN_FONT).
-const DETAIL_H := 176.0
+const DETAIL_H := 212.0
 const MIN_FONT := 11
 ## Drapeau de Game.flags : nombre d'emplacements déjà vus (les suivants luisent).
 const SEEN_FLAG := "couronne_vue"
@@ -557,7 +557,7 @@ func _refresh_detail() -> void:
 	_line(Loc.data(str(g.get("name", id))), 17, UiTheme.GOLD, true)
 	# D'où vient la greffe, ou ce qu'elle était : une phrase, l'effet chiffré suit en dessous.
 	if str(g.get("desc", "")) != "":
-		_line(Loc.data(str(g["desc"])), 14, DIM)
+		_line(Loc.data(str(g["desc"])), 15, DIM)
 	if Game.graft_min_cycle(id) >= 2:
 		# Greffe de cycle (New Game+) : on dit d'où elle vient.
 		_line(Loc.t("Greffe de cycle : on la trouve à partir du cycle %d.") % Game.graft_min_cycle(id), 14, DIM)
