@@ -133,7 +133,7 @@ func tick(delta: float, dist: float) -> void:
 				state = "attente"
 				timer = 0.6
 	if state != "attente" or center_glow > 0.01 or not motes.is_empty() or dark > 0.0:
-		queue_redraw()
+		Redessin.une_fois(self)
 
 
 ## Pas du héros sur les champignons du cercle.
@@ -256,7 +256,7 @@ func _update_etat() -> void:
 	if e != etat:
 		etat = e
 		if _fond != null:
-			_fond.queue_redraw()
+			Redessin.une_fois(_fond)
 
 
 func on_solved() -> void:
@@ -287,8 +287,8 @@ func _process(delta: float) -> void:
 		rise = minf(1.0, rise + delta / RISE_TIME)
 		_fade(delta)
 		if _fond != null:
-			_fond.queue_redraw()
-		queue_redraw()
+			Redessin.une_fois(_fond)
+		Redessin.une_fois(self)
 		if main != null and main.get("world_fx") != null and main.world_fx.get("life") != null and int(rise * 30.0) % 6 == 0:
 			main.world_fx.life.add_mark("ride", position + Vector2(randf_range(-30, 30), -POOL.y * 0.5), 0.8, Art.mc("spore", "ravive", "eau"), 0.6, 0.9)
 

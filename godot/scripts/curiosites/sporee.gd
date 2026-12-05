@@ -68,7 +68,7 @@ func _ready() -> void:
 		for i in range(1, path.size()):
 			path[i] = main.flora.push_out(position + path[i], 60.0) - position
 		ball = terrier() if done else path[0]
-		_fond.queue_redraw()
+		Redessin.une_fois(_fond)
 
 
 func terrier() -> Vector2:
@@ -181,7 +181,7 @@ func _spores(at: Vector2, n: int, spread: float) -> void:
 
 func _redraw() -> void:
 	if _boule != null:
-		_boule.queue_redraw()
+		Redessin.une_fois(_boule)
 
 
 func _update_etat_slow(delta: float) -> void:
@@ -198,7 +198,7 @@ func _update_etat() -> void:
 	if e != etat:
 		etat = e
 		if _fond != null:
-			_fond.queue_redraw()
+			Redessin.une_fois(_fond)
 
 
 func on_solved() -> void:

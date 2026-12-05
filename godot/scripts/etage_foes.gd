@@ -13,6 +13,10 @@ var main
 var _filled := -1
 var _timer := 1.0
 var _law_id := ""
+## Réglages de l'étage lus par cfg(), et l'étage et le pas de jeu où ils l'ont été.
+var _cfg = null
+var _cfg_n := -1
+var _cfg_frame := -1
 
 
 func _init(m) -> void:
@@ -20,8 +24,16 @@ func _init(m) -> void:
 
 
 ## Réglage d'ennemis de l'étage en cours (data/etages.json › ennemis, étage puis « defaut »).
+## Les réglages sont relus une fois par pas de jeu (et à chaque changement d'étage) : Etages.value
+## fusionne et recopie le dictionnaire à chaque appel, plusieurs fois par ennemi et par pas sinon.
 func cfg(key: String, default = null):
-	var c = Etages.value("ennemis", {})
+	var n := Etages.current()
+	var f := Engine.get_physics_frames()
+	if n != _cfg_n or f != _cfg_frame:
+		_cfg_n = n
+		_cfg_frame = f
+		_cfg = Etages.value("ennemis", {})
+	var c = _cfg
 	if c is Dictionary and c.has(key):
 		return c[key]
 	return default
