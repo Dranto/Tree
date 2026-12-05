@@ -145,4 +145,9 @@ func paused_check() -> void:
 	_reset(90.0)
 	paused = true
 	check(not rumble.pulse(1.0, 1.0, 0.3) and sent.is_empty(), "jeu en pause : rien")
+	check(rumble.preview() and sent.size() == 1, "jeu en pause (options du menu pause) : l'essai du curseur vibre quand même")
+	rumble._process(0.0)
+	check(sent.size() == 1, "l'essai n'est pas coupé par la pause")
+	rumble.stop()
+	sent.clear()
 	paused = false
