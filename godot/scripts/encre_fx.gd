@@ -18,6 +18,12 @@ const PETIT := 14.0
 ## Au-delà de cette opacité, un disque est un objet (perle, cœur de lumière), pas un lavis.
 const OPAQUE := 0.6
 
+## Niveau de détail des effets (lot 7 du plan de performances, 5/12), posé par main.gd comme celui des
+## Flétris (Enemy.lod_level : beaucoup de Flétris à l'écran, en jeu et au banc ; 0 dans les captures) :
+## 0 : tout ; 1 : rubans (cercles, rayons, arcs) sans leurs deux bords lissés ; 2 : aussi des rayons
+## en deux fois moins de points, et des impacts de graine et d'épine à moins d'éclats (skill_fx.gd).
+static var leger := 0
+
 static var _tables := {}
 static var _tuned := false
 static var _force := 1.0
@@ -235,6 +241,8 @@ static func _ribbon(ci: CanvasItem, pts: PackedVector2Array, widths: PackedFloat
 		verts[2 * i + 1] = r
 	_one[0] = col
 	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _ribbon_indices(n), verts, _one)
+	if leger > 0:
+		return
 	var e := Color(col, col.a * 0.4)
 	ci.draw_polyline(left, e, 0.8, true)
 	ci.draw_polyline(right, e, 0.8, true)
@@ -318,6 +326,8 @@ static func ruban(ci: CanvasItem, pts: PackedVector2Array, widths: PackedFloat32
 static func rayon(ci: CanvasItem, from: Vector2, to: Vector2, w: float, col: Color, seed := 0.0, steps := 24) -> void:
 	if col.a <= 0.002 or w <= 0.0:
 		return
+	if leger >= 2:
+		steps = maxi(6, steps / 2)
 	if not on():
 		ci.draw_line(from, to, col, w, true)
 		return

@@ -32,6 +32,7 @@ const Hud = preload("res://scripts/hud.gd")
 const TreeUI = preload("res://scripts/tree_ui.gd")
 const PauseMenu = preload("res://scripts/pause_menu.gd")
 const SpatialGrid = preload("res://scripts/spatial_grid.gd")
+const EncreFx = preload("res://scripts/encre_fx.gd")
 const BLEED_BASE_DURATION := 4.0
 const Heart = preload("res://scripts/heart.gd")
 const BossArena = preload("res://scripts/boss_arena.gd")
@@ -644,6 +645,8 @@ func _process(delta: float) -> void:
 		_benchmark_frame(delta)
 	# Niveau de détail des Flétris selon leur nombre (enemy.gd › lod), en jeu et au banc.
 	Enemy.lod = Enemy.lod_for(enemies.size(), Enemy.lod) if catch_up_light else 0
+	# Effets des attaques et compétences au même niveau de détail (encre_fx.gd › leger).
+	EncreFx.leger = Enemy.lod_level()
 	_sprites_step()
 
 

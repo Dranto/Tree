@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-746 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+743 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -475,9 +475,6 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 
 ## godot/tests/
 
-- `_fxcmp.gd` < Node : Banc d'essai jetable : dessine toutes les signatures à plusieurs instants, capture et chronomètre.
-- `_micro.gd` < Node
-- `_wlv.gd` < Node
 - `access_test.gd` < SceneTree : Test du confort et de l'accessibilité (jalon 11, tâche K) : réglages d'effets (secousse, éclats, micro-pauses) et reprise de l'ancienne clé, modes daltoniens (couleurs…
 - `air_test.gd` < SceneTree : Test de la lumière et de l'air du monde (ambience.gd, Art.MONDE_AIR) : chaque région a son air, le flétri est plus sombre que le ravivé, la lumière vient d'en haut à…
 - `arenes_test.gd` < SceneTree : Test des arènes en décor (refonte du monde, vague 3 A, puis 3b A2) : les six régions.
