@@ -1255,14 +1255,16 @@ static func draw_sleeper(a: Node2D) -> void:
 		Ink.halo(a, ux * (Mere.HEART + Vector2(0, 18)), 34.0 * (0.8 + 0.3 * pulse), Art.bc("braise"), 0.8 + 0.8 * pulse)
 
 
-## Après la victoire : un roncier vivant, en fleurs et en fruits, à la place de la Mère-Ronce.
+## Après la victoire : un roncier vivant, en fleurs et en fruits, à la place de la Mère-Ronce ; plus haut
+## quand sa vraie forme (le Rhizome) est vaincue aussi (arena.adult, groupe « adulte »).
 static func draw_victory(a: Node2D) -> void:
 	var feet: Vector2 = a.center + Vector2(0, RADIUS * FEET)
 	var xf := Transform2D(0.0, feet)
 	var atlas = BossBake.get_atlas(a, Mere)
 	if BossBake.no_render():
 		return
-	if atlas == null or not atlas.draw_blend(a, "vaincu", "vaincu", 0.0, xf):
+	var g := "adulte" if a.adult() else "vaincu"
+	if atlas == null or not atlas.draw_blend(a, g, g, 0.0, xf):
 		a.draw_set_transform_matrix(xf)
-		Mere.draw(a, Vector2.ZERO, Mere.HEIGHT, {"groupe": "vaincu"})
+		Mere.draw(a, Vector2.ZERO, Mere.HEIGHT, {"groupe": g})
 		a.draw_set_transform_matrix(Transform2D.IDENTITY)

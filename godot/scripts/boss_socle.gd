@@ -639,6 +639,15 @@ func _draw() -> void:
 			D.rock(self, fxf, p + Vector2(0, 3.0 * sin(t * 1.5 + k)), rng.randf_range(3, 8), rng.randf_range(3, 6), k, Art_.stone(1.0), 1.2)
 
 
+## Signe brûlé de l'Ancien (descente_traces.gd) : au front du visage de pierre.
+func brand_point() -> Vector2:
+	return Vector2(0, radius * 0.4 + _sink - rise * 40.0 - ART_H * 0.78)
+
+
+func brand_size() -> float:
+	return 15.0
+
+
 var _sink := 0.0
 var _hands_layer
 

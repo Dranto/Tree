@@ -32,6 +32,7 @@ const Demo = preload("res://scripts/demo.gd")
 const BossEclat = preload("res://scripts/boss_eclat.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 const BeatPulse = preload("res://scripts/beat_pulse.gd")
+const Traces = preload("res://scripts/world_art/descente_traces.gd")
 
 ## Fondu des pièces vers leur image ravivée après la victoire (secondes).
 const REVIVE_TIME := 2.0
@@ -190,6 +191,12 @@ func _ready() -> void:
 	bar.marks = probe.phase_limits
 	probe.free()
 	main.hud.get_parent().add_child(bar)
+
+
+## Arène guérie au stade adulte : son gardien est vaincu et sa vraie forme aussi, sous terre
+## (descente_traces.gd). Lu par draw_victory des boss de région (jeune saule → grand saule…).
+func adult() -> bool:
+	return state == "vaincue" and Traces.stage(region) == "apres"
 
 
 func in_combat() -> bool:

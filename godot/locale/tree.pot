@@ -8737,7 +8737,7 @@ msgid "Autel de la couronne"
 msgstr ""
 
 #. data/regions/ronce.json › ronce › boss › name
-#. scripts/boss_arena.gd:59
+#. scripts/boss_arena.gd:60
 msgid "La Mère-Ronce"
 msgstr ""
 
@@ -9427,32 +9427,32 @@ msgstr ""
 msgid "Synergie possible « %s » : %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:512
+#. scripts/boss_arena.gd:519
 msgid "%s rejouée : vaincue en %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:514
+#. scripts/boss_arena.gd:521
 msgid "%s rejouée : tu as tenu %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:63
+#. scripts/boss_arena.gd:64
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
 msgstr ""
 
-#. scripts/boss_arena.gd:63
+#. scripts/boss_arena.gd:64
 msgid "Phase 2 sur 3 : les bourgeons éclosent"
 msgstr ""
 
-#. scripts/boss_arena.gd:63
+#. scripts/boss_arena.gd:64
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr ""
 
-#. scripts/boss_base.gd:677
+#. scripts/boss_base.gd:737
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:811
+#. scripts/boss_base.gd:871
 msgid "Entravée"
 msgstr ""
 
@@ -9853,17 +9853,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1513
+#. scripts/main.gd:1516
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:509
+#. scripts/main.gd:512
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:510
+#. scripts/main.gd:513
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
