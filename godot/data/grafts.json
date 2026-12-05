@@ -2,7 +2,7 @@
   "_doc": "Greffes de Ronce et de Spore : objets trouvés dans le monde, à poser dans un emplacement de greffe de l'Arbre de vie. « sources » : d'où elles peuvent venir (autel, boss, secret, elite, curiosite : trouvaille d'une zone, scripts/curiosite.gd) ; une greffe fixée par data/rewards.json vient de cet endroit précis. « shape » : dessin de la greffe au sol et dans l'inventaire (feuille, epine, racine, fleur, coeur ; fruit, fanee, cerne, pepin pour les greffes de cycle). « min_cycle » (facultatif) : premier cycle du New Game+ où on peut la trouver (greffes de cycle, jalon 14), jamais tirée avant ; au New Game+, un autel, un secret ou un boss dont la greffe prévue est déjà possédée donne à la place une greffe de cycle de la même source (data/cycles.json › grafts).",
   "greffe_soeurs": {
     "name": "Épines sœurs",
-    "desc": "Tes tirs rebondissent d'ennemi en ennemi.",
+    "desc": "Deux ronces jumelles, nées d'un même rejet, qui se renvoient chaque épine.",
     "sources": ["autel"], "shape": "epine", "color": "#e8b04a",
     "effects": [
       {"attack_mod": "ricochet", "value": 2}
@@ -10,7 +10,7 @@
   },
   "greffe_ecorce": {
     "name": "Écorce de mûrier",
-    "desc": "Être touché fait jaillir des épines tout autour de toi.",
+    "desc": "L'écorce d'un mûrier mort à l'autel, encore hérissée de ce qu'il n'a pas pu lâcher.",
     "sources": ["autel"], "shape": "feuille", "color": "#c98a4a",
     "effects": [
       {"on": "hurt", "do": "burst", "radius": 140, "factor": 1.5, "color": "#e0675e", "cooldown": 1.2, "text": "Quand un coup te touche, une onde d'épines blesse les ennemis autour de toi (×1,5 dégâts, toutes les 1,2 s au plus)."}
@@ -18,7 +18,7 @@
   },
   "greffe_tracante": {
     "name": "Racine traçante",
-    "desc": "Ton esquive plante des racines là où tu étais.",
+    "desc": "Une racine de ronce qui n'a jamais cessé de courir sous le sol.",
     "sources": ["autel"], "shape": "racine", "color": "#a07a4a",
     "effects": [
       {"on": "dash", "do": "status_area", "status": "enracine", "value": 1, "duration": 1.6, "radius": 130, "color": "#a07a4a",
@@ -27,7 +27,7 @@
   },
   "greffe_couronne": {
     "name": "Volée en couronne",
-    "desc": "La volée d'épines part dans toutes les directions.",
+    "desc": "Une couronne de ronce tressée sur l'autel, les épines tournées vers le monde.",
     "sources": ["autel"], "shape": "fleur", "color": "#d0574a",
     "effects": [
       {"skill_mod": "volee", "param": "spread", "op": "set", "value": 5.6, "text": "Volée d'épines : les épines partent tout autour de toi."},
@@ -36,7 +36,7 @@
   },
   "greffe_mere": {
     "name": "Cœur de la Mère-Ronce",
-    "desc": "Ce qui tombe sous tes coups éclate en épines.",
+    "desc": "Le cœur de la Mère-Ronce, qu'aucun coup n'a éteint tout à fait.",
     "sources": ["boss"], "shape": "coeur", "color": "#e0675e",
     "effects": [
       {"on": "kill", "do": "burst", "at": "enemy", "radius": 90, "factor": 0.7, "color": "#e0675e", "cooldown": 0.15,
@@ -53,7 +53,7 @@
   },
   "greffe_tournoyante": {
     "name": "Tourbillon de ronce",
-    "desc": "Le fouet balaie tout autour de toi.",
+    "desc": "Une tige de ronce qui tournait seule, prise à un Flétri devenu trop vieux.",
     "sources": ["elite"], "shape": "epine", "color": "#c9433f",
     "effects": [
       {"skill_mod": "fouet", "param": "arc", "op": "set", "value": 6.283, "text": "Fouet de ronce : frappe tout autour de toi."},
@@ -62,7 +62,7 @@
   },
   "greffe_rampante": {
     "name": "Racines rampantes",
-    "desc": "Les racines naissent sous tes pieds, plus larges.",
+    "desc": "Des racines qui rampaient déjà sous les pas de ceux qui sont passés avant toi.",
     "sources": ["elite"], "shape": "racine", "color": "#8a6a3a",
     "effects": [
       {"skill_mod": "racines", "param": "range", "op": "set", "value": 0, "text": "Racines voraces : jaillissent autour de toi au lieu de l'endroit visé."},
@@ -71,7 +71,7 @@
   },
   "greffe_sang_vif": {
     "name": "Sang vif",
-    "desc": "Les coups critiques ouvrent des plaies.",
+    "desc": "Une goutte de sève rouge, restée vive là où tout avait flétri.",
     "sources": ["elite"], "shape": "coeur", "color": "#9e1f2c",
     "effects": [
       {"on": "crit", "do": "apply_status", "status": "saignement", "value": 0.6, "scale": "base", "duration": 3,
@@ -81,7 +81,7 @@
   },
   "greffe_sentinelle": {
     "name": "Sentinelle",
-    "desc": "Planté dans le sol, chaque coup reçu te fait riposter tout autour de toi.",
+    "desc": "Une souche plantée au milieu du chemin, que rien n'a jamais fait reculer.",
     "sources": ["elite"], "shape": "feuille", "color": "#7fa35b",
     "effects": [
       {"on": "hurt", "if": {"state": "immobile", "min": 0.8}, "do": "attack_salvo", "count": 8, "cooldown": 1.0, "text": "Immobile, chaque coup reçu te fait tirer une salve de ton attaque de base tout autour de toi (8 traits, au plus une fois par seconde)."}
@@ -89,7 +89,7 @@
   },
   "greffe_nid": {
     "name": "Nid de mûres",
-    "desc": "Un ennemi pris dans les racines projette des épines.",
+    "desc": "Un nid de mûres noué entre deux racines, que les Flétris gardaient avec rage.",
     "sources": ["elite"], "shape": "fleur", "color": "#b54a6a",
     "effects": [
       {"on": "root", "do": "burst", "at": "enemy", "radius": 100, "factor": 0.6, "color": "#b54a6a", "cooldown": 0.1,
@@ -98,7 +98,7 @@
   },
   "greffe_vorace": {
     "name": "Sève vorace",
-    "desc": "Chaque coup au corps à corps boit un peu de vie.",
+    "desc": "Une sève qui avait trop faim, prise à un Flétri gorgé de vie volée.",
     "sources": ["elite"], "shape": "feuille", "color": "#6fbf5a",
     "effects": [
       {"on": "melee_hit", "do": "heal", "value": 0.01, "cooldown": 0.1, "text": "Chaque coup au corps à corps te soigne de 1 % de ta vie maximale."}
@@ -106,7 +106,7 @@
   },
   "greffe_couronne_graines": {
     "name": "Couronne de graines",
-    "desc": "Une attaque sur cinq part tout autour de toi.",
+    "desc": "Cinq graines nouées en cercle, trouvées dans la dépouille d'un Flétri.",
     "sources": ["elite"], "shape": "fleur", "color": "#e8b04a",
     "effects": [
       {"attack_mod": "volee", "value": 5}
@@ -114,7 +114,7 @@
   },
   "greffe_eclat": {
     "name": "Graine éclatée",
-    "desc": "Ce que ton attaque abat éclate en épines.",
+    "desc": "Une graine fendue par un dernier coup, et qui a germé quand même.",
     "sources": ["elite"], "shape": "epine", "color": "#d0574a",
     "effects": [
       {"attack_mod": "eclat", "value": 0.5}
@@ -122,7 +122,7 @@
   },
   "greffe_sillage": {
     "name": "Sillage d'épines",
-    "desc": "Tes traits laissent derrière eux une traînée d'épines.",
+    "desc": "Une épine tombée en chemin, qui a semé d'autres épines derrière elle.",
     "sources": ["elite"], "shape": "racine", "color": "#b5674a",
     "effects": [
       {"attack_mod": "trainee", "value": 0.4}
@@ -130,7 +130,7 @@
   },
   "greffe_vesse": {
     "name": "Vesse fumante",
-    "desc": "Ton esquive laisse derrière toi un nuage de spores.",
+    "desc": "Une vesse-de-loup trop mûre, crevée sur l'autel du marais.",
     "sources": ["autel"], "shape": "fleur", "color": "#9b6fd0",
     "effects": [
       {"on": "dash", "do": "cloud", "radius": 110, "duration": 3, "factor": 0.8,
@@ -139,7 +139,7 @@
   },
   "greffe_mycelium": {
     "name": "Mycélium",
-    "desc": "Tes nuages s'étendent et durent plus longtemps.",
+    "desc": "Un fil blanc du réseau qui court sous tout le marais.",
     "sources": ["autel"], "shape": "racine", "color": "#8a6ab0",
     "effects": [
       {"skill_mod": "cloud", "param": "radius", "op": "more", "value": 1.3, "text": "Nuage de spores : rayon ×1,3."},
@@ -149,7 +149,7 @@
   },
   "greffe_amadou": {
     "name": "Amadou",
-    "desc": "Un coup critique sur une cible empoisonnée la fait éclater.",
+    "desc": "Un amadou séché sur l'autel, qui n'attend qu'une étincelle.",
     "sources": ["autel"], "shape": "feuille", "color": "#c49a5a",
     "effects": [
       {"on": "crit", "if": {"state": "cible_empoisonnee"}, "do": "explode", "radius": 90, "factor": 0.8, "color": "#b48ae0", "cooldown": 0.2,
@@ -159,7 +159,7 @@
   },
   "greffe_lichen": {
     "name": "Lichen",
-    "desc": "Ton corps se couvre de lichen : chaque coup reçu le fait fumer de spores.",
+    "desc": "Un lichen gris qui avait fini par recouvrir l'autel, et qui fume encore.",
     "sources": ["autel"], "shape": "feuille", "color": "#8fae7a",
     "effects": [
       {"on": "hurt", "do": "cloud", "radius": 100, "duration": 3, "factor": 0.6, "cooldown": 2, "text": "Quand un coup te touche, le lichen libère un nuage de spores autour de toi (×0,6 dégâts par seconde, 3 s ; au plus toutes les 2 s)."}
@@ -167,7 +167,7 @@
   },
   "greffe_sporange": {
     "name": "Sporange de l'Amanite-Mère",
-    "desc": "Ce qui tombe sous tes coups libère un nuage de spores.",
+    "desc": "Le sporange de l'Amanite-Mère, mûr depuis des saisons, enfin ouvert.",
     "sources": ["boss"], "shape": "coeur", "color": "#b48ae0",
     "effects": [
       {"on": "kill", "do": "cloud", "at": "enemy", "radius": 80, "duration": 2.5, "factor": 0.6, "cooldown": 0.25,
@@ -176,7 +176,7 @@
   },
   "greffe_truffe": {
     "name": "Truffe noire",
-    "desc": "Une truffe enfouie au fond du marais, qui ouvre un emplacement de compétence.",
+    "desc": "La première truffe, enfouie au fond du marais avant qu'il y ait un marais.",
     "sources": ["secret"], "shape": "coeur", "color": "#5a4a6a",
     "effects": [
       {"stat": "skill_slots", "op": "add", "value": 1},
@@ -185,7 +185,7 @@
   },
   "greffe_essaim_double": {
     "name": "Essaim jumeau",
-    "desc": "L'Essaim saute plus loin et plus souvent.",
+    "desc": "Deux essaims de spores nés d'un même chapeau.",
     "sources": ["elite"], "shape": "epine", "color": "#c49be8",
     "effects": [
       {"skill_mod": "essaim", "param": "jumps", "op": "add", "value": 3, "text": "Essaim : +3 sauts."},
@@ -194,7 +194,7 @@
   },
   "greffe_eclosion": {
     "name": "Éclosion en chaîne",
-    "desc": "L'Éclosion porte plus loin.",
+    "desc": "Un chapeau d'amanite à demi éclos, pris à un Flétri du marais.",
     "sources": ["elite"], "shape": "fleur", "color": "#7d4fb0",
     "effects": [
       {"skill_mod": "eclosion", "param": "radius", "op": "more", "value": 1.35, "text": "Éclosion : rayon ×1,35."}
@@ -202,7 +202,7 @@
   },
   "greffe_spore_lourde": {
     "name": "Spore lourde",
-    "desc": "Ce que ton attaque abat éclate en nuage de spores.",
+    "desc": "Une spore plus lourde que les autres, tombée là et restée.",
     "sources": ["elite"], "shape": "fleur", "color": "#9b6fd0",
     "effects": [
       {"attack_mod": "bouffee", "value": 0.5}
@@ -210,7 +210,7 @@
   },
   "greffe_aiguille": {
     "name": "Aiguille de moisissure",
-    "desc": "Tes traits sautent d'ennemi empoisonné en ennemi empoisonné.",
+    "desc": "Une aiguille de moisissure, tirée d'un Flétri que le poison avait cousu.",
     "sources": ["elite"], "shape": "epine", "color": "#b48ae0",
     "effects": [
       {"attack_mod": "saut", "value": 1},
@@ -219,7 +219,7 @@
   },
   "greffe_plume_vive": {
     "name": "Plume vive",
-    "desc": "Ton esquive lâche une salve de ton attaque tout autour de toi.",
+    "desc": "Une plume qui n'a jamais touché le sol, saisie au vol sur le plateau.",
     "sources": ["autel"], "shape": "feuille", "color": "#c8dcef",
     "effects": [
       {"on": "dash", "do": "attack_salvo", "count": 8, "cooldown": 0.5,
@@ -228,7 +228,7 @@
   },
   "greffe_girouette": {
     "name": "Girouette",
-    "desc": "Chaque victoire relance le vent : ruée et tornade reviennent plus vite.",
+    "desc": "Une girouette du plateau, plantée là par quelqu'un qui attendait le vent.",
     "sources": ["autel"], "shape": "fleur", "color": "#a4bcd4",
     "effects": [
       {"on": "kill", "do": "reduce_cooldown", "target": "ruee", "value": 0.25,
@@ -239,7 +239,7 @@
   },
   "greffe_alize": {
     "name": "Alizé jumeau",
-    "desc": "La tornade naît en double.",
+    "desc": "Deux alizés nés d'un même souffle, qui ne se sont jamais quittés.",
     "sources": ["autel"], "shape": "feuille", "color": "#8fb0cc",
     "effects": [
       {"skill_mod": "tornade", "param": "count", "op": "add", "value": 1, "text": "Tornade : une tornade de plus."},
@@ -248,7 +248,7 @@
   },
   "greffe_cerf_volant": {
     "name": "Cerf-volant",
-    "desc": "L'appel d'air s'ouvre sur toi, plus large.",
+    "desc": "Un cerf-volant oublié sur le plateau, encore tendu vers le ciel.",
     "sources": ["autel"], "shape": "fleur", "color": "#b8cfe4",
     "effects": [
       {"skill_mod": "appel_air", "param": "range", "op": "set", "value": 0, "text": "Appel d'air : s'ouvre sur toi au lieu de l'endroit visé."},
@@ -257,7 +257,7 @@
   },
   "greffe_oeil_tempete": {
     "name": "Œil du Harfang",
-    "desc": "Ce qui tombe sous tes coups se relève en tornade.",
+    "desc": "L'œil du Harfang, resté ouvert au milieu de la tempête.",
     "sources": ["boss"], "shape": "coeur", "color": "#a4bcd4",
     "effects": [
       {"on": "kill", "do": "tornado", "at": "enemy", "factor": 0.5, "cooldown": 2.5,
@@ -266,7 +266,7 @@
   },
   "greffe_souffle_ancien": {
     "name": "Souffle ancien",
-    "desc": "Un souffle venu des hauteurs, qui porte et qui soigne.",
+    "desc": "Le premier souffle des hauteurs, plus ancien que le vent.",
     "sources": ["secret"], "shape": "fleur", "color": "#e8f2fa",
     "effects": [
       {"stat": "dash_cd", "op": "inc", "value": -0.2},
@@ -276,7 +276,7 @@
   },
   "greffe_vortex": {
     "name": "Vortex",
-    "desc": "L'appel d'air revient plus souvent, un peu moins fort.",
+    "desc": "Un tourbillon resté dans un creux de pierre, depuis la dernière tempête.",
     "sources": ["elite"], "shape": "fleur", "color": "#7f9fbd",
     "effects": [
       {"skill_mod": "appel_air", "param": "cooldown", "op": "more", "value": 0.6, "text": "Appel d'air : recharge ×0,6."},
@@ -285,7 +285,7 @@
   },
   "greffe_bise": {
     "name": "Bise",
-    "desc": "Tes coups prennent de l'élan quand tu bouges.",
+    "desc": "La bise du nord, que rien n'arrêtait sur le plateau.",
     "sources": ["elite"], "shape": "feuille", "color": "#c8dcef",
     "effects": [
       {"attack_mod": "elan", "value": 0.25}
@@ -293,7 +293,7 @@
   },
   "greffe_trombe": {
     "name": "Trombe",
-    "desc": "La ruée laisse une tornade derrière elle.",
+    "desc": "Une trombe tombée du ciel, couchée dans la poussière du plateau.",
     "sources": ["elite"], "shape": "epine", "color": "#a4bcd4",
     "effects": [
       {"skill_mod": "ruee", "param": "wake", "op": "set", "value": 0.5, "text": "Ruée : une tornade naît au bout de la ruée (50 % de ses dégâts et de sa durée)."}
@@ -301,23 +301,23 @@
   },
   "greffe_vent_coupant": {
     "name": "Vent coupant",
-    "desc": "Chaque coup de ton attaque repousse l'ennemi.",
+    "desc": "Un vent aiguisé par des siècles de falaise.",
     "sources": ["elite"], "shape": "epine", "color": "#8fb0cc",
     "effects": [
       {"attack_mod": "repousse", "value": 20}
     ]
   },
-  "greffe_perle_rosee": {"name": "Perle de rosée", "desc": "Chaque ennemi que ton attaque abat te rafraîchit.", "sources": ["autel"], "shape": "feuille", "color": "#8af5c0", "effects": [{"attack_mod": "rosee", "value": 0.012}]},
+  "greffe_perle_rosee": {"name": "Perle de rosée", "desc": "Une perle de rosée gardée au creux d'une feuille, fraîche malgré le flétrissement.", "sources": ["autel"], "shape": "feuille", "color": "#8af5c0", "effects": [{"attack_mod": "rosee", "value": 0.012}]},
   "greffe_bourgeon": {"name": "Bourgeon", "desc": "Un bourgeon qui ne cesse de repousser.", "sources": ["autel"], "shape": "fleur", "color": "#b8f0a0", "effects": [{"on": "overheal", "do": "overflow", "ratio": 1.0, "threshold": 0.15, "radius": 140, "factor": 1.8, "text": "Le soin reçu à pleine vie s'amasse : à 15 % de ta vie maximale, le bourgeon éclot en onde de sève (×1,8 la réserve)."}]},
-  "greffe_sureau": {"name": "Sureau", "desc": "Le bois de sureau se referme sur la blessure.", "sources": ["autel"], "shape": "racine", "color": "#5fae7e", "effects": [{"on": "hurt", "do": "heal", "value": 0.04, "cooldown": 3, "text": "Quand un coup te touche, tu récupères 4 % de ta vie maximale (au plus toutes les 3 s)."}]},
-  "greffe_mousse": {"name": "Mousse", "desc": "Une mousse épaisse qui colle au sol ceux qui te frappent.", "sources": ["autel"], "shape": "feuille", "color": "#6fbf6a", "effects": [{"on": "hurt", "do": "status_area", "status": "enracine", "value": 1, "duration": 1.0, "radius": 120, "cooldown": 3, "color": "#7a9a4a", "text": "Quand un coup te touche, la mousse colle au sol les ennemis proches (1 s, au plus toutes les 3 s)."}]},
+  "greffe_sureau": {"name": "Sureau", "desc": "Un sureau coupé puis repoussé, dont le bois garde la mémoire de la blessure.", "sources": ["autel"], "shape": "racine", "color": "#5fae7e", "effects": [{"on": "hurt", "do": "heal", "value": 0.04, "cooldown": 3, "text": "Quand un coup te touche, tu récupères 4 % de ta vie maximale (au plus toutes les 3 s)."}]},
+  "greffe_mousse": {"name": "Mousse", "desc": "Une mousse épaisse du fond de la vallée, que le flétrissement n'a jamais asséchée.", "sources": ["autel"], "shape": "feuille", "color": "#6fbf6a", "effects": [{"on": "hurt", "do": "status_area", "status": "enracine", "value": 1, "duration": 1.0, "radius": 120, "cooldown": 3, "color": "#7a9a4a", "text": "Quand un coup te touche, la mousse colle au sol les ennemis proches (1 s, au plus toutes les 3 s)."}]},
   "greffe_source_vive": {"name": "Source vive", "desc": "Une source cachée, plus pure que toutes les autres.", "sources": ["secret"], "shape": "fleur", "color": "#eafff4", "effects": [{"on": "crit", "if": {"state": "vie_pleine"}, "do": "burst", "at": "enemy", "radius": 90, "factor": 0.6, "branch": "seve", "cooldown": 0.3, "color": "#7fd36b", "text": "À pleine vie, un coup critique fait jaillir la sève autour de sa cible (×0,6 dégâts, au plus toutes les 0,3 s)."}]},
   "greffe_coeur_de_saule": {"name": "Cœur de saule", "desc": "Le cœur du Saule exsangue bat de nouveau, pour toi.", "sources": ["boss"], "shape": "coeur", "color": "#7fd36b", "effects": [{"on": "kill", "do": "heal", "value": 0.02, "cooldown": 0.5, "text": "Chaque ennemi vaincu te rend 2 % de ta vie maximale (au plus deux fois par seconde)."}]},
-  "greffe_seve_amere": {"name": "Sève amère", "desc": "Une liane de plus, qui boit sans fin.", "sources": ["elite"], "shape": "racine", "color": "#4f9a6a", "effects": [{"skill_mod": "liane", "param": "count", "op": "add", "value": 1, "text": "Liane buveuse : +1 liane."}]},
-  "greffe_coque": {"name": "Coque", "desc": "Le cocon s'épaissit d'une écorce dure.", "sources": ["elite"], "shape": "feuille", "color": "#a6d98a", "effects": [{"skill_mod": "cocon", "param": "shield", "op": "more", "value": 1.3, "text": "Cocon de sève : bouclier ×1,3."}]},
+  "greffe_seve_amere": {"name": "Sève amère", "desc": "Une liane amère, née d'une sève que le Saule n'a pas su garder.", "sources": ["elite"], "shape": "racine", "color": "#4f9a6a", "effects": [{"skill_mod": "liane", "param": "count", "op": "add", "value": 1, "text": "Liane buveuse : +1 liane."}]},
+  "greffe_coque": {"name": "Coque", "desc": "Un cocon vide, durci par la vallée avant qu'on y naisse.", "sources": ["elite"], "shape": "feuille", "color": "#a6d98a", "effects": [{"skill_mod": "cocon", "param": "shield", "op": "more", "value": 1.3, "text": "Cocon de sève : bouclier ×1,3."}]},
   "greffe_eclat_verre": {
     "name": "Éclat de verre",
-    "desc": "Ton attaque se brise en rayons sur le premier ennemi.",
+    "desc": "Un éclat de verre tombé de la falaise, qui garde un rayon dans sa cassure.",
     "sources": ["autel"], "shape": "epine", "color": "#ffe14d",
     "effects": [
       {"attack_mod": "refraction", "value": 1}
@@ -325,7 +325,7 @@
   },
   "greffe_prisme": {
     "name": "Prisme taillé",
-    "desc": "Le prisme tire un rayon de plus et dure un peu plus longtemps.",
+    "desc": "Un prisme taillé par la lumière elle-même, au flanc de la falaise.",
     "sources": ["autel"], "shape": "fleur", "color": "#fff1a8",
     "effects": [
       {"skill_mod": "prisme", "param": "beams", "op": "add", "value": 1, "text": "Prisme : +1 rayon à chaque tir."},
@@ -334,7 +334,7 @@
   },
   "greffe_rosee": {
     "name": "Rosée",
-    "desc": "Chaque coup critique te soigne un peu.",
+    "desc": "Une rosée du matin, tombée au premier coup de lumière.",
     "sources": ["autel"], "shape": "feuille", "color": "#f6e7b0",
     "effects": [
       {"on": "crit", "do": "heal", "value": 0.006, "cooldown": 0.5, "text": "Un coup critique te rend 0,6 % de ta vie maximale (au plus toutes les 0,5 s)."}
@@ -342,7 +342,7 @@
   },
   "greffe_lueur": {
     "name": "Lueur",
-    "desc": "Ton attaque éblouit parfois l'ennemi touché.",
+    "desc": "Une lueur laissée par l'aube dans un creux de la falaise.",
     "sources": ["autel"], "shape": "feuille", "color": "#f2d06b",
     "effects": [
       {"attack_mod": "eblouit", "value": 0.15},
@@ -351,7 +351,7 @@
   },
   "greffe_aile_de_verre": {
     "name": "Aile de verre",
-    "desc": "Chaque coup critique renvoie un rayon vers un autre ennemi.",
+    "desc": "Une aile de la Phalène de verre, fine comme une vitre, qui renvoie toute lumière.",
     "sources": ["boss"], "shape": "coeur", "color": "#ffe14d",
     "effects": [
       {"on": "crit", "do": "ray", "factor": 0.8, "reach": 320, "cooldown": 0.3, "text": "Un coup critique renvoie un rayon de lumière de sa cible vers l'ennemi le plus proche (80 % des dégâts, au plus toutes les 0,3 s)."},
@@ -360,7 +360,7 @@
   },
   "greffe_lumiere_premiere": {
     "name": "Lumière première",
-    "desc": "La première lumière du monde : tes coups trouvent la faille.",
+    "desc": "La première lumière du monde, gardée dans la falaise avant la première aube.",
     "sources": ["secret"], "shape": "fleur", "color": "#fffbe2",
     "effects": [
       {"attack_mod": "incandescence", "value": 0.25},
@@ -369,7 +369,7 @@
   },
   "greffe_halo": {
     "name": "Halo",
-    "desc": "L'aurore s'ouvre plus loin.",
+    "desc": "Le halo d'une aurore qui a duré plus longtemps que les autres.",
     "sources": ["elite"], "shape": "fleur", "color": "#ffe14d",
     "effects": [
       {"skill_mod": "aurore", "param": "radius", "op": "more", "value": 1.25, "text": "Aurore : rayon ×1,25."}
@@ -377,7 +377,7 @@
   },
   "greffe_soleil_bas": {
     "name": "Soleil bas",
-    "desc": "Les coups critiques de ton attaque brûlent plus fort.",
+    "desc": "Un soleil bas, resté pris dans les arêtes de la falaise.",
     "sources": ["elite"], "shape": "epine", "color": "#ffd23a",
     "effects": [
       {"attack_mod": "incandescence", "value": 0.3}
@@ -385,7 +385,7 @@
   },
   "greffe_vitrail": {
     "name": "Vitrail",
-    "desc": "Un ennemi vaincu renvoie un rayon vers son voisin.",
+    "desc": "Un éclat de vitrail trouvé dans la falaise, d'une maison qui n'existe plus.",
     "sources": ["elite"], "shape": "fleur", "color": "#f2d06b",
     "effects": [
       {"on": "kill", "do": "ray", "factor": 0.6, "reach": 260, "cooldown": 0.5, "text": "Un ennemi vaincu renvoie un rayon de lumière vers l'ennemi le plus proche (60 % des dégâts, au plus toutes les 0,5 s)."}
@@ -393,23 +393,23 @@
   },
   "greffe_aube_lente": {
     "name": "Aube lente",
-    "desc": "La lance d'aube revient plus vite.",
+    "desc": "Une aube qui met du temps à venir, et qui revient quand même.",
     "sources": ["elite"], "shape": "epine", "color": "#fff1a8",
     "effects": [
       {"skill_mod": "lance_aube", "param": "cooldown", "op": "more", "value": 0.8, "text": "Lance d'aube : recharge ×0,8."}
     ]
   },
   "greffe_cerne": {"name": "Cerne", "desc": "Un anneau de bois serré, cent ans de patience.", "sources": ["autel"], "shape": "racine", "color": "#c49a6c", "effects": [{"on": "hurt", "do": "burst", "scale": "armor", "factor": 1.5, "radius": 120, "branch": "racine", "cooldown": 1.2, "color": "#b08a5a", "text": "Quand un coup te touche, ton bois éclate : dégâts autour de toi égaux à 1,5 × ton armure en points (au plus toutes les 1,2 s)."}]},
-  "greffe_gland": {"name": "Gland", "desc": "Un gland lourd qui donne du poids à chaque coup.", "sources": ["autel"], "shape": "fleur", "color": "#a8803f", "effects": [{"attack_mod": "secousse", "value": 0.22}]},
-  "greffe_ambre": {"name": "Ambre", "desc": "Une goutte de résine figée, qui garde la blessure fermée.", "sources": ["autel"], "shape": "coeur", "color": "#e8a33c", "effects": [{"attack_mod": "aubier", "value": 0.08}]},
-  "greffe_silex": {"name": "Silex", "desc": "Un éclat de pierre pris dans l'écorce, qui coupe qui le frappe.", "sources": ["autel"], "shape": "epine", "color": "#9c9a8a", "effects": [{"stat": "thorns", "op": "add", "value": 10}, {"on": "thorns", "do": "apply_status", "status": "saignement", "value": 1.0, "scale": "base", "duration": 3, "text": "Tes épines font saigner l'agresseur (100 % des épines par seconde, 3 s)."}]},
+  "greffe_gland": {"name": "Gland", "desc": "Un gland tombé du plus vieux chêne, lourd de la forêt qu'il aurait été.", "sources": ["autel"], "shape": "fleur", "color": "#a8803f", "effects": [{"attack_mod": "secousse", "value": 0.22}]},
+  "greffe_ambre": {"name": "Ambre", "desc": "Une goutte de résine figée, tombée d'un tronc blessé il y a mille ans.", "sources": ["autel"], "shape": "coeur", "color": "#e8a33c", "effects": [{"attack_mod": "aubier", "value": 0.08}]},
+  "greffe_silex": {"name": "Silex", "desc": "Un éclat de pierre pris dans l'écorce depuis qu'elle a poussé autour.", "sources": ["autel"], "shape": "epine", "color": "#9c9a8a", "effects": [{"stat": "thorns", "op": "add", "value": 10}, {"on": "thorns", "do": "apply_status", "status": "saignement", "value": 1.0, "scale": "base", "duration": 3, "text": "Tes épines font saigner l'agresseur (100 % des épines par seconde, 3 s)."}]},
   "greffe_racine_profonde": {"name": "Racine profonde", "desc": "Une racine qui plonge sous la roche, plus vieille que la forêt.", "sources": ["secret"], "shape": "racine", "color": "#6f8a3e", "effects": [{"stat": "thorns", "op": "add", "value": 0.08, "per": {"stat": "max_hp", "step": 1}, "text": "Tes épines gagnent 8 % de ta vie maximale."}, {"on": "thorns", "do": "apply_status", "status": "enracine", "value": 1, "duration": 0.8, "cooldown": 2.5, "text": "Tes épines enracinent l'agresseur 0,8 s (au plus toutes les 2,5 s)."}]},
   "greffe_coeur_de_chene": {"name": "Cœur de chêne", "desc": "Le cœur de l'Ancien pétrifié bat de nouveau, lent et sûr.", "sources": ["boss"], "shape": "coeur", "color": "#8a6a3a", "effects": [{"on": "hurt", "do": "heal", "value": 0.02, "cooldown": 1, "text": "Quand un coup te touche, tu récupères 2 % de ta vie maximale (au plus une fois par seconde)."}, {"stat": "damage", "op": "inc", "value": 0.25, "if": {"state": "riposte"}}]},
-  "greffe_pieu_double": {"name": "Pieu double", "desc": "Chaque pieu en appelle un autre.", "sources": ["elite"], "shape": "epine", "color": "#9a7446", "effects": [{"skill_mod": "pieux", "param": "count", "op": "add", "value": 2, "text": "Pieux : +2 pieux."}]},
-  "greffe_ecorce_dure": {"name": "Écorce dure", "desc": "Le bouclier d'écorce s'épaissit d'une couche de liège.", "sources": ["elite"], "shape": "feuille", "color": "#b08a5a", "effects": [{"skill_mod": "ecorce", "param": "shield", "op": "more", "value": 1.3, "text": "Bouclier d'écorce : bouclier ×1,3."}]},
+  "greffe_pieu_double": {"name": "Pieu double", "desc": "Un pieu de bois dur, planté deux fois au même endroit.", "sources": ["elite"], "shape": "epine", "color": "#9a7446", "effects": [{"skill_mod": "pieux", "param": "count", "op": "add", "value": 2, "text": "Pieux : +2 pieux."}]},
+  "greffe_ecorce_dure": {"name": "Écorce dure", "desc": "Un liège épais, poussé par-dessus l'écorce des anciens.", "sources": ["elite"], "shape": "feuille", "color": "#b08a5a", "effects": [{"skill_mod": "ecorce", "param": "shield", "op": "more", "value": 1.3, "text": "Bouclier d'écorce : bouclier ×1,3."}]},
   "greffe_fruit_graine": {
     "name": "Fruit de la graine",
-    "desc": "Le fruit tombé de la graine, au cycle suivant : chaque victoire te nourrit.",
+    "desc": "Le fruit tombé de la graine, à la fin d'un cycle.",
     "sources": ["boss"], "min_cycle": 2, "shape": "fruit", "color": "#d9763a",
     "effects": [
       {"on": "kill", "do": "heal", "value": 0.015, "cooldown": 0.3, "text": "Chaque ennemi vaincu te rend 1,5 % de ta vie maximale (au plus toutes les 0,3 s)."}
@@ -417,7 +417,7 @@
   },
   "greffe_fleur_fanee": {
     "name": "Fleur fanée",
-    "desc": "Ce qui a fané pique encore : tes critiques font saigner, tes coups empoisonnent.",
+    "desc": "Une fleur fanée dans un cycle passé, qui pique encore.",
     "sources": ["elite"], "min_cycle": 2, "shape": "fanee", "color": "#9a7aa8",
     "effects": [
       {"on": "crit", "do": "apply_status", "status": "saignement", "value": 0.4, "scale": "base", "duration": 3,
@@ -427,7 +427,7 @@
   },
   "greffe_cerne_passe": {
     "name": "Cerne de l'an passé",
-    "desc": "Un anneau de bois d'une aventure déjà vécue : il encaisse et rend les coups.",
+    "desc": "Un anneau de bois d'une aventure déjà vécue.",
     "sources": ["autel"], "min_cycle": 2, "shape": "cerne", "color": "#b08a5a",
     "effects": [
       {"on": "hurt", "do": "burst", "radius": 120, "factor": 1.0, "color": "#b08a5a", "cooldown": 1.5, "text": "Quand un coup te touche, une onde d'échardes blesse les ennemis autour de toi (×1 dégâts, toutes les 1,5 s au plus)."}
@@ -435,7 +435,7 @@
   },
   "greffe_pepin_aile": {
     "name": "Pépin ailé",
-    "desc": "Un pépin qui a déjà fait le tour du monde : ton esquive le sème tout autour.",
+    "desc": "Un pépin qui a déjà fait le tour du monde.",
     "sources": ["autel"], "min_cycle": 2, "shape": "pepin", "color": "#c9b06a",
     "effects": [
       {"on": "dash", "do": "attack_salvo", "count": 6, "cooldown": 0.8, "text": "Chaque esquive tire une salve de ton attaque de base tout autour de toi (6 traits, au plus toutes les 0,8 s)."}
@@ -443,7 +443,7 @@
   },
   "greffe_humus": {
     "name": "Humus",
-    "desc": "Ce qui tombe nourrit le sol, et le sol retient ceux qui restent.",
+    "desc": "L'humus d'une aventure passée, qui nourrit la suivante.",
     "sources": ["elite"], "min_cycle": 2, "shape": "racine", "color": "#6a5a3a",
     "effects": [
       {"on": "kill", "do": "status_area", "at": "enemy", "status": "enracine", "value": 1, "duration": 1.2, "radius": 110, "color": "#6a5a3a", "cooldown": 1.0,
@@ -462,7 +462,7 @@
   },
   "greffe_seconde_floraison": {
     "name": "Seconde floraison",
-    "desc": "La ronce refleurit au troisième passage : tes attaques s'ouvrent comme des pétales.",
+    "desc": "La ronce refleurit au troisième passage.",
     "sources": ["autel", "elite"], "min_cycle": 3, "shape": "fanee", "color": "#e08aa0",
     "effects": [
       {"attack_mod": "volee", "value": 6},
@@ -471,7 +471,7 @@
   },
   "greffe_couronne_automne": {
     "name": "Couronne d'automne",
-    "desc": "Les feuilles de trois aventures, tressées : chaque chute lève le vent et la lumière.",
+    "desc": "Les feuilles de trois aventures, tressées en couronne.",
     "sources": ["boss"], "min_cycle": 3, "shape": "fruit", "color": "#c0603a",
     "effects": [
       {"on": "kill", "do": "ray", "factor": 0.5, "reach": 260, "cooldown": 0.6,
@@ -482,7 +482,7 @@
   },
   "greffe_fil_mycelium": {
     "name": "Fil de mycélium",
-    "desc": "Un fil tiré du réseau qui couvait sous l'Amanite : le poison court plus loin.",
+    "desc": "Un fil tiré du réseau qui couvait sous l'Amanite.",
     "sources": ["boss"], "min_etage": 1, "shape": "racine", "color": "#b58fd0",
     "effects": [
       {"stat": "poison", "op": "inc", "value": 0.25},
@@ -491,7 +491,7 @@
   },
   "greffe_coque_chrysalide": {
     "name": "Coque de chrysalide",
-    "desc": "Un éclat de verre de la Nymphe : il garde la lumière de ceux qui frappent.",
+    "desc": "Un éclat de verre de la Nymphe, tombé de sa chrysalide.",
     "sources": ["boss"], "min_etage": 1, "shape": "feuille", "color": "#f2d27a",
     "effects": [
       {"stat": "crit", "op": "add", "value": 0.06},
@@ -500,7 +500,7 @@
   },
   "greffe_luciole_captive": {
     "name": "Luciole captive",
-    "desc": "Elle éclaire à peine, mais les sèves s'approchent d'elle.",
+    "desc": "Une luciole prise dans le noir de l'humus, qui éclaire à peine.",
     "sources": ["elite"], "min_etage": 1, "shape": "fleur", "color": "#e8e29a",
     "effects": [
       {"stat": "pickup", "op": "inc", "value": 0.4},
@@ -509,7 +509,7 @@
   },
   "greffe_polypore": {
     "name": "Polypore des profondeurs",
-    "desc": "Il pousse sur ce qui tombe : chaque ennemi vaincu te nourrit un peu.",
+    "desc": "Un polypore qui pousse sur ce qui tombe, au fond de l'humus.",
     "sources": ["elite"], "min_etage": 1, "shape": "feuille", "color": "#a8805a",
     "effects": [
       {"on": "kill", "do": "heal", "value": 0.004, "cooldown": 0.3, "text": "Chaque ennemi vaincu te rend 0,4 % de ta vie maximale (au plus trois fois par seconde)."}
@@ -517,7 +517,7 @@
   },
   "greffe_rhizome_ruban": {
     "name": "Ruban de rhizome",
-    "desc": "Un bout du corps sans fin : il ressort toujours un peu plus loin.",
+    "desc": "Un bout du corps sans fin du Rhizome.",
     "sources": ["boss"], "min_etage": 2, "shape": "racine", "color": "#c49a6c",
     "effects": [
       {"stat": "root_duration", "op": "inc", "value": 0.3},
@@ -526,7 +526,7 @@
   },
   "greffe_plume_brulee": {
     "name": "Plume brûlée",
-    "desc": "La cendre du Harfang terré : elle se lève à chaque esquive.",
+    "desc": "La cendre du Harfang terré, restée sur une plume.",
     "sources": ["boss"], "min_etage": 2, "shape": "epine", "color": "#9a8a7a",
     "effects": [
       {"on": "dash", "do": "gust", "radius": 100, "factor": 0.4, "push": 60, "cooldown": 1.2, "text": "Chaque esquive lève un souffle de cendre autour de toi (×0,4 dégâts de zone, au plus toutes les 1,2 s)."}
@@ -534,7 +534,7 @@
   },
   "greffe_terrier_vide": {
     "name": "Terrier vide",
-    "desc": "Un trou qui n'a plus d'habitant : tu y glisses plus vite.",
+    "desc": "Un terrier qui n'a plus d'habitant.",
     "sources": ["elite"], "min_etage": 2, "shape": "racine", "color": "#8a6a4a",
     "effects": [
       {"stat": "move_speed", "op": "inc", "value": 0.08},
@@ -543,7 +543,7 @@
   },
   "greffe_racine_aveugle": {
     "name": "Racine aveugle",
-    "desc": "Elle cherche l'eau dans le noir et trouve ton sang.",
+    "desc": "Une racine sans yeux, qui cherche l'eau dans le noir.",
     "sources": ["elite"], "min_etage": 2, "shape": "racine", "color": "#b0805a",
     "effects": [
       {"stat": "regen", "op": "add", "value": 0.5},
@@ -552,7 +552,7 @@
   },
   "greffe_gorge_buveur": {
     "name": "Gorge du Buveur",
-    "desc": "Ce que la nappe a bu, elle te le rend : la sève déborde.",
+    "desc": "Ce que le Buveur a gardé de la nappe, au creux de sa gorge.",
     "sources": ["boss"], "min_etage": 3, "shape": "coeur", "color": "#3f8f98",
     "effects": [
       {"stat": "max_hp", "op": "inc", "value": 0.12},
@@ -561,7 +561,7 @@
   },
   "greffe_eclat_socle": {
     "name": "Éclat de roche-mère",
-    "desc": "Un éclat du Socle : lourd, il tient debout à ta place.",
+    "desc": "Un éclat du Socle, détaché de la roche-mère.",
     "sources": ["boss"], "min_etage": 3, "shape": "coeur", "color": "#7a8487",
     "effects": [
       {"stat": "armor", "op": "inc", "value": 0.25},
@@ -570,7 +570,7 @@
   },
   "greffe_sangsue_vase": {
     "name": "Sangsue de vase",
-    "desc": "Elle se gorge à ta place et te rend un peu de ce qu'elle boit.",
+    "desc": "Une sangsue de la vase, gorgée de la nappe.",
     "sources": ["elite"], "min_etage": 3, "shape": "fleur", "color": "#5a7a6a",
     "effects": [
       {"stat": "lifesteal", "op": "add", "value": 0.01}
@@ -578,7 +578,7 @@
   },
   "greffe_ilot_flottant": {
     "name": "Îlot flottant",
-    "desc": "Une motte de racines qui flotte : on s'y tient les pieds secs.",
+    "desc": "Une motte de racines qui flotte sur la nappe.",
     "sources": ["elite"], "min_etage": 3, "shape": "feuille", "color": "#7a9a6a",
     "effects": [
       {"stat": "area", "op": "inc", "value": 0.12},
@@ -587,7 +587,7 @@
   },
   "greffe_pivot_fletri": {
     "name": "Éclat du pivot",
-    "desc": "Le pivot de la Flétrissure, fendu : six bras de moins à craindre.",
+    "desc": "Le pivot de la Flétrissure, fendu.",
     "sources": ["boss"], "min_etage": 4, "shape": "coeur", "color": "#e8743b",
     "effects": [
       {"stat": "damage", "op": "inc", "value": 0.1},
@@ -675,7 +675,7 @@
   },
   "greffe_reflet": {
     "name": "Reflet vaincu",
-    "desc": "Ce qui reste du reflet sorti de la vitre : il frappe comme toi.",
+    "desc": "Ce qui reste du reflet sorti de la vitre.",
     "sources": ["curiosite"], "shape": "coeur", "color": "#f2d06b",
     "effects": [
       {"on": "crit", "do": "attack_salvo", "count": 4, "cooldown": 0.8, "text": "Un coup critique tire une salve de ton attaque de base tout autour de toi (4 traits, au plus toutes les 0,8 s)."}
