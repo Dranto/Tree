@@ -397,6 +397,7 @@ func _on_tree_toggled(open: bool) -> void:
 		refresh()
 	else:
 		Game.flags[SEEN_FLAG] = Game.crown_size()
+		Game.flags["greffes_vues"] = Game.graft_inventory.size()
 		_seen = Game.crown_size()
 		held = ""
 		hover_slot = -1

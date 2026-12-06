@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-757 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+758 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -599,6 +599,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `region_ui_test.gd` < SceneTree : Test de la carte, du journal, du suivi d'objectif, de l'ambiance et du son de plusieurs régions : la région factice des tests (tests/regions/essai.json, avec sa section…
 - `remains_sprite_test.gd` < SceneTree : Test des morts et des impact frames depuis les sprites cuits (refonte des personnages, tâche M) : un Flétri dessiné depuis son image cuite laisse des restes qui partent…
 - `replay_test.gd` < SceneTree : Test du rejeu de la Mère-Ronce (jalon Vitrine, lot R) : la pierre de rejeu n'agit qu'une fois le boss vaincu, relance le combat, et ni la victoire ni la défaite ne…
+- `retours_test.gd` < SceneTree : Test des retours en jeu (chantier F-A) : greffe ramassée nommée et signalée (feuille d'or du coin), touche pour masquer l'interface, Flétrissure rejouable.
 - `rich_text_test.gd` < SceneTree : Textes à mots-clés colorés (jalon 14.5 T) : découpe française et anglaise (scripts/rich_text.gd, data/keywords.json), aucun mot coupé, « Arbre de vie » laissé en texte…
 - `ronce_captures.gd` < SceneTree : Captures de la branche Ronce zoomée (grappes écrites à la main), pour les joindre à une PR.
 - `ronce_musique_test.gd` < SceneTree : La Mère-Ronce sur son morceau (ronce.wav d'Antoine, assets/music/hand/ronce.json) : - le morceau est complet : approche, intro d'une mesure, trois drops (le troisième…
