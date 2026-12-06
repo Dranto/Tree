@@ -18,7 +18,7 @@ Mère-Ronce.
 Plans (TRAVAIL/<plan>.avi et .log, filmés par le Movie Maker de Godot, 30 i/s), cartons (dessinés
 ici avec la police du jeu, à partir de la bannière « Le Masque » de steam/key-art). Sorties dans
 SORTIE : bande-annonce-<version>-<langue>.mp4 (60, 30 et 15 s, complet et démo ; 30 et 15 s aussi en
-vertical 9:16) et gif/<nom>-<langue>.gif (5 GIF muets de 3 à 4,5 s, 616 px, 12 i/s, pour la description
+vertical 9:16) et gif/<nom>-<langue>.gif (6 GIF muets de 3 à 4,5 s, 616 px, 12 i/s, pour la description
 de la page ; ceux de la démo seulement quand le plan y change).
 """
 import json
@@ -65,6 +65,8 @@ FIN = {
 #                                         du boss si le film la montre (sinon sur un premier temps)
 #   {"plan": clip, "apres": moment}       … après ce moment du film (« combat », « reprise 2 », « chute »)
 #   {"plan": clip, "t0": s}               plan libre : à t0 secondes du début noté du plan
+#   {"plan": clip, "apres": moment}       plan libre aussi (« murs » : une mesure de la loi des galeries)
+# « off » : décalage en mesures ; « vit » : vitesse d'un plan libre (2 : deux fois plus vite).
 # « cx » : centre du recadrage vertical (part de la largeur, 0,5 par défaut).
 
 
@@ -88,8 +90,11 @@ VERSIONS = {
             P("arbre", 2, t0=0.2), C("arbre"), P("coeur", 2, t0=4.5), P("combat", 2, t0=8.0),
             C("mesure"),
             P("mesure_ronce", 2, src=29), P("esquive", 1, src=31), P("mesure_spore", 2), P("mesure_vent", 2),
-            P("mesure_seve", 2), P("mesure_aube", 2), P("mesure_finale", 3),
+            P("mesure_seve", 2), P("mesure_aube", 2), P("mesure_finale", 2),
             C("gardiens"), P("mesure_ronce", 1, apres="chute", off=-0.75),
+            # Le mystère du dessous (choix d'Antoine, 6/12) : une seule mesure, dans le noir de l'humus,
+            # la lanterne du masque et des yeux qui luisent ; rien de plus sur la descente.
+            P("nuit", 1, t0=3.2),
             C("fin", 3),
         ],
     },
@@ -161,6 +166,8 @@ GIFS = {
     "appel-des-gardiens": P("appel", 3, t0=5.0),
     "horde": P("combat", 2, t0=4.0),
     "arbre-de-vie": P("arbre", 3, t0=0.2),
+    # Refleurir a son GIF ; la descente n'en a pas : elle reste à découvrir (choix d'Antoine, 6/12).
+    "refleurir": P("eveil", 3, t0=1.6),
 }
 # Bruitages gardés sous la musique : ceux de la Ronce seulement (accordés en la mineur, comme le morceau).
 SFX_CLIPS = {"mesure_ronce", "esquive", "eveil", "combat", "coeur", "appel"}
@@ -277,6 +284,11 @@ def in_point(film, spec):
     """Image du film où le plan commence (fractionnaire), et vitesse (1 : temps réel)."""
     speed = BPM / film.bpm
     after = film.start + spec.get("t0", 0.0) * FPS
+    if not film.frames and spec.get("apres"):
+        f = film.moment(spec["apres"], spec.get("nth", 0))
+        if f is None:
+            raise SystemExit(f"Plan {film.name} : moment « {spec['apres']} » introuvable")
+        return f + spec.get("off", 0.0) * BAR * FPS, float(spec.get("vit", 1.0))
     # Un combat en mesure se montre à partir du premier temps du combat (pas pendant l'arrivée).
     apres = spec.get("apres") or ("combat" if film.moment("combat") is not None else None)
     if apres:
@@ -299,7 +311,7 @@ def in_point(film, spec):
             pick = first
         f = film.frame_of_bar(pick, after) + spec.get("off", 0.0) * BAR * FPS / speed
         return f, speed
-    return film.start + spec.get("t0", 0.0) * FPS + spec.get("off", 0.0) * BAR * FPS, 1.0
+    return after + spec.get("off", 0.0) * BAR * FPS, float(spec.get("vit", 1.0))
 
 
 # ----------------------------------------------------------------------------------------------
