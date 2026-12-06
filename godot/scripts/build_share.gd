@@ -218,3 +218,30 @@ static func save_picture(img: Image, build_name: String, dir := "") -> String:
 		return ""
 	var path := dir.path_join(picture_name(build_name))
 	return path if img.save_png(path) == OK else ""
+
+
+## Planche carrée du build (build_board.gd) faite de l'image de l'arbre (ui.picture) : héros du build, nom,
+## code. « host » porte le SubViewport le temps du rendu. Coroutine. Sans rendu (tests sans écran) ou en cas
+## d'échec, renvoie l'image de l'arbre telle quelle ; l'image rendue est toujours neuve.
+static func board(host: Node, tree_img: Image, build: Dictionary, caption: String, look: Dictionary, top := 140) -> Image:
+	if host == null or tree_img == null or tree_img.is_empty() or DisplayServer.get_name() == "headless":
+		return tree_img
+	# Chargé ici et non en tête : il dépend des autoloads, absents des tests en script seul.
+	var Board = load("res://scripts/build_board.gd")
+	var vp := SubViewport.new()
+	vp.size = Vector2i(Board.SIDE, Board.SIDE)
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var b = Board.new()
+	b.tree_img = Board.crop(tree_img, top)
+	b.build_name = str(build.get("name", "")).strip_edges()
+	b.caption = caption
+	b.code = encode(build)
+	b.look = look
+	vp.add_child(b)
+	host.add_child(vp)
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var out := vp.get_texture().get_image()
+	vp.queue_free()
+	return out if out != null and not out.is_empty() else tree_img

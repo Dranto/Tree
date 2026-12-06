@@ -9467,6 +9467,10 @@ msgstr "Accroché !"
 msgid "Hors d'atteinte"
 msgstr "Hors d'atteinte"
 
+#. scripts/build_board.gd:71
+msgid "Code du build"
+msgstr "Code du build"
+
 #. scripts/controls_text.gd:101
 msgid "%s : compétence 1   ·   %s : compétence 2   ·   %s : compétences secondaires"
 msgstr "%s : compétence 1   ·   %s : compétence 2   ·   %s : compétences secondaires"
@@ -10634,165 +10638,165 @@ msgstr "au rythme de ton arbre"
 msgid "Continuer"
 msgstr "Continuer"
 
-#. scripts/tree_builds.gd:101
-msgid ""
-"Au sanctuaire : oublier des nœuds et changer de build est gratuit.\n"
-"« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
-msgstr ""
-"Au sanctuaire : oublier des nœuds et changer de build est gratuit.\n"
-"« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
-
 #. scripts/tree_builds.gd:102
 msgid ""
+"Au sanctuaire : oublier des nœuds et changer de build est gratuit.\n"
+"« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
+msgstr ""
+"Au sanctuaire : oublier des nœuds et changer de build est gratuit.\n"
+"« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
+
+#. scripts/tree_builds.gd:103
+msgid ""
 "Près de la graine (anneaux 1 à %d), oublier est gratuit. Plus loin, cela coûte de l'essence, prise sur le niveau en cours (%d en réserve). Au sanctuaire, tout est gratuit.\n"
 "« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
 msgstr ""
 "Près de la graine (anneaux 1 à %d), oublier est gratuit. Plus loin, cela coûte de l'essence, prise sur le niveau en cours (%d en réserve). Au sanctuaire, tout est gratuit.\n"
 "« Nouveau » repart de la graine, « Copier ici » enregistre le build actif."
 
-#. scripts/tree_builds.gd:157
+#. scripts/tree_builds.gd:158
 msgid "Renommer"
 msgstr "Renommer"
 
-#. scripts/tree_builds.gd:160
+#. scripts/tree_builds.gd:161
 msgid "actif"
 msgstr "actif"
 
-#. scripts/tree_builds.gd:165
+#. scripts/tree_builds.gd:166
 msgid "Charger"
 msgstr "Charger"
 
-#. scripts/tree_builds.gd:165
+#. scripts/tree_builds.gd:166
 msgid "Nouveau"
 msgstr "Nouveau"
 
-#. scripts/tree_builds.gd:168
+#. scripts/tree_builds.gd:169
 msgid "Coûte %d essence hors d'un sanctuaire."
 msgstr "Coûte %d essence hors d'un sanctuaire."
 
-#. scripts/tree_builds.gd:170
+#. scripts/tree_builds.gd:171
 msgid "Copier ici"
 msgstr "Copier ici"
 
-#. scripts/tree_builds.gd:172
+#. scripts/tree_builds.gd:173
 msgid "Vider"
 msgstr "Vider"
 
-#. scripts/tree_builds.gd:177
+#. scripts/tree_builds.gd:178
 msgid "Vide"
 msgstr "Vide"
 
-#. scripts/tree_builds.gd:179
+#. scripts/tree_builds.gd:180
 #. scripts/tree_planner.gd:225
 msgid "%d nœud(s) appris"
 msgstr "%d nœud(s) appris"
 
-#. scripts/tree_builds.gd:181
+#. scripts/tree_builds.gd:182
 msgid "%d prévu(s)"
 msgstr "%d prévu(s)"
 
-#. scripts/tree_builds.gd:182
+#. scripts/tree_builds.gd:183
 msgid "%d greffe(s)"
 msgstr "%d greffe(s)"
 
-#. scripts/tree_builds.gd:199
+#. scripts/tree_builds.gd:200
 msgid "Nom du build"
 msgstr "Nom du build"
 
-#. scripts/tree_builds.gd:216
+#. scripts/tree_builds.gd:217
 msgid "Changer de build ici coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 msgstr "Changer de build ici coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 
-#. scripts/tree_builds.gd:221
+#. scripts/tree_builds.gd:222
 msgid "Build « %s » chargé"
 msgstr "Build « %s » chargé"
 
-#. scripts/tree_builds.gd:223
+#. scripts/tree_builds.gd:224
 msgid " (%d essence)"
 msgstr " (%d essence)"
 
-#. scripts/tree_builds.gd:225
+#. scripts/tree_builds.gd:226
 msgid " : %d nœud(s) attendent dans le plan"
 msgstr " : %d nœud(s) attendent dans le plan"
 
-#. scripts/tree_builds.gd:233
+#. scripts/tree_builds.gd:234
 msgid "Build actif copié dans « %s »"
 msgstr "Build actif copié dans « %s »"
 
-#. scripts/tree_builds.gd:239
+#. scripts/tree_builds.gd:240
 msgid "« %s » vidé"
 msgstr "« %s » vidé"
 
-#. scripts/tree_builds.gd:249
+#. scripts/tree_builds.gd:250
 msgid "Code du build copié : colle-le dans un message pour le partager."
 msgstr "Code du build copié : colle-le dans un message pour le partager."
 
-#. scripts/tree_builds.gd:258
+#. scripts/tree_builds.gd:259
 msgid "Ce n'est pas un code de build d'Arborescence."
 msgstr "Ce n'est pas un code de build d'Arborescence."
 
-#. scripts/tree_builds.gd:262
+#. scripts/tree_builds.gd:263
 msgid "Aucun emplacement libre : vide un build pour y coller ce code."
 msgstr "Aucun emplacement libre : vide un build pour y coller ce code."
 
-#. scripts/tree_builds.gd:267
+#. scripts/tree_builds.gd:268
 msgid "Code collé dans « %s » : %d nœud(s)"
 msgstr "Code collé dans « %s » : %d nœud(s)"
 
-#. scripts/tree_builds.gd:269
+#. scripts/tree_builds.gd:270
 msgid ", %d dans le plan"
 msgstr ", %d dans le plan"
 
-#. scripts/tree_builds.gd:271
+#. scripts/tree_builds.gd:272
 msgid ", %d greffe(s) pas encore trouvée(s)"
 msgstr ", %d greffe(s) pas encore trouvée(s)"
 
-#. scripts/tree_builds.gd:272
+#. scripts/tree_builds.gd:273
 msgid ". « Charger » pour l'essayer."
 msgstr ". « Charger » pour l'essayer."
 
-#. scripts/tree_builds.gd:280
+#. scripts/tree_builds.gd:281
 msgid "%s  ·  Niveau %d  ·  %d nœud(s) appris"
 msgstr "%s  ·  Niveau %d  ·  %d nœud(s) appris"
 
-#. scripts/tree_builds.gd:282
+#. scripts/tree_builds.gd:283
 msgid "  ·  Cycle %d"
 msgstr "  ·  Cycle %d"
 
-#. scripts/tree_builds.gd:297
+#. scripts/tree_builds.gd:306
 msgid "L'image n'a pas pu être enregistrée."
 msgstr "L'image n'a pas pu être enregistrée."
 
-#. scripts/tree_builds.gd:299
+#. scripts/tree_builds.gd:308
 msgid "Image enregistrée : %s"
 msgstr "Image enregistrée : %s"
 
-#. scripts/tree_builds.gd:57
+#. scripts/tree_builds.gd:58
 #. scripts/tree_panels.gd:102
 msgid "Builds"
 msgstr "Builds"
 
-#. scripts/tree_builds.gd:76
+#. scripts/tree_builds.gd:77
 msgid "Copier le code"
 msgstr "Copier le code"
 
-#. scripts/tree_builds.gd:76
+#. scripts/tree_builds.gd:77
 msgid "Met le code du build actif dans le presse-papiers, à envoyer à un ami."
 msgstr "Met le code du build actif dans le presse-papiers, à envoyer à un ami."
 
-#. scripts/tree_builds.gd:77
+#. scripts/tree_builds.gd:78
 msgid "Coller un code"
 msgstr "Coller un code"
 
-#. scripts/tree_builds.gd:77
+#. scripts/tree_builds.gd:78
 msgid "Range le build du presse-papiers dans un emplacement vide, à charger ensuite."
 msgstr "Range le build du presse-papiers dans un emplacement vide, à charger ensuite."
 
-#. scripts/tree_builds.gd:78
+#. scripts/tree_builds.gd:79
 msgid "Enregistre une image de l'arbre entier dans le dossier Images."
 msgstr "Enregistre une image de l'arbre entier dans le dossier Images."
 
-#. scripts/tree_builds.gd:78
+#. scripts/tree_builds.gd:79
 msgid "Enregistrer l'image"
 msgstr "Enregistrer l'image"
 
