@@ -161,6 +161,9 @@ var look: Dictionary = {}
 var _look_key := ""
 var morph := 0.0
 var _side := 1.0
+## Moment de la mort (hero_fall.gd) : déjà renaissant au sanctuaire, le héros y attend caché et immobile
+## pendant que la caméra montre sa chute. Ses temps (invulnérabilité, recharges) attendent avec lui.
+var fallen := false
 ## Le héros (matériau de l'éclair du coup reçu) et ce qui se dessine par-dessus (visée, barre de vie).
 var _hero_node: Node2D
 var _over_node: Node2D
@@ -596,6 +599,8 @@ func _dash_on_beat() -> bool:
 
 ## Logique à pas fixe : déplacement, tir, esquive et compétences.
 func _physics_process(delta: float) -> void:
+	if fallen:
+		return
 	var s: Dictionary = Game.stats
 	fire_cd -= delta
 	dash_cd -= delta
@@ -998,9 +1003,12 @@ func uproot() -> void:
 		anchor.release()
 
 
-func respawn(at := Vector2.ZERO) -> void:
+## wither : il se fane là où il est tombé (signature « chute ») ; faux quand la mort a son moment
+## (hero_fall.gd), qui montre déjà sa chute.
+func respawn(at := Vector2.ZERO, wither := true) -> void:
 	# Il se fane là où il est tombé, puis renaît en pousse au sanctuaire.
-	_sig("chute", {"pos": position, "facing": aim.angle()})
+	if wither:
+		_sig("chute", {"pos": position, "facing": aim.angle()})
 	uproot()
 	bark = 0.0
 	position = at
@@ -1015,6 +1023,21 @@ func respawn(at := Vector2.ZERO) -> void:
 	dazzle = 0.0
 	stagger = 0.0
 	heal_block = 0.0
+
+
+## Moment de la mort (hero_fall.gd) : caché et immobile pendant le moment, puis il renaît en pousse.
+func set_fallen(on: bool) -> void:
+	fallen = on
+	for n in [_hero_node, _over_node, _ghost_node]:
+		if n != null:
+			n.visible = not on
+	if not on:
+		reborn = 0.0
+
+
+## Côté regardé (1 droite, -1 gauche), comme le dessine le héros.
+func side() -> float:
+	return _side
 
 
 ## Regard du héros : vers sa cible juste après un tir automatique, sinon vers le curseur

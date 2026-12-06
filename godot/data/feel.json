@@ -609,7 +609,7 @@
 		"boss_kill_focus": 1.8
 	},
 	"slowmo": {
-		"_doc": "Ralenti (moments.gd), SEULEMENT Cœurs purifiés, phases et morts de boss (jusqu'à 5 s réelles pour un boss : concentration, explosion et fondu) : durée totale (secondes réelles) et vitesse visée, entrée et sortie en rampe. Le joueur garde la main. Dosé par l'option hitstop_strength ; à 0, vitesse normale.",
+		"_doc": "Ralenti (moments.gd), SEULEMENT Cœurs purifiés, phases et morts de boss, et chute du héros (section chute_heros ; jusqu'à 5 s réelles pour un boss : concentration, explosion et fondu) : durée totale (secondes réelles) et vitesse visée, entrée et sortie en rampe. Le joueur garde la main. Dosé par l'option hitstop_strength ; à 0, vitesse normale.",
 		"ramp_in": 0.12,
 		"ramp_out": 0.4,
 		"min_speed": 0.2,
@@ -619,6 +619,15 @@
 		"heart_speed": 0.35,
 		"boss_kill": 4.6,
 		"boss_kill_speed": 0.15
+	},
+	"chute_heros": {
+		"_doc": "Moment de la mort du héros (scripts/hero_fall.gd) : purement visuel, la mort est déjà réglée. Secondes réelles : « duree » avant la renaissance (ralenti à « vitesse », caméra sur la chute, zoom « zoom » de 0 à 1), le masque reste au sol encore « masque ». « feuilles » et « gouttes » : morceaux aux couleurs de la voie (divisés par trois avec « réduire les effets »). Jamais en rejeu, robot, banc ni autotest.",
+		"duree": 0.6,
+		"vitesse": 0.3,
+		"zoom": 0.8,
+		"masque": 1.2,
+		"feuilles": 20,
+		"gouttes": 7
 	},
 	"boss_impact": {
 		"_doc": "Grands moments de boss (moments.gd › boss_moment), en secondes réelles. Concentration (<moment>_gather) : l'écran se referme vers le boss jusqu'à gather_core px (voile gather_veil), streaks traits d'encre aspirés ; puis l'impact frame « region » éclate : <moment>_frames images de <moment>_per s (alternate 1 : alternance avec la variante inverse), rayons qui jaillissent en rays_out s, et fondu de <moment>_release s (rayons et onde qui s'éloignent). <moment>_after : durée après l'explosion couverte par le cadrage et le zoom. boss_drop : reprise du combat sur le premier temps après un changement de phase ou l'arrivée (boss avec morceau) ; la concentration commence au plus boss_drop_gather s avant et éclate sur le temps (au plus manual_margin s de retard), en encre ; pas de ralenti (l'attente suit le morceau). Le ralenti (slowmo) couvre la concentration et l'explosion.",

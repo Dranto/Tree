@@ -1,7 +1,8 @@
 ## Test de la mort et des sanctuaires : sanctuaire ravivé (point de renaissance, vie rendue),
 ## mort (renaissance au sanctuaire, sève laissée au sol, arbre intact), sauvegarde entre la mort
 ## et le ramassage, sève reprise, sève perdue par une seconde mort, siège du Cœur remis à zéro,
-## et le robot d'équilibrage qui renaît toujours sur place.
+## le moment de la mort (hero_fall.gd, sans rien changer à la mort) et le robot d'équilibrage qui renaît
+## toujours sur place.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/death_test.gd
 ## Ne lit ni n'écrit la sauvegarde par défaut.
 extends SceneTree
@@ -238,11 +239,44 @@ func _run() -> void:
 
 	print("Robot d'équilibrage")
 	main.build_bot = RefCounted.new()
+	check(not HeroFall.allowed(main), "rien pour le robot d'équilibrage")
 	var here := Vector2(123, 456)
 	game.xp = 4.0
 	await _die_at(here)
 	check(main.player.position.distance_to(here) < 5.0 and game.xp >= 4.0 and main.lost_sap == null, "le robot renaît sur place, sans perdre sa sève")
 	main.build_bot = null
+
+	print("Moment de la mort")
+	check(not HeroFall.allowed(main), "sans rendu (tests), la mort n'a pas son moment")
+	HeroFall.forced = true
+	var spot_fall: Vector2 = lisiere.position + Vector2(-700, 200)
+	game.xp = 6.0
+	var deaths0: int = main.deaths
+	await _die_at(spot_fall)
+	check(main.player.position == main.respawn_point() and main.player.hp == game.stats["max_hp"] and main.deaths == deaths0 + 1, "la mort est réglée tout de suite, comme sans le moment")
+	check(main.lost_sap != null and main.lost_sap.position == spot_fall, "la sève attend là où il est tombé")
+	check(main.hero_fall != null and main.hero_fall.position == spot_fall, "le moment se joue là où il est tombé")
+	check(main.player.fallen and main.moments.hold_at == spot_fall, "le héros attend caché, la caméra reste sur la chute")
+	check(main.hud.death_screen.delay > 0.0, "l'étiquette de mort attend la fin du moment")
+	var px: Vector2 = main.player.position
+	Input.action_press("move_right")
+	await _steps(10)
+	Input.action_release("move_right")
+	check(main.player.position == px and main.player.invuln > 1.0, "pendant le moment, il ne bouge pas et reste à l'abri")
+	await _steps(roundi(HeroFall.duration() * 60.0) + 10)
+	check(not main.player.fallen and main.moments.hold_at == null, "puis il renaît au sanctuaire et la caméra le rejoint")
+	check(main.hud.death_screen.delay <= 0.0 and main.hud.death_screen.is_showing(), "et l'étiquette de mort s'affiche")
+	check(is_instance_valid(main.hero_fall) and main.hero_fall.done, "le masque reste encore un instant au sol")
+	await _steps(roundi(HeroFall.mask_stay() * 60.0) + 10)
+	check(not is_instance_valid(main.hero_fall), "puis s'efface")
+	game.replay = true
+	check(not HeroFall.allowed(main), "rien en rejeu")
+	game.replay = false
+	main.autotest = true
+	check(not HeroFall.allowed(main), "rien en autotest")
+	main.autotest = false
+	main.player.invuln = 1.0e6
+	HeroFall.forced = false
 
 	print("")
 	if failures == 0:

@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-757 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+760 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -109,6 +109,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `heritage.gd` `Heritage` : Héritages des gardiens (étude « Branches d'héritage », 29/11) : chaque boss vaincu ouvre dans l'arbre une grappe près du tronc, couverte de cendre jusque-là…
 - `hero_art.gd` `HeroArt` < RefCounted : Dessin du Porte-Graine, gardien de l'Arbre : l'Esprit masqué (refonte des personnages, 25/11).
 - `hero_bake.gd` < RefCounted : Cuisson du héros, l'Esprit masqué (scripts/creature_art/heros/esprit.gd), en sprites lissés.
+- `hero_fall.gd` `HeroFall` < Node2D : Moment de la mort du héros (étude des facettes, point 4) : 0,6 s au ralenti là où il est tombé, il se défait en feuilles et en encre aux couleurs de sa voie, et son…
 - `hero_look.gd` < RefCounted : Apparence du héros (l'Esprit masqué, scripts/creature_art/heros/) selon le build en cours : voie : part des nœuds appris dans chaque branche de l'Arbre (un nœud de…
 - `hud.gd` < Control : Interface en jeu : vie, expérience, points à placer, compétences et état du monde.
 - `hud_widgets.gd` [~800 l.] < RefCounted : Éléments dessinés de l'interface en jeu : emplacement de compétence, barre de vie et repères du coin.
@@ -123,7 +124,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `masque_avant.gd` < Node2D : Masque d'avant posé dans le monde (masques.gd) : un masque fendu de Porte-Graine d'avant, à demi couché dans l'herbe ou la terre, qui luit faiblement par sa fente ;…
 - `masques.gd` `Masques` < RefCounted : Masques d'avant (secrets, data/masques.json) : données, drapeaux et pose des dix masques fendus des Porte-Graine d'avant, en surface et dans les étages.
 - `masques_graine.gd` < Node2D : Masques d'avant au sanctuaire de la Graine (masques.gd) : chaque masque ramassé s'y accroche à une pierre à la visite suivante ; à cinq, une greffe tombe ; à dix, se…
-- `moments.gd` [~1100 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
+- `moments.gd` [~1200 l.] < Node2D : Moments forts (jalon Éclat, tâche A) : impact frames, caméra et ralenti.
 - `move_marker.gd` < Node2D : Repère au sol de la destination du mode « moba » (clic droit) : dessiné sous les acteurs.
 - `music.gd` < Node : Musique dynamique en couches et ambiance sonore.
 - `music_synth.gd` [~1100 l.] < RefCounted : Musique et ambiances synthétisées par le code (appelées par synth.gd, enregistrées par gen_sounds.gd).
@@ -574,6 +575,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `masques_test.gd` < SceneTree : Test des masques d'avant (masques.gd, masque_avant.gd, masques_graine.gd) : données, place près d'une trouvaille, ramassage, accrochage aux pierres de la Graine, greffe…
 - `migration_test.gd` < SceneTree : Test de migration des sauvegardes (jalon 12 G) : un fichier d'exemple par version du format (tests/fixtures/saves/sauvegarde_v1.json … v10.json, faits par…
 - `moments_test.gd` < SceneTree : Test des moments forts (jalon Éclat, tâche A, scripts/moments.gd) : impact frames « encre » et « region », priorités (un moment plus fort remplace un plus faible,…
+- `mort_film.gd` < SceneTree : Film du moment de la mort du héros (hero_fall.gd) : le héros tombe parmi des Flétris, au départ, avec un build de Spore, puis Spore et Ronce mêlées (couleurs de la voie).
 - `morts_pics.gd` < SceneTree : Pics des morts en série (jalon Éclat B) : 40 Flétris tués d'un coup devant le héros, puis temps moyen et pire image pendant les 1,5 s qui suivent.
 - `morts_planche.gd` < SceneTree : Planche animée des morts de Flétris (jalon Éclat B) : chaque mort élémentaire, la surpuissance et l'élite, image par image, pour assembler un GIF (tools/eclat-morts.sh).
 - `morts_sprites_planche.gd` < SceneTree : Planche animée des morts depuis les sprites cuits (refonte des personnages, tâche M) : les huit morts d'Éclat B, image par image, en trois lignes : 1.
@@ -879,6 +881,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `mesure-equilibre.py` : Met en tableaux les lignes MESURE* des journaux de tools/mesure-equilibre.sh (jalon 14.5, lot B).
 - `mesure-equilibre.sh` : Mesure d'équilibrage (jalon 14.5, lot B) : le robot d'aventure joue une partie complète avec la sonde tests/balance_probe.gd (aucune valeur de jeu n'est changée).
 - `midi_simple.py` : Lecteur MIDI minimal (notes seulement), assez pour rendre un thème en numpy (musiques-descente.py).
+- `mort-film.sh` : GIF du moment de la mort du héros (hero_fall.gd) : rejoue tests/mort_film.gd image par image (temps fixé, rendu logiciel) et assemble un GIF par chute (départ, Spore,…
 - `musiques-descente.py` : Musiques PROVISOIRES de la descente (jalon 15, tâche M) : une variation « sous terre » par vraie forme.
 - `ovh-gpu.sh` : Allume, éteint et interroge la machine GPU d'OVH Public Cloud (docs/gpu-ovh.md) par l'API d'OVH.
 - `palettes-daltonisme.py` : Teintes du mode daltonien du bestiaire (Art.BESTIAIRE_DALTONIEN) : pour chaque daltonisme, cherche des teintes « clair » proches de la palette normale telles que, vues…

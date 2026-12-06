@@ -38,6 +38,8 @@ var _arrow_dir := Vector2.RIGHT
 ## Point de renaissance : s'en éloigner fait partir l'étiquette.
 var _home := Vector2.ZERO
 var _alpha := 0.0
+## Attente avant l'étiquette (s réelles) : le moment de la mort (hero_fall.gd, info « delay ») se joue d'abord.
+var delay := 0.0
 var t := 0.0
 
 
@@ -71,6 +73,7 @@ func _ready() -> void:
 func show_death(i: Dictionary) -> void:
 	info = i
 	time_left = DURATION
+	delay = float(i.get("delay", 0.0))
 	_home = main.player.position if main != null and main.player != null else Vector2.ZERO
 	_build()
 	_veil.show()
@@ -252,6 +255,12 @@ func _layout() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	if delay > 0.0:
+		# Temps réel : le moment de la mort ralentit le jeu.
+		delay -= clampf(delta / maxf(Engine.time_scale, 0.01), 0.0, 0.1)
+		_veil.modulate.a = 0.0
+		_panel.modulate.a = 0.0
+		return
 	if time_left > 0.0:
 		time_left = maxf(0.0, time_left - delta)
 		var shown := DURATION - time_left

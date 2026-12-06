@@ -200,6 +200,8 @@ var deaths := 0
 const AUTOSAVE_EVERY := 60.0
 var autosave_enabled := false
 var autosave_timer := AUTOSAVE_EVERY
+## Moment de la mort en cours (hero_fall.gd), null sinon.
+var hero_fall: HeroFall = null
 var autosave_pending := false
 ## Banc de performance (« -- --benchmark ») : le robot joue face à 120 Flétris pendant
 ## bench_time secondes (après BENCH_WARMUP de mise en route), puis le temps par image s'affiche.
@@ -1622,23 +1624,61 @@ func player_died() -> void:
 		_clear_lost_sap_flags()
 	_sync_lost_sap()
 	var spot = current_sanctuary()
-	player.respawn(respawn_point())
+	# Moment de la mort (hero_fall.gd) : tout est déjà réglé, il ne fait que montrer la chute avant la
+	# renaissance (ralenti, le héros se défait, le masque reste au sol).
+	var moment := HeroFall.allowed(self)
+	var fell_at: Vector2 = player.position
+	var fell_face: float = player.facing().angle()
+	var fell_side: float = player.side()
+	player.respawn(respawn_point(), not moment)
 	player.reset_physics_interpolation()
 	camera.reset_smoothing()
 	if spot != null:
 		spot.inside = true   # déjà dans le cercle : pas de second message « tu renaîtras ici »
 	Sfx.play("chute")
-	# Mort puis renaissance : l'écran tombe dans le noir rougeâtre et remonte, la sève jaillit au sanctuaire.
-	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
-	fx.ring(player.position, 16.0, 150.0, 0.9, Art.ec("seve"), 5.0)
-	fx.pickup(player.position, "seve", 10)
+	if moment:
+		_hero_fall_begin(fell_at, fell_face, fell_side)
+	else:
+		_death_reveal()
 	# Où attend la sève montrée par l'écran : là où il est tombé, devant l'arène, ou la flaque d'avant.
 	var where := "ancienne" if keep_old else ("arene" if reset == "boss" else "chute")
 	hud.show_death({"place": spot.place if spot != null else "de la Graine", # i18n: non (lieu jamais affiché)
-		 "dropped": dropped, "lost": lost, "reset": reset, "where": where, "points": Game.points})
+		 "dropped": dropped, "lost": lost, "reset": reset, "where": where, "points": Game.points,
+		 "delay": HeroFall.duration() if moment else 0.0})
 	# Les annonces de l'endroit où il est tombé n'ont plus lieu d'être.
 	hud.drop_combat_banners()
 	request_autosave()
+
+
+## Renaissance vue : l'écran tombe dans le noir rougeâtre et remonte, la sève jaillit au sanctuaire.
+func _death_reveal() -> void:
+	screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, ScreenFx.FADE_DEATH)
+	fx.ring(player.position, 16.0, 150.0, 0.9, Art.ec("seve"), 5.0)
+	fx.pickup(player.position, "seve", 10)
+
+
+## Moment de la mort (hero_fall.gd) : la caméra reste sur la chute, au ralenti, le héros attend caché au
+## sanctuaire ; à la fin, il renaît (_hero_fall_end).
+func _hero_fall_begin(at: Vector2, face: float, side: float) -> void:
+	if hero_fall != null and is_instance_valid(hero_fall):
+		hero_fall.finish()
+	var hf := HeroFall.new()
+	hf.setup(self, at, face, side, player.look)
+	hf.on_done = _hero_fall_end
+	add_child(hf)
+	hero_fall = hf
+	player.set_fallen(true)
+	moments.hold_view(at)
+	moments.slowmo(HeroFall.duration(), HeroFall.feel("vitesse", 0.3))
+	moments.zoom_pulse(HeroFall.feel("zoom", 0.8), HeroFall.duration(), 0.6)
+
+
+func _hero_fall_end() -> void:
+	moments.hold_view(null)
+	player.set_fallen(false)
+	player.reset_physics_interpolation()
+	camera.reset_smoothing()
+	_death_reveal()
 
 
 ## Le héros tombe pendant un rejeu : tout s'arrête, il revient à la pierre avec toute sa vie.
