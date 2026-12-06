@@ -122,7 +122,7 @@ var pad_bindings: Array = PAD_SLOT_DEFAULTS.duplicate()
 ## « show_stats » : statistiques en jeu, clic du stick gauche, tenu (libre en jeu ; l'arbre le garde pour ses détails).
 const PAD_ACTIONS := ["dash", "toggle_tree", "toggle_map", "show_stats", "masquer_interface", "bar_pick"]
 const PAD_ACTION_DEFAULTS := {"dash": JOY_BUTTON_A, "toggle_tree": JOY_BUTTON_BACK, "toggle_map": JOY_BUTTON_LEFT_SHOULDER,
-	"show_stats": JOY_BUTTON_LEFT_STICK, "masquer_interface": JOY_BUTTON_PADDLE1, "bar_pick": JOY_BUTTON_RIGHT_STICK}
+	"show_stats": JOY_BUTTON_LEFT_STICK, "masquer_interface": JOY_BUTTON_PADDLE4, "bar_pick": JOY_BUTTON_RIGHT_STICK}
 var pad_actions: Dictionary = PAD_ACTION_DEFAULTS.duplicate()
 ## Boutons qu'on ne peut pas lier : Start ouvre toujours la pause.
 const PAD_RESERVED := [JOY_BUTTON_START]
