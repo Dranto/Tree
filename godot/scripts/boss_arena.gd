@@ -419,6 +419,7 @@ func boss_defeated() -> void:
 		replay_end(true)
 		return
 	state = "vaincue"
+	SteamBridge.boss_won(boss_name)
 	if sync != null:
 		sync.stop()
 		sync = null
@@ -435,6 +436,7 @@ func boss_defeated() -> void:
 	Assist.note_boss_victory(self)
 	Assist.clear_struggle()
 	SteamBridge.unlock(SteamBridge.boss_achievement(region))
+	SteamBridge.note_collection(region)
 	# Récompense (« boss › reward » de la région) : points d'arbre, donnés une seule fois, et une greffe au sol.
 	var reward: Dictionary = Content.rewards().get("boss", {}).get(region, {})
 	Game.grant_points(int(reward.get("points", REWARD_POINTS)), "boss", region + "_boss")

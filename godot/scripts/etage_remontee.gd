@@ -197,6 +197,7 @@ func _pour(p) -> void:
 ## Fin : le drapeau, la sauvegarde, et la faille s'ouvre.
 func _finish() -> void:
 	Game.flags[Etages.flag(3, "remontee")] = true
+	SteamBridge.note_collection()
 	map.main.request_autosave()
 	map.main.fx.shake(0.15)
 	Maree.ripple(rift(), 1.0)

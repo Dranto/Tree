@@ -15,6 +15,9 @@
 ##     « saved_at » de la sauvegarde, date du fichier pour les options) ;
 ##   - présence enrichie : la région où se trouve le héros (set_region, appelé par main.gd ; dans un étage : humus, galeries, nappe, fond) ;
 ##     les textes sont dans steam/rich_presence.vdf, à déposer sur Steamworks ;
+##   - frise de l'enregistrement de jeu (Steam Timeline) : marqueurs d'entrée, de phase et de victoire des boss,
+##     d'entrée dans un étage, de vraie forme vaincue et de fin, et état « Combat : … » pendant un boss
+##     (timeline_event, boss_entered…) ; sans les fonctions Timeline dans GodotSteam, sans effet ;
 ##   - liste de souhaits de la démo : open_store() ouvre la page du jeu complet dans l'overlay (wishlist.gd) ;
 ##   - Steam Deck : is_deck() (échelle de texte par défaut, settings.gd) et clavier virtuel pour
 ##     renommer un build (tree_builds.gd › show_keyboard / ask_text).
@@ -44,8 +47,17 @@ const FORME_ACHIEVEMENTS := {"FORME_MYCELIUM": [1, "mycelium"], "FORME_NYMPHE": 
 	"FORME_RHIZOME": [2, "rhizome"], "FORME_HARFANG": [2, "harfang"],
 	"FORME_BUVEUR": [3, "buveur"], "FORME_SOCLE": [3, "socle"], "FORME_RACINE": [4, "racine"]}
 const DESCENTE_ACHIEVEMENT := "DESCENTE"
+## Succès du contenu facultatif (chantier F-E, 6/12) : les trois épreuves des étages, les dix masques
+## d'avant, toutes les trouvailles, et la Mère-Ronce et la Flétrissure vaincues en Difficile. Cumulatifs
+## d'un cycle à l'autre : ce qui est fait est noté par un drapeau « succes_… » (gardé par Cycles.KEEP_PREFIXES),
+## car les drapeaux d'épreuve et de trouvaille reviennent à zéro à chaque cycle. Rien dans la démo.
+const COLLECTION_ACHIEVEMENTS := ["TROIS_EPREUVES", "DIX_MASQUES", "TROUVAILLES", "RONCE_DIFFICILE", "FINALE_DIFFICILE"]
+const SUCCES_PREFIX := "succes_"
+## Épreuves de la descente : [étage, id] (drapeau Etages.flag).
+const EPREUVES := [[1, "larve"], [2, "greffe"], [3, "remontee"]]
+const Regions = preload("res://scripts/regions.gd")
 const ACHIEVEMENTS := BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + ["FORME_MYCELIUM", "FORME_NYMPHE",
-	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"]
+	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"] + COLLECTION_ACHIEVEMENTS
 ## Drapeau d'aventure de la Flétrissure vaincue (Objectives.FINALE_WON).
 const FINALE_FLAG := "finale_vaincue"
 ## Fichiers suivis par Steam Cloud : chemin local → nom dans le Cloud.
@@ -60,7 +72,13 @@ const API := {"steamInitEx": 0, "run_callbacks": 0, "setAchievement": 1, "storeS
 	"setRichPresence": 2, "clearRichPresence": 0, "isCloudEnabledForAccount": 0,  # i18n: non
 	"isCloudEnabledForApp": 0, "fileExists": 1, "fileWrite": 3, "fileRead": 2, "getFileSize": 1,  # i18n: non
 	"getFileTimestamp": 1, "isSteamInBigPictureMode": 0, "showFloatingGamepadTextInput": 5,  # i18n: non
-	"showGamepadTextInput": 5, "activateGameOverlayToStore": 2, "isOverlayEnabled": 0}  # i18n: non  # i18n: non
+	"showGamepadTextInput": 5, "activateGameOverlayToStore": 2, "isOverlayEnabled": 0,  # i18n: non
+	"addInstantaneousTimelineEvent": 6, "setTimelineGameMode": 1, "setTimelineTooltip": 2, "clearTimelineTooltip": 1}  # i18n: non
+## Frise de l'enregistrement de jeu Steam (Timeline) : icônes fournies par Steam, mode « en jeu »
+## (TimelineGameMode PLAYING) et priorité des événements (0 à 1000), clip proposé pour les victoires.
+const TIMELINE_PLAYING := 1
+const CLIP_STANDARD := 1
+const CLIP_FEATURED := 2
 ## Mode du clavier flottant du Deck : une seule ligne (EFloatingGamepadTextInputMode).
 const FLOATING_SINGLE_LINE := 0
 
@@ -90,6 +108,9 @@ func _ready() -> void:
 		_start(Engine.get_singleton("Steam"))
 	if "--steam-probe" in args:
 		_probe.call_deferred()
+	var game := get_node_or_null("/root/Game")
+	if game != null and not game.etage_entered.is_connected(_on_etage_entered):
+		game.etage_entered.connect(_on_etage_entered)
 	var etages := get_node_or_null("/root/Etages")
 	if etages != null and not etages.guardian_defeated.is_connected(_on_guardian_defeated):
 		etages.guardian_defeated.connect(_on_guardian_defeated)
@@ -119,10 +140,18 @@ static func forme_achievement(n: int, id: String) -> String:
 	return ""
 
 
+## Le héros arrive dans un étage de la descente (Game.etage_entered) : un marqueur sur la frise.
+func _on_etage_entered(n: int) -> void:
+	if n >= 1:
+		timeline_event(Loc.t("Descente : étage %d") % n, "", "steam_flag", 400)  # i18n: non
+
+
 ## Un gardien d'étage vient de mourir (Etages.guardian_defeated) : sa vraie forme, et DESCENTE si c'était
 ## la racine de la Flétrissure, au fond.
 func _on_guardian_defeated(n: int, id: String) -> void:
 	var a := forme_achievement(n, id)
+	timeline_event(Loc.t("Vraie forme vaincue"), "", "steam_crown", 900, CLIP_FEATURED)  # i18n: non
+	timeline_state("")
 	if a != "":
 		unlock(a)
 	if n >= 4 and id == "racine":
@@ -269,6 +298,10 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 	for id in achievements():
 		# Les drapeaux d'étage reviennent à zéro au cycle suivant ; l'héritage du gardien (gardé d'un cycle à
 		# l'autre, Heritage.etage_flag) dit qu'il a été vaincu à un cycle passé.
+		if id in COLLECTION_ACHIEVEMENTS:
+			if collection_done(id, flags):
+				out.append(id)
+			continue
 		if id == DESCENTE_ACHIEVEMENT:
 			if bool(flags.get("fond_vaincu", false)) or bool(flags.get("etage4_racine_heritage", false)):  # Etages.FOND_WON
 				out.append(id)
@@ -290,10 +323,115 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 	return out
 
 
+## Identifiants de toutes les trouvailles (surface et étages).
+static func curio_ids() -> Array:
+	var out: Array = []
+	for reg in Regions.ids():
+		for e in Regions.def(reg).get("curiosites", []):
+			if e is Dictionary:
+				out.append(str(e.get("id", "")))
+	for n in range(1, 4):
+		for e in Etages.value("curiosites", [], n):
+			if e is Dictionary:
+				out.append(str(e.get("id", "")))
+	return out
+
+
+## Note dans « flags » ce que les drapeaux du cycle disent d'épreuves et de trouvailles faites : ces drapeaux
+## reviennent à zéro au cycle suivant, pas les « succes_… ».
+static func latch_collection(flags: Dictionary) -> void:
+	for e in EPREUVES:
+		if bool(flags.get(Etages.flag(e[0], e[1]), false)):
+			flags[SUCCES_PREFIX + "epreuve_" + str(e[1])] = true
+	for id in curio_ids():
+		if bool(flags.get("curio_" + id, false)):
+			flags[SUCCES_PREFIX + "curio_" + id] = true
+
+
+## Drapeau « succes_… » posé à la victoire sur un boss en Difficile (région « ronce » ou « finale »).
+static func hard_flag(region: String) -> String:
+	return SUCCES_PREFIX + region + "_difficile"
+
+
+## Le succès du contenu facultatif « id » est-il mérité d'après ces drapeaux ?
+static func collection_done(id: String, flags: Dictionary) -> bool:
+	var f := flags.duplicate()
+	latch_collection(f)
+	match id:
+		"TROIS_EPREUVES":
+			return EPREUVES.all(func(e): return bool(f.get(SUCCES_PREFIX + "epreuve_" + str(e[1]), false)))
+		"DIX_MASQUES":
+			return Masques.found_count(f) >= Masques.ids().size()
+		"TROUVAILLES":
+			return curio_ids().all(func(c): return bool(f.get(SUCCES_PREFIX + "curio_" + c, false)))
+		"RONCE_DIFFICILE":
+			return bool(f.get(hard_flag("ronce"), false))
+		"FINALE_DIFFICILE":
+			return bool(f.get(hard_flag("finale"), false))
+	return false
+
+
+## Une épreuve, une trouvaille ou un masque vient d'être fait, ou un boss vaincu en Difficile : note ce qui
+## compte et débloque ce qui est mérité. « hard_region » : région du boss vaincu en Difficile (« » sinon).
+func note_collection(hard_region := "") -> void:
+	if hard_region in ["ronce", "finale"] and Settings.difficulty == "difficile":
+		Game.flags[hard_flag(hard_region)] = true
+	latch_collection(Game.flags)
+	for id in COLLECTION_ACHIEVEMENTS:
+		if id in achievements() and collection_done(id, Game.flags):
+			unlock(id)
+
+
 ## Rattrapage : débloque les succès des boss déjà vaincus (sauvegarde d'avant Steam, autre machine).
 func sync_achievements(flags: Dictionary) -> void:
 	for id in earned(flags):
 		unlock(id)
+
+
+# --- Frise de l'enregistrement (Steam Timeline) ---
+
+## Pose un marqueur sur la frise à l'instant présent. Sans Steam, ou avec une GodotSteam sans Timeline,
+## sans effet. Les textes sont déjà traduits par l'appelant (Loc.t).
+func timeline_event(title: String, description: String, icon: String, priority := 500, clip := 0) -> void:
+	if _steam == null or not _steam.has_method("addInstantaneousTimelineEvent"):  # i18n: non
+		return
+	if _steam.has_method("setTimelineGameMode"):  # i18n: non
+		_steam.setTimelineGameMode(TIMELINE_PLAYING)  # i18n: non
+	_steam.addInstantaneousTimelineEvent(title, description, icon, priority, 0.0, clip)  # i18n: non
+
+
+## État de la frise (la bande de texte) : « » l'efface. Utilisé pendant un combat de boss.
+func timeline_state(text: String) -> void:
+	if _steam == null:
+		return
+	if text == "":
+		if _steam.has_method("clearTimelineTooltip"):  # i18n: non
+			_steam.clearTimelineTooltip(0.0)  # i18n: non
+	elif _steam.has_method("setTimelineTooltip"):  # i18n: non
+		_steam.setTimelineTooltip(text, 0.0)  # i18n: non
+
+
+## Un boss entre en scène : marqueur d'entrée et état « combat » jusqu'à sa fin.
+func boss_entered(boss_name: String) -> void:
+	var nm := Loc.data(boss_name)
+	timeline_event(Loc.t("%s : le combat commence") % nm, "", "steam_attack", 600)  # i18n: non
+	timeline_state(Loc.t("Combat : %s") % nm)  # i18n: non
+
+
+## Un boss change de phase.
+func boss_phase(boss_name: String, phase: int) -> void:
+	timeline_event(Loc.t("%s : phase %d") % [Loc.data(boss_name), phase], "", "steam_starburst", 450)  # i18n: non
+
+
+## Un boss de région (ou la Flétrissure) est vaincu.
+func boss_won(boss_name: String) -> void:
+	timeline_event(Loc.t("Victoire : %s") % Loc.data(boss_name), "", "steam_completed", 800, CLIP_FEATURED)  # i18n: non
+	timeline_state("")
+
+
+## La vraie fin de l'aventure commence.
+func ending_begun() -> void:
+	timeline_event(Loc.t("La fin"), "", "steam_ribbon", 1000, CLIP_FEATURED)  # i18n: non
 
 
 # --- Présence enrichie ---

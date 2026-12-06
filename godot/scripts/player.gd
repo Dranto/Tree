@@ -53,6 +53,11 @@ var dash_dir := Vector2.RIGHT
 var invuln := 0.0
 ## Esquives lancées sur un temps du morceau pendant les boss (esquive en mesure, _dash_on_beat).
 var beat_dodges := 0
+## Compétences lancées sur un temps du morceau pendant les boss (accent d'encre, _skill_on_beat). Compteur
+## pur, lu par le rejeu en mesure ; il ne change aucune statistique.
+var beat_skills := 0
+## Instant (ms) du dernier accent d'encre de compétence, pour plafonner l'éclat par seconde.
+var _beat_skill_ms := -100000
 var still_time := 0.0
 ## Secondes passées à bouger sans s'arrêter (état « en_mouvement » des conditions).
 var move_time := 0.0
@@ -594,6 +599,24 @@ func _dash_on_beat() -> bool:
 	return true
 
 
+## Accent d'encre d'une compétence lancée en mesure : pendant un combat de boss, une compétence lancée sur un
+## temps du morceau (data/difficulty.json › competence_mesure › window) est comptée (beat_skills), fait un
+## petit éclat d'encre à la couleur de son élément et sonne une note dans la gamme du morceau. Cosmétique
+## seulement : aucun bonus. L'éclat et la note sont espacés d'au moins « min_gap » secondes (pas de surcharge).
+func _skill_on_beat(id: String) -> bool:
+	var cfg := Difficulty.beat_skill()
+	if not bool(cfg.get("enabled", true)) or not BeatPulse.on_beat(float(cfg.get("window", 0.1))):
+		return false
+	beat_skills += 1
+	var now := Time.get_ticks_msec()
+	if float(now - _beat_skill_ms) < float(cfg.get("min_gap", 0.4)) * 1000.0:
+		return true
+	_beat_skill_ms = now
+	Sfx.play("competence_mesure")
+	_sig("competence_mesure", {"pos": position, "col": cast_col, "id": id})
+	return true
+
+
 ## Logique à pas fixe : déplacement, tir, esquive et compétences.
 func _physics_process(delta: float) -> void:
 	var s: Dictionary = Game.stats
@@ -657,7 +680,7 @@ func _physics_process(delta: float) -> void:
 		_dash_on_beat()
 
 	# Étage III : dans l'eau de la marée, le pas est ralenti (etage_maree.gd) ; l'esquive non.
-	var wade := Maree.slow_at(position)
+	var wade := Maree.slow_at(position) * furrow_slow_at(position, delta)
 	if dash_time > 0.0:
 		dash_time -= delta
 		position += dash_dir * DASH_SPEED * delta
@@ -734,6 +757,7 @@ func cast(id: String, s: Dictionary) -> void:
 	var snd := str(skill(id).get("sound", ""))
 	if snd != "":
 		Sfx.play(snd, position)
+	_skill_on_beat(id)
 
 
 ## Registre des compétences : l'objet Skill de scripts/skills/<id>.gd, chargé la première fois.
@@ -872,6 +896,32 @@ func heal(v: float, force := false) -> void:
 
 
 ## Part de vitesse gardée pendant l'étourdissement d'un coup reçu (1 = pas étourdi).
+## Sillons creusés par la charge du Scarabée (charger.gd) : [{pos, r, life, slow}], ralentissent le pas.
+var furrows: Array = []
+
+
+func add_furrow(pos: Vector2, r: float, life: float, slow: float) -> void:
+	if not furrows.is_empty() and furrows[-1]["pos"].distance_to(pos) < r * 0.6:
+		furrows[-1]["life"] = life
+		return
+	if furrows.size() >= 40:
+		furrows.pop_front()
+	furrows.append({"pos": pos, "r": r, "life": life, "slow": slow})
+
+
+## Facteur de pas sur les sillons (1 hors sillon) ; fait aussi vieillir les sillons de ce pas.
+func furrow_slow_at(at: Vector2, delta := 0.0) -> float:
+	if furrows.is_empty():
+		return 1.0
+	var f := 1.0
+	for fr in furrows:
+		fr["life"] -= delta
+		if at.distance_to(fr["pos"]) < fr["r"]:
+			f = minf(f, float(fr["slow"]))
+	furrows = furrows.filter(func(fr): return fr["life"] > 0.0)
+	return f
+
+
 func stagger_slow() -> float:
 	return float(Difficulty.punish().get("stagger_speed", 1.0)) if stagger > 0.0 else 1.0
 

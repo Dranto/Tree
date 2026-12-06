@@ -12,7 +12,7 @@ Visuels : `tools/steam-art.sh` (capsules, logo, icône, succès, captures) et
 
 ### Description courte (≤ 300 caractères)
 
-> Sept gardiens colossaux dont les gestes suivent la musique, dans un herbier vivant tracé par le code. Chaque victoire fait refleurir une région morte ; ton Arbre de vie de plus de 900 nœuds et tes greffes dessinent ta façon de te battre. {game}, action-RPG.
+> Sept gardiens colossaux dont les gestes suivent la musique, dans un herbier vivant tracé par le code. Chaque victoire fait refleurir une région morte ; ton Arbre de vie de plus de 900 nœuds dessine ta façon de te battre. Et la graine garde ses secrets. {game}, action-RPG.
 
 ### Description longue
 
@@ -32,6 +32,10 @@ l'Ancien pétrifié, et sous la graine, la Flétrissure. Chacun a sa musique, so
 son orchestre d'instruments. Le combat se règle sur la partition : tu entends ce qui arrive avant
 de le voir. Et quand un gardien tombe, sa région reprend des couleurs.
 
+**Ce que la graine cache**
+Quand le dernier gardien sera tombé, tout ne sera pas dit. Il reste des choses à trouver, plus
+bas, plus loin. À toi de découvrir lesquelles.
+
 **Un arbre de plus de 900 nœuds**
 Pour affronter les gardiens, fais pousser ton arbre à chaque niveau. Six branches (Ronce, Spore,
 Vent, Sève, Aube, Racine), chacune avec ses compétences, ses formes d'attaque et ses nœuds clés qui
@@ -50,7 +54,8 @@ enregistrés, une bascule gratuite au sanctuaire : essaie, oublie, recommence.
 **Sans interruption, et fait main… par le code**
 Pas de cinématique, pas de pause imposée, pas de texte à lire : l'histoire se lit dans le monde,
 dans la sève qui revient et les fleurs qui repoussent. Aucune image générée : chaque trait est
-tracé par le code, en vectoriel. La musique des boss est composée par le développeur. Une aventure
+tracé par le code, en vectoriel. La musique des boss est composée par le développeur. Chaque coup,
+chaque pas, chaque bruit d'ambiance sonne dans la gamme de la zone où tu te trouves. Une aventure
 avec une vraie fin, et la partie qui continue ensuite, librement.
 
 ### Fonctionnalités
@@ -59,11 +64,11 @@ avec une vraie fin, et la partie qui continue ensuite, librement.
 - La musique des boss est composée par le développeur.
 - Un Arbre de vie de plus de 900 nœuds, six branches et leurs frontières hybrides.
 - Attaque automatique et compétences à la souris, au clavier ou à la manette.
-- Six régions à faire refleurir, 18 Cœurs de flétrissure.
+- Six régions à faire refleurir, 18 Cœurs de flétrissure, et des secrets à découvrir.
 - Des greffes à poser dans la couronne, plusieurs builds et un oubli des nœuds.
 - Aucune image générée : tout est tracé par le code, en vectoriel, comme une planche d'herbier vivante.
 - Jouable entièrement à la manette, pensé pour le Steam Deck (texte agrandi, clavier de Steam).
-- Sauvegarde dans le Steam Cloud, succès Steam (un par boss).
+- Sauvegarde dans le Steam Cloud, succès Steam.
 - Français et anglais.
 
 ### Démo
@@ -77,7 +82,7 @@ avec une vraie fin, et la partie qui continue ensuite, librement.
 
 ### Short description (≤ 300 characters)
 
-> Seven colossal guardians whose moves follow the music, in a living herbarium drawn by code. Every victory brings a dead land back to bloom; a Tree of Life of over 900 nodes and your grafts shape the way you fight. {game}, an action-RPG.
+> Seven colossal guardians whose moves follow the music, in a living herbarium drawn by code. Every victory brings a dead land back to bloom; a Tree of Life of over 900 nodes shapes the way you fight. And the seed keeps its secrets. {game}, an action-RPG.
 
 ### Long description
 
@@ -97,6 +102,10 @@ Petrified Elder, and beneath the seed, the Blight. Each has its own music, its o
 phases and its own orchestra of instruments. The fight follows the score: you hear what is coming
 before you see it. And when a guardian falls, its land regains its colours.
 
+**What the seed hides**
+When the last guardian has fallen, not everything will have been told. There is more to find,
+deeper down, further on. Finding out is up to you.
+
 **A tree of over 900 nodes**
 To face the guardians, grow your tree at every level. Six branches (Bramble, Spore, Wind, Sap, Dawn,
 Root), each with its own skills, attack forms and keystones that bend the rules; where two branches
@@ -114,8 +123,9 @@ sanctuary: try, forget, grow again.
 **Never interrupted, and handmade… by code**
 No cutscenes, no forced pauses, nothing to read: the story is told by the world itself, by the sap
 flowing back and the flowers returning. No generated images: every stroke is traced by code, in
-vector. The boss music is composed by the developer. An adventure with a real ending, and a game
-that carries on freely afterwards.
+vector. The boss music is composed by the developer. Every blow, every step, every ambient sound
+rings in the scale of the land you stand in. An adventure with a real ending, and a game that
+carries on freely afterwards.
 
 ### Features
 
@@ -123,11 +133,11 @@ that carries on freely afterwards.
 - The boss music is composed by the developer.
 - A Tree of Life of over 900 nodes, six branches and hybrid borders between them.
 - Auto-attack, with skills on mouse, keyboard or controller.
-- Six lands to bring back, 18 Blight Hearts.
+- Six lands to bring back, 18 Blight Hearts, and secrets to uncover.
 - Grafts set in your crown, multiple builds and node respec.
 - No generated images: everything is traced by code, in vector, like a living herbarium plate.
 - Full controller support, built with Steam Deck in mind (larger text, Steam keyboard).
-- Steam Cloud saves, Steam achievements (one per boss).
+- Steam Cloud saves, Steam achievements.
 - English and French.
 
 ### Demo
@@ -136,6 +146,12 @@ that carries on freely afterwards.
 > the Bramble Mother fight, played to its music. Your save carries over to the full game.
 
 Les noms anglais suivent `godot/locale/glossaire.md` (validé le 25/11).
+
+**Consigne d'Antoine (6/12)** : garder le mystère sur tout ce qui est sous la surface. La page ne
+nomme ni la descente, ni les étages et leurs lois, ni les vraies formes, ni le New Game+ ; elle ne
+donne pas le nombre de combats ni de succès (« sept » reste le compte des gardiens de la surface) ;
+seul un paragraphe d'allusion (« Ce que la graine cache ») laisse entendre qu'il y a plus. Les succès
+cachés le restent. La gamme de la zone, elle, se dit (elle n'éclaire rien du dessous).
 
 **Pourquoi cette formulation** (lot V3 du jalon Vitrine) : Steam lit les vidéos en muet et la capsule
 vend surtout l'arbre ; on mène donc par les boss et la musique, l'arbre vient en second. La phrase

@@ -11,6 +11,8 @@ const Assist = preload("res://scripts/assist.gd")
 
 var main
 var value := 3.0
+## Goutte dorée d'une élite quand toutes les greffes d'élite sont trouvées (main._on_elite_killed).
+var golden := false
 var t := 0.0
 ## Âge en pas de jeu : une essence oubliée finit par rejoindre le joueur (LATE_AFTER secondes,
 ## dans un rayon de LATE_RANGE), pour que l'expérience suive les ennemis vaincus et que la durée
@@ -95,12 +97,12 @@ func _heal() -> void:
 
 
 func _draw() -> void:
-	var seve := Art.ec("seve")
-	var clair := Art.ec("seve", "clair")
+	var seve := Color("f2c75a") if golden else Art.ec("seve")
+	var clair := Color("fff0b8") if golden else Art.ec("seve", "clair")
 	var pop := Anim.pop(t / Anim.DUREE["apparition"])
 	# Anticipation : un gonflement bref au moment où l'aimant l'attrape.
 	var swell := 1.0 + 0.35 * Anim.flash(pulled / SWELL) * (1.0 if pulled > 0.0 else 0.0)
-	var k := pop * swell
+	var k := pop * swell * (1.5 if golden else 1.0)
 	var pulse := 0.5 + 0.5 * sin(t * 6.0)
 	# Traînée : des points de plus en plus petits sur le chemin parcouru.
 	for i in _trail.size():

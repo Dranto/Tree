@@ -48,6 +48,7 @@ draw_batch 3
 eclat_skills 40
 enemies 27
 esquive_mesure 21
+decalage_rythme 5
 etage_arene 12
 etage_ennemis 45
 etage_fletris 20

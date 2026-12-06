@@ -195,6 +195,11 @@ static func beat_dodge() -> Dictionary:
 	return _section("esquive_mesure")
 
 
+## Accent d'encre d'une compétence en mesure pendant les boss (data/difficulty.json › competence_mesure).
+static func beat_skill() -> Dictionary:
+	return _section("competence_mesure")
+
+
 ## Réglages des coups reçus punis (data/difficulty.json › punish).
 static func punish() -> Dictionary:
 	return _section("punish")

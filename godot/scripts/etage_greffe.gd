@@ -352,6 +352,7 @@ func take() -> void:
 	if bar != null:
 		bar.hide_bar()
 	Game.flags[Etages.flag(ETAGE, ID)] = true
+	SteamBridge.note_collection()
 	Sfx.play(SND_PRISE)
 	if main.get("fx") != null:
 		main.fx.ring(center, 20.0, zone, 0.9, Color(Art.ec("seve", "clair"), 0.8), 5.0)

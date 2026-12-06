@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-757 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+758 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -40,6 +40,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `boss_sync.gd` < RefCounted : Combat calé sur le morceau du boss (musique faite à la main, boss_track.gd) : la grille des mesures que le boss et son arène suivent, pour que les moments forts tombent…
 - `boss_track.gd` < Node : Musiques de boss faites à la main : un morceau par boss, découpé aux mesures par tools/boss-track.sh (assets/music/hand/<boss>.json et…
 - `boss_vent.gd` [~1500 l.] < BossBase : Le Harfang de cendre, boss de la région de Vent : un grand rapace flétri qui plane au-dessus de son aire, au centre de l'arène des hauts plateaux.
+- `build_board.gd` < Control : Planche carrée d'un build, prête à poster : l'arbre gravé, le héros dans la tenue du build (même dessin que le panneau « Héros »), le nom du build et son code.
 - `build_bot.gd` < RefCounted : Robot d'équilibrage : apprend les nœuds d'un build type décrit dans res://data/builds.json.
 - `build_share.gd` < RefCounted : Partage de builds (jalon Vitrine, lot S) : un code de build à copier et coller, et une image de l'arbre à enregistrer.
 - `check_data.gd` < SceneTree : Vérifie les données de res://data/ sans lancer le jeu : tools/godot.sh --headless -s res://scripts/check_data.gd Contrôle le format des fichiers, que tout nœud de…
@@ -130,7 +131,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `objective_check.gd` < RefCounted : Contrôle des objectifs de l'aventure (data/objectives.json), appelé par check_data.gd.
 - `objective_tracker.gd` < Control : Feuille de sève au bord de l'écran (jalon 11) : quand le prochain lieu de l'aventure est hors champ, une feuille dorée se pose au bord de l'écran, pointée vers lui.
 - `objectives.gd` < Node : Objectifs de l'aventure (autoload « Objectives ») : une suite d'objectifs principaux qui mène du premier nœud au boss de chaque région, et quelques objectifs facultatifs.
-- `options_panel.gd` [~700 l.] < PanelContainer : Panneau d'options (direction « Herbier ») : cadre orné et quatre onglets (Son, Affichage, Jeu, Commandes).
+- `options_panel.gd` [~800 l.] < PanelContainer : Panneau d'options (direction « Herbier ») : cadre orné et quatre onglets (Son, Affichage, Jeu, Commandes).
 - `orb.gd` < Node2D : Essence de vie laissée par un Flétri purifié : donne de l'expérience.
 - `pad_glyphs.gd` < RefCounted : Glyphes de manette dessinés par le code (jalon 11) : boutons de face, gâchettes, boutons de tranche, sticks, croix directionnelle, Affichage et Menu.
 - `pause_menu.gd` < Control : Menu pause (direction « Herbier ») : un cadre orné au centre, entrées centrées.
@@ -521,6 +522,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `cycle_tint_test.gd` < SceneTree : Test du monde fané du cycle (New Game+, jalon 14 W : cycle_tint.gd, cycle_wave.gd) : réglages par cycle (nuls au cycle 1, le dernier cycle décrit vaut ensuite),…
 - `death_test.gd` < SceneTree : Test de la mort et des sanctuaires : sanctuaire ravivé (point de renaissance, vie rendue), mort (renaissance au sanctuaire, sève laissée au sol, arbre intact),…
 - `deaths_test.gd` < SceneTree : Test des morts de Flétris (jalon Éclat B, scripts/enemy_remains.gd) : chaque élément du coup final donne sa mort (fumée, éclats, tranche, cendres au vent, lumière,…
+- `decalage_rythme_test.gd` < SceneTree : Décalage du rythme (réglage Settings.rhythm_offset) : la fenêtre de l'esquive en mesure et les pulsations se décalent, `beats` (donc les attaques du boss) ne bouge pas…
 - `decor_test.gd` < SceneTree : Test du décor composé et cuit (refonte du monde, vague 1 D : world_bake/decor_compose.gd et decor_bake.gd) : les obstacles n'ont pas bougé, les clairières et les lieux…
 - `defense_offense_test.gd` < SceneTree : Test de la défense qui mord (Ronce, Racine, Sève) : statistiques au prorata d'une autre (« per »), riposte après un coup reçu, évènement « thorns » (même quand un…
 - `demo_test.gd` < SceneTree : Test du mode démo (jalon 12 E, scripts/demo.gd) : régions hors Ronce fermées par la ronce, nœuds de l'arbre hors démo, objectifs, fin de démo (sceau de la graine), et…
@@ -824,6 +826,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `ecoute_events.gd` < SceneTree : Rend à part, pour la page d'écoute (tools/ecoute.sh), ce que les nappes d'ambiance mélangent : chaque événement d'ambiance seul (oiseau, goutte, grenouille…, 3 tirages)…
 - `gammes.gd` < SceneTree : Inventaire des gammes : gamme et accords de chaque région, morceaux de boss faits à la main, bruitages qui ont des notes (et leur transposition dans chaque région),…
 - `gen_icon.gd` < SceneTree : Génère l'icône du jeu (PNG + ICO) et l'écran de démarrage, aux couleurs de l'Herbier, par le code.
+- `licences.gd` < SceneTree : Écrit LICENCES.txt, les notices des briques tierces livrées avec le jeu (Godot et ses composants, police, GodotSteam).
 
 ## godot/tools/steam/
 
