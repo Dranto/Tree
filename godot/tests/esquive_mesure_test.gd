@@ -56,6 +56,7 @@ func _run() -> void:
 	var p = main.player
 	p.invuln = 0.0
 	check(not p._dash_on_beat() and p.beat_dodges == 0, "hors combat : pas d'esquive en mesure")
+	check(not p._skill_on_beat("graine") and p.beat_skills == 0, "hors combat : pas d'accent de compétence")
 	for id in ["ronce", "racine"]:
 		if main.arenas.has(id):
 			await _fight(main.arenas[id], id)
@@ -70,8 +71,13 @@ func _run() -> void:
 ## La note de l'esquive en mesure, accordée comme Sfx l'accorde, tombe dans la gamme de chaque région
 ## (musique du code) et de chaque morceau de boss fait main.
 func _harmony() -> void:
-	var notes := Harmony.notes_of("esquive_mesure")
-	check(not notes.is_empty(), "le son de l'esquive en mesure a des notes (%d)" % notes.size())
+	for snd in ["esquive_mesure", "competence_mesure"]:
+		_harmony_of(snd)
+
+
+func _harmony_of(snd: String) -> void:
+	var notes := Harmony.notes_of(snd)
+	check(not notes.is_empty(), "le son « %s » a des notes (%d)" % [snd, notes.size()])
 	for id in ["ronce", "spore", "vent", "seve", "aube", "racine", "finale"]:
 		var ctxs := {"zone": Harmony.context(Harmony.region(id))}
 		var ht := Harmony.hand_track(id)
@@ -80,7 +86,7 @@ func _harmony() -> void:
 		for what in ctxs:
 			var ctx: Dictionary = ctxs[what]
 			var s := Harmony.best_shift(notes, ctx)
-			check(Harmony.out_of_scale(notes, s, ctx["scale"]) == 0, "%s (%s) : la note tombe dans la gamme (transposée de %d)" % [id, what, s])
+			check(Harmony.out_of_scale(notes, s, ctx["scale"]) == 0, "%s : %s (%s) : la note tombe dans la gamme (transposée de %d)" % [snd, id, what, s])
 
 
 func _fight(arena, id: String) -> void:
@@ -126,6 +132,21 @@ func _fight(arena, id: String) -> void:
 	data["esquive_mesure"]["enabled"] = false
 	check(not p._dash_on_beat(), "%s : enabled false : plus d'esquive en mesure" % id)
 	data["esquive_mesure"]["enabled"] = true
+	# Accent d'encre d'une compétence : sur le temps, il compte, éclate et sonne ; à contretemps ou coupé, rien.
+	var scfg := Difficulty.beat_skill()
+	check(bool(scfg.get("enabled", false)) and float(scfg.get("min_gap", 0.0)) > 0.0, "%s : réglage competence_mesure présent (plafond %.2f s)" % [id, float(scfg.get("min_gap", 0.0))])
+	check(await _until(func(): return BeatPulse.active() and BeatPulse.beat_offset() < float(scfg["window"]) * 0.5, 240), "%s : un temps arrive pour la compétence" % id)
+	p._beat_skill_ms = -100000
+	var ns: int = p.beat_skills
+	var sfx_before := _count_fx("competence_mesure")
+	check(p._skill_on_beat("graine") and p.beat_skills == ns + 1, "%s : compétence sur le temps : comptée" % id)
+	check(_count_fx("competence_mesure") == sfx_before + 1, "%s : l'éclat d'encre de la compétence jaillit" % id)
+	check(p._skill_on_beat("graine") and p.beat_skills == ns + 2 and _count_fx("competence_mesure") == sfx_before + 1, "%s : deux lancers rapprochés : comptés, un seul éclat (plafond)" % id)
+	check(await _until(func(): return BeatPulse.active() and BeatPulse.beat_offset() > float(scfg["window"]) + 0.04, 240), "%s : un contretemps arrive pour la compétence" % id)
+	p._beat_skill_ms = -100000
+	ns = p.beat_skills
+	sfx_before = _count_fx("competence_mesure")
+	check(not p._skill_on_beat("graine") and p.beat_skills == ns and _count_fx("competence_mesure") == sfx_before, "%s : compétence à contretemps : rien" % id)
 	# Pas de bonus de dégâts.
 	var same := true
 	for k in stats_before:
@@ -139,6 +160,7 @@ func _fight(arena, id: String) -> void:
 	await _steps(3)
 	p.invuln = 0.0
 	check(not p._dash_on_beat(), "%s : après le combat, plus d'esquive en mesure" % id)
+	check(not p._skill_on_beat("graine"), "%s : après le combat, plus d'accent de compétence" % id)
 	root.get_node("Game").flags[load("res://scripts/regions.gd").boss_flag(id)] = true
 	await _steps(2)
 
