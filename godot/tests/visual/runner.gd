@@ -1677,6 +1677,8 @@ func _death_shots() -> void:
 	main.player.position = s.position + Vector2(-1100, -300)
 	main.player_died()
 	main.hud.banner_time = 0.0
+	# Le moment de la mort (hero_fall.gd) se joue d'abord, l'étiquette vient ensuite.
+	await _frames(_fall_frames())
 	await _frames(30)
 	await _shot("mort_ecran", "jeu")
 	# La sève perdue, là où le joueur est tombé.
@@ -1775,8 +1777,20 @@ func _scenario_interactions() -> void:
 	Game.xp = 20.0
 	main.player_died()
 	main.hud.banner_time = 0.0
+	# Moment de la mort (hero_fall.gd) : à mi-chemin le héros se défait, le masque tombe.
+	var half := _fall_frames() / 2
+	await _frames(half)
+	await _shot("interaction_chute")
+	await _frames(_fall_frames() - half)
 	await _frames(5)
 	await _shot("interaction_renaissance")
+
+
+## Images (à 60 par seconde) que dure le moment de la mort, s'il se joue (0 sinon).
+func _fall_frames() -> int:
+	if main.hero_fall == null or not is_instance_valid(main.hero_fall) or main.hero_fall.done:
+		return 0
+	return ceili(HeroFall.duration() * 60.0) + 2
 
 
 func _place_player(pos: Vector2) -> void:

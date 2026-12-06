@@ -757,6 +757,22 @@ func _step_framing(real: float) -> bool:
 	return true
 
 
+## Moment de la mort (hero_fall.gd) : la caméra reste là où le héros est tombé (null : elle le suit).
+## Indépendant des réglages de secousse : sans cela, la chute se jouerait hors de l'écran.
+var hold_at = null
+
+
+func hold_view(at) -> void:
+	hold_at = at
+	_cam_dirty = true
+
+
+func hold_offset() -> Vector2:
+	if hold_at == null or main == null or main.player == null:
+		return Vector2.ZERO
+	return (hold_at as Vector2) - main.player.position
+
+
 func focus_offset() -> Vector2:
 	if _focus.is_empty() or main == null or main.player == null:
 		return Vector2.ZERO
@@ -791,13 +807,15 @@ func _step_camera(real: float) -> void:
 		_zoom = {}
 		_focus = {}
 		active = false
+	if hold_at != null:
+		active = true
 	# Zoom de base changé (option « Zoom de la caméra », cadrage d'une scène) : appliqué aussitôt.
 	var base := zoom_base * Settings.camera_zoom_scale()
 	if base != _zoom_seen:
 		_zoom_seen = base
 		_cam_dirty = true
 	if active or _cam_dirty or shake != Vector2.ZERO or cam.offset != frame_bias:
-		cam.offset = frame_bias + shake + _kick + focus_offset()
+		cam.offset = frame_bias + shake + _kick + focus_offset() + hold_offset()
 		var z := zoom_now()
 		if cam.zoom.x != z:
 			cam.zoom = Vector2(z, z)

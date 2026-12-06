@@ -9625,55 +9625,55 @@ msgstr ""
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr ""
 
-#. scripts/death_screen.gd:107
+#. scripts/death_screen.gd:110
 msgid "%s sève t'attend devant l'arène."
 msgstr ""
 
-#. scripts/death_screen.gd:109
+#. scripts/death_screen.gd:112
 msgid "%s sève t'attend toujours au sol."
 msgstr ""
 
-#. scripts/death_screen.gd:111
+#. scripts/death_screen.gd:114
 msgid "%s sève t'attend là où tu es tombé."
 msgstr ""
 
-#. scripts/death_screen.gd:112
+#. scripts/death_screen.gd:115
 msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
 msgstr ""
 
-#. scripts/death_screen.gd:114
+#. scripts/death_screen.gd:117
 msgid "%s sève d'une chute précédente est perdue."
 msgstr ""
 
-#. scripts/death_screen.gd:117
+#. scripts/death_screen.gd:120
 msgid "Le gardien se rendort : le combat recommence."
 msgstr ""
 
-#. scripts/death_screen.gd:118
+#. scripts/death_screen.gd:121
 msgid "Le siège du Cœur recommence."
 msgstr ""
 
-#. scripts/death_screen.gd:122
+#. scripts/death_screen.gd:125
 msgid "Un point d'arbre attend d'être placé."
 msgstr ""
 
-#. scripts/death_screen.gd:123
+#. scripts/death_screen.gd:126
 msgid "%s points d'arbre attendent d'être placés."
 msgstr ""
 
-#. scripts/death_screen.gd:124
+#. scripts/death_screen.gd:127
 msgid "Ouvre l'Arbre de vie (%s) avant de repartir."
 msgstr ""
 
-#. scripts/death_screen.gd:126
+#. scripts/death_screen.gd:129
 msgid "Ton arbre, tes greffes et tes points sont gardés."
 msgstr ""
 
-#. scripts/death_screen.gd:142
+#. scripts/death_screen.gd:145
 msgid "Tombé"
 msgstr ""
 
-#. scripts/death_screen.gd:149
+#. scripts/death_screen.gd:152
 msgid "Tu renais au sanctuaire."
 msgstr ""
 
@@ -9853,17 +9853,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1551
+#. scripts/main.gd:1553
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:525
+#. scripts/main.gd:527
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:526
+#. scripts/main.gd:528
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
