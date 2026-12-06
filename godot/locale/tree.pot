@@ -7280,6 +7280,10 @@ msgstr ""
 msgid "Colosse"
 msgstr ""
 
+#. data/enemies.json › kinds › courtiliere › name
+msgid "Courtilière aveugle"
+msgstr ""
+
 #. data/enemies.json › kinds › cracheur › name
 msgid "Cracheur de cendre"
 msgstr ""
@@ -9716,6 +9720,7 @@ msgid "Enragé !"
 msgstr ""
 
 #. scripts/enemy_behaviors/burrower.gd:72
+#. scripts/enemy_behaviors/lucifuge.gd:145
 msgid "Sous terre"
 msgstr ""
 

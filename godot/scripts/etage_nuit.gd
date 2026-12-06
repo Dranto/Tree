@@ -5,7 +5,7 @@
 ## phosphorescents (etage_decor.gd › lights_near), les coups portés et les compétences (éclairs brefs),
 ## les projectiles (ceux des Flétris luisent plus fort), et les Flétris au moment où ils frappent : leur
 ## annonce les éclaire, plus fort vers le coup (calé sur les temps du morceau quand BeatPulse est actif).
-## Hors de la lumière, un Flétri n'est pas visible : seuls ses yeux luisent. Les annonces d'attaque restent
+## Hors de la lumière, un Flétri n'est pas visible : seuls ses yeux luisent (sauf la Courtilière aveugle, sans yeux). Les annonces d'attaque restent
 ## toujours lisibles : Art.telegraph les signale (night_hook), elles sont redessinées par-dessus le noir à
 ## l'encre claire.
 ##
@@ -299,6 +299,9 @@ class Over extends Node2D:
 		var eyes := Art.etc(str(nuit.main.etage_map.palette), "yeux")
 		for e in nuit.main.enemies:
 			if not is_instance_valid(e) or e.dead or e is BossBase:
+				continue
+			# La Courtilière aveugle (F-F) n'a plus d'yeux : rien ne la trahit dans le noir.
+			if e.get("data") is Dictionary and e.data.get("aveugle", false):
 				continue
 			var l: float = nuit._light_at(e.position)
 			if l >= LIT:
