@@ -21,6 +21,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.make()
 	visible = false
+	Music.muffle_while_open(self, "pause")
 
 	menu_panel = PanelContainer.new()
 	menu_panel.add_theme_stylebox_override("panel", UiTheme.cadre(true, Color(UiTheme.PAPER, 0.97), UiTheme.GOLD, 44))
@@ -109,6 +110,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	if not visible:
+		Sfx.play("page_ouvre")
 	visible = true
 	get_tree().paused = true
 	menu_panel.visible = true
@@ -122,6 +125,8 @@ func open() -> void:
 
 
 func close() -> void:
+	if visible:
+		Sfx.play("page_ferme")
 	visible = false
 	get_tree().paused = false
 

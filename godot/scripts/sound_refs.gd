@@ -26,6 +26,10 @@ static func validate() -> PackedStringArray:
 	for k in Content._load("enemies").get("kinds", []):
 		for key in ENEMY_KEYS:
 			_check(errors, "enemies.json, %s" % k.get("id", "?"), k, key)
+		# Chaque Flétri a sa voix : un son de coup et un son de mort à lui (le critique reste facultatif).
+		for key in ["sound_hit", "sound_death"]:
+			if not k.has(key):
+				errors.append("enemies.json, %s : pas de « %s » (chaque sorte a sa voix)" % [k.get("id", "?"), key])
 	return errors
 
 

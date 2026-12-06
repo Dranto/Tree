@@ -327,6 +327,7 @@ class Overlay extends Control:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
+	Music.muffle_while_open(self, "arbre")
 	focus_mode = Control.FOCUS_NONE
 	# Pas d'interpolation physique dans l'arbre (et ses images en cache) : avec elle (réglage du projet),
 	# un Node2D déplacé en dehors d'un pas physique est dessiné entre son ancienne et sa nouvelle place.
@@ -484,6 +485,7 @@ func toggle() -> void:
 		_closing = null
 	visible = not visible
 	get_tree().paused = visible
+	Sfx.play("page_ouvre" if visible else "page_ferme")
 	dragging = false
 	if visible:
 		_refresh_states()

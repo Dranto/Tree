@@ -257,6 +257,56 @@ const SOUNDS := {
 		{"inst": "mallet", "kind": "kalimba", "f0": 392.0, "notes": [0, 5, 9, 12], "step": 0.08, "dur": 0.6, "vol": 0.45},
 		{"wave": SINE, "f0": 900.0, "f1": 420.0, "dur": 0.08, "att": 0.002, "vol": 0.3}]},
 	# --- Interface ----------------------------------------------------------------------------------------
+	# Pas sur la cendre : un craquement sourd, très bas.
+	"pas_cendre": {"peak": 0.12, "verb": 0.03, "room": 0.2, "variants": 3, "layers": [
+		{"wave": "grain", "dur": 0.07, "att": 0.002, "density": 260.0, "grain": 0.005, "cut": [1100.0, 350.0], "res": 0.35, "vol": 0.6},
+		{"inst": "drum", "f0": 95.0, "f1": 55.0, "dur": 0.06, "vol": 0.25, "noise": 0.2, "cut": 500.0}]},
+	# Pas sur l'herbe ravivée : un bruissement doux.
+	"pas_herbe": {"peak": 0.1, "verb": 0.03, "room": 0.2, "variants": 3, "layers": [
+		{"wave": NOISE, "dur": 0.1, "att": 0.012, "filter": "bp", "cut": [1300.0, 600.0], "vol": 0.5, "res": 0.35, "decay": 1.8},
+		{"inst": "drum", "f0": 80.0, "f1": 50.0, "dur": 0.05, "vol": 0.18, "noise": 0.1, "cut": 400.0}]},
+	# Pas sous terre : un appui de terre sourde.
+	"pas_terre": {"peak": 0.12, "verb": 0.05, "room": 0.25, "variants": 3, "layers": [
+		{"inst": "drum", "f0": 85.0, "f1": 48.0, "dur": 0.09, "vol": 0.4, "noise": 0.15, "cut": 380.0},
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "lp", "cut": [500.0, 200.0], "vol": 0.35, "res": 0.3, "decay": 2.0}]},
+	# Une page s'ouvre : un froissement de papier qui s'écarte.
+	"page_ouvre": {"peak": 0.3, "verb": 0.1, "room": 0.3, "layers": [
+		{"wave": NOISE, "dur": 0.22, "att": 0.04, "filter": "hp", "cut": [900.0, 4200.0], "vol": 0.5, "res": 0.3, "decay": 1.6},
+		{"wave": "grain", "dur": 0.2, "att": 0.02, "density": 160.0, "grain": 0.006, "cut": [3500.0, 1800.0], "res": 0.3, "vol": 0.3},
+		{"inst": "drum", "f0": 150.0, "f1": 100.0, "dur": 0.05, "vol": 0.12, "noise": 0.2, "cut": 600.0}]},
+	# La page se referme : un froissement bref, un petit appui.
+	"page_ferme": {"peak": 0.28, "verb": 0.08, "room": 0.28, "layers": [
+		{"wave": NOISE, "dur": 0.16, "att": 0.01, "filter": "bp", "cut": [3800.0, 800.0], "vol": 0.5, "res": 0.3, "decay": 1.8},
+		{"inst": "drum", "f0": 130.0, "f1": 70.0, "dur": 0.07, "vol": 0.22, "noise": 0.3, "cut": 600.0}]},
+	# La carte se déplie : un grand papier qui s'ouvre, une plume qui glisse.
+	"carte_ouvre": {"peak": 0.34, "verb": 0.14, "room": 0.4, "layers": [
+		{"wave": NOISE, "dur": 0.5, "att": 0.12, "filter": "hp", "cut": [700.0, 3800.0], "vol": 0.45, "res": 0.3, "decay": 1.5},
+		{"wave": "grain", "dur": 0.5, "att": 0.05, "density": 110.0, "grain": 0.01, "cut": [3200.0, 1600.0], "res": 0.3, "vol": 0.3},
+		{"wave": NOISE, "dur": 0.25, "att": 0.1, "filter": "bp", "cut": [2500.0, 5200.0], "vol": 0.2, "res": 0.5, "decay": 1.8}]},
+	# La carte se replie : le papier se plie, un appui feutré.
+	"carte_ferme": {"peak": 0.3, "verb": 0.1, "room": 0.35, "layers": [
+		{"wave": NOISE, "dur": 0.3, "att": 0.02, "filter": "bp", "cut": [3600.0, 700.0], "vol": 0.45, "res": 0.3, "decay": 1.7},
+		{"wave": "grain", "dur": 0.25, "att": 0.002, "density": 120.0, "grain": 0.008, "cut": [2500.0, 900.0], "res": 0.4, "vol": 0.3},
+		{"inst": "drum", "f0": 120.0, "f1": 60.0, "dur": 0.08, "vol": 0.22, "noise": 0.3, "cut": 500.0}]},
+	# Fin de partie : une plume qui tombe, une note grave de violoncelle qui s'éteint.
+	"mort_ecran": {"peak": 0.5, "verb": 0.4, "room": 0.6, "layers": [
+		{"wave": NOISE, "dur": 0.9, "att": 0.15, "filter": "lp", "cut": [1800.0, 200.0], "vol": 0.4, "res": 0.3, "decay": 1.5},
+		{"inst": "tone", "tone": "cello", "f0": 73.4, "notes": [0, -5], "step": 0.35, "dur": 1.2, "vol": 0.3},
+		{"wave": SINE, "f0": 70.0, "f1": 38.0, "dur": 0.7, "att": 0.02, "vol": 0.3}]},
+	# Greffe posée : un petit coup de bois, une feuille qui se glisse.
+	"greffe_pose": {"peak": 0.38, "verb": 0.15, "room": 0.4, "layers": [
+		{"inst": "drum", "f0": 330.0, "f1": 200.0, "dur": 0.05, "vol": 0.35, "noise": 0.3, "cut": 1500.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 196.0, "notes": [0, 7], "step": 0.05, "dur": 0.4, "vol": 0.28},
+		{"wave": "grain", "dur": 0.12, "att": 0.002, "density": 200.0, "grain": 0.005, "cut": [3000.0, 1400.0], "res": 0.4, "vol": 0.25}]},
+	# Greffe retirée : la feuille se détache, le bois sonne creux.
+	"greffe_retire": {"peak": 0.33, "verb": 0.12, "room": 0.35, "layers": [
+		{"wave": "grain", "dur": 0.16, "att": 0.002, "density": 220.0, "grain": 0.005, "cut": [3200.0, 1200.0], "res": 0.4, "vol": 0.35},
+		{"inst": "drum", "f0": 240.0, "f1": 150.0, "dur": 0.05, "vol": 0.25, "noise": 0.3, "cut": 1200.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 196.0, "notes": [7, 0], "step": 0.06, "dur": 0.35, "vol": 0.2}]},
+	# Nœud oublié : la page se froisse, une corde grave pincée qui retombe.
+	"noeud_oublie": {"peak": 0.4, "verb": 0.25, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.3, "att": 0.02, "filter": "bp", "cut": [3000.0, 500.0], "vol": 0.4, "res": 0.3, "decay": 1.7},
+		{"inst": "pluck", "f0": 146.8, "notes": [0, -5], "step": 0.09, "dur": 0.5, "tone": 0.4, "vol": 0.3}]},
 	# Clic : un petit bloc de bois.
 	"clic": {"peak": 0.2, "layers": [
 		{"wave": TRI, "f0": 700.0, "f1": 560.0, "dur": 0.04, "att": 0.001, "filter": "lp", "cut": 2400.0, "vol": 0.7},
@@ -480,6 +530,247 @@ const SOUNDS := {
 		{"inst": "tone", "tone": "cello", "f0": 65.4, "notes": [7, 3, 0], "step": 0.3, "dur": 0.6, "vol": 0.35},
 		{"inst": "mallet", "kind": "marimba", "f0": 155.6, "notes": [0, 4, 7, 12, 16], "step": 0.12, "dur": 0.8, "vol": 0.4, "delay": 0.9},
 		{"inst": "bow", "f0": 77.8, "notes": [0, 4, 7, 12], "dur": 1.4, "att": 0.4, "cut": 1000.0, "vol": 0.3, "delay": 0.9}]},
+	# Flétri touché : un souffle de cendre mou, un choc étouffé.
+	"fletri_hit": {"peak": 0.5, "verb": 0.06, "room": 0.3, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "lp", "cut": [1200.0, 400.0], "vol": 0.7, "res": 0.4, "decay": 2.0},
+		{"inst": "drum", "f0": 150.0, "f1": 80.0, "dur": 0.09, "vol": 0.4, "noise": 0.3, "cut": 800.0}]},
+	# Flétri effrité : la cendre s'affaisse en soupirant.
+	"fletri_death": {"peak": 0.6, "verb": 0.16, "room": 0.4, "layers": [
+		{"wave": NOISE, "dur": 0.3, "att": 0.002, "filter": "lp", "cut": [1000.0, 200.0], "vol": 0.6, "res": 0.35, "decay": 1.8},
+		{"wave": "grain", "dur": 0.32, "att": 0.002, "density": 140.0, "grain": 0.01, "cut": [800.0, 250.0], "res": 0.4, "vol": 0.45},
+		{"inst": "drum", "f0": 110.0, "f1": 45.0, "dur": 0.22, "vol": 0.36, "noise": 0.2, "cut": 700.0}]},
+	# Cendreux touché : un tic sec et aigu.
+	"cendreux_hit": {"peak": 0.45, "verb": 0.05, "room": 0.28, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.04, "att": 0.002, "filter": "bp", "cut": [3200.0, 1500.0], "vol": 0.7, "res": 0.5, "decay": 2.4},
+		{"inst": "drum", "f0": 700.0, "f1": 420.0, "dur": 0.04, "vol": 0.3, "noise": 0.5, "cut": 2000.0}]},
+	# Cendreux crevé : un petit pop de cendre qui s'envole.
+	"cendreux_death": {"peak": 0.5, "verb": 0.12, "room": 0.35, "layers": [
+		{"wave": NOISE, "dur": 0.14, "att": 0.002, "filter": "bp", "cut": [3000.0, 600.0], "vol": 0.55, "res": 0.4, "decay": 2.0},
+		{"wave": "grain", "dur": 0.16, "att": 0.002, "density": 300.0, "grain": 0.004, "cut": [2200.0, 700.0], "res": 0.4, "vol": 0.4},
+		{"wave": SINE, "f0": 520.0, "f1": 180.0, "dur": 0.1, "att": 0.002, "vol": 0.22}]},
+	# Colosse touché : un coup sourd dans une poitrine de pierre.
+	"colosse_hit": {"peak": 0.65, "verb": 0.12, "room": 0.4, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 110.0, "f1": 55.0, "dur": 0.14, "vol": 0.6, "noise": 0.4, "cut": 650.0},
+		{"wave": NOISE, "dur": 0.1, "att": 0.002, "filter": "lp", "cut": [900.0, 250.0], "vol": 0.5, "res": 0.3, "decay": 2.0}]},
+	# Colosse tombé : l'effondrement, les éboulis, la terre qui tremble.
+	"colosse_death": {"peak": 0.8, "verb": 0.26, "room": 0.6, "layers": [
+		{"inst": "drum", "f0": 90.0, "f1": 32.0, "dur": 0.6, "vol": 0.6, "noise": 0.5, "cut": 500.0},
+		{"wave": NOISE, "dur": 0.5, "att": 0.002, "filter": "lp", "cut": [1400.0, 150.0], "vol": 0.6, "res": 0.3, "decay": 1.7},
+		{"wave": "grain", "dur": 0.55, "att": 0.002, "density": 110.0, "grain": 0.014, "cut": [900.0, 200.0], "res": 0.4, "vol": 0.45},
+		{"wave": SINE, "f0": 55.0, "f1": 40.0, "dur": 0.5, "att": 0.01, "vol": 0.4}]},
+	# Cracheur touché : un crachotement étranglé.
+	"cracheur_hit": {"peak": 0.45, "verb": 0.07, "room": 0.3, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.09, "att": 0.002, "filter": "bp", "cut": [1000.0, 2600.0], "vol": 0.6, "res": 0.5, "decay": 2.0},
+		{"wave": "grain", "dur": 0.08, "att": 0.002, "density": 500.0, "grain": 0.003, "cut": [1800.0, 900.0], "res": 0.4, "vol": 0.35}]},
+	# Cracheur éteint : une dernière toux, un gargouillis de cendre.
+	"cracheur_death": {"peak": 0.55, "verb": 0.16, "room": 0.4, "layers": [
+		{"wave": NOISE, "dur": 0.14, "att": 0.002, "filter": "bp", "cut": [2200.0, 700.0], "vol": 0.55, "res": 0.5, "decay": 2.0},
+		{"wave": "grain", "dur": 0.3, "att": 0.002, "density": 180.0, "grain": 0.01, "cut": [1200.0, 350.0], "res": 0.4, "vol": 0.5},
+		{"inst": "drum", "f0": 130.0, "f1": 50.0, "dur": 0.2, "vol": 0.34, "noise": 0.3, "cut": 800.0},
+		{"wave": SINE, "f0": 300.0, "f1": 110.0, "dur": 0.2, "att": 0.002, "vol": 0.18}]},
+	# Gardien touché : un toc d'écorce dure.
+	"gardien_hit": {"peak": 0.55, "verb": 0.08, "room": 0.35, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 240.0, "f1": 140.0, "dur": 0.08, "vol": 0.5, "noise": 0.5, "cut": 1300.0},
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "bp", "cut": [2200.0, 900.0], "vol": 0.45, "res": 0.5, "decay": 2.4},
+		{"inst": "mallet", "kind": "marimba", "f0": 130.8, "notes": [0], "step": 0.05, "dur": 0.2, "vol": 0.25}]},
+	# Gardien abattu : l'écorce se fend et tombe en éclats.
+	"gardien_death": {"peak": 0.7, "verb": 0.2, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.2, "att": 0.002, "filter": "bp", "cut": [2400.0, 500.0], "vol": 0.7, "res": 0.4, "decay": 1.8},
+		{"wave": "grain", "dur": 0.4, "att": 0.002, "density": 200.0, "grain": 0.008, "cut": [1600.0, 400.0], "res": 0.4, "vol": 0.55},
+		{"inst": "drum", "f0": 100.0, "f1": 40.0, "dur": 0.35, "vol": 0.5, "noise": 0.4, "cut": 600.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 98.0, "notes": [0, -5], "step": 0.1, "dur": 0.4, "vol": 0.3}]},
+	# Boursouflé touché : un ploc spongieux.
+	"boursoufle_hit": {"peak": 0.5, "verb": 0.08, "room": 0.3, "variants": 2, "layers": [
+		{"wave": SINE, "f0": 280.0, "f1": 120.0, "dur": 0.1, "att": 0.002, "vol": 0.5},
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "lp", "cut": [900.0, 350.0], "vol": 0.45, "res": 0.4, "decay": 2.0}]},
+	# Boursouflé crevé : une poche qui lâche, un pfft flasque.
+	"boursoufle_death": {"peak": 0.6, "verb": 0.16, "room": 0.4, "layers": [
+		{"wave": NOISE, "dur": 0.28, "att": 0.002, "filter": "lp", "cut": [1800.0, 250.0], "vol": 0.7, "res": 0.3, "decay": 1.6},
+		{"wave": SINE, "f0": 240.0, "f1": 60.0, "dur": 0.22, "att": 0.002, "vol": 0.45},
+		{"wave": "grain", "dur": 0.2, "att": 0.002, "density": 260.0, "grain": 0.006, "cut": [1000.0, 300.0], "res": 0.4, "vol": 0.35}]},
+	# Tireur d'épines touché : une épine qui vibre, un pizz sec.
+	"tireur_hit": {"peak": 0.5, "verb": 0.08, "room": 0.3, "variants": 2, "layers": [
+		{"inst": "pluck", "f0": 220.0, "notes": [0, 7], "step": 0.0, "dur": 0.22, "tone": 0.6, "vol": 0.4},
+		{"wave": NOISE, "dur": 0.04, "att": 0.002, "filter": "bp", "cut": [3000.0, 1500.0], "vol": 0.4, "res": 0.5, "decay": 2.4}]},
+	# Tireur d'épines mort : un faisceau d'épines qui se brise, pizz qui retombe.
+	"tireur_death": {"peak": 0.6, "verb": 0.18, "room": 0.4, "layers": [
+		{"wave": "grain", "dur": 0.25, "att": 0.002, "density": 500.0, "grain": 0.004, "cut": [3000.0, 900.0], "res": 0.4, "vol": 0.5},
+		{"inst": "pluck", "f0": 220.0, "notes": [7, 3, 0], "step": 0.07, "dur": 0.5, "tone": 0.5, "vol": 0.4},
+		{"inst": "drum", "f0": 130.0, "f1": 55.0, "dur": 0.2, "vol": 0.34, "noise": 0.3, "cut": 800.0}]},
+	# Chargeur touché : un coup sur une cuirasse de ronces.
+	"chargeur_hit": {"peak": 0.6, "verb": 0.1, "room": 0.35, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 180.0, "f1": 90.0, "dur": 0.1, "vol": 0.55, "noise": 0.5, "cut": 1000.0},
+		{"wave": "grain", "dur": 0.08, "att": 0.002, "density": 400.0, "grain": 0.004, "cut": [2000.0, 800.0], "res": 0.4, "vol": 0.4},
+		{"inst": "pluck", "f0": 110.0, "notes": [0], "step": 0.0, "dur": 0.2, "tone": 0.3, "vol": 0.3}]},
+	# Chargeur abattu : la cuirasse craque, un pizz grave tombe.
+	"chargeur_death": {"peak": 0.72, "verb": 0.22, "room": 0.5, "layers": [
+		{"inst": "drum", "f0": 110.0, "f1": 38.0, "dur": 0.4, "vol": 0.55, "noise": 0.4, "cut": 600.0},
+		{"wave": "grain", "dur": 0.4, "att": 0.002, "density": 220.0, "grain": 0.008, "cut": [2000.0, 450.0], "res": 0.4, "vol": 0.55},
+		{"inst": "pluck", "f0": 110.0, "notes": [7, 0], "step": 0.1, "dur": 0.5, "tone": 0.3, "vol": 0.4}]},
+	# Nid touché : un froissement de brindilles.
+	"nid_hit": {"peak": 0.45, "verb": 0.07, "room": 0.3, "variants": 2, "layers": [
+		{"wave": "grain", "dur": 0.1, "att": 0.002, "density": 600.0, "grain": 0.003, "cut": [3200.0, 1400.0], "res": 0.4, "vol": 0.55},
+		{"inst": "pluck", "f0": 330.0, "notes": [0], "step": 0.0, "dur": 0.12, "tone": 0.7, "vol": 0.25}]},
+	# Nid défait : les brindilles s'écroulent, un pizz creux.
+	"nid_death": {"peak": 0.58, "verb": 0.16, "room": 0.4, "layers": [
+		{"wave": "grain", "dur": 0.4, "att": 0.002, "density": 260.0, "grain": 0.007, "cut": [3000.0, 600.0], "res": 0.4, "vol": 0.55},
+		{"wave": NOISE, "dur": 0.2, "att": 0.002, "filter": "bp", "cut": [2500.0, 500.0], "vol": 0.45, "res": 0.4, "decay": 1.8},
+		{"inst": "pluck", "f0": 165.0, "notes": [0, -5], "step": 0.08, "dur": 0.4, "tone": 0.5, "vol": 0.35}]},
+	# Rejeton touché : un petit pizz et un chuintement vert.
+	"rejeton_hit": {"peak": 0.42, "verb": 0.06, "room": 0.28, "variants": 2, "layers": [
+		{"inst": "pluck", "f0": 262.0, "notes": [0], "step": 0.0, "dur": 0.14, "tone": 0.6, "vol": 0.4},
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "bp", "cut": [2200.0, 1000.0], "vol": 0.4, "res": 0.4, "decay": 2.2}]},
+	# Rejeton fané : une brindille qui se plie, un pizz qui s'éteint.
+	"rejeton_death": {"peak": 0.5, "verb": 0.12, "room": 0.35, "layers": [
+		{"wave": "grain", "dur": 0.2, "att": 0.002, "density": 280.0, "grain": 0.006, "cut": [2400.0, 700.0], "res": 0.4, "vol": 0.45},
+		{"inst": "pluck", "f0": 262.0, "notes": [5, 0], "step": 0.06, "dur": 0.35, "tone": 0.5, "vol": 0.35},
+		{"wave": NOISE, "dur": 0.1, "att": 0.002, "filter": "bp", "cut": [1800.0, 500.0], "vol": 0.35, "res": 0.4, "decay": 2.0}]},
+	# Traîne-vase touché : une bulle crevée dans la vase.
+	"traine_vase_hit": {"peak": 0.5, "verb": 0.1, "room": 0.35, "variants": 2, "layers": [
+		{"wave": SINE, "f0": 420.0, "f1": 150.0, "dur": 0.09, "att": 0.002, "vol": 0.5},
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "bp", "cut": [1200.0, 500.0], "vol": 0.4, "res": 0.5, "decay": 2.2},
+		{"inst": "mallet", "kind": "marimba", "f0": 146.8, "notes": [0], "step": 0.05, "dur": 0.2, "vol": 0.2}]},
+	# Traîne-vase fondu : la vase s'étale, des bulles remontent.
+	"traine_vase_death": {"peak": 0.62, "verb": 0.22, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.35, "att": 0.002, "filter": "lp", "cut": [1200.0, 200.0], "vol": 0.55, "res": 0.3, "decay": 1.7},
+		{"wave": SINE, "f0": 200.0, "f1": 500.0, "dur": 0.1, "att": 0.002, "vol": 0.4},
+		{"wave": SINE, "f0": 260.0, "f1": 640.0, "dur": 0.12, "att": 0.002, "vol": 0.3},
+		{"inst": "mallet", "kind": "marimba", "f0": 110.0, "notes": [0, -7], "step": 0.12, "dur": 0.5, "vol": 0.3}]},
+	# Scissipore touchée : un tic de marimba, un claquement de spores.
+	"scissipore_hit": {"peak": 0.5, "verb": 0.08, "room": 0.3, "variants": 2, "layers": [
+		{"inst": "mallet", "kind": "marimba", "f0": 293.7, "notes": [0], "step": 0.05, "dur": 0.18, "vol": 0.4},
+		{"wave": "grain", "dur": 0.06, "att": 0.002, "density": 500.0, "grain": 0.003, "cut": [2600.0, 1200.0], "res": 0.4, "vol": 0.4}]},
+	# Scissipore se divise : une déchirure humide, deux notes jumelles.
+	"scissipore_death": {"peak": 0.6, "verb": 0.18, "room": 0.4, "layers": [
+		{"wave": NOISE, "dur": 0.14, "att": 0.002, "filter": "bp", "cut": [2400.0, 600.0], "vol": 0.5, "res": 0.45, "decay": 2.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 220.0, "notes": [0, 7], "step": 0.05, "dur": 0.4, "vol": 0.35},
+		{"wave": SINE, "f0": 300.0, "f1": 100.0, "dur": 0.14, "att": 0.002, "vol": 0.3}]},
+	# Sporule touchée : un pouf de spores et une note de clarinette.
+	"sporule_hit": {"peak": 0.45, "verb": 0.08, "room": 0.3, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "lp", "cut": [1500.0, 600.0], "vol": 0.5, "res": 0.4, "decay": 2.0},
+		{"inst": "tone", "tone": "clarinet", "f0": 293.7, "notes": [0], "step": 0.0, "dur": 0.15, "vol": 0.2}]},
+	# Sporule éclatée : le nuage de spores retombe en soupir.
+	"sporule_death": {"peak": 0.55, "verb": 0.18, "room": 0.45, "layers": [
+		{"wave": NOISE, "dur": 0.3, "att": 0.002, "filter": "lp", "cut": [1800.0, 300.0], "vol": 0.55, "res": 0.3, "decay": 1.7},
+		{"wave": "grain", "dur": 0.28, "att": 0.002, "density": 200.0, "grain": 0.01, "cut": [1400.0, 400.0], "res": 0.4, "vol": 0.35},
+		{"inst": "tone", "tone": "clarinet", "f0": 220.0, "notes": [7, 0], "step": 0.1, "dur": 0.35, "vol": 0.22}]},
+	# Lichen touché : un tapotement mat sur de la croûte.
+	"lichen_hit": {"peak": 0.45, "verb": 0.07, "room": 0.3, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 300.0, "f1": 160.0, "dur": 0.06, "vol": 0.45, "noise": 0.5, "cut": 1200.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 196.0, "notes": [0], "step": 0.05, "dur": 0.14, "vol": 0.25}]},
+	# Lichen brisé : la croûte craque, le marimba s'éteint.
+	"lichen_death": {"peak": 0.58, "verb": 0.16, "room": 0.4, "layers": [
+		{"wave": "grain", "dur": 0.3, "att": 0.002, "density": 230.0, "grain": 0.008, "cut": [2000.0, 500.0], "res": 0.4, "vol": 0.5},
+		{"inst": "drum", "f0": 120.0, "f1": 50.0, "dur": 0.2, "vol": 0.4, "noise": 0.3, "cut": 700.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 147.0, "notes": [0, -5], "step": 0.1, "dur": 0.4, "vol": 0.3}]},
+	# Plongeur touché : un froissement de plumes, une corde de harpe.
+	"plongeur_hit": {"peak": 0.45, "verb": 0.1, "room": 0.35, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.09, "att": 0.002, "filter": "bp", "cut": [4200.0, 1800.0], "vol": 0.5, "res": 0.4, "decay": 2.2},
+		{"inst": "pluck", "f0": 392.0, "notes": [0], "step": 0.0, "dur": 0.3, "tone": 0.7, "vol": 0.3}]},
+	# Plongeur abattu : il tournoie, un souffle de flûte qui retombe.
+	"plongeur_death": {"peak": 0.58, "verb": 0.2, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.3, "att": 0.002, "filter": "bp", "cut": [3500.0, 500.0], "vol": 0.5, "res": 0.3, "decay": 1.8},
+		{"inst": "tone", "tone": "flute", "f0": 392.0, "notes": [0, -5, -10], "step": 0.1, "dur": 0.5, "vol": 0.25},
+		{"inst": "pluck", "f0": 196.0, "notes": [0], "step": 0.0, "dur": 0.4, "tone": 0.6, "vol": 0.25}]},
+	# Souffleur touché : un souffle coupé.
+	"souffleur_hit": {"peak": 0.45, "verb": 0.1, "room": 0.35, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.1, "att": 0.002, "filter": "bp", "cut": [2400.0, 900.0], "vol": 0.55, "res": 0.4, "decay": 2.0},
+		{"inst": "tone", "tone": "flute", "f0": 330.0, "notes": [0], "step": 0.0, "dur": 0.16, "vol": 0.18}]},
+	# Souffleur vidé : le dernier souffle s'échappe, une quinte de flûte.
+	"souffleur_death": {"peak": 0.55, "verb": 0.22, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.4, "att": 0.002, "filter": "bp", "cut": [2800.0, 300.0], "vol": 0.5, "res": 0.3, "decay": 1.6},
+		{"inst": "tone", "tone": "flute", "f0": 294.0, "notes": [7, 0], "step": 0.15, "dur": 0.5, "vol": 0.25}]},
+	# Planeur touché : une plume arrachée, une corde pincée.
+	"planeur_hit": {"peak": 0.42, "verb": 0.1, "room": 0.35, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "bp", "cut": [4800.0, 2200.0], "vol": 0.45, "res": 0.4, "decay": 2.4},
+		{"inst": "pluck", "f0": 523.0, "notes": [0], "step": 0.0, "dur": 0.25, "tone": 0.8, "vol": 0.28}]},
+	# Planeur déplumé : les plumes tombent en glissant, harpe en cascade.
+	"planeur_death": {"peak": 0.55, "verb": 0.22, "room": 0.5, "layers": [
+		{"wave": NOISE, "dur": 0.35, "att": 0.002, "filter": "bp", "cut": [4500.0, 700.0], "vol": 0.45, "res": 0.3, "decay": 1.8},
+		{"inst": "pluck", "f0": 392.0, "notes": [12, 7, 3, 0], "step": 0.07, "dur": 0.5, "tone": 0.7, "vol": 0.3}]},
+	# Menhir touché : un coup de pierre dans le vent.
+	"menhir_hit": {"peak": 0.58, "verb": 0.12, "room": 0.4, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 160.0, "f1": 80.0, "dur": 0.1, "vol": 0.55, "noise": 0.4, "cut": 900.0},
+		{"wave": NOISE, "dur": 0.08, "att": 0.002, "filter": "bp", "cut": [1800.0, 600.0], "vol": 0.4, "res": 0.4, "decay": 2.2},
+		{"inst": "pluck", "f0": 98.0, "notes": [0], "step": 0.0, "dur": 0.3, "tone": 0.3, "vol": 0.25}]},
+	# Menhir couché : la pierre se fend, le vent s'engouffre.
+	"menhir_death": {"peak": 0.75, "verb": 0.26, "room": 0.55, "layers": [
+		{"inst": "drum", "f0": 95.0, "f1": 34.0, "dur": 0.5, "vol": 0.55, "noise": 0.4, "cut": 550.0},
+		{"wave": "grain", "dur": 0.45, "att": 0.002, "density": 160.0, "grain": 0.012, "cut": [1800.0, 300.0], "res": 0.4, "vol": 0.5},
+		{"wave": NOISE, "dur": 0.4, "att": 0.002, "filter": "bp", "cut": [2200.0, 300.0], "vol": 0.4, "res": 0.3, "decay": 1.6},
+		{"inst": "tone", "tone": "flute", "f0": 196.0, "notes": [0, -5], "step": 0.15, "dur": 0.5, "vol": 0.18}]},
+	# Sangsue de vase touchée : un ploc visqueux.
+	"sangsue_vase_hit": {"peak": 0.48, "verb": 0.09, "room": 0.32, "variants": 2, "layers": [
+		{"wave": SINE, "f0": 330.0, "f1": 110.0, "dur": 0.1, "att": 0.002, "vol": 0.5},
+		{"wave": NOISE, "dur": 0.05, "att": 0.002, "filter": "lp", "cut": [1000.0, 400.0], "vol": 0.4, "res": 0.4, "decay": 2.2},
+		{"inst": "mallet", "kind": "kalimba", "f0": 196.0, "notes": [0], "step": 0.05, "dur": 0.15, "vol": 0.2}]},
+	# Sangsue de vase éclatée : elle se vide dans la vase, goutte de kalimba.
+	"sangsue_vase_death": {"peak": 0.6, "verb": 0.2, "room": 0.45, "layers": [
+		{"wave": NOISE, "dur": 0.32, "att": 0.002, "filter": "lp", "cut": [1500.0, 200.0], "vol": 0.55, "res": 0.3, "decay": 1.7},
+		{"wave": SINE, "f0": 180.0, "f1": 60.0, "dur": 0.25, "att": 0.002, "vol": 0.4},
+		{"inst": "mallet", "kind": "kalimba", "f0": 247.0, "notes": [7, 0], "step": 0.1, "dur": 0.4, "vol": 0.28}]},
+	# Crapaud touché : un coassement bref, un toc de bois.
+	"crapaud_hit": {"peak": 0.5, "verb": 0.08, "room": 0.32, "variants": 2, "layers": [
+		{"wave": SQUARE, "f0": 180.0, "f1": 110.0, "dur": 0.09, "att": 0.002, "vol": 0.45},
+		{"inst": "drum", "f0": 260.0, "f1": 140.0, "dur": 0.06, "vol": 0.35, "noise": 0.4, "cut": 1100.0}]},
+	# Crapaud mort : un coassement qui s'éteint, le cor grave.
+	"crapaud_death": {"peak": 0.6, "verb": 0.18, "room": 0.42, "layers": [
+		{"wave": SQUARE, "f0": 200.0, "f1": 70.0, "dur": 0.3, "att": 0.002, "vol": 0.4},
+		{"wave": NOISE, "dur": 0.15, "att": 0.002, "filter": "lp", "cut": [1200.0, 400.0], "vol": 0.4, "res": 0.4, "decay": 2.0},
+		{"inst": "tone", "tone": "horn", "f0": 98.0, "notes": [0], "step": 0.0, "dur": 0.4, "vol": 0.25}]},
+	# Libellule touchée : un bruissement d'ailes, un grain de kalimba.
+	"libellule_hit": {"peak": 0.42, "verb": 0.08, "room": 0.32, "variants": 2, "layers": [
+		{"wave": NOISE, "dur": 0.07, "att": 0.002, "filter": "bp", "cut": [5000.0, 2500.0], "vol": 0.45, "res": 0.5, "decay": 2.4},
+		{"inst": "mallet", "kind": "kalimba", "f0": 587.0, "notes": [0], "step": 0.05, "dur": 0.18, "vol": 0.3}]},
+	# Libellule tombée : les ailes se froissent, kalimba descendant.
+	"libellule_death": {"peak": 0.55, "verb": 0.18, "room": 0.42, "layers": [
+		{"wave": NOISE, "dur": 0.22, "att": 0.002, "filter": "bp", "cut": [4500.0, 900.0], "vol": 0.45, "res": 0.4, "decay": 1.9},
+		{"inst": "mallet", "kind": "kalimba", "f0": 587.0, "notes": [0, -5, -10], "step": 0.07, "dur": 0.4, "vol": 0.3}]},
+	# Souche touchée : un toc de bois creux.
+	"souche_hit": {"peak": 0.55, "verb": 0.1, "room": 0.38, "variants": 2, "layers": [
+		{"inst": "drum", "f0": 200.0, "f1": 110.0, "dur": 0.09, "vol": 0.5, "noise": 0.4, "cut": 1000.0},
+		{"inst": "mallet", "kind": "marimba", "f0": 110.0, "notes": [0], "step": 0.05, "dur": 0.22, "vol": 0.3}]},
+	# Souche abattue : le bois craque, le cor chaud s'éteint.
+	"souche_death": {"peak": 0.68, "verb": 0.24, "room": 0.5, "layers": [
+		{"wave": "grain", "dur": 0.4, "att": 0.002, "density": 170.0, "grain": 0.01, "cut": [1600.0, 350.0], "res": 0.4, "vol": 0.55},
+		{"inst": "drum", "f0": 100.0, "f1": 40.0, "dur": 0.4, "vol": 0.5, "noise": 0.3, "cut": 600.0},
+		{"inst": "tone", "tone": "horn", "f0": 110.0, "notes": [7, 0], "step": 0.15, "dur": 0.6, "vol": 0.25}]},
+	# Luciole touchée : un tintement de verre minuscule.
+	"luciole_hit": {"peak": 0.42, "verb": 0.14, "room": 0.4, "variants": 2, "layers": [
+		{"wave": METAL, "f0": 2600.0, "f1": 2500.0, "dur": 0.2, "att": 0.002, "vol": 0.3, "decay": 1.8},
+		{"inst": "mallet", "kind": "glock", "f0": 1046.5, "notes": [0], "step": 0.05, "dur": 0.2, "vol": 0.25}]},
+	# Luciole éteinte : la lueur s'égrène en trois notes de verre.
+	"luciole_death": {"peak": 0.5, "verb": 0.26, "room": 0.55, "layers": [
+		{"inst": "mallet", "kind": "glock", "f0": 1046.5, "notes": [7, 4, 0], "step": 0.1, "dur": 0.5, "vol": 0.3},
+		{"wave": METAL, "f0": 3200.0, "f1": 2900.0, "dur": 0.3, "att": 0.002, "vol": 0.2, "decay": 1.8}]},
+	# Miroitier touché : un éclat de miroir.
+	"miroitier_hit": {"peak": 0.5, "verb": 0.14, "room": 0.4, "variants": 2, "layers": [
+		{"wave": METAL, "f0": 1800.0, "f1": 1700.0, "dur": 0.25, "att": 0.002, "vol": 0.35, "decay": 1.6},
+		{"wave": NOISE, "dur": 0.04, "att": 0.002, "filter": "bp", "cut": [5000.0, 2500.0], "vol": 0.4, "res": 0.5, "decay": 2.4}]},
+	# Miroitier brisé : le miroir éclate en mille morceaux.
+	"miroitier_death": {"peak": 0.65, "verb": 0.3, "room": 0.6, "layers": [
+		{"wave": "grain", "dur": 0.4, "att": 0.002, "density": 500.0, "grain": 0.004, "cut": [6000.0, 1800.0], "res": 0.4, "vol": 0.5},
+		{"wave": METAL, "f0": 1400.0, "f1": 1200.0, "dur": 0.5, "att": 0.002, "vol": 0.35, "decay": 1.5},
+		{"inst": "mallet", "kind": "glock", "f0": 784.0, "notes": [0, 7, 12], "step": 0.04, "dur": 0.5, "vol": 0.25}]},
+	# Prismeur touché : un son de verre qui se fend à peine.
+	"prismeur_hit": {"peak": 0.48, "verb": 0.14, "room": 0.4, "variants": 2, "layers": [
+		{"wave": METAL, "f0": 2200.0, "f1": 2100.0, "dur": 0.22, "att": 0.002, "vol": 0.3, "decay": 1.7},
+		{"inst": "tone", "tone": "glass", "f0": 523.0, "notes": [0], "step": 0.0, "dur": 0.2, "vol": 0.22}]},
+	# Prismeur éclaté : le prisme se disperse en accord de verre.
+	"prismeur_death": {"peak": 0.62, "verb": 0.3, "room": 0.6, "layers": [
+		{"inst": "tone", "tone": "glass", "f0": 392.0, "notes": [0, 4, 7, 12], "step": 0.05, "dur": 0.7, "vol": 0.3},
+		{"wave": "grain", "dur": 0.3, "att": 0.002, "density": 400.0, "grain": 0.004, "cut": [5000.0, 1500.0], "res": 0.4, "vol": 0.4},
+		{"wave": METAL, "f0": 1700.0, "f1": 1500.0, "dur": 0.4, "att": 0.002, "vol": 0.25, "decay": 1.6}]},
+	# Quartz touché : un toc de cristal dense.
+	"quartz_hit": {"peak": 0.55, "verb": 0.12, "room": 0.4, "variants": 2, "layers": [
+		{"wave": METAL, "f0": 1200.0, "f1": 1150.0, "dur": 0.2, "att": 0.002, "vol": 0.4, "decay": 1.7},
+		{"inst": "drum", "f0": 300.0, "f1": 160.0, "dur": 0.05, "vol": 0.35, "noise": 0.5, "cut": 1800.0}]},
+	# Quartz fracassé : la pierre claire éclate, glock grave.
+	"quartz_death": {"peak": 0.7, "verb": 0.3, "room": 0.6, "layers": [
+		{"wave": "grain", "dur": 0.4, "att": 0.002, "density": 420.0, "grain": 0.005, "cut": [4500.0, 1200.0], "res": 0.4, "vol": 0.55},
+		{"wave": METAL, "f0": 900.0, "f1": 800.0, "dur": 0.5, "att": 0.002, "vol": 0.35, "decay": 1.5},
+		{"inst": "drum", "f0": 130.0, "f1": 50.0, "dur": 0.25, "vol": 0.4, "noise": 0.3, "cut": 900.0},
+		{"inst": "mallet", "kind": "glock", "f0": 523.0, "notes": [0, -7], "step": 0.08, "dur": 0.5, "vol": 0.25}]},
 	# Termite touché : un clic de chitine sèche.
 	"racine_termite_hit": {"peak": 0.4, "verb": 0.05, "room": 0.3, "layers": [
 		{"inst": "drum", "f0": 900.0, "f1": 600.0, "dur": 0.04, "vol": 0.42, "noise": 0.6, "cut": 1800.0},

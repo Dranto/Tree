@@ -205,6 +205,7 @@ func forget(id: int) -> bool:
 		return false
 	# L'annulation rend l'essence payée et le choix d'une mutation (refund l'efface).
 	_push({"type": "forget", "ids": [id], "paid": xp_before - game.xp, "uid": uid, "choice": choice})
+	Sfx.play("noeud_oublie")
 	sync()
 	return true
 

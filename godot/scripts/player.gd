@@ -49,6 +49,9 @@ var fire_cd := 0.0
 var attack_rt: Dictionary = {}
 var dash_cd := 0.0
 var dash_time := 0.0
+## Distance parcourue depuis le dernier pas entendu (bruits de pas : cendre, herbe ravivée, terre sourde).
+const STRIDE := 74.0
+var _stride := 0.0
 var dash_dir := Vector2.RIGHT
 var invuln := 0.0
 ## Esquives lancées sur un temps du morceau pendant les boss (esquive en mesure, _dash_on_beat).
@@ -595,6 +598,22 @@ func _dash_on_beat() -> bool:
 
 
 ## Logique à pas fixe : déplacement, tir, esquive et compétences.
+## Un pas tous les STRIDE pixels de marche (pas pendant l'esquive) : un craquement sur la cendre, un
+## bruissement sur l'herbe ravivée (ground.life_at), de la terre sourde sous terre.
+func _footsteps(walked: float) -> void:
+	if walked <= 0.0:
+		_stride = STRIDE * 0.5
+		return
+	_stride += walked
+	if _stride < STRIDE:
+		return
+	_stride -= STRIDE
+	var name := "pas_terre"
+	if not Etages.below():
+		name = "pas_herbe" if main.ground.life_at(position) > 0.3 else "pas_cendre"
+	Sfx.play(name, position)
+
+
 func _physics_process(delta: float) -> void:
 	var s: Dictionary = Game.stats
 	fire_cd -= delta
@@ -669,6 +688,7 @@ func _physics_process(delta: float) -> void:
 		var h: float = main.world_half
 		position = position.clamp(Vector2(-h, -h), Vector2(h, h))
 	_expected = 0.0 if dash_time > 0.0 else mv.length() * s["move_speed"] * wade * delta
+	_footsteps(_expected)
 
 	still_time = still_time + delta if mv.length() < 0.1 else 0.0
 	move_time = 0.0 if still_time > 0.0 else move_time + delta
