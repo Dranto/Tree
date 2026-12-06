@@ -9469,7 +9469,7 @@ msgstr "Out of reach"
 
 #. scripts/build_board.gd:71
 msgid "Code du build"
-msgstr ""
+msgstr "Build code"
 
 #. scripts/controls_text.gd:101
 msgid "%s : compétence 1   ·   %s : compétence 2   ·   %s : compétences secondaires"
