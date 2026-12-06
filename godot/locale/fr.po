@@ -10527,7 +10527,7 @@ msgid "Nœud notable"
 msgstr "Nœud notable"
 
 #. scripts/stats_card.gd:54
-#. scripts/tree_panels.gd:758
+#. scripts/tree_panels.gd:759
 #. scripts/tree_panels.gd:98
 msgid "Statistiques"
 msgstr "Statistiques"
@@ -10626,7 +10626,7 @@ msgid "Vide"
 msgstr "Vide"
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:226
+#. scripts/tree_planner.gd:225
 msgid "%d nœud(s) appris"
 msgstr "%d nœud(s) appris"
 
@@ -10958,136 +10958,136 @@ msgstr "Il manque %d point(s) pour ce chemin de %d nœud(s). Le mode plan permet
 msgid "%d nœuds appris d'un coup"
 msgstr "%d nœuds appris d'un coup"
 
-#. scripts/tree_panels.gd:432
+#. scripts/tree_panels.gd:433
 msgid "Nœud oublié : %d essence"
 msgstr "Nœud oublié : %d essence"
 
-#. scripts/tree_panels.gd:436
+#. scripts/tree_panels.gd:437
 msgid "Ce nœud porte la compétence de la mutation « %s » : oublie d'abord la mutation."
 msgstr "Ce nœud porte la compétence de la mutation « %s » : oublie d'abord la mutation."
 
-#. scripts/tree_panels.gd:438
+#. scripts/tree_panels.gd:439
 msgid "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 msgstr "Ce nœud en relie d'autres à la graine : oublie d'abord ceux-là."
 
-#. scripts/tree_panels.gd:440
+#. scripts/tree_panels.gd:441
 msgid "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 msgstr "Oublier ce nœud coûte %d essence : il t'en manque %d. Au sanctuaire, c'est gratuit."
 
-#. scripts/tree_panels.gd:446
+#. scripts/tree_panels.gd:447
 msgid "Annulé : %s"
 msgstr "Annulé : %s"
 
-#. scripts/tree_panels.gd:460
+#. scripts/tree_panels.gd:461
 msgid "Plan validé : %d nœuds appris"
 msgstr "Plan validé : %d nœuds appris"
 
-#. scripts/tree_panels.gd:574
+#. scripts/tree_panels.gd:575
 msgid "  ·  clic droit pour l'oublier (%d essence)"
 msgstr "  ·  clic droit pour l'oublier (%d essence)"
 
-#. scripts/tree_panels.gd:574
+#. scripts/tree_panels.gd:575
 msgid "  ·  clic droit pour l'oublier (gratuit)"
 msgstr "  ·  clic droit pour l'oublier (gratuit)"
 
-#. scripts/tree_panels.gd:575
+#. scripts/tree_panels.gd:576
 msgid "Appris%s"
 msgstr "Appris%s"
 
-#. scripts/tree_panels.gd:581
+#. scripts/tree_panels.gd:582
 msgid "Après ce nœud :"
 msgstr "Après ce nœud :"
 
-#. scripts/tree_panels.gd:583
+#. scripts/tree_panels.gd:584
 msgid "Après tout le plan (%d nœuds) :"
 msgstr "Après tout le plan (%d nœuds) :"
 
-#. scripts/tree_panels.gd:585
+#. scripts/tree_panels.gd:586
 msgid "Après le plan et ce chemin (%d nœuds) :"
 msgstr "Après le plan et ce chemin (%d nœuds) :"
 
-#. scripts/tree_panels.gd:587
+#. scripts/tree_panels.gd:588
 msgid "Après ce chemin (%d nœuds) :"
 msgstr "Après ce chemin (%d nœuds) :"
 
-#. scripts/tree_panels.gd:592
+#. scripts/tree_panels.gd:593
 msgid "Dans le plan  ·  clic pour l'en retirer"
 msgstr "Dans le plan  ·  clic pour l'en retirer"
 
-#. scripts/tree_panels.gd:594
+#. scripts/tree_panels.gd:595
 msgid "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 msgstr "Clic pour ajouter au plan (%d nœud(s), %d point(s))"
 
-#. scripts/tree_panels.gd:597
+#. scripts/tree_panels.gd:598
 msgid "Clic pour apprendre (1 point)"
 msgstr "Clic pour apprendre (1 point)"
 
-#. scripts/tree_panels.gd:599
+#. scripts/tree_panels.gd:600
 msgid "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 msgstr "Chemin de %d nœuds, %d points  ·  clic pour tout apprendre"
 
-#. scripts/tree_panels.gd:601
+#. scripts/tree_panels.gd:602
 msgid "Pas de point disponible : monte de niveau"
 msgstr "Pas de point disponible : monte de niveau"
 
-#. scripts/tree_panels.gd:603
+#. scripts/tree_panels.gd:604
 msgid "Chemin de %d nœuds : il te manque %d point(s)"
 msgstr "Chemin de %d nœuds : il te manque %d point(s)"
 
-#. scripts/tree_panels.gd:679
+#. scripts/tree_panels.gd:680
 msgid "aucun"
 msgstr "aucun"
 
-#. scripts/tree_panels.gd:683
+#. scripts/tree_panels.gd:684
 msgid "%d trouvé(s)"
 msgstr "%d trouvé(s)"
 
-#. scripts/tree_panels.gd:689
+#. scripts/tree_panels.gd:690
 msgid "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 msgstr "Mode plan : clique des nœuds pour tracer un chemin sans dépenser de points."
 
-#. scripts/tree_panels.gd:691
+#. scripts/tree_panels.gd:692
 msgid "Plan : %d nœuds, %d points. Il t'en manque %d."
 msgstr "Plan : %d nœuds, %d points. Il t'en manque %d."
 
-#. scripts/tree_panels.gd:693
+#. scripts/tree_panels.gd:694
 msgid "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 msgstr "Plan : %d nœuds, %d points. Tu as de quoi le valider."
 
-#. scripts/tree_panels.gd:706
+#. scripts/tree_panels.gd:707
 msgid "Statistiques du build"
 msgstr "Statistiques du build"
 
-#. scripts/tree_panels.gd:707
+#. scripts/tree_panels.gd:708
 msgid "%d nœuds appris sur %d  ·  %d point(s) à placer"
 msgstr "%d nœuds appris sur %d  ·  %d point(s) à placer"
 
-#. scripts/tree_panels.gd:710
+#. scripts/tree_panels.gd:711
 msgid "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 msgstr "Les valeurs après « → » tiennent compte du plan (%d nœuds)."
 
-#. scripts/tree_panels.gd:712
+#. scripts/tree_panels.gd:713
 msgid "Branches"
 msgstr "Branches"
 
-#. scripts/tree_panels.gd:744
+#. scripts/tree_panels.gd:745
 msgid "Compétences"
 msgstr "Compétences"
 
-#. scripts/tree_panels.gd:746
+#. scripts/tree_panels.gd:747
 msgid "Aucune pour l'instant : elles viennent des nœuds clés."
 msgstr "Aucune pour l'instant : elles viennent des nœuds clés."
 
-#. scripts/tree_panels.gd:748
-#. scripts/tree_panels.gd:756
+#. scripts/tree_panels.gd:749
+#. scripts/tree_panels.gd:757
 msgid "  (plan)"
 msgstr "  (plan)"
 
-#. scripts/tree_panels.gd:750
+#. scripts/tree_panels.gd:751
 msgid "Nœuds clés"
 msgstr "Nœuds clés"
 
-#. scripts/tree_panels.gd:752
+#. scripts/tree_panels.gd:753
 msgid "Aucun pour l'instant."
 msgstr "Aucun pour l'instant."
 
@@ -11111,11 +11111,11 @@ msgstr "Mode plan"
 msgid "Annuler"
 msgstr "Annuler"
 
-#. scripts/tree_planner.gd:228
+#. scripts/tree_planner.gd:227
 msgid "nœud oublié"
 msgstr "nœud oublié"
 
-#. scripts/tree_planner.gd:229
+#. scripts/tree_planner.gd:228
 msgid "modification du plan"
 msgstr "modification du plan"
 
@@ -11127,15 +11127,15 @@ msgstr "origine graine"
 msgid "fletri cendre"
 msgstr "fletri cendre"
 
-#. scripts/tree_planner.gd:380
+#. scripts/tree_planner.gd:379
 msgid "%s : %s → %s"
 msgstr "%s : %s → %s"
 
-#. scripts/tree_planner.gd:389
+#. scripts/tree_planner.gd:388
 msgid "%s %%"
 msgstr "%s %%"
 
-#. scripts/tree_planner.gd:437
+#. scripts/tree_planner.gd:436
 msgid "frontière %s"
 msgstr "frontière %s"
 
