@@ -45,7 +45,8 @@ func _run() -> void:
 		places.append(["masque " + m.id, m.position, 30.0, m.region])
 	for n in main.get_children():
 		if n.get_script() != null and n.get_script().resource_path.ends_with("replay_stone.gd"):
-			places.append(["pierre de rejeu " + n.arena.region, n.position, 46.0, n.arena.region])
+			# La pierre de la Flétrissure est au pied de la graine, au centre du monde : dans aucune région.
+			places.append(["pierre de rejeu " + n.arena.region, n.position, 46.0, "" if n.arena.region == "finale" else n.arena.region])
 
 	print("Lieux de la surface : %d" % places.size())
 	var h: float = Regions.WORLD_HALF - pr
