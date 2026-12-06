@@ -10532,31 +10532,31 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/steam_bridge.gd:134
+#. scripts/steam_bridge.gd:137
 msgid "Descente : étage %d"
 msgstr "Descente : étage %d"
 
-#. scripts/steam_bridge.gd:141
+#. scripts/steam_bridge.gd:144
 msgid "Vraie forme vaincue"
 msgstr "Vraie forme vaincue"
 
-#. scripts/steam_bridge.gd:342
+#. scripts/steam_bridge.gd:345
 msgid "%s : le combat commence"
 msgstr "%s : le combat commence"
 
-#. scripts/steam_bridge.gd:343
+#. scripts/steam_bridge.gd:346
 msgid "Combat : %s"
 msgstr "Combat : %s"
 
-#. scripts/steam_bridge.gd:348
+#. scripts/steam_bridge.gd:351
 msgid "%s : phase %d"
 msgstr "%s : phase %d"
 
-#. scripts/steam_bridge.gd:353
+#. scripts/steam_bridge.gd:356
 msgid "Victoire : %s"
 msgstr "Victoire : %s"
 
-#. scripts/steam_bridge.gd:359
+#. scripts/steam_bridge.gd:362
 msgid "La fin"
 msgstr "La fin"
 

@@ -10522,31 +10522,31 @@ msgstr ""
 msgid "Statistiques"
 msgstr ""
 
-#. scripts/steam_bridge.gd:134
+#. scripts/steam_bridge.gd:137
 msgid "Descente : étage %d"
 msgstr ""
 
-#. scripts/steam_bridge.gd:141
+#. scripts/steam_bridge.gd:144
 msgid "Vraie forme vaincue"
 msgstr ""
 
-#. scripts/steam_bridge.gd:342
+#. scripts/steam_bridge.gd:345
 msgid "%s : le combat commence"
 msgstr ""
 
-#. scripts/steam_bridge.gd:343
+#. scripts/steam_bridge.gd:346
 msgid "Combat : %s"
 msgstr ""
 
-#. scripts/steam_bridge.gd:348
+#. scripts/steam_bridge.gd:351
 msgid "%s : phase %d"
 msgstr ""
 
-#. scripts/steam_bridge.gd:353
+#. scripts/steam_bridge.gd:356
 msgid "Victoire : %s"
 msgstr ""
 
-#. scripts/steam_bridge.gd:359
+#. scripts/steam_bridge.gd:362
 msgid "La fin"
 msgstr ""
 
