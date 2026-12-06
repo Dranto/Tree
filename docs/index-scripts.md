@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-757 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+759 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -828,6 +828,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/tools/steam/
 
 - `steam_art.gd` < Node : Capsules de la page Steam (jalon 12 H), dans la direction « Herbier » du jeu : l'illustration prise en vrai jeu (vitrine.gd, 3840 x 2160, sans interface) recadrée pour…
+- `trace.gd` < Node2D : Film « tracé » de la vitrine (chantier P7) : un gardien de la descente se dessine trait après trait (Ink.trace), puis la pose finie s'anime (repos, geste, phase 5).
 - `vitrine.gd` [~1000 l.] < Node : Vitrine Steam (jalon 12 H) : met en scène le vrai jeu en milieu de partie (build de Ronce appris par le robot d'équilibrage, niveau 22) pour les captures de la page,…
 
 ## tools/
@@ -900,6 +901,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `steam-trailer.sh` : Bandes-annonces et GIF de la page Steam (jalon Vitrine, lot B).
 - `test-durees.sh` : Met à jour tools/test-durees.txt (durée de chaque test de logique) depuis les journaux d'un run de la CI.
 - `tour-film.sh` : GIF avant/après de la traversée du monde (refonte du monde, vague 3 I) : un tour autour de la graine à travers les six régions et leurs frontières…
+- `trace-film.sh` : Film « tracé » (chantier P7) : chaque gardien de la descente se dessine trait par trait, puis sa pose s'anime (godot/tools/steam/trace.gd, par la vitrine).
 - `unit-tests.sh` : Tests de logique (godot/tests/*_test.gd), lancés en parallèle, chacun avec son propre dossier user:// (XDG_DATA_HOME) : flow_test, save_test… remplacent la sauvegarde…
 - `vie-planche.py` : Compose les planches de la faune et des formes guéries (tests/vie/planche.gd) : un PNG par région avec légendes, en couleur, en niveaux de gris et dans un mode daltonien.
 - `visual-tests.sh` : Tests visuels : rejoue des parties à l'identique, capture le jeu et l'arbre de vie, puis compare chaque capture à son image de référence (godot/tests/visual/reference/).
