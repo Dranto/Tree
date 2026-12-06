@@ -515,6 +515,7 @@ func boss_defeated() -> void:
 	Assist.note_boss_victory(self)
 	Assist.clear_struggle()
 	SteamBridge.unlock_finale(Cycles.current())
+	SteamBridge.note_collection("finale")
 	Game.flags["stat_finale_fin"] = main.elapsed
 	Game.grant_points(reward_points, "boss", "finale_boss")
 	for i in 4:

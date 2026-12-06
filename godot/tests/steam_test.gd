@@ -92,7 +92,7 @@ func _run() -> void:
 	check(bridge.missing_api(_fake()).is_empty(), "le faux Steam a toutes les fonctions GodotSteam utilisées (API)")
 	check(bridge.missing_api(null) == bridge.API.keys(), "sans Steam, toutes les fonctions manquent")
 	check(bridge.BOSS_ACHIEVEMENTS == ["BOSS_RONCE", "BOSS_SPORE", "BOSS_VENT", "BOSS_SEVE", "BOSS_AUBE", "BOSS_RACINE", "BOSS_FINALE"], "un succès par boss, noms convenus")
-	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"], "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme et pour la descente")
+	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"] + bridge.COLLECTION_ACHIEVEMENTS, "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme, pour la descente et pour le contenu facultatif")
 	check(bridge.FORME_ACHIEVEMENTS.size() == 7 and bridge.forme_achievement(1, "nymphe") == "FORME_NYMPHE" and bridge.forme_achievement(4, "racine") == "FORME_RACINE" and bridge.forme_achievement(1, "racine") == "", "sept vraies formes, une par gardien d'étage")
 	var etages = root.get_node("Etages")
 	for a in bridge.FORME_ACHIEVEMENTS:
@@ -115,6 +115,23 @@ func _run() -> void:
 	Demo.forced = 1
 	check(bridge.earned(all_flags, 3) == ["BOSS_RONCE"], "démo : aucun succès de cycle (pas de NG+)")
 	Demo.forced = -1
+	# Contenu facultatif (F-E) : épreuves, masques, trouvailles, Difficile.
+	var epr := {"succes_epreuve_larve": true, "succes_epreuve_greffe": true}
+	check(not ("TROIS_EPREUVES" in bridge.earned(epr)), "deux épreuves sur trois : pas de TROIS_EPREUVES")
+	check("TROIS_EPREUVES" in bridge.earned({"etage1_larve": true, "etage2_greffe": true, "etage3_remontee": true}), "les trois épreuves du cycle : TROIS_EPREUVES")
+	check("TROIS_EPREUVES" in bridge.earned({"succes_epreuve_larve": true, "succes_epreuve_greffe": true, "succes_epreuve_remontee": true}, 2), "épreuves faites aux cycles passés : TROIS_EPREUVES (drapeaux succes_ gardés)")
+	var masks := {}
+	for mid in Masques.ids():
+		masks[Masques.PREFIX + mid] = true
+	check("DIX_MASQUES" in bridge.earned(masks) and not ("DIX_MASQUES" in bridge.earned({"masque_" + str(Masques.ids()[0]): true})), "tous les masques : DIX_MASQUES, un seul : non")
+	var cur := {}
+	for cid in bridge.curio_ids():
+		cur["curio_" + cid] = true
+	check(bridge.curio_ids().size() >= 18 and "TROUVAILLES" in bridge.earned(cur), "toutes les trouvailles : TROUVAILLES")
+	cur.erase("curio_" + bridge.curio_ids()[0])
+	check(not ("TROUVAILLES" in bridge.earned(cur)), "une trouvaille manquante : pas de TROUVAILLES")
+	check(bridge.earned({"succes_ronce_difficile": true}) == ["RONCE_DIFFICILE"] and bridge.earned({"succes_finale_difficile": true}) == ["FINALE_DIFFICILE"], "Difficile : un succès par boss, d'après le drapeau succes_")
+	check(not ("TROIS_EPREUVES" in root.get_node("Cycles").kept_flags(epr)) and root.get_node("Cycles").kept_flags({"succes_epreuve_larve": true}).has("succes_epreuve_larve"), "les drapeaux succes_ passent au cycle suivant")
 	check(bridge.earned({"ronce_coeur_purifie": true, "spore_boss_vaincu": false}).is_empty(), "un Cœur purifié ou un drapeau faux ne débloque rien")
 
 	var f = _fake()

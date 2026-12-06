@@ -460,6 +460,7 @@ func _impact(s: Dictionary) -> void:
 func _finish() -> void:
 	finished = true
 	Game.flags[Etages.flag(ETAGE, ID)] = true
+	SteamBridge.note_collection()
 	Sfx.play(SND_FIN, hole)
 	main.fx.shake(0.5)
 	for i in 3:
