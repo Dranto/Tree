@@ -9429,11 +9429,11 @@ msgstr "%d attack forms"
 msgid "Synergie possible « %s » : %s"
 msgstr "Possible synergy “%s”: %s"
 
-#. scripts/boss_arena.gd:520
+#. scripts/boss_arena.gd:519
 msgid "%s rejouée : vaincue en %s"
 msgstr "%s replayed: defeated in %s"
 
-#. scripts/boss_arena.gd:522
+#. scripts/boss_arena.gd:521
 msgid "%s rejouée : tu as tenu %s"
 msgstr "%s replayed: you lasted %s"
 
@@ -11401,7 +11401,4 @@ msgstr "The music"
 #. scripts/world_preload.gd:110
 msgid "Les couleurs"
 msgstr "The colours"
-
-#~ msgid "Écraser la partie enregistrée ?"
-#~ msgstr "Overwrite the saved game?"
 
