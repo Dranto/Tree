@@ -30,6 +30,10 @@ var text_select: OptionButton
 var colorblind_select: OptionButton
 var access_hint: Label
 var focus_box: CheckBox
+## Signaler un problème (Signalement) : rapport à joindre, ou résumé copié.
+var report_button: Button
+var copy_report_button: Button
+var report_hint: Label
 ## Boutons des commandes du jeu (Settings.GAME_ACTIONS), écoutés à partir de ACTION_ROW0.
 var action_buttons: Array = []
 const ACTION_ROW0 := 100
@@ -219,6 +223,7 @@ func _ready() -> void:
 	focus_box.button_pressed = Settings.pause_on_focus_loss
 	focus_box.toggled.connect(func(on): Settings.set_pause_on_focus_loss(on); Settings.save_settings())
 	p_jeu.add_child(focus_box)
+	_build_report_rows(p_jeu)
 
 	var keys_title := Label.new()
 	keys_title.text = "Commandes des compétences"
@@ -311,6 +316,46 @@ func _ready() -> void:
 
 
 ## Onglet : texte seul, en or et souligné quand il est ouvert.
+## « Signaler un problème » : le rapport reste sur l'ordinateur du joueur, qui choisit de le joindre.
+func _build_report_rows(parent: Control) -> void:
+	var title := Label.new()
+	title.text = "Signaler un problème"
+	title.add_theme_color_override("font_color", UiTheme.GOLD)
+	parent.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	parent.add_child(row)
+	report_button = Button.new()
+	report_button.text = "Préparer un rapport"
+	report_button.focus_mode = Control.FOCUS_ALL
+	report_button.pressed.connect(_on_report)
+	row.add_child(report_button)
+	copy_report_button = Button.new()
+	copy_report_button.text = "Copier un résumé"
+	copy_report_button.focus_mode = Control.FOCUS_ALL
+	copy_report_button.pressed.connect(_on_copy_report)
+	row.add_child(copy_report_button)
+	report_hint = _hint(parent)
+	_update_report_hint()
+
+
+func _update_report_hint() -> void:
+	var txt := tr("Le rapport (journal, machine, partie en cours) reste sur ton ordinateur : joins-le à ton message, rien n'est envoyé.")
+	if Signalement.previous_crashed:
+		txt = tr("La dernière session s'est arrêtée brusquement : un rapport aidera à corriger le problème.") + " " + txt
+	report_hint.text = txt
+
+
+func _on_report() -> void:
+	var path := Signalement.open_report()
+	report_hint.text = tr("Rapport écrit : %s") % path if path != "" else tr("Le rapport n'a pas pu être écrit.")
+
+
+func _on_copy_report() -> void:
+	Signalement.copy_report()
+	report_hint.text = tr("Résumé copié : colle-le dans ton message.")
+
+
 func _tab_button(text: String, group: ButtonGroup) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -805,6 +850,7 @@ func open() -> void:
 	rumble_slider.value = Settings.rumble_scale
 	focus_box.button_pressed = Settings.pause_on_focus_loss
 	_update_access()
+	_update_report_hint()
 	wind_slider.value = Settings.wind
 	reduce_box.button_pressed = Settings.reduce_effects
 	_update_difficulty()

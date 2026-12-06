@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-758 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+762 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -131,7 +131,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `objective_check.gd` < RefCounted : Contrôle des objectifs de l'aventure (data/objectives.json), appelé par check_data.gd.
 - `objective_tracker.gd` < Control : Feuille de sève au bord de l'écran (jalon 11) : quand le prochain lieu de l'aventure est hors champ, une feuille dorée se pose au bord de l'écran, pointée vers lui.
 - `objectives.gd` < Node : Objectifs de l'aventure (autoload « Objectives ») : une suite d'objectifs principaux qui mène du premier nœud au boss de chaque région, et quelques objectifs facultatifs.
-- `options_panel.gd` [~800 l.] < PanelContainer : Panneau d'options (direction « Herbier ») : cadre orné et quatre onglets (Son, Affichage, Jeu, Commandes).
+- `options_panel.gd` [~900 l.] < PanelContainer : Panneau d'options (direction « Herbier ») : cadre orné et quatre onglets (Son, Affichage, Jeu, Commandes).
 - `orb.gd` < Node2D : Essence de vie laissée par un Flétri purifié : donne de l'expérience.
 - `pad_glyphs.gd` < RefCounted : Glyphes de manette dessinés par le code (jalon 11) : boutons de face, gâchettes, boutons de tranche, sticks, croix directionnelle, Affichage et Menu.
 - `pause_menu.gd` < Control : Menu pause (direction « Herbier ») : un cadre orné au centre, entrées centrées.
@@ -161,6 +161,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `settings.gd` [~1000 l.] < Node : Réglages du joueur (volume, plein écran, aide, déplacement, visée, commandes de la barre de compétences) : chargés et enregistrés dans user://settings.cfg.
 - `seve_fx.gd` `SeveFx` < RefCounted : Dessins de la branche Sève, selon la charte (élément « seve » : couleur #8af5c0, motif « lueur ») : perle de sève (projectile), signatures des compétences (liane…
 - `sfx.gd` < Node : Bruitages : un petit parc de lecteurs, des sons générés par le code (tools/gen-sounds.sh).
+- `signalement.gd` < Node : Signalement des bugs : journal de la session (version, machine, état du jeu, erreurs groupées), repère des plantages et rapport à joindre (fichier ou presse-papiers),…
 - `silhouette_cache.gd` < RefCounted : Silhouettes des Flétris en cache (docs/performances.md, jalon 7).
 - `skill_fx.gd` [~1200 l.] `SkillFx` < Node2D : Signatures visuelles des attaques du Porte-Graine : la graine (départ, impact), les sept compétences, et la chute du héros.
 - `skill_tree.gd` [~1100 l.] < RefCounted : Génération procédurale (déterministe) de l'Arbre de vie.
@@ -168,7 +169,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `spatial_grid.gd` < RefCounted : Grille spatiale : range les Flétris par cases pour ne tester que les voisins proches (collisions des graines, séparation, zones de dégâts) au lieu de toutes les paires.
 - `sprite_bake.gd` [~1200 l.] < RefCounted : Moteur de créatures : cuisson des dessins des Flétris en sprites (refonte des personnages, vague 1 A).
 - `stats_card.gd` < PanelContainer : Étiquette d'herbier des statistiques (jalon 14.5, lot S) : tant qu'on maintient la touche « Statistiques » (C par défaut, clic du stick gauche à la manette ;…
-- `steam_bridge.gd` < Node : Passerelle Steam (autoload « SteamBridge », jalon 12 D).
+- `steam_bridge.gd` [~600 l.] < Node : Passerelle Steam (autoload « SteamBridge », jalon 12 D).
 - `surface_sommeil.gd` `SurfaceSommeil` < RefCounted : Sous terre, la surface dort : ses lieux (sol, décor, autels, Cœurs, arènes, sanctuaires…) ne tournent plus et ne passent plus au rendu tant que le héros est dans un…
 - `synth.gd` [~1200 l.] < RefCounted : Synthèse sonore par le code : bruitages (ici) et musique (music_synth.gd, appelée par les fonctions music_* plus bas).
 - `synth_dsp.gd` < RefCounted : Briques de synthèse partagées par les bruitages (synth.gd) et la musique (music_synth.gd) : oscillateurs sans repliement, filtre d'état variable, réverbération,…
@@ -611,6 +612,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `seve_hud_test.gd` < SceneTree : Test de la sève dans le HUD (jalon 14.5, « la sève n'est pas intuitive ») : la sève est l'expérience, et tout se voit sur l'anneau du niveau (hud_widgets.Corner) sans…
 - `seve_musique_test.gd` < SceneTree : Le Saule exsangue sur son morceau (seve.wav d'Antoine, assets/music/hand/seve.json) : - le morceau est complet : approche, intro d'une mesure (la montée), trois drops…
 - `seve_test.gd` < SceneTree : Test de la branche Sève : compétences (liane buveuse, fontaine de sève, cocon de sève), forme de l'attaque (perles de sève), modificateurs (sangsue, rosée), « no_drain…
+- `signalement_test.gd` < SceneTree : Test du signalement des bugs (scripts/signalement.gd) : erreurs groupées, journal gardé en mémoire, repère des plantages, rapport complet et court, chemins personnels…
 - `skills_test.gd` < SceneTree : Test des compétences de Ronce, des états des ennemis et de la barre de compétences.
 - `souffle_test.gd` < SceneTree : Test du Souffle (difficulté dynamique, scripts/assist.gd) et de la sève qui soigne : boss qui fatigue, Cœur qui cède, passe difficile, sève qui attend, intensité selon…
 - `sound_test.gd` < SceneTree : Test du son : bruitages (pas de silence, pas de saturation, extinction propre, fichiers à jour, variantes), musique en couches et ambiances (boucles qui raccordent,…

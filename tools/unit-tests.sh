@@ -158,6 +158,7 @@ TESTS=(
   "harmony|--headless|"
   "steam|--headless --fixed-fps 60|"
   "user_dir|--headless|"
+  "signalement|--headless|"
   "spore|--headless --fixed-fps 60|"
   "tree_anim|--headless --fixed-fps 60|"
   "tree_originals|--headless|"
