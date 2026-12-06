@@ -12,7 +12,7 @@ Visuels : `tools/steam-art.sh` (capsules, logo, icône, succès, captures) et
 
 ### Description courte (≤ 300 caractères)
 
-> Sept gardiens colossaux dont les gestes suivent la musique, dans un herbier vivant tracé par le code. Chaque victoire fait refleurir une région morte ; ton Arbre de vie de plus de 900 nœuds et tes greffes dessinent ta façon de te battre. {game}, action-RPG.
+> Quatorze combats de boss dont les gestes suivent la musique, dans un herbier vivant tracé par le code. Fais refleurir six régions, puis descends sous la graine : trois étages, trois lois, la vraie fin. Un Arbre de vie de plus de 900 nœuds, des greffes, un New Game+. {game}, action-RPG.
 
 ### Description longue
 
@@ -26,11 +26,27 @@ Lis le rythme, esquive, tiens jusqu'au drop.
 
 *L'atmosphère de Death's Door, des boss au rythme de la musique, l'arbre d'un action-RPG.*
 
-**Sept boss, sept morceaux**
+**Sept gardiens, sept morceaux**
 La Mère-Ronce, l'Amanite-Mère, le Harfang de cendre, le Saule exsangue, la Phalène de verre,
 l'Ancien pétrifié, et sous la graine, la Flétrissure. Chacun a sa musique, son arène, ses phases et
 son orchestre d'instruments. Le combat se règle sur la partition : tu entends ce qui arrive avant
 de le voir. Et quand un gardien tombe, sa région reprend des couleurs.
+
+**Sous la graine, la descente**
+Une fois la Flétrissure vaincue, le puits au pied de la graine s'ouvre sur trois étages, chacun
+régi par une loi qui se joue sur la musique. L'humus est plongé dans la nuit : seule la lumière de
+ton masque et celle des champignons qui battent sur les temps t'y guident. Dans les galeries, des
+portes de racines se ferment à chaque mesure et changent le chemin. Sur la nappe, l'eau monte et
+redescend au rythme du morceau, et la marée décide d'où tu peux te battre.
+Chaque étage garde deux vraies formes, des gardiens plus anciens que ceux de la surface : le
+Mycélium et la Nymphe, le Rhizome et le Harfang terré, le Buveur de nappe et le Socle. Chacune se
+bat en cinq phases sur son propre morceau. Au fond, la Racine de la Flétrissure attend, avec la
+vraie fin : quatorze combats de boss en tout.
+
+**Une aventure qui recommence**
+Une fois la fin vue, la partie continue en New Game+, par cycles : ton héros, ton arbre et tes
+greffes sont gardés, le monde fané repart de zéro, les gardiens reviennent exaltés et des greffes
+de cycle apparaissent aux cycles 2 et 3.
 
 **Un arbre de plus de 900 nœuds**
 Pour affronter les gardiens, fais pousser ton arbre à chaque niveau. Six branches (Ronce, Spore,
@@ -50,12 +66,16 @@ enregistrés, une bascule gratuite au sanctuaire : essaie, oublie, recommence.
 **Sans interruption, et fait main… par le code**
 Pas de cinématique, pas de pause imposée, pas de texte à lire : l'histoire se lit dans le monde,
 dans la sève qui revient et les fleurs qui repoussent. Aucune image générée : chaque trait est
-tracé par le code, en vectoriel. La musique des boss est composée par le développeur. Une aventure
+tracé par le code, en vectoriel. La musique des boss est composée par le développeur. Chaque coup,
+chaque pas, chaque bruit d'ambiance sonne dans la gamme de la zone où tu te trouves. Une aventure
 avec une vraie fin, et la partie qui continue ensuite, librement.
 
 ### Fonctionnalités
 
-- Sept boss en plusieurs phases, dont les gestes suivent la musique.
+- Sept gardiens en plusieurs phases, dont les gestes suivent la musique, et sept vraies formes en cinq phases sous terre : quatorze combats de boss.
+- La descente : trois étages (l'humus, les galeries, la nappe) et leurs lois (la nuit, les murs qui se ferment, la marée), puis le fond et la vraie fin.
+- New Game+ par cycles : héros, arbre et greffes gardés, gardiens exaltés, greffes de cycle.
+- Les bruitages s'accordent sur la gamme de la zone, la musique de chaque région a son mode.
 - La musique des boss est composée par le développeur.
 - Un Arbre de vie de plus de 900 nœuds, six branches et leurs frontières hybrides.
 - Attaque automatique et compétences à la souris, au clavier ou à la manette.
@@ -63,13 +83,14 @@ avec une vraie fin, et la partie qui continue ensuite, librement.
 - Des greffes à poser dans la couronne, plusieurs builds et un oubli des nœuds.
 - Aucune image générée : tout est tracé par le code, en vectoriel, comme une planche d'herbier vivante.
 - Jouable entièrement à la manette, pensé pour le Steam Deck (texte agrandi, clavier de Steam).
-- Sauvegarde dans le Steam Cloud, succès Steam (un par boss).
+- Sauvegarde dans le Steam Cloud, 17 succès Steam (un par gardien, un par vraie forme, la descente et le New Game+).
 - Français et anglais.
 
 ### Démo
 
 > La démo de {game} contient toute la région de Ronce : sa branche de l'arbre, ses trois Cœurs de
 > flétrissure et le combat de la Mère-Ronce, sur sa musique. Ta partie continue dans le jeu complet.
+> *(La démo n'a ni descente, ni New Game+ : ne pas y reprendre les paragraphes ci-dessus.)*
 
 ---
 
@@ -77,7 +98,7 @@ avec une vraie fin, et la partie qui continue ensuite, librement.
 
 ### Short description (≤ 300 characters)
 
-> Seven colossal guardians whose moves follow the music, in a living herbarium drawn by code. Every victory brings a dead land back to bloom; a Tree of Life of over 900 nodes and your grafts shape the way you fight. {game}, an action-RPG.
+> Fourteen boss fights whose moves follow the music, in a living herbarium drawn by code. Bring six lands back to bloom, then descend beneath the seed: three floors, three laws, the true ending. A Tree of Life of over 900 nodes, grafts, a New Game+. {game}, an action-RPG.
 
 ### Long description
 
@@ -91,11 +112,27 @@ the drop.
 
 *The atmosphere of Death's Door, bosses to the rhythm of the music, the tree of an action-RPG.*
 
-**Seven bosses, seven tracks**
+**Seven guardians, seven tracks**
 The Bramble Mother, the Amanita Mother, the Ash Owl, the Bloodless Willow, the Glass Moth, the
 Petrified Elder, and beneath the seed, the Blight. Each has its own music, its own arena, its
 phases and its own orchestra of instruments. The fight follows the score: you hear what is coming
 before you see it. And when a guardian falls, its land regains its colours.
+
+**Beneath the seed, the descent**
+Once the Blight is beaten, the well at the foot of the seed opens onto three floors, each ruled by
+a law that plays to the music. The humus lies in night: only the light of your mask and of the
+mushrooms pulsing on the beats guide you. In the galleries, root doors close on every measure and
+reshape the way. On the water table, the water rises and falls with the track, and the tide decides
+where you can fight.
+Each floor keeps two true forms, guardians older than those of the surface: the Mycelium and the
+Nymph, the Rhizome and the Burrowed Harfang, the Water-Table Drinker and the Bedrock. Each is
+fought in five phases, to its own track. At the very bottom the Root of the Blight waits, with the
+true ending: fourteen boss fights in all.
+
+**An adventure that begins anew**
+Once you have seen the ending, the game goes on as New Game+, in cycles: your hero, your tree and
+your grafts are kept, the withered world starts over, the guardians return exalted and cycle
+grafts appear in cycles 2 and 3.
 
 **A tree of over 900 nodes**
 To face the guardians, grow your tree at every level. Six branches (Bramble, Spore, Wind, Sap, Dawn,
@@ -114,12 +151,16 @@ sanctuary: try, forget, grow again.
 **Never interrupted, and handmade… by code**
 No cutscenes, no forced pauses, nothing to read: the story is told by the world itself, by the sap
 flowing back and the flowers returning. No generated images: every stroke is traced by code, in
-vector. The boss music is composed by the developer. An adventure with a real ending, and a game
-that carries on freely afterwards.
+vector. The boss music is composed by the developer. Every blow, every step, every ambient sound
+rings in the scale of the land you stand in. An adventure with a real ending, and a game that
+carries on freely afterwards.
 
 ### Features
 
-- Seven multi-phase bosses whose moves follow the music.
+- Seven multi-phase guardians whose moves follow the music, and seven five-phase true forms underground: fourteen boss fights.
+- The descent: three floors (the humus, the galleries, the water table) and their laws (the night, the closing walls, the tide), then the depths and the true ending.
+- New Game+ in cycles: hero, tree and grafts kept, exalted guardians, cycle grafts.
+- Sound effects are tuned to the land's scale, and each land's music has its own mode.
 - The boss music is composed by the developer.
 - A Tree of Life of over 900 nodes, six branches and hybrid borders between them.
 - Auto-attack, with skills on mouse, keyboard or controller.
@@ -127,7 +168,7 @@ that carries on freely afterwards.
 - Grafts set in your crown, multiple builds and node respec.
 - No generated images: everything is traced by code, in vector, like a living herbarium plate.
 - Full controller support, built with Steam Deck in mind (larger text, Steam keyboard).
-- Steam Cloud saves, Steam achievements (one per boss).
+- Steam Cloud saves, 17 Steam achievements (one per guardian, one per true form, the descent and New Game+).
 - English and French.
 
 ### Demo
@@ -136,6 +177,10 @@ that carries on freely afterwards.
 > the Bramble Mother fight, played to its music. Your save carries over to the full game.
 
 Les noms anglais suivent `godot/locale/glossaire.md` (validé le 25/11).
+
+**Mise à jour du 6/12 (après le jalon 15)** : la page dit la descente (trois étages et leurs lois, sept
+vraies formes, vraie fin), le New Game+ par cycles et la gamme de la zone. Comptes : 14 combats de boss
+(7 gardiens + 7 vraies formes), 17 succès (`steam/succes.md`). La courte tient en moins de 300 caractères.
 
 **Pourquoi cette formulation** (lot V3 du jalon Vitrine) : Steam lit les vidéos en muet et la capsule
 vend surtout l'arbre ; on mène donc par les boss et la musique, l'arbre vient en second. La phrase
