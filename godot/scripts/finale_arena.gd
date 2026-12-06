@@ -503,6 +503,7 @@ func _ascent_step(delta: float) -> void:
 ## (quest_ui.gd), et le monde entier reverdit.
 func boss_defeated() -> void:
 	state = "vaincue"
+	SteamBridge.boss_won(boss_name)
 	gap_open = 1.0
 	shrinking = false
 	collapse_t = -1.0

@@ -9429,11 +9429,11 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
-#. scripts/boss_arena.gd:519
+#. scripts/boss_arena.gd:520
 msgid "%s rejouée : vaincue en %s"
 msgstr "%s rejouée : vaincue en %s"
 
-#. scripts/boss_arena.gd:521
+#. scripts/boss_arena.gd:522
 msgid "%s rejouée : tu as tenu %s"
 msgstr "%s rejouée : tu as tenu %s"
 
@@ -9450,11 +9450,11 @@ msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
-#. scripts/boss_base.gd:737
+#. scripts/boss_base.gd:742
 msgid "Exaltation"
 msgstr "Exaltation"
 
-#. scripts/boss_base.gd:871
+#. scripts/boss_base.gd:876
 msgid "Entravée"
 msgstr "Entravée"
 
@@ -10560,6 +10560,34 @@ msgstr "Nœud notable"
 #. scripts/tree_panels.gd:98
 msgid "Statistiques"
 msgstr "Statistiques"
+
+#. scripts/steam_bridge.gd:137
+msgid "Descente : étage %d"
+msgstr "Descente : étage %d"
+
+#. scripts/steam_bridge.gd:144
+msgid "Vraie forme vaincue"
+msgstr "Vraie forme vaincue"
+
+#. scripts/steam_bridge.gd:345
+msgid "%s : le combat commence"
+msgstr "%s : le combat commence"
+
+#. scripts/steam_bridge.gd:346
+msgid "Combat : %s"
+msgstr "Combat : %s"
+
+#. scripts/steam_bridge.gd:351
+msgid "%s : phase %d"
+msgstr "%s : phase %d"
+
+#. scripts/steam_bridge.gd:356
+msgid "Victoire : %s"
+msgstr "Victoire : %s"
+
+#. scripts/steam_bridge.gd:362
+msgid "La fin"
+msgstr "La fin"
 
 #. scripts/title.gd:145
 msgid "niveau %d"
