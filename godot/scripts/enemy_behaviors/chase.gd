@@ -1,8 +1,8 @@
 ## Flétri ordinaire : marche droit sur le joueur et frappe au contact (comportement par défaut).
 ## Avec « quake » dans sa sorte (le Menhir flétri) : toutes les « cooldown » secondes, à portée
-## (« range »), il s'arrête et annonce un grand cercle (« windup »), puis frappe le sol en rafale :
+## (« range »), il s'arrête et annonce un grand cercle (« quake_windup »), puis frappe le sol en rafale :
 ## « pulses » anneaux qui s'élargissent jusqu'à « quake_radius », un tous les « pulse_gap » secondes
-## (« quake_damage » à qui s'y trouve), avant de repartir (« recover »). Une esquive bien placée passe
+## (« quake_damage » à qui s'y trouve), avant de repartir (« quake_recover »). Une esquive bien placée passe
 ## entre deux anneaux.
 extends EnemyBehavior
 
@@ -28,7 +28,7 @@ func step(e, delta: float, dir: Vector2, dist: float, slow: float) -> void:
 				e.state_t = float(data["pulse_gap"])
 				if int(e.travelled) >= int(data["pulses"]):
 					e.state = "recover"
-					e.state_t = float(data["recover"])
+					e.state_t = float(data["quake_recover"])
 					e.cd = float(data["cooldown"]) * e.cd_mult
 		"recover":
 			e.state_t -= delta
@@ -37,7 +37,7 @@ func step(e, delta: float, dir: Vector2, dist: float, slow: float) -> void:
 		_:
 			if e.cd <= 0.0 and dist < float(data["range"]):
 				e.state = "windup"
-				e.state_t = float(data["windup"])
+				e.state_t = float(data["quake_windup"])
 				e.attack_dir = dir
 				return
 			e.position += dir * e.speed * slow * delta
