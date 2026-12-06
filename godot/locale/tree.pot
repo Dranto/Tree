@@ -9427,11 +9427,11 @@ msgstr ""
 msgid "Synergie possible « %s » : %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:519
+#. scripts/boss_arena.gd:520
 msgid "%s rejouée : vaincue en %s"
 msgstr ""
 
-#. scripts/boss_arena.gd:521
+#. scripts/boss_arena.gd:522
 msgid "%s rejouée : tu as tenu %s"
 msgstr ""
 
