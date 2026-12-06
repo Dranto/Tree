@@ -33,8 +33,15 @@ static func art_of(id: String):
 	return Esprit
 
 
+## Sols des étages (pseudo-régions des Flétris nés sous terre) : palette d'Art.ETAGES.
+const ETAGE_SOLS := {"etage1": "humus", "etage2": "galeries", "etage3": "nappe"}
+
 ## Couleurs du sol mort d'une région (data/regions/<id>.json › ground).
 static func ground_colors(region: String) -> Array:
+	# Sol d'une chambre d'étage (« etage1 » à « etage3 », Flétris nés sous terre, F-F) : palette d'étage d'Art.
+	if ETAGE_SOLS.has(region):
+		var pal: String = ETAGE_SOLS[region]
+		return [Art.etc(pal, "sol").darkened(0.3), Art.etc(pal, "sol"), Art.etc(pal, "croute")]
 	var g: Dictionary = Regions.def(region)["ground"]
 	var named := Regions.named_colors(g)
 	return [Regions.color(g["dead_dark"], named), Regions.color(g["dead_light"], named), Regions.color(g.get("dot", "sol_mort"), named)]

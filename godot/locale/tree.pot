@@ -7280,6 +7280,10 @@ msgstr ""
 msgid "Colosse"
 msgstr ""
 
+#. data/enemies.json › kinds › courtiliere › name
+msgid "Courtilière aveugle"
+msgstr ""
+
 #. data/enemies.json › kinds › cracheur › name
 msgid "Cracheur de cendre"
 msgstr ""
@@ -9716,6 +9720,7 @@ msgid "Enragé !"
 msgstr ""
 
 #. scripts/enemy_behaviors/burrower.gd:72
+#. scripts/enemy_behaviors/lucifuge.gd:145
 msgid "Sous terre"
 msgstr ""
 
@@ -9853,17 +9858,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1551
+#. scripts/main.gd:1553
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:525
+#. scripts/main.gd:527
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:526
+#. scripts/main.gd:528
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 
