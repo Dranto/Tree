@@ -185,8 +185,10 @@ func _physics_process(delta: float) -> void:
 		return
 	var p = main.player
 	var under := holds(p.position)
-	# Les drapeaux font foi (partie chargée).
-	if Game.flags.get(flag, false):
+	# Les drapeaux font foi (partie chargée), sauf pendant un rejeu (pierre de rejeu, replay_stone.gd).
+	if replaying:
+		pass
+	elif Game.flags.get(flag, false):
 		if state != "vaincue":
 			state = "vaincue"
 			gap_open = 1.0
@@ -214,6 +216,8 @@ func _physics_process(delta: float) -> void:
 			if not is_instance_valid(boss) or boss.is_queued_for_deletion():
 				_fight_lost()
 				return
+			if replaying:
+				replay_time += delta
 			_shrink_step(delta)
 			var falling := collapse_t >= 0.0
 			_collapse_step(delta)
@@ -337,7 +341,7 @@ func begin_descent() -> void:
 	if sync == null:
 		descend()
 		return
-	var first := defeats == 0 and int(Game.flags.get("stat_finale_essais", 0)) == 0
+	var first := not replaying and defeats == 0 and int(Game.flags.get("stat_finale_essais", 0)) == 0
 	# Le creux se cuit pendant la plongée (l'éclair de sève cache l'image de la cuisson).
 	if _creux != null:
 		_creux.request("fletri")
@@ -502,6 +506,9 @@ func _ascent_step(delta: float) -> void:
 ## La Flétrissure meurt : drapeau, points (« boss › reward »), le creux refleurit. L'épilogue suit
 ## (quest_ui.gd), et le monde entier reverdit.
 func boss_defeated() -> void:
+	if replaying:
+		replay_end(true)
+		return
 	state = "vaincue"
 	gap_open = 1.0
 	shrinking = false
@@ -529,7 +536,54 @@ func boss_defeated() -> void:
 func _fight_lost() -> void:
 	_reset_collapse()
 	super._fight_lost()
-	Game.flags["stat_finale_essais"] = int(Game.flags.get("stat_finale_essais", 0)) + 1
+	if not replaying:
+		Game.flags["stat_finale_essais"] = int(Game.flags.get("stat_finale_essais", 0)) + 1
+
+
+# --- Rejeu (pierre de rejeu au pied de la graine) ---
+
+## « boss › replay » de data/finale.json (la finale n'est pas une région).
+func replay_data() -> Dictionary:
+	return Content._load("finale").get("boss", {}).get("replay", {})
+
+
+## Rejouable une fois l'aventure terminée (fin vue) : rien ne se joue ailleurs, le héros est sur terre.
+func can_replay() -> bool:
+	return super.can_replay() and not descending and not ascending and not holds(main.player.position) \
+		and bool(Game.flags.get(Objectives.ENDING_SEEN, false))
+
+
+## Même descente que la première fois (plongée dans la brèche, puits de lumière), puis le combat ;
+## le creux est de nouveau mort. Rien n'est gardé (Game.replay : ni points, ni succès, ni fin).
+func start_replay(from: Vector2) -> void:
+	if not can_replay():
+		return
+	replaying = true
+	Game.replay = true
+	replay_time = 0.0
+	replay_from = from
+	bloom = 0.0
+	life_wave = -1.0
+	state = "ouverte"
+	begin_descent()
+
+
+## Fin du rejeu : victoire (le creux refleurit, le héros peut remonter par le puits de lumière) ou
+## défaite (le creux est rendu tel qu'il était ; main._replay_died ramène le héros à la pierre).
+func replay_end(won: bool) -> void:
+	var from: Vector2 = boss.anchor if is_instance_valid(boss) else center
+	super.replay_end(won)
+	_reset_collapse()
+	radius = max_radius
+	collapse_t = -1.0
+	hold = 0.0
+	armed = false
+	if won:
+		bloom_from = from
+		_prng.seed = 1717
+		life_wave = 0.0
+	else:
+		bloom = 1.0
 
 
 ## Floraison du creux, sur trois secondes (le sol du monde n'est pas touché ici).

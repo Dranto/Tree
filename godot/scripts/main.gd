@@ -485,6 +485,7 @@ func _ready() -> void:
 	move_child(etage_greffe, actors_layer.get_index())
 	_place_sanctuaries()
 	_place_replay_stones()
+	_place_finale_replay_stone()
 	_place_steles()
 	# New Game+ : le fruit de la graine, après la fin de l'aventure (cycle_fruit.gd).
 	cycle_fruit = CycleFruit.new()
@@ -1748,6 +1749,23 @@ func _place_replay_stones() -> void:
 		add_child(st)
 		move_child(st, actors_layer.get_index())
 		replay_stones.append(st)
+
+
+## La pierre de la Flétrissure : au bord de la brèche, sur le côté, sous la graine (visible une fois la fin vue).
+func _place_finale_replay_stone() -> void:
+	if finale == null or finale.replay_data().is_empty():
+		return
+	var pos: Vector2 = finale.descent_point() + Vector2(-190.0, 30.0)
+	for i in 6:
+		pos = flora.push_out(pos, ReplayStone.RADIUS + 10.0)
+	var st = ReplayStone.new()
+	st.main = self
+	st.arena = finale
+	st.position = pos
+	st.frozen = build_bot != null or benchmark
+	add_child(st)
+	move_child(st, actors_layer.get_index())
+	replay_stones.append(st)
 
 
 func _replay_stone_spot(from: Vector2, side: Vector2) -> Vector2:

@@ -79,6 +79,60 @@ func _run() -> void:
 	await _steps(30)
 	check(not hud.ui_hidden and corner.modulate.a > 0.99, "seconde pression : l'interface revient")
 
+	print("Rejeu de la Flétrissure")
+	var fin = main.finale
+	var stone = null
+	for st in main.replay_stones:
+		if st.arena == fin:
+			stone = st
+	check(stone != null, "une pierre de rejeu est posée au pied de la graine")
+	if stone != null:
+		check(stone.position.distance_to(fin.descent_point()) < 400.0, "près de la brèche (%.0f px)" % stone.position.distance_to(fin.descent_point()))
+		main.player.position = stone.position
+		main.player.hp = 1.0e6
+		await _steps(120)
+		check(not stone.visible and not game.replay, "aventure pas finie : la pierre dort")
+		game.flags[fin.flag] = true
+		game.flags["fin_aventure_vue"] = true
+		main.player.position = stone.position + Vector2(500, 0)
+		main.spawn_paused = true
+		await _steps(60)
+		check(fin.state == "vaincue" and stone.visible, "finale vaincue et fin vue : la pierre s'éveille")
+		var flags_before: Dictionary = game.flags.duplicate()
+		var points_before: int = game.points
+		main.player.position = stone.position
+		main.player.hp = 1.0e6
+		await _steps(int(60.0 * stone.REPLAY_HOLD) + 30)
+		check(fin.replaying and game.replay and fin.descending, "tenir sur la pierre lance la descente")
+		var ok := false
+		for i in 2400:
+			await physics_frame
+			main.player.invuln = 1.0e6
+			if fin.state == "combat":
+				ok = true
+				break
+		check(ok and is_instance_valid(fin.boss), "la Flétrissure s'éveille dans le creux")
+		if ok:
+			check(fin.bloom == 0.0, "le creux est de nouveau mort")
+			await _steps(60)
+			check(fin.replay_time > 0.5, "la durée court (%.1f s)" % fin.replay_time)
+			var boss = fin.boss
+			for i in 1200:
+				if not boss.music_waiting():
+					break
+				await physics_frame
+			boss.take_damage(boss.max_hp * 10.0, false)
+			await _steps(10)
+			check(fin.state == "vaincue" and not fin.replaying and not game.replay, "victoire : le creux est vaincu, le rejeu est fini")
+			check(fin.replay_last > 0.5 and fin.life_wave >= 0.0, "durée gardée, le creux refleurit")
+			# « puits_ouvert » : posé par le monde dès que la finale est vaincue (drapeau posé par ce test), pas par le rejeu.
+			game.flags.erase("puits_ouvert")
+			for k in game.flags:
+				if not flags_before.has(k) or str(flags_before[k]) != str(game.flags[k]):
+					print("   diff ", k, " : ", flags_before.get(k), " -> ", game.flags[k])
+			check(game.flags == flags_before and game.points == points_before, "rien n'est gardé : ni drapeau, ni point, ni fin rejouée")
+			check(not main.quest_ui.world_ending.active and not main.quest_ui.fanfare.active, "pas de fin d'aventure relancée")
+
 	print("")
 	print("ÉCHECS : %d" % failures if failures > 0 else "Tout est bon.")
 	quit(1 if failures > 0 else 0)
