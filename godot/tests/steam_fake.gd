@@ -88,6 +88,28 @@ func getFileTimestamp(name: String) -> int:
 	return int(cloud[name]["time"]) if cloud.has(name) else 0
 
 
+## Frise Timeline : événements [titre, description, icône, priorité, décalage, clip], modes de jeu, bande d'état.
+var timeline: Array = []
+var game_modes: Array = []
+var tooltip := ""
+
+
+func addInstantaneousTimelineEvent(title: String, description: String, icon: String, priority: int, offset: float, clip: int = 0) -> void:
+	timeline.append([title, description, icon, priority, offset, clip])
+
+
+func setTimelineGameMode(mode: int) -> void:
+	game_modes.append(mode)
+
+
+func setTimelineTooltip(description: String, _delta: float) -> void:
+	tooltip = description
+
+
+func clearTimelineTooltip(_delta: float) -> void:
+	tooltip = ""
+
+
 func isOverlayEnabled() -> bool:
 	return overlay
 

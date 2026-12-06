@@ -92,7 +92,7 @@ func _run() -> void:
 	check(bridge.missing_api(_fake()).is_empty(), "le faux Steam a toutes les fonctions GodotSteam utilisées (API)")
 	check(bridge.missing_api(null) == bridge.API.keys(), "sans Steam, toutes les fonctions manquent")
 	check(bridge.BOSS_ACHIEVEMENTS == ["BOSS_RONCE", "BOSS_SPORE", "BOSS_VENT", "BOSS_SEVE", "BOSS_AUBE", "BOSS_RACINE", "BOSS_FINALE"], "un succès par boss, noms convenus")
-	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"], "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme et pour la descente")
+	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"] + bridge.COLLECTION_ACHIEVEMENTS, "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme, pour la descente et pour le contenu facultatif")
 	check(bridge.FORME_ACHIEVEMENTS.size() == 7 and bridge.forme_achievement(1, "nymphe") == "FORME_NYMPHE" and bridge.forme_achievement(4, "racine") == "FORME_RACINE" and bridge.forme_achievement(1, "racine") == "", "sept vraies formes, une par gardien d'étage")
 	var etages = root.get_node("Etages")
 	for a in bridge.FORME_ACHIEVEMENTS:
@@ -115,6 +115,23 @@ func _run() -> void:
 	Demo.forced = 1
 	check(bridge.earned(all_flags, 3) == ["BOSS_RONCE"], "démo : aucun succès de cycle (pas de NG+)")
 	Demo.forced = -1
+	# Contenu facultatif (F-E) : épreuves, masques, trouvailles, Difficile.
+	var epr := {"succes_epreuve_larve": true, "succes_epreuve_greffe": true}
+	check(not ("TROIS_EPREUVES" in bridge.earned(epr)), "deux épreuves sur trois : pas de TROIS_EPREUVES")
+	check("TROIS_EPREUVES" in bridge.earned({"etage1_larve": true, "etage2_greffe": true, "etage3_remontee": true}), "les trois épreuves du cycle : TROIS_EPREUVES")
+	check("TROIS_EPREUVES" in bridge.earned({"succes_epreuve_larve": true, "succes_epreuve_greffe": true, "succes_epreuve_remontee": true}, 2), "épreuves faites aux cycles passés : TROIS_EPREUVES (drapeaux succes_ gardés)")
+	var masks := {}
+	for mid in Masques.ids():
+		masks[Masques.PREFIX + mid] = true
+	check("DIX_MASQUES" in bridge.earned(masks) and not ("DIX_MASQUES" in bridge.earned({"masque_" + str(Masques.ids()[0]): true})), "tous les masques : DIX_MASQUES, un seul : non")
+	var cur := {}
+	for cid in bridge.curio_ids():
+		cur["curio_" + cid] = true
+	check(bridge.curio_ids().size() >= 18 and "TROUVAILLES" in bridge.earned(cur), "toutes les trouvailles : TROUVAILLES")
+	cur.erase("curio_" + bridge.curio_ids()[0])
+	check(not ("TROUVAILLES" in bridge.earned(cur)), "une trouvaille manquante : pas de TROUVAILLES")
+	check(bridge.earned({"succes_ronce_difficile": true}) == ["RONCE_DIFFICILE"] and bridge.earned({"succes_finale_difficile": true}) == ["FINALE_DIFFICILE"], "Difficile : un succès par boss, d'après le drapeau succes_")
+	check(not ("TROIS_EPREUVES" in root.get_node("Cycles").kept_flags(epr)) and root.get_node("Cycles").kept_flags({"succes_epreuve_larve": true}).has("succes_epreuve_larve"), "les drapeaux succes_ passent au cycle suivant")
 	check(bridge.earned({"ronce_coeur_purifie": true, "spore_boss_vaincu": false}).is_empty(), "un Cœur purifié ou un drapeau faux ne débloque rien")
 
 	var f = _fake()
@@ -282,6 +299,33 @@ func _run() -> void:
 	if main.get("finale") != null:
 		main.finale.boss_defeated()
 		check("BOSS_FINALE" in f.achievements and not ("CYCLE_2" in f.achievements), "mort de la Flétrissure : succès BOSS_FINALE (cycle 1 : pas de succès de cycle)")
+	# Frise Timeline : entrée, phase, victoire d'un boss ; étage ; vraie forme ; fin.
+	print("Frise Timeline")
+	f.timeline.clear()
+	var nm: String = Loc.data(main.arena.boss_name)
+	bridge.boss_entered(main.arena.boss_name)
+	check(f.timeline.size() == 1 and nm in f.timeline[0][0] and f.timeline[0][2] == "steam_attack", "entrée en arène : un marqueur")
+	check(f.tooltip.contains(nm) and f.game_modes.back() == 1, "état « combat » sur la frise, mode en jeu")
+	bridge.boss_phase(main.arena.boss_name, 2)
+	check(f.timeline.size() == 2 and "2" in f.timeline[1][0], "changement de phase : un marqueur")
+	bridge.boss_won(main.arena.boss_name)
+	check(f.timeline.size() == 3 and f.timeline[2][2] == "steam_completed" and f.timeline[2][5] == 2 and f.tooltip == "", "victoire : marqueur à clip, état effacé")
+	game.etage_entered.emit(2)
+	check(f.timeline.size() == 4 and f.timeline[3][2] == "steam_flag", "entrée dans un étage : un marqueur")
+	game.etage_entered.emit(0)
+	check(f.timeline.size() == 4, "retour en surface : rien")
+	root.get_node("Etages").guardian_defeated.emit(1, "mycelium")
+	check(f.timeline.size() == 5 and f.timeline[4][2] == "steam_crown", "vraie forme vaincue : un marqueur")
+	bridge.ending_begun()
+	check(f.timeline.size() == 6 and f.timeline[5][2] == "steam_ribbon", "la fin : un marqueur")
+	bridge.boss_entered("x")
+	bridge.attach(null)
+	bridge.boss_entered("x")
+	bridge.timeline_event("a", "", "steam_flag")
+	check(f.timeline.size() == 7, "sans Steam : rien n'est envoyé, rien ne plante")
+	f = _fake()
+	f.deck = true
+	bridge.attach(f)
 	var TreeBuilds = load("res://scripts/tree_builds.gd")
 	var panel = TreeBuilds.new()
 	root.add_child(panel)

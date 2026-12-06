@@ -47,6 +47,10 @@ export_one() {
   # Importe d'abord (ressources, scripts), puis exporte en version release.
   "$GODOT" --headless --import >/dev/null 2>&1 || true
   "$GODOT" --headless --export-release "$preset" "$path"
+  # Notices des briques tierces (Godot, police, GodotSteam) à côté de l'exécutable : godot/tools/licences.gd.
+  "$GODOT" --headless -s res://tools/licences.gd -- "$(dirname "$ROOT/godot/$path")/LICENCES.txt" >/dev/null 2>&1 \
+    || { echo "LICENCES.txt n'a pas pu être écrit" >&2; exit 1; }
+  [ -s "$(dirname "$ROOT/godot/$path")/LICENCES.txt" ] || { echo "LICENCES.txt vide" >&2; exit 1; }
   ls -la "$ROOT/godot/$path"
 }
 

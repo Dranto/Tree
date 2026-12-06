@@ -224,6 +224,8 @@ func _ready() -> void:
 	overlay.above = true
 	main.projectiles_layer.add_child(overlay)
 	_last_phase = phase
+	if arena != null:
+		SteamBridge.boss_entered(str(arena.boss_name))
 	_exalt_setup()
 	_region_sound("eveil")
 	# Souffle : un boss qui a déjà battu le joueur plusieurs fois porte des fissures, comme s'il avait
@@ -267,6 +269,7 @@ func brand_size() -> float:
 
 
 func _exit_tree() -> void:
+	SteamBridge.timeline_state("")
 	main.big_enemies.erase(self)
 	for n in [marks, overlay]:
 		if is_instance_valid(n):
@@ -343,6 +346,8 @@ func _physics_process(delta: float) -> void:
 	if phase != _last_phase:
 		_last_phase = phase
 		phase_time = 0.0
+		if arena != null:
+			SteamBridge.boss_phase(str(arena.boss_name), phase)
 		if is_exalted_phase():
 			_exalt_announce()
 		else:

@@ -83,6 +83,7 @@ func take() -> void:
 		return
 	taken = true
 	Game.flags[Masques.PREFIX + id] = true
+	SteamBridge.note_collection()
 	rise = 0.0
 	Sfx.play("greffe", position)
 	if main != null:

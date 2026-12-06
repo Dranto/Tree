@@ -180,6 +180,7 @@ func solve(at = null) -> void:
 	seen = true
 	Game.flags[flag()] = true
 	Game.flags[flag() + "_vu"] = true
+	SteamBridge.note_collection()
 	Game.grant_points(int(data.get("points", 1)), "secret", flag())
 	# La greffe prévue ; au New Game+ (déjà possédée), une greffe de cycle des secrets.
 	var g := Game.reward_graft(str(data.get("graft", "")), "secret")

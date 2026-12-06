@@ -63,6 +63,7 @@ TESTS=(
   "objectif_arrivee|--headless --fixed-fps 60|"
   "descente_traces|--headless --fixed-fps 60|"
   "esquive_mesure|--headless --fixed-fps 60|"
+  "decalage_rythme|--headless --fixed-fps 60|"
   "death|--headless --fixed-fps 60|"
   "seve_hud|--headless --fixed-fps 60|"
   "deaths|--headless --fixed-fps 60|"
