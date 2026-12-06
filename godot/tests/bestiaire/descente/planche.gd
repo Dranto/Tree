@@ -15,7 +15,7 @@ const FORMES := {
 	"harfang_terre": {"etage": 2, "nom": "Harfang terré", "w": 140.0, "up": 120.0},
 	"buveur": {"etage": 3, "nom": "Buveur de nappe", "w": 160.0, "up": 125.0},
 	"socle": {"etage": 3, "nom": "Socle", "w": 175.0, "up": 125.0},
-	"racine_fletrissure": {"etage": 4, "nom": "Racine de la Flétrissure", "w": 185.0, "up": 135.0},
+	"racine_fletrissure": {"etage": 4, "nom": "Racine de la Flétrissure", "w": 185.0, "up": 135.0, "scale": 0.85},
 }
 const POSES := ["repos", "geste", "phase 5"]
 
@@ -51,7 +51,7 @@ func _run() -> void:
 		var art = load("res://scripts/creature_art/descente/_%s.gd" % id)
 		var cw := 900
 		var ch := 700
-		var scale := 1.4
+		var scale: float = f.get("scale", 1.4)
 		var img := await b.bake(Vector2i(cw * 3, ch + 60), func(ci):
 			ground(ci, Rect2(0, 0, cw * 3, ch + 60), f["etage"], 11)
 			for i in 3:
