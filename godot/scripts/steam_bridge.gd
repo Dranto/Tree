@@ -15,6 +15,9 @@
 ##     « saved_at » de la sauvegarde, date du fichier pour les options) ;
 ##   - présence enrichie : la région où se trouve le héros (set_region, appelé par main.gd ; dans un étage : humus, galeries, nappe, fond) ;
 ##     les textes sont dans steam/rich_presence.vdf, à déposer sur Steamworks ;
+##   - frise de l'enregistrement de jeu (Steam Timeline) : marqueurs d'entrée, de phase et de victoire des boss,
+##     d'entrée dans un étage, de vraie forme vaincue et de fin, et état « Combat : … » pendant un boss
+##     (timeline_event, boss_entered…) ; sans les fonctions Timeline dans GodotSteam, sans effet ;
 ##   - liste de souhaits de la démo : open_store() ouvre la page du jeu complet dans l'overlay (wishlist.gd) ;
 ##   - Steam Deck : is_deck() (échelle de texte par défaut, settings.gd) et clavier virtuel pour
 ##     renommer un build (tree_builds.gd › show_keyboard / ask_text).
@@ -60,7 +63,13 @@ const API := {"steamInitEx": 0, "run_callbacks": 0, "setAchievement": 1, "storeS
 	"setRichPresence": 2, "clearRichPresence": 0, "isCloudEnabledForAccount": 0,  # i18n: non
 	"isCloudEnabledForApp": 0, "fileExists": 1, "fileWrite": 3, "fileRead": 2, "getFileSize": 1,  # i18n: non
 	"getFileTimestamp": 1, "isSteamInBigPictureMode": 0, "showFloatingGamepadTextInput": 5,  # i18n: non
-	"showGamepadTextInput": 5, "activateGameOverlayToStore": 2, "isOverlayEnabled": 0}  # i18n: non  # i18n: non
+	"showGamepadTextInput": 5, "activateGameOverlayToStore": 2, "isOverlayEnabled": 0,  # i18n: non
+	"addInstantaneousTimelineEvent": 6, "setTimelineGameMode": 1, "setTimelineTooltip": 2, "clearTimelineTooltip": 1}  # i18n: non
+## Frise de l'enregistrement de jeu Steam (Timeline) : icônes fournies par Steam, mode « en jeu »
+## (TimelineGameMode PLAYING) et priorité des événements (0 à 1000), clip proposé pour les victoires.
+const TIMELINE_PLAYING := 1
+const CLIP_STANDARD := 1
+const CLIP_FEATURED := 2
 ## Mode du clavier flottant du Deck : une seule ligne (EFloatingGamepadTextInputMode).
 const FLOATING_SINGLE_LINE := 0
 
@@ -90,6 +99,9 @@ func _ready() -> void:
 		_start(Engine.get_singleton("Steam"))
 	if "--steam-probe" in args:
 		_probe.call_deferred()
+	var game := get_node_or_null("/root/Game")
+	if game != null and not game.etage_entered.is_connected(_on_etage_entered):
+		game.etage_entered.connect(_on_etage_entered)
 	var etages := get_node_or_null("/root/Etages")
 	if etages != null and not etages.guardian_defeated.is_connected(_on_guardian_defeated):
 		etages.guardian_defeated.connect(_on_guardian_defeated)
@@ -119,10 +131,18 @@ static func forme_achievement(n: int, id: String) -> String:
 	return ""
 
 
+## Le héros arrive dans un étage de la descente (Game.etage_entered) : un marqueur sur la frise.
+func _on_etage_entered(n: int) -> void:
+	if n >= 1:
+		timeline_event(Loc.t("Descente : étage %d") % n, "", "steam_flag", 400)  # i18n: non
+
+
 ## Un gardien d'étage vient de mourir (Etages.guardian_defeated) : sa vraie forme, et DESCENTE si c'était
 ## la racine de la Flétrissure, au fond.
 func _on_guardian_defeated(n: int, id: String) -> void:
 	var a := forme_achievement(n, id)
+	timeline_event(Loc.t("Vraie forme vaincue"), "", "steam_crown", 900, CLIP_FEATURED)  # i18n: non
+	timeline_state("")
 	if a != "":
 		unlock(a)
 	if n >= 4 and id == "racine":
@@ -294,6 +314,52 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 func sync_achievements(flags: Dictionary) -> void:
 	for id in earned(flags):
 		unlock(id)
+
+
+# --- Frise de l'enregistrement (Steam Timeline) ---
+
+## Pose un marqueur sur la frise à l'instant présent. Sans Steam, ou avec une GodotSteam sans Timeline,
+## sans effet. Les textes sont déjà traduits par l'appelant (Loc.t).
+func timeline_event(title: String, description: String, icon: String, priority := 500, clip := 0) -> void:
+	if _steam == null or not _steam.has_method("addInstantaneousTimelineEvent"):  # i18n: non
+		return
+	if _steam.has_method("setTimelineGameMode"):  # i18n: non
+		_steam.setTimelineGameMode(TIMELINE_PLAYING)  # i18n: non
+	_steam.addInstantaneousTimelineEvent(title, description, icon, priority, 0.0, clip)  # i18n: non
+
+
+## État de la frise (la bande de texte) : « » l'efface. Utilisé pendant un combat de boss.
+func timeline_state(text: String) -> void:
+	if _steam == null:
+		return
+	if text == "":
+		if _steam.has_method("clearTimelineTooltip"):  # i18n: non
+			_steam.clearTimelineTooltip(0.0)  # i18n: non
+	elif _steam.has_method("setTimelineTooltip"):  # i18n: non
+		_steam.setTimelineTooltip(text, 0.0)  # i18n: non
+
+
+## Un boss entre en scène : marqueur d'entrée et état « combat » jusqu'à sa fin.
+func boss_entered(boss_name: String) -> void:
+	var nm := Loc.data(boss_name)
+	timeline_event(Loc.t("%s : le combat commence") % nm, "", "steam_attack", 600)  # i18n: non
+	timeline_state(Loc.t("Combat : %s") % nm)  # i18n: non
+
+
+## Un boss change de phase.
+func boss_phase(boss_name: String, phase: int) -> void:
+	timeline_event(Loc.t("%s : phase %d") % [Loc.data(boss_name), phase], "", "steam_starburst", 450)  # i18n: non
+
+
+## Un boss de région (ou la Flétrissure) est vaincu.
+func boss_won(boss_name: String) -> void:
+	timeline_event(Loc.t("Victoire : %s") % Loc.data(boss_name), "", "steam_completed", 800, CLIP_FEATURED)  # i18n: non
+	timeline_state("")
+
+
+## La vraie fin de l'aventure commence.
+func ending_begun() -> void:
+	timeline_event(Loc.t("La fin"), "", "steam_ribbon", 1000, CLIP_FEATURED)  # i18n: non
 
 
 # --- Présence enrichie ---

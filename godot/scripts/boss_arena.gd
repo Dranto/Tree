@@ -419,6 +419,7 @@ func boss_defeated() -> void:
 		replay_end(true)
 		return
 	state = "vaincue"
+	SteamBridge.boss_won(boss_name)
 	if sync != null:
 		sync.stop()
 		sync = null

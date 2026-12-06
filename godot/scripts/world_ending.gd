@@ -90,6 +90,7 @@ func begin(m) -> void:
 	main = m
 	var at_fond := Etages.ending_at_fond()
 	Game.flags[Objectives.ENDING_SEEN] = true
+	SteamBridge.ending_begun()
 	if at_fond:
 		Game.flags[Etages.ENDING_AT_FOND] = true
 	# Le nom remplace le chiffre du cycle.
