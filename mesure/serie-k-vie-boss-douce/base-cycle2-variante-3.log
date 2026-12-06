@@ -1,0 +1,336 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+Fin du cycle 1 (/home/runner/work/Tree/Tree/out/fin_v3.json)
+  ok   la sauvegarde est au cycle 1 (cycle 1)
+  ok   toutes les régions purifiées, finale vaincue
+  ok   la fin de l'aventure a été vue
+  ok   le fruit de la graine est mûr (ripe true, pousse 1.00, fin en cours false)
+  ok   le fruit est cueilli en 1.0 s : cycle 2
+Cycle 2 commencé
+  ok   cycle 2, exalté
+  ok   Game.cycle_started(2) émis une fois après le rechargement ([2])
+  ok   niveau 59 et 103 nœuds gardés (niveau 59, 103 nœuds)
+  ok   greffes gardées
+  ok   couronne gardée (20 emplacements, avant 19)
+  ok   Cœurs, boss et finale remis à zéro
+  ok   le héros repart de la graine ((0.0, 0.0))
+  ok   la brèche de la graine est refermée
+  ok   arène ronce fermée
+  ok   arène spore fermée
+  ok   arène seve fermée
+  ok   arène vent fermée
+  ok   arène aube fermée
+  ok   arène racine fermée
+  ok   début du cycle 2 : état cohérent 
+AVENTURE graine 1 : cycle 2, régions ronce > spore > aube > vent > seve > racine
+AVENTURE    0 s  région 1/6 : ronce, build « saignement », niveau 59
+AVENTURE    0 s  ronce  niveau 59  objectif sanctuaire       robot :                                vie 420/429  morts 0  à 0 px de la graine
+AVENTURE    8 s  objectif accompli : sanctuaire (niveau 59)
+  ok   reprise après « sanctuaire » : sauvegarde écrite
+  ok   reprise après « sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « sanctuaire » : état cohérent 
+AVENTURE   14 s  objectif accompli : autel (niveau 59)
+  ok   reprise après « autel » : sauvegarde écrite
+  ok   reprise après « autel » : partie retrouvée à l'identique 
+  ok   reprise après « autel » : état cohérent 
+AVENTURE   39 s  objectif accompli : elites (niveau 59)
+AVENTURE   60 s  ronce  niveau 60  objectif coeur            robot : greffe greffe_fleur_fanee      vie 429/429  morts 0  à 1492 px de la graine
+AVENTURE  120 s  ronce  niveau 62  objectif coeur            robot : siège du Cœur                  vie 412/412  morts 0  à 2275 px de la graine
+AVENTURE  136 s  objectif accompli : coeur (niveau 62)
+  ok   reprise après « coeur » : sauvegarde écrite
+  ok   reprise après « coeur » : partie retrouvée à l'identique 
+  ok   reprise après « coeur » : état cohérent 
+AVENTURE  142 s  boss ronce : phase 1 (cycle 2)
+AVENTURE  180 s  ronce  niveau 62  objectif boss             robot : boss                           vie 412/412  morts 0  à 2552 px de la graine
+AVENTURE  234 s  boss ronce : phase 2 (cycle 2)
+AVENTURE  240 s  ronce  niveau 62  objectif boss             robot : boss                           vie 429/429  morts 0  à 2317 px de la graine
+AVENTURE  300 s  ronce  niveau 62  objectif boss             robot : boss                           vie 429/429  morts 0  à 2132 px de la graine
+AVENTURE  327 s  boss ronce : phase 3 (cycle 2)
+AVENTURE  360 s  ronce  niveau 62  objectif boss             robot : boss                           vie 429/429  morts 0  à 2565 px de la graine
+AVENTURE  361 s  boss ronce : phase 4 EXALTÉE (cycle 2)
+AVENTURE  420 s  ronce  niveau 62  objectif boss             robot : boss                           vie 429/429  morts 0  à 2261 px de la graine
+AVENTURE  421 s  objectif accompli : boss (niveau 62)
+  ok   reprise après « boss » : sauvegarde écrite
+  ok   reprise après « boss » : partie retrouvée à l'identique 
+  ok   reprise après « boss » : état cohérent 
+  ok   célébration : sans pause, l'interface de jeu reste là
+  ok   célébration : notée comme vue dès le début
+  ok   reverdie : la feuille de sève s'efface le temps de la reverdie
+  ok   greffe ramassée pendant la célébration : dans l'inventaire
+  ok   fin de la reverdie : la feuille de sève revient
+  ok   reprise après la fin de région : sauvegarde écrite
+  ok   reprise après la fin de région : partie retrouvée à l'identique 
+  ok   reprise après la fin de région : état cohérent 
+AVENTURE  424 s  région ronce finie en 424 s, niveau 59 → 62, 0 morts, combats de boss 279 s
+PARTIEL MESURE region=ronce build=saignement temps=424 niveau=59>62 morts=0 vie_max_moy=424 vie_perdue=1833 vie_perdue_par_min=259.3 vie_max_par_min=0.61 part_commun=0.016 part_elite=0.019 part_boss=0.832 part_distance=0.133 vie_coeur=168 vie_expl=140 temps_coeur=97 temps_boss=280 chemin_px_s=110.0 part_contact=0.014 part_fuite=0.221 part_libre=0.518 ttk_commun_med=1.03 ttk_commun_p90=3.37 ttk_commun_n=1495 elites_vues=30 elites_tuees=30 ttk_elite_med=3.10 ttk_elite_p90=6.00 ttk_elite_max=22.72
+PARTIEL MESUREBOSS region=ronce debut=142 duree=279.7 vie_perdue=1525 morts=0 niveau=62 pv_max=3626082 degats=3656167 verrou=30151
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=59 points_gagnes=103 points_hors_niveau=44 noeuds=103 menace=19.09
+PARTIEL MESURENIVEAU t=43 region=ronce niveau=60 points_gagnes=107 points_hors_niveau=47 noeuds=107 menace=20.00
+PARTIEL MESURENIVEAU t=76 region=ronce niveau=61 points_gagnes=108 points_hors_niveau=47 noeuds=108 menace=20.23
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=62 points_gagnes=109 points_hors_niveau=47 noeuds=109 menace=20.47
+  ok   reprise région ronce purifiée : sauvegarde écrite
+  ok   reprise région ronce purifiée : partie retrouvée à l'identique 
+  ok   reprise région ronce purifiée : état cohérent 
+AVENTURE  424 s  région 2/6 : spore, build « nuages », niveau 62
+AVENTURE  440 s  objectif accompli : spore_sanctuaire (niveau 62)
+  ok   reprise après « spore_sanctuaire » : sauvegarde écrite
+  ok   reprise après « spore_sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « spore_sanctuaire » : état cohérent 
+AVENTURE  446 s  objectif accompli : spore_autel (niveau 62)
+  ok   reprise après « spore_autel » : sauvegarde écrite
+  ok   reprise après « spore_autel » : partie retrouvée à l'identique 
+  ok   reprise après « spore_autel » : état cohérent 
+AVENTURE  480 s  spore  niveau 63  objectif spore_coeur      robot : siège du Cœur                  vie 429/429  morts 0  à 1701 px de la graine
+AVENTURE  540 s  spore  niveau 65  objectif spore_coeur      robot : siège du Cœur                  vie 412/429  morts 0  à 2370 px de la graine
+AVENTURE  542 s  objectif accompli : spore_coeur (niveau 65)
+  ok   reprise après « spore_coeur » : sauvegarde écrite
+  ok   reprise après « spore_coeur » : partie retrouvée à l'identique 
+  ok   reprise après « spore_coeur » : état cohérent 
+AVENTURE  547 s  boss spore : phase 1 (cycle 2)
+AVENTURE  600 s  spore  niveau 65  objectif spore_boss       robot : boss                           vie 412/412  morts 0  à 2641 px de la graine
+AVENTURE  641 s  boss spore : phase 2 (cycle 2)
+AVENTURE  660 s  spore  niveau 65  objectif spore_boss       robot : boss                           vie 429/429  morts 0  à 2513 px de la graine
+AVENTURE  720 s  spore  niveau 65  objectif spore_boss       robot : boss                           vie 429/429  morts 0  à 2342 px de la graine
+AVENTURE  734 s  boss spore : phase 3 (cycle 2)
+AVENTURE  768 s  boss spore : phase 4 EXALTÉE (cycle 2)
+AVENTURE  780 s  spore  niveau 65  objectif spore_boss       robot : boss                           vie 429/429  morts 0  à 2570 px de la graine
+AVENTURE  832 s  objectif accompli : spore_boss (niveau 65)
+  ok   reprise après « spore_boss » : sauvegarde écrite
+  ok   reprise après « spore_boss » : partie retrouvée à l'identique 
+  ok   reprise après « spore_boss » : état cohérent 
+  ok   célébration : sans pause, l'interface de jeu reste là
+  ok   célébration : notée comme vue dès le début
+  ok   reverdie : la feuille de sève s'efface le temps de la reverdie
+  ok   greffe ramassée pendant la célébration : dans l'inventaire
+  ok   fin de la reverdie : la feuille de sève revient
+  ok   reprise après la fin de région : sauvegarde écrite
+  ok   reprise après la fin de région : partie retrouvée à l'identique 
+  ok   reprise après la fin de région : état cohérent 
+AVENTURE  835 s  région spore finie en 410 s, niveau 62 → 65, 0 morts, combats de boss 285 s
+PARTIEL MESURE region=ronce build=saignement temps=424 niveau=59>62 morts=0 vie_max_moy=424 vie_perdue=1833 vie_perdue_par_min=259.3 vie_max_par_min=0.61 part_commun=0.016 part_elite=0.019 part_boss=0.832 part_distance=0.133 vie_coeur=168 vie_expl=140 temps_coeur=97 temps_boss=280 chemin_px_s=110.0 part_contact=0.014 part_fuite=0.221 part_libre=0.518 ttk_commun_med=1.03 ttk_commun_p90=3.37 ttk_commun_n=1495 elites_vues=30 elites_tuees=30 ttk_elite_med=3.10 ttk_elite_p90=6.00 ttk_elite_max=22.72
+PARTIEL MESURE region=spore build=nuages temps=411 niveau=62>65 morts=0 vie_max_moy=428 vie_perdue=1184 vie_perdue_par_min=172.8 vie_max_par_min=0.40 part_commun=0.029 part_elite=0.015 part_boss=0.794 part_distance=0.162 vie_coeur=122 vie_expl=122 temps_coeur=81 temps_boss=285 chemin_px_s=75.0 part_contact=0.021 part_fuite=0.174 part_libre=0.473 ttk_commun_med=0.93 ttk_commun_p90=3.07 ttk_commun_n=1490 elites_vues=42 elites_tuees=41 ttk_elite_med=1.97 ttk_elite_p90=3.62 ttk_elite_max=7.98
+PARTIEL MESUREBOSS region=ronce debut=142 duree=279.7 vie_perdue=1525 morts=0 niveau=62 pv_max=3626082 degats=3656167 verrou=30151
+PARTIEL MESUREBOSS region=spore debut=548 duree=285.1 vie_perdue=940 morts=0 niveau=65 pv_max=4051980 degats=4089650 verrou=37783
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=59 points_gagnes=103 points_hors_niveau=44 noeuds=103 menace=19.09
+PARTIEL MESURENIVEAU t=43 region=ronce niveau=60 points_gagnes=107 points_hors_niveau=47 noeuds=107 menace=20.00
+PARTIEL MESURENIVEAU t=76 region=ronce niveau=61 points_gagnes=108 points_hors_niveau=47 noeuds=108 menace=20.23
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=62 points_gagnes=109 points_hors_niveau=47 noeuds=109 menace=20.47
+PARTIEL MESURENIVEAU t=465 region=spore niveau=63 points_gagnes=114 points_hors_niveau=51 noeuds=114 menace=21.75
+PARTIEL MESURENIVEAU t=496 region=spore niveau=64 points_gagnes=115 points_hors_niveau=51 noeuds=115 menace=22.00
+PARTIEL MESURENIVEAU t=528 region=spore niveau=65 points_gagnes=116 points_hors_niveau=51 noeuds=116 menace=22.24
+  ok   reprise région spore purifiée : sauvegarde écrite
+  ok   reprise région spore purifiée : partie retrouvée à l'identique 
+  ok   reprise région spore purifiée : état cohérent 
+AVENTURE  835 s  région 3/6 : aube, build « soleil_fixe », niveau 65
+AVENTURE  840 s  aube   niveau 65  objectif aube_sanctuaire  robot : aube_sanctuaire                vie 429/429  morts 0  à 2041 px de la graine
+AVENTURE  865 s  objectif accompli : aube_sanctuaire (niveau 65)
+  ok   reprise après « aube_sanctuaire » : sauvegarde écrite
+  ok   reprise après « aube_sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « aube_sanctuaire » : état cohérent 
+AVENTURE  870 s  objectif accompli : aube_autel (niveau 65)
+  ok   reprise après « aube_autel » : sauvegarde écrite
+  ok   reprise après « aube_autel » : partie retrouvée à l'identique 
+  ok   reprise après « aube_autel » : état cohérent 
+AVENTURE  900 s  aube   niveau 65  objectif aube_coeur       robot : siège du Cœur                  vie 429/429  morts 0  à 1499 px de la graine
+AVENTURE  960 s  aube   niveau 67  objectif aube_coeur       robot : siège du Cœur                  vie 412/412  morts 0  à 2338 px de la graine
+AVENTURE  972 s  objectif accompli : aube_coeur (niveau 68)
+  ok   reprise après « aube_coeur » : sauvegarde écrite
+  ok   reprise après « aube_coeur » : partie retrouvée à l'identique 
+  ok   reprise après « aube_coeur » : état cohérent 
+AVENTURE  976 s  boss aube : phase 1 (cycle 2)
+AVENTURE 1020 s  aube   niveau 68  objectif aube_boss        robot : boss                           vie 429/429  morts 0  à 2117 px de la graine
+AVENTURE 1080 s  aube   niveau 68  objectif aube_boss        robot : boss                           vie 412/412  morts 0  à 2635 px de la graine
+AVENTURE 1088 s  boss aube : phase 2 (cycle 2)
+AVENTURE 1140 s  aube   niveau 68  objectif aube_boss        robot : boss                           vie 429/429  morts 0  à 2182 px de la graine
+AVENTURE 1196 s  boss aube : phase 3 (cycle 2)
+AVENTURE 1200 s  aube   niveau 68  objectif aube_boss        robot : boss                           vie 429/429  morts 0  à 2122 px de la graine
+AVENTURE 1235 s  boss aube : phase 4 EXALTÉE (cycle 2)
+AVENTURE 1260 s  aube   niveau 68  objectif aube_boss        robot : boss                           vie 429/429  morts 0  à 2577 px de la graine
+AVENTURE 1308 s  objectif accompli : aube_boss (niveau 68)
+  ok   reprise après « aube_boss » : sauvegarde écrite
+  ok   reprise après « aube_boss » : partie retrouvée à l'identique 
+  ok   reprise après « aube_boss » : état cohérent 
+  ok   célébration : sans pause, l'interface de jeu reste là
+  ok   célébration : notée comme vue dès le début
+  ok   reverdie : la feuille de sève s'efface le temps de la reverdie
+  ok   fin de la reverdie : la feuille de sève revient
+  ok   reprise après la fin de région : sauvegarde écrite
+  ok   reprise après la fin de région : partie retrouvée à l'identique 
+  ok   reprise après la fin de région : état cohérent 
+AVENTURE 1310 s  région aube finie en 475 s, niveau 65 → 68, 0 morts, combats de boss 332 s
+PARTIEL MESURE region=ronce build=saignement temps=424 niveau=59>62 morts=0 vie_max_moy=424 vie_perdue=1833 vie_perdue_par_min=259.3 vie_max_par_min=0.61 part_commun=0.016 part_elite=0.019 part_boss=0.832 part_distance=0.133 vie_coeur=168 vie_expl=140 temps_coeur=97 temps_boss=280 chemin_px_s=110.0 part_contact=0.014 part_fuite=0.221 part_libre=0.518 ttk_commun_med=1.03 ttk_commun_p90=3.37 ttk_commun_n=1495 elites_vues=30 elites_tuees=30 ttk_elite_med=3.10 ttk_elite_p90=6.00 ttk_elite_max=22.72
+PARTIEL MESURE region=spore build=nuages temps=411 niveau=62>65 morts=0 vie_max_moy=428 vie_perdue=1184 vie_perdue_par_min=172.8 vie_max_par_min=0.40 part_commun=0.029 part_elite=0.015 part_boss=0.794 part_distance=0.162 vie_coeur=122 vie_expl=122 temps_coeur=81 temps_boss=285 chemin_px_s=75.0 part_contact=0.021 part_fuite=0.174 part_libre=0.473 ttk_commun_med=0.93 ttk_commun_p90=3.07 ttk_commun_n=1490 elites_vues=42 elites_tuees=41 ttk_elite_med=1.97 ttk_elite_p90=3.62 ttk_elite_max=7.98
+PARTIEL MESURE region=aube build=soleil_fixe temps=476 niveau=65>68 morts=0 vie_max_moy=426 vie_perdue=889 vie_perdue_par_min=112.1 vie_max_par_min=0.26 part_commun=0.059 part_elite=0.039 part_boss=0.804 part_distance=0.098 vie_coeur=35 vie_expl=140 temps_coeur=82 temps_boss=332 chemin_px_s=87.2 part_contact=0.025 part_fuite=0.173 part_libre=0.536 ttk_commun_med=0.98 ttk_commun_p90=2.98 ttk_commun_n=1376 elites_vues=44 elites_tuees=44 ttk_elite_med=2.07 ttk_elite_p90=6.72 ttk_elite_max=15.75
+PARTIEL MESUREBOSS region=ronce debut=142 duree=279.7 vie_perdue=1525 morts=0 niveau=62 pv_max=3626082 degats=3656167 verrou=30151
+PARTIEL MESUREBOSS region=spore debut=548 duree=285.1 vie_perdue=940 morts=0 niveau=65 pv_max=4051980 degats=4089650 verrou=37783
+PARTIEL MESUREBOSS region=aube debut=977 duree=332.1 vie_perdue=715 morts=0 niveau=68 pv_max=5480120 degats=5491295 verrou=13778
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=59 points_gagnes=103 points_hors_niveau=44 noeuds=103 menace=19.09
+PARTIEL MESURENIVEAU t=43 region=ronce niveau=60 points_gagnes=107 points_hors_niveau=47 noeuds=107 menace=20.00
+PARTIEL MESURENIVEAU t=76 region=ronce niveau=61 points_gagnes=108 points_hors_niveau=47 noeuds=108 menace=20.23
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=62 points_gagnes=109 points_hors_niveau=47 noeuds=109 menace=20.47
+PARTIEL MESURENIVEAU t=465 region=spore niveau=63 points_gagnes=114 points_hors_niveau=51 noeuds=114 menace=21.75
+PARTIEL MESURENIVEAU t=496 region=spore niveau=64 points_gagnes=115 points_hors_niveau=51 noeuds=115 menace=22.00
+PARTIEL MESURENIVEAU t=528 region=spore niveau=65 points_gagnes=116 points_hors_niveau=51 noeuds=116 menace=22.24
+PARTIEL MESURENIVEAU t=906 region=aube niveau=66 points_gagnes=122 points_hors_niveau=56 noeuds=122 menace=23.85
+PARTIEL MESURENIVEAU t=937 region=aube niveau=67 points_gagnes=123 points_hors_niveau=56 noeuds=123 menace=24.11
+PARTIEL MESURENIVEAU t=967 region=aube niveau=68 points_gagnes=124 points_hors_niveau=56 noeuds=124 menace=24.37
+  ok   reprise région aube purifiée : sauvegarde écrite
+  ok   reprise région aube purifiée : partie retrouvée à l'identique 
+  ok   reprise région aube purifiée : état cohérent 
+AVENTURE 1310 s  région 4/6 : vent, build « lames », niveau 68
+AVENTURE 1320 s  vent   niveau 68  objectif vent_sanctuaire  robot : vent_sanctuaire                vie 429/429  morts 0  à 2107 px de la graine
+AVENTURE 1328 s  objectif accompli : vent_sanctuaire (niveau 68)
+  ok   reprise après « vent_sanctuaire » : sauvegarde écrite
+  ok   reprise après « vent_sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « vent_sanctuaire » : état cohérent 
+AVENTURE 1333 s  objectif accompli : vent_autel (niveau 68)
+  ok   reprise après « vent_autel » : sauvegarde écrite
+  ok   reprise après « vent_autel » : partie retrouvée à l'identique 
+  ok   reprise après « vent_autel » : état cohérent 
+AVENTURE 1380 s  vent   niveau 69  objectif vent_coeur       robot : siège du Cœur                  vie 412/412  morts 0  à 1531 px de la graine
+AVENTURE 1438 s  objectif accompli : vent_coeur (niveau 71)
+  ok   reprise après « vent_coeur » : sauvegarde écrite
+  ok   reprise après « vent_coeur » : partie retrouvée à l'identique 
+  ok   reprise après « vent_coeur » : état cohérent 
+AVENTURE 1440 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 1642 px de la graine
+AVENTURE 1443 s  boss vent : phase 1 (cycle 2)
+AVENTURE 1500 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 412/412  morts 0  à 2695 px de la graine
+AVENTURE 1560 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 2212 px de la graine
+AVENTURE 1612 s  boss vent : phase 2 (cycle 2)
+AVENTURE 1620 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 2216 px de la graine
+AVENTURE 1680 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 2342 px de la graine
+AVENTURE 1740 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 2252 px de la graine
+AVENTURE 1800 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 2602 px de la graine
+AVENTURE 1813 s  boss vent : phase 3 (cycle 2)
+AVENTURE 1860 s  vent   niveau 71  objectif vent_boss        robot : boss                           vie 429/429  morts 0  à 2562 px de la graine
+  BLOCAGE [vent] le boss ne meurt pas : combat de plus de 420 s (objectif « vent_boss », robot : boss, niveau 71, 0 points, 133 nœuds appris, position (-1361.0, 1873.0))
+AVENTURE : région vent forcée (drapeaux du Cœur, du boss et de la fin) pour continuer
+AVENTURE 1863 s  objectif accompli : vent_boss (niveau 71)
+  ok   reprise région vent forcée : sauvegarde écrite
+  ok   reprise région vent forcée : partie retrouvée à l'identique 
+  ok   reprise région vent forcée : état cohérent 
+AVENTURE 1863 s  région vent finie en 552 s, niveau 68 → 71, 0 morts, combats de boss 420 s (FORCÉE)
+PARTIEL MESURE region=ronce build=saignement temps=424 niveau=59>62 morts=0 vie_max_moy=424 vie_perdue=1833 vie_perdue_par_min=259.3 vie_max_par_min=0.61 part_commun=0.016 part_elite=0.019 part_boss=0.832 part_distance=0.133 vie_coeur=168 vie_expl=140 temps_coeur=97 temps_boss=280 chemin_px_s=110.0 part_contact=0.014 part_fuite=0.221 part_libre=0.518 ttk_commun_med=1.03 ttk_commun_p90=3.37 ttk_commun_n=1495 elites_vues=30 elites_tuees=30 ttk_elite_med=3.10 ttk_elite_p90=6.00 ttk_elite_max=22.72
+PARTIEL MESURE region=spore build=nuages temps=411 niveau=62>65 morts=0 vie_max_moy=428 vie_perdue=1184 vie_perdue_par_min=172.8 vie_max_par_min=0.40 part_commun=0.029 part_elite=0.015 part_boss=0.794 part_distance=0.162 vie_coeur=122 vie_expl=122 temps_coeur=81 temps_boss=285 chemin_px_s=75.0 part_contact=0.021 part_fuite=0.174 part_libre=0.473 ttk_commun_med=0.93 ttk_commun_p90=3.07 ttk_commun_n=1490 elites_vues=42 elites_tuees=41 ttk_elite_med=1.97 ttk_elite_p90=3.62 ttk_elite_max=7.98
+PARTIEL MESURE region=aube build=soleil_fixe temps=476 niveau=65>68 morts=0 vie_max_moy=426 vie_perdue=889 vie_perdue_par_min=112.1 vie_max_par_min=0.26 part_commun=0.059 part_elite=0.039 part_boss=0.804 part_distance=0.098 vie_coeur=35 vie_expl=140 temps_coeur=82 temps_boss=332 chemin_px_s=87.2 part_contact=0.025 part_fuite=0.173 part_libre=0.536 ttk_commun_med=0.98 ttk_commun_p90=2.98 ttk_commun_n=1376 elites_vues=44 elites_tuees=44 ttk_elite_med=2.07 ttk_elite_p90=6.72 ttk_elite_max=15.75
+PARTIEL MESURE region=vent build=lames temps=553 niveau=68>71 morts=0 vie_max_moy=427 vie_perdue=1319 vie_perdue_par_min=143.1 vie_max_par_min=0.34 part_commun=0.000 part_elite=0.013 part_boss=0.921 part_distance=0.066 vie_coeur=70 vie_expl=35 temps_coeur=83 temps_boss=420 chemin_px_s=68.0 part_contact=0.013 part_fuite=0.123 part_libre=0.645 ttk_commun_med=0.95 ttk_commun_p90=2.62 ttk_commun_n=1475 elites_vues=45 elites_tuees=43 ttk_elite_med=1.90 ttk_elite_p90=3.92 ttk_elite_max=5.97
+PARTIEL MESUREBOSS region=ronce debut=142 duree=279.7 vie_perdue=1525 morts=0 niveau=62 pv_max=3626082 degats=3656167 verrou=30151
+PARTIEL MESUREBOSS region=spore debut=548 duree=285.1 vie_perdue=940 morts=0 niveau=65 pv_max=4051980 degats=4089650 verrou=37783
+PARTIEL MESUREBOSS region=aube debut=977 duree=332.1 vie_perdue=715 morts=0 niveau=68 pv_max=5480120 degats=5491295 verrou=13778
+PARTIEL MESUREBOSS region=vent debut=1444 duree=420.0 vie_perdue=1214 morts=0 niveau=71 pv_max=9538666 degats=7133995 verrou=24792
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=59 points_gagnes=103 points_hors_niveau=44 noeuds=103 menace=19.09
+PARTIEL MESURENIVEAU t=43 region=ronce niveau=60 points_gagnes=107 points_hors_niveau=47 noeuds=107 menace=20.00
+PARTIEL MESURENIVEAU t=76 region=ronce niveau=61 points_gagnes=108 points_hors_niveau=47 noeuds=108 menace=20.23
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=62 points_gagnes=109 points_hors_niveau=47 noeuds=109 menace=20.47
+PARTIEL MESURENIVEAU t=465 region=spore niveau=63 points_gagnes=114 points_hors_niveau=51 noeuds=114 menace=21.75
+PARTIEL MESURENIVEAU t=496 region=spore niveau=64 points_gagnes=115 points_hors_niveau=51 noeuds=115 menace=22.00
+PARTIEL MESURENIVEAU t=528 region=spore niveau=65 points_gagnes=116 points_hors_niveau=51 noeuds=116 menace=22.24
+PARTIEL MESURENIVEAU t=906 region=aube niveau=66 points_gagnes=122 points_hors_niveau=56 noeuds=122 menace=23.85
+PARTIEL MESURENIVEAU t=937 region=aube niveau=67 points_gagnes=123 points_hors_niveau=56 noeuds=123 menace=24.11
+PARTIEL MESURENIVEAU t=967 region=aube niveau=68 points_gagnes=124 points_hors_niveau=56 noeuds=124 menace=24.37
+PARTIEL MESURENIVEAU t=1358 region=vent niveau=69 points_gagnes=129 points_hors_niveau=60 noeuds=129 menace=25.79
+PARTIEL MESURENIVEAU t=1390 region=vent niveau=70 points_gagnes=130 points_hors_niveau=60 noeuds=130 menace=26.06
+PARTIEL MESURENIVEAU t=1421 region=vent niveau=71 points_gagnes=131 points_hors_niveau=60 noeuds=131 menace=26.33
+  ok   reprise région vent purifiée : sauvegarde écrite
+  ok   reprise région vent purifiée : partie retrouvée à l'identique 
+  ok   reprise région vent purifiée : état cohérent 
+AVENTURE 1863 s  région 5/6 : seve, build « perles », niveau 71
+  ok   reprise après « vent_boss » : sauvegarde écrite
+  ok   reprise après « vent_boss » : partie retrouvée à l'identique 
+  ok   reprise après « vent_boss » : état cohérent 
+AVENTURE 1881 s  objectif accompli : seve_sanctuaire (niveau 71)
+  ok   reprise après « seve_sanctuaire » : sauvegarde écrite
+  ok   reprise après « seve_sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « seve_sanctuaire » : état cohérent 
+AVENTURE 1887 s  objectif accompli : seve_autel (niveau 71)
+  ok   reprise après « seve_autel » : sauvegarde écrite
+  ok   reprise après « seve_autel » : partie retrouvée à l'identique 
+  ok   reprise après « seve_autel » : état cohérent 
+AVENTURE 1920 s  seve   niveau 72  objectif seve_coeur       robot : siège du Cœur                  vie 447/447  morts 0  à 2184 px de la graine
+AVENTURE 1980 s  seve   niveau 74  objectif seve_coeur       robot : siège du Cœur                  vie 472/472  morts 0  à 1738 px de la graine
+AVENTURE 1988 s  objectif accompli : seve_coeur (niveau 74)
+  ok   reprise après « seve_coeur » : sauvegarde écrite
+  ok   reprise après « seve_coeur » : partie retrouvée à l'identique 
+  ok   reprise après « seve_coeur » : état cohérent 
+AVENTURE 1994 s  boss seve : phase 1 (cycle 2)
+AVENTURE 2040 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 454/454  morts 0  à 2639 px de la graine
+AVENTURE 2100 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 454/454  morts 0  à 2677 px de la graine
+AVENTURE 2160 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 472/472  morts 0  à 2203 px de la graine
+AVENTURE 2218 s  boss seve : phase 2 (cycle 2)
+AVENTURE 2220 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 472/472  morts 0  à 2281 px de la graine
+AVENTURE 2280 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 472/472  morts 0  à 2409 px de la graine
+AVENTURE 2340 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 472/472  morts 0  à 2437 px de la graine
+AVENTURE 2400 s  seve   niveau 74  objectif seve_boss        robot : boss                           vie 472/472  morts 0  à 2447 px de la graine
+  BLOCAGE [seve] le boss ne meurt pas : combat de plus de 420 s (objectif « seve_boss », robot : boss, niveau 74, 0 points, 138 nœuds appris, position (1580.0, 2076.0))
+AVENTURE : région seve forcée (drapeaux du Cœur, du boss et de la fin) pour continuer
+AVENTURE 2414 s  objectif accompli : seve_boss (niveau 74)
+  ok   reprise région seve forcée : sauvegarde écrite
+  ok   reprise région seve forcée : partie retrouvée à l'identique 
+  ok   reprise région seve forcée : état cohérent 
+AVENTURE 2414 s  région seve finie en 550 s, niveau 71 → 74, 0 morts, combats de boss 420 s (FORCÉE)
+PARTIEL MESURE region=ronce build=saignement temps=424 niveau=59>62 morts=0 vie_max_moy=424 vie_perdue=1833 vie_perdue_par_min=259.3 vie_max_par_min=0.61 part_commun=0.016 part_elite=0.019 part_boss=0.832 part_distance=0.133 vie_coeur=168 vie_expl=140 temps_coeur=97 temps_boss=280 chemin_px_s=110.0 part_contact=0.014 part_fuite=0.221 part_libre=0.518 ttk_commun_med=1.03 ttk_commun_p90=3.37 ttk_commun_n=1495 elites_vues=30 elites_tuees=30 ttk_elite_med=3.10 ttk_elite_p90=6.00 ttk_elite_max=22.72
+PARTIEL MESURE region=spore build=nuages temps=411 niveau=62>65 morts=0 vie_max_moy=428 vie_perdue=1184 vie_perdue_par_min=172.8 vie_max_par_min=0.40 part_commun=0.029 part_elite=0.015 part_boss=0.794 part_distance=0.162 vie_coeur=122 vie_expl=122 temps_coeur=81 temps_boss=285 chemin_px_s=75.0 part_contact=0.021 part_fuite=0.174 part_libre=0.473 ttk_commun_med=0.93 ttk_commun_p90=3.07 ttk_commun_n=1490 elites_vues=42 elites_tuees=41 ttk_elite_med=1.97 ttk_elite_p90=3.62 ttk_elite_max=7.98
+PARTIEL MESURE region=aube build=soleil_fixe temps=476 niveau=65>68 morts=0 vie_max_moy=426 vie_perdue=889 vie_perdue_par_min=112.1 vie_max_par_min=0.26 part_commun=0.059 part_elite=0.039 part_boss=0.804 part_distance=0.098 vie_coeur=35 vie_expl=140 temps_coeur=82 temps_boss=332 chemin_px_s=87.2 part_contact=0.025 part_fuite=0.173 part_libre=0.536 ttk_commun_med=0.98 ttk_commun_p90=2.98 ttk_commun_n=1376 elites_vues=44 elites_tuees=44 ttk_elite_med=2.07 ttk_elite_p90=6.72 ttk_elite_max=15.75
+PARTIEL MESURE region=vent build=lames temps=553 niveau=68>71 morts=0 vie_max_moy=427 vie_perdue=1319 vie_perdue_par_min=143.1 vie_max_par_min=0.34 part_commun=0.000 part_elite=0.013 part_boss=0.921 part_distance=0.066 vie_coeur=70 vie_expl=35 temps_coeur=83 temps_boss=420 chemin_px_s=68.0 part_contact=0.013 part_fuite=0.123 part_libre=0.645 ttk_commun_med=0.95 ttk_commun_p90=2.62 ttk_commun_n=1475 elites_vues=45 elites_tuees=43 ttk_elite_med=1.90 ttk_elite_p90=3.92 ttk_elite_max=5.97
+PARTIEL MESURE region=seve build=perles temps=550 niveau=71>74 morts=0 vie_max_moy=463 vie_perdue=1994 vie_perdue_par_min=217.4 vie_max_par_min=0.47 part_commun=0.009 part_elite=0.000 part_boss=0.939 part_distance=0.053 vie_coeur=52 vie_expl=70 temps_coeur=81 temps_boss=420 chemin_px_s=49.3 part_contact=0.000 part_fuite=0.106 part_libre=0.697 ttk_commun_med=0.80 ttk_commun_p90=2.40 ttk_commun_n=1419 elites_vues=47 elites_tuees=46 ttk_elite_med=1.67 ttk_elite_p90=4.20 ttk_elite_max=6.22
+PARTIEL MESUREBOSS region=ronce debut=142 duree=279.7 vie_perdue=1525 morts=0 niveau=62 pv_max=3626082 degats=3656167 verrou=30151
+PARTIEL MESUREBOSS region=spore debut=548 duree=285.1 vie_perdue=940 morts=0 niveau=65 pv_max=4051980 degats=4089650 verrou=37783
+PARTIEL MESUREBOSS region=aube debut=977 duree=332.1 vie_perdue=715 morts=0 niveau=68 pv_max=5480120 degats=5491295 verrou=13778
+PARTIEL MESUREBOSS region=vent debut=1444 duree=420.0 vie_perdue=1214 morts=0 niveau=71 pv_max=9538666 degats=7133995 verrou=24792
+PARTIEL MESUREBOSS region=seve debut=1994 duree=420.0 vie_perdue=1871 morts=0 niveau=74 pv_max=15251524 degats=9957424 verrou=12508
+PARTIEL MESURENIVEAU t=0 region=ronce niveau=59 points_gagnes=103 points_hors_niveau=44 noeuds=103 menace=19.09
+PARTIEL MESURENIVEAU t=43 region=ronce niveau=60 points_gagnes=107 points_hors_niveau=47 noeuds=107 menace=20.00
+PARTIEL MESURENIVEAU t=76 region=ronce niveau=61 points_gagnes=108 points_hors_niveau=47 noeuds=108 menace=20.23
+PARTIEL MESURENIVEAU t=114 region=ronce niveau=62 points_gagnes=109 points_hors_niveau=47 noeuds=109 menace=20.47
+PARTIEL MESURENIVEAU t=465 region=spore niveau=63 points_gagnes=114 points_hors_niveau=51 noeuds=114 menace=21.75
+PARTIEL MESURENIVEAU t=496 region=spore niveau=64 points_gagnes=115 points_hors_niveau=51 noeuds=115 menace=22.00
+PARTIEL MESURENIVEAU t=528 region=spore niveau=65 points_gagnes=116 points_hors_niveau=51 noeuds=116 menace=22.24
+PARTIEL MESURENIVEAU t=906 region=aube niveau=66 points_gagnes=122 points_hors_niveau=56 noeuds=122 menace=23.85
+PARTIEL MESURENIVEAU t=937 region=aube niveau=67 points_gagnes=123 points_hors_niveau=56 noeuds=123 menace=24.11
+PARTIEL MESURENIVEAU t=967 region=aube niveau=68 points_gagnes=124 points_hors_niveau=56 noeuds=124 menace=24.37
+PARTIEL MESURENIVEAU t=1358 region=vent niveau=69 points_gagnes=129 points_hors_niveau=60 noeuds=129 menace=25.79
+PARTIEL MESURENIVEAU t=1390 region=vent niveau=70 points_gagnes=130 points_hors_niveau=60 noeuds=130 menace=26.06
+PARTIEL MESURENIVEAU t=1421 region=vent niveau=71 points_gagnes=131 points_hors_niveau=60 noeuds=131 menace=26.33
+PARTIEL MESURENIVEAU t=1902 region=seve niveau=72 points_gagnes=134 points_hors_niveau=62 noeuds=134 menace=27.26
+PARTIEL MESURENIVEAU t=1929 region=seve niveau=73 points_gagnes=135 points_hors_niveau=62 noeuds=135 menace=27.54
+PARTIEL MESURENIVEAU t=1971 region=seve niveau=74 points_gagnes=136 points_hors_niveau=62 noeuds=136 menace=27.82
+  ok   reprise région seve purifiée : sauvegarde écrite
+  ok   reprise région seve purifiée : partie retrouvée à l'identique 
+  ok   reprise région seve purifiée : état cohérent 
+AVENTURE 2414 s  région 6/6 : racine, build « massue », niveau 74
+  ok   reprise après « seve_boss » : sauvegarde écrite
+  ok   reprise après « seve_boss » : partie retrouvée à l'identique 
+  ok   reprise après « seve_boss » : état cohérent 
+AVENTURE 2445 s  objectif accompli : racine_sanctuaire (niveau 74)
+  ok   reprise après « racine_sanctuaire » : sauvegarde écrite
+  ok   reprise après « racine_sanctuaire » : partie retrouvée à l'identique 
+  ok   reprise après « racine_sanctuaire » : état cohérent 
+AVENTURE 2450 s  objectif accompli : racine_autel (niveau 74)
+  ok   reprise après « racine_autel » : sauvegarde écrite
+  ok   reprise après « racine_autel » : partie retrouvée à l'identique 
+  ok   reprise après « racine_autel » : état cohérent 
+AVENTURE 2460 s  racine niveau 74  objectif racine_coeur     robot : siège du Cœur                  vie 385/385  morts 0  à 1505 px de la graine
+AVENTURE 2520 s  racine niveau 76  objectif racine_coeur     robot : siège du Cœur                  vie 401/401  morts 0  à 1875 px de la graine
+AVENTURE 2550 s  objectif accompli : racine_coeur (niveau 77)
+  ok   reprise après « racine_coeur » : sauvegarde écrite
+  ok   reprise après « racine_coeur » : partie retrouvée à l'identique 
+  ok   reprise après « racine_coeur » : état cohérent 
+AVENTURE 2554 s  boss racine : phase 1 (cycle 2)
+AVENTURE 2580 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 385/385  morts 0  à 2351 px de la graine
+AVENTURE 2640 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 0  à 2135 px de la graine
+AVENTURE 2672 s  boss racine : phase 1 (cycle 2)
+AVENTURE 2700 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 385/385  morts 1  à 2440 px de la graine
+AVENTURE 2727 s  boss racine : phase 1 (cycle 2)
+AVENTURE 2760 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 2  à 2703 px de la graine
+AVENTURE 2800 s  boss racine : phase 1 (cycle 2)
+AVENTURE 2820 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 3  à 2378 px de la graine
+AVENTURE 2880 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 3  à 2281 px de la graine
+AVENTURE 2884 s  boss racine : phase 1 (cycle 2)
+AVENTURE 2932 s  boss racine : phase 1 (cycle 2)
+AVENTURE 2940 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 5  à 2172 px de la graine
+AVENTURE 3000 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 5  à 2242 px de la graine
+AVENTURE 3060 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 5  à 2623 px de la graine
+AVENTURE 3120 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 5  à 2298 px de la graine
+AVENTURE 3122 s  boss racine : phase 2 (cycle 2)
+AVENTURE 3180 s  racine niveau 77  objectif racine_boss      robot : boss                           vie 401/401  morts 5  à 2196 px de la graine
+AVENTURE 3202 s  boss racine : phase 1 (cycle 2)
