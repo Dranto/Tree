@@ -7284,7 +7284,7 @@ msgstr "Colossus"
 
 #. data/enemies.json › kinds › courtiliere › name
 msgid "Courtilière aveugle"
-msgstr ""
+msgstr "Blind Mole Cricket"
 
 #. data/enemies.json › kinds › cracheur › name
 msgid "Cracheur de cendre"
