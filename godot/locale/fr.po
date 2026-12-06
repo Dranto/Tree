@@ -8739,7 +8739,7 @@ msgid "Autel de la couronne"
 msgstr "Autel de la couronne"
 
 #. data/regions/ronce.json › ronce › boss › name
-#. scripts/boss_arena.gd:60
+#. scripts/boss_arena.gd:61
 msgid "La Mère-Ronce"
 msgstr "La Mère-Ronce"
 
@@ -9429,24 +9429,24 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
-#. scripts/boss_arena.gd:519
+#. scripts/boss_arena.gd:528
 msgid "%s rejouée : vaincue en %s"
 msgstr "%s rejouée : vaincue en %s"
 
-#. scripts/boss_arena.gd:521
+#. scripts/boss_arena.gd:530
 msgid "%s rejouée : tu as tenu %s"
 msgstr "%s rejouée : tu as tenu %s"
 
-#. scripts/boss_arena.gd:64
+#. scripts/boss_arena.gd:65
 #. scripts/finale_arena.gd:96
 msgid "Phase 1 sur 3"
 msgstr "Phase 1 sur 3"
 
-#. scripts/boss_arena.gd:64
+#. scripts/boss_arena.gd:65
 msgid "Phase 2 sur 3 : les bourgeons éclosent"
 msgstr "Phase 2 sur 3 : les bourgeons éclosent"
 
-#. scripts/boss_arena.gd:64
+#. scripts/boss_arena.gd:65
 msgid "Phase 3 sur 3 : les ronces se resserrent"
 msgstr "Phase 3 sur 3 : les ronces se resserrent"
 
@@ -10214,15 +10214,15 @@ msgstr "%d / %d masque"
 msgid "%d / %d masques"
 msgstr "%d / %d masques"
 
-#. scripts/replay_stone.gd:27
+#. scripts/replay_stone.gd:29
 msgid "Rejouer %s"
 msgstr "Rejouer %s"
 
-#. scripts/replay_stone.gd:33
+#. scripts/replay_stone.gd:35
 msgid "dernier rejeu : %s"
 msgstr "dernier rejeu : %s"
 
-#. scripts/replay_stone.gd:34
+#. scripts/replay_stone.gd:36
 msgid "environ %d min"
 msgstr "environ %d min"
 
