@@ -22,7 +22,7 @@ const DUREE := {
 	"nova": 0.6, "fouet": 0.34, "racines": 0.6, "volee": 0.24, "saignee": 0.7,
 	"cloud": 5.0, "bloom": 1.1, "chute": 1.1,
 	"vesse": 9.0, "essaim": 0.36, "eclosion": 0.75,
-	"relache": 0.24, "pret": 0.5, "esquive_mesure": 0.5,
+	"relache": 0.24, "pret": 0.5, "esquive_mesure": 0.5, "competence_mesure": 0.4,
 }
 ## Esquive : la traînée et les images rémanentes vivent la durée de l'élan plus ESQUIVE_TRAINE,
 ## les feuilles soulevées ESQUIVE_FEUILLES.
@@ -270,6 +270,8 @@ static func draw_effect(ci: CanvasItem, e: Dictionary, on_ground: bool) -> void:
 			_pret(ci, e, k, on_ground)
 		"esquive_mesure":
 			_esquive_mesure(ci, e, k, on_ground)
+		"competence_mesure":
+			_competence_mesure(ci, e, k, on_ground)
 
 
 # --- Graines ---
@@ -1154,6 +1156,28 @@ static func _esquive_mesure(ci: CanvasItem, e: Dictionary, k: float, on_ground: 
 	var rr := 14.0 + 34.0 * Anim.ease_out(k)
 	Encre.cercle(ci, p, rr + 1.5, Color(ink, 0.55 * a), 3.0 * a + 0.5)
 	Encre.cercle(ci, p, rr, Color(col.lerp(Color.WHITE, 0.25), 0.9 * a), 2.2 * a + 0.5)
+
+
+## Accent d'encre d'une compétence lancée en mesure (player.gd › _skill_on_beat) : petit, pour ne pas
+## surcharger. Au sol, une goutte d'encre cernée de la couleur de l'élément ; au-dessus, six gouttes en
+## étoile qui s'écartent et un fin anneau.
+static func _competence_mesure(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> void:
+	var p: Vector2 = e["pos"]
+	var col: Color = e.get("col", Art.ec("seve"))
+	var ink := Art.c("contour")
+	var a := 1.0 - k
+	var grow := Anim.ease_out(minf(k * 4.0, 1.0))
+	if on_ground:
+		Encre.disque(ci, p, 8.0 * grow + 1.0, Color(ink, 0.4 * a))
+		Encre.disque(ci, p, 4.5 * grow + 0.5, Color(col, 0.3 * a))
+		return
+	for i in amount(6):
+		var dir := Vector2.from_angle(i * TAU / 6.0 + 0.4)
+		var q := p + dir * (10.0 + 16.0 * Anim.ease_out(k))
+		var rad := lerpf(2.6, 0.7, k)
+		Encre.disque(ci, q, rad, Color(ink, 0.85 * a))
+		ci.draw_line(q, q - dir * rad * 2.0, Color(ink, 0.5 * a), rad * 0.8, true)
+	Encre.cercle(ci, p, 9.0 + 14.0 * Anim.ease_out(k), Color(col.lerp(Color.WHITE, 0.25), 0.8 * a), 1.8 * a + 0.4)
 
 
 static func _pret(ci: CanvasItem, e: Dictionary, k: float, on_ground: bool) -> void:
