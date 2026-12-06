@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-764 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+765 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -258,6 +258,10 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `courtiliere.gd` < RefCounted : Courtilière aveugle (étage I, l'humus), « Bestiaire d'herbier » : une courtilière (taupe-grillon) qui vit dans le noir de l'humus depuis si longtemps qu'elle en a perdu…
 - `outils.gd` < RefCounted : Outils de dessin des vraies formes de la descente (jalon 15, planche D) : palettes d'étage, fils de mycélium, éclats de verre, anneaux de corps, roche, racines qui…
 - `passe_racine.gd` < RefCounted : Passe-racine (étage II, les galeries), « Bestiaire d'herbier » : un Flétri fait des mêmes racines rousses que les portes qui ferment les galeries, tressées en un corps…
+
+## godot/scripts/creature_art/descente/vie/
+
+- `gueri.gd` < RefCounted : Formes guéries des Flétris propres aux étages de la descente (chantier F-F) : la courtilière, la radicelle et le silure, tels qu'ils vivaient sous terre avant la…
 
 ## godot/scripts/creature_art/heros/
 
