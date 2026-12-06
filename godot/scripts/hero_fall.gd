@@ -40,7 +40,7 @@ var _mask: Node2D
 static func allowed(m) -> bool:
 	if m == null or m.benchmark or m.autotest or m.build_bot != null:
 		return false
-	var game = m.get_node_or_null("/root/Game") if m is Node else null
+	var game = m.get_node_or_null("/root/Game") if m is Node else null  # i18n: non
 	if game != null and game.replay:
 		return false
 	return forced or DisplayServer.get_name() != "headless"
