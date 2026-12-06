@@ -43,7 +43,8 @@ const INK := Color("2a1d14")
 ## vraiment (la mise en place qui précède est coupée au montage).
 const CLIPS := {"eveil": 9.0, "combat": 13.0, "arbre": 7.0, "coeur": 10.0, "appel": 16.0,
 	"mesure_ronce": 0.0, "esquive": 0.0, "mesure_spore": 0.0, "mesure_vent": 0.0, "mesure_seve": 0.0,
-	"mesure_aube": 0.0, "mesure_finale": 0.0}
+	"mesure_aube": 0.0, "mesure_finale": 0.0, "mesure_harfang": 0.0, "mesure_racine": 0.0,
+	"nuit": 12.0, "murs": 16.0, "maree": 11.0}
 ## Combats en mesure (bande-annonce du jalon Vitrine, lot B) : mesures de boucle filmées dans chaque
 ## phase avant le coup qui la termine ; après la dernière, le boss tombe (« fall » faux : il reste
 ## debout). « esquive » : la Mère-Ronce de près. Zoom de la caméra par plan.
@@ -55,6 +56,9 @@ const MESURE := {
 	"mesure_seve": {"region": "seve", "bars": [8], "zoom": SHOT_ZOOM, "fall": false},
 	"mesure_aube": {"region": "aube", "bars": [8], "zoom": SHOT_ZOOM, "fall": false},
 	"mesure_finale": {"region": "finale", "bars": [10], "zoom": 0.8, "fall": false},
+	# Descente : une vraie forme vite menée à sa phase 5 (une mesure par phase avant), puis filmée là.
+	"mesure_harfang": {"etage": 2, "guardian": "harfang", "bars": [1, 1, 1, 1, 12], "zoom": 1.0, "fall": false},
+	"mesure_racine": {"etage": 4, "guardian": "racine", "bars": [1, 1, 1, 1, 12], "zoom": 0.85, "fall": false},
 }
 const FPS := 30
 const RONCE_SKILLS := ["fouet", "volee", "racines", "nova", "saignee"]
@@ -785,13 +789,18 @@ func _moment(what: String) -> void:
 
 func _clip_mesure(clip: String) -> void:
 	var cfg: Dictionary = MESURE[clip]
-	var region: String = cfg["region"]
+	var region: String = cfg.get("region", "")
 	await _boot("fouet", HERO_LEVEL)
 	_all_ronce_skills()
 	await _dress(main.player)
 	var arena
 	var bot := MesureBot.new()
-	if region == "finale":
+	if cfg.has("etage"):
+		await _descend(int(cfg["etage"]))
+		arena = _guardian_arena(str(cfg["guardian"]))
+		var into: Vector2 = (main.etage_map.landing() - arena.center).normalized()
+		main.player.position = arena.center + into * (arena.radius - 120.0)
+	elif region == "finale":
 		arena = main.finale
 		for id in Regions.ids():
 			Game.flags[Regions.heart_flag(id)] = true
@@ -975,3 +984,149 @@ func _clip_coeur(clip: String) -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+## --- Descente (bande-annonce, points forts P2) ---
+## Partie posée à l'étage n, comme un héros qui y est descendu : la faille ouverte, les gardiens des
+## étages du dessus vaincus (sinon l'étage profond n'est pas le sien). Flétris d'étage arrêtés : le plan
+## pose les siens.
+func _descend(n: int) -> void:
+	Game.flags[Etages.WELL_OPEN] = true
+	for k in range(1, n):
+		for g in Etages.value("gardiens", [], k):
+			Game.flags[Etages.flag(k, str(g))] = true
+	Game.etage_max = maxi(Game.etage_max, n)
+	main.spawn_paused = true
+	main.etage_map.go_to(n)
+	if main.get("etage_larve") != null:
+		main.etage_larve.stop()
+		main.etage_larve.set_physics_process(false)
+	# Décor et lois cuits avant de filmer (la marée cuit son relief sur plusieurs images).
+	for i in 300:
+		var law = Maree.law()
+		if (law == null or law.baked()) and i >= 30:
+			break
+		await get_tree().process_frame
+	main.screen_fx.fade(Color(0, 0, 0), 0.0, 0.0, 0.01)
+	main.hud.banner_queue = []
+	main.hud.banner_time = 0.0
+
+
+func _guardian_arena(id: String):
+	for a in main.etage_map.arenas:
+		if is_instance_valid(a) and a.guardian == id:
+			return a
+	return null
+
+
+## Les gardiens de l'étage dorment : le plan montre la loi, pas leur combat.
+func _sleep_guardians() -> void:
+	for a in main.etage_map.arenas:
+		if is_instance_valid(a):
+			a.keep_asleep = true
+
+
+## L'humus (étage I), la nuit : le héros quitte la lumière du puits, la lanterne du masque ouvre le noir,
+## des Flétris dont on ne voit que les yeux ; chaque compétence éclaire la chambre un instant.
+func _clip_nuit(clip: String) -> void:
+	await _boot("fouet", HERO_LEVEL)
+	_all_ronce_skills()
+	await _dress(main.player)
+	await _descend(1)
+	_sleep_guardians()
+	var em = main.etage_map
+	var room: Dictionary = em.room("ronce")
+	var from: Vector2 = em.landing()
+	var to: Vector2 = room["pos"]
+	var start: Vector2 = from.lerp(to, 0.35)
+	_place(start, SHOT_ZOOM)
+	await _run(20)
+	var dir: Vector2 = (to - start).normalized()
+	# Les Flétris arrivent dans le noir (leurs yeux d'abord), puis les compétences éclairent la chambre.
+	await _play(clip, func(i):
+		if i == int(2.5 * FPS):
+			_ring(main.player.position + dir * 120.0, 7, 280, 400, ["fletri", "cendreux", "fletri", "chargeur", "cracheur"])
+		if i >= int(5.5 * FPS):
+			_skill_cycle(i, 30),
+		[[0.0, dir * 0.55], [5.0, dir * 0.25], [8.0, dir.rotated(1.4) * 0.35], [10.5, Vector2.ZERO]])
+
+
+## Les galeries (étage II) : les racines ferment et rouvrent les couloirs en mesure. Le plan part au
+## début d'une mesure de la loi, devant une porte encore ouverte qui se fermera à la mesure suivante et
+## se rouvrira à celle d'après : le héros avance, la porte pousse devant lui sur le temps, il attend,
+## elle se retire, il passe. « VITRINE moment N murs » à chaque mesure : le montage coupe dessus.
+func _clip_murs(clip: String) -> void:
+	await _boot("fouet", HERO_LEVEL)
+	await _dress(main.player)
+	await _descend(2)
+	_sleep_guardians()
+	# Attendre une nouvelle mesure de la loi, puis choisir la porte.
+	var m0: int = Murs.measure
+	while Murs.measure == m0:
+		await get_tree().process_frame
+	var m: int = Murs.measure
+	var gi := 0
+	var best := -1
+	for i in Murs.gates.size():
+		var score := 0
+		if not Murs.state_at(m)[0][i]: score += 1
+		if Murs.state_at(m + 1)[0][i]: score += 2
+		if not Murs.state_at(m + 2)[0][i]: score += 1
+		if score > best:
+			best = score
+			gi = i
+	var g: Dictionary = Murs.gates[gi]
+	var mid: Vector2 = g["mid"]
+	var along: Vector2 = Vector2(g["across"]).orthogonal()
+	var stop: Vector2 = mid - along * 85.0
+	_place(mid - along * 260.0, SHOT_ZOOM)
+	main.camera.reset_smoothing()
+	Murs.changed.connect(func(_m): _moment("murs"))
+	_mark()
+	var n := _secs(clip)
+	var bar := float(Murs.temps) * Murs.BEAT
+	await _run(n, func(i):
+		var p = main.player
+		var t := float(i) / FPS
+		var goal: Vector2 = stop if t < 2.0 * bar else mid + along * 300.0
+		var to: Vector2 = goal - p.position
+		_steer(to.normalized() * 0.5 if to.length() > 10.0 and not Murs.blocked(p.position, goal) else Vector2.ZERO))
+	_steer(Vector2.ZERO)
+
+
+## La nappe (étage III) : la marée monte. Le héros sur un îlot, l'eau gagne le lit de la nappe et l'îlot
+## rétrécit ; il descend dans l'eau (ralenti, rides) et saute d'une esquive vers l'îlot voisin.
+## La montée est resserrée (une phrase de seize temps en ~8 s) pour tenir en deux ou trois mesures.
+func _clip_maree(clip: String) -> void:
+	await _boot("fouet", HERO_LEVEL)
+	await _dress(main.player)
+	await _descend(3)
+	_sleep_guardians()
+	var law = Maree.law()
+	var em = main.etage_map
+	var isl: Vector2 = em.room("spore")["pos"]
+	for sh in law.shapes:
+		if sh.get("main", false) and sh["room"] == "spore":
+			isl = sh["pos"]
+	var out: Vector2 = (em.ORIGIN - isl).normalized()
+	_place(isl + out * 40.0, 0.95)
+	law.fixed = 0.0
+	await _run(20)
+	_mark()
+	var n := _secs(clip)
+	await _run(n, func(i):
+		var k := clampf((float(i) / FPS - 0.8) / 8.0, 0.0, 1.0)
+		law.fixed = k * k * (3.0 - 2.0 * k)
+		var t := float(i) / FPS
+		var dir := Vector2.ZERO
+		if t > 4.5 and t < 8.5:
+			dir = out * 0.6
+		if int(t * FPS) == int(7.5 * FPS):
+			main.player.dash_cd = 0.0
+			Input.action_press("dash")
+		elif int(t * FPS) == int(7.5 * FPS) + 2:
+			Input.action_release("dash")
+		_steer(dir))
+	_steer(Vector2.ZERO)
+	law.fixed = -1.0
+
