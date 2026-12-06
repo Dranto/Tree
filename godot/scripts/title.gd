@@ -15,6 +15,9 @@ const MENU_X := 0.1
 var menu: VBoxContainer
 var continue_button: Button
 var new_button: Button
+## Les trois places de sauvegarde (dépliées par « Nouvelle partie » quand une partie existe).
+var slot_rows: Array = []
+var slot_armed := 0
 var options_button: Button
 ## Démo seulement : ouvre la page du jeu complet (wishlist.gd).
 var wishlist_button: Button
@@ -70,9 +73,16 @@ func _ready() -> void:
 	menu.add_child(continue_button)
 	new_button = UiTheme.menu_item(Loc.key("Nouvelle partie"), 32)
 	new_button.pressed.connect(_on_new_game)
-	new_button.focus_exited.connect(_disarm_new_game)
-	new_button.mouse_exited.connect(_disarm_new_game)
 	menu.add_child(new_button)
+	# Les trois places de sauvegarde se déplient sous « Nouvelle partie » (pas d'écran en plus).
+	for n in range(1, SaveGame.SLOTS + 1):
+		var row := UiTheme.menu_item("", 26)
+		row.visible = false
+		row.pressed.connect(_on_slot.bind(n))
+		row.focus_exited.connect(_disarm_slot.bind(n))
+		row.mouse_exited.connect(_disarm_slot.bind(n))
+		menu.add_child(row)
+		slot_rows.append(row)
 	options_button = UiTheme.menu_item(Loc.key("Options"), 32)
 	options_button.pressed.connect(_open_options)
 	menu.add_child(options_button)
@@ -111,6 +121,7 @@ func _ready() -> void:
 
 	continue_button.disabled = not Flow.has_save()
 	_update_note()
+	_fill_slots()
 	_focus_first()
 	menutest = "--menutest" in OS.get_cmdline_user_args()
 	if menutest:
@@ -137,46 +148,94 @@ func _update_note() -> void:
 	plate_cycle = maxi(1, int(sum.get("cycle", 1))) if not continue_button.disabled else 1
 	plate_fruit = not continue_button.disabled and bool(sum.get("ended", false))
 	if not continue_button.disabled and sum.has("level"):
-		var lv := int(sum["level"])
-		var cy := int(sum.get("cycle", 1))
-		var ended := bool(sum.get("ended", false))
-		# L'aventure est finie (finale gagnée) : la partie continue, librement. New Game+ : le cycle
-		# de l'aventure, à partir du deuxième.
-		var note := tr("niveau %d") % lv
-		if cy >= 2:
-			note = (tr("niveau %d · cycle %d · fin") if ended else tr("niveau %d · cycle %d")) % [lv, cy]
-		elif ended:
-			note = tr("niveau %d · fin") % lv
-		if float(sum.get("play_time", 0.0)) >= 60.0:
-			note += " · " + Loc.play_time(float(sum["play_time"]))
+		var note := _note_of(sum)
 		continue_button.set("note", note)
+
+
+## Note d'une partie enregistrée : niveau, cycle du New Game+ (à partir du deuxième), fin, temps de jeu.
+func _note_of(sum: Dictionary) -> String:
+	var lv := int(sum["level"])
+	var cy := int(sum.get("cycle", 1))
+	var ended := bool(sum.get("ended", false))
+	# L'aventure est finie (finale gagnée) : la partie continue, librement. New Game+ : le cycle
+	# de l'aventure, à partir du deuxième.
+	var note := tr("niveau %d") % lv
+	if cy >= 2:
+		note = (tr("niveau %d · cycle %d · fin") if ended else tr("niveau %d · cycle %d")) % [lv, cy]
+	elif ended:
+		note = tr("niveau %d · fin") % lv
+	if float(sum.get("play_time", 0.0)) >= 60.0:
+		note += " · " + Loc.play_time(float(sum["play_time"]))
+	return note
+
+
+## Texte et note de chaque place : « Place 2 », niveau et temps, ou « vide ».
+func _fill_slots() -> void:
+	var sums := Flow.save_slots()
+	for i in slot_rows.size():
+		var row: Button = slot_rows[i]
+		var sum: Dictionary = sums[i] if i < sums.size() else {}
+		row.text = Loc.key("Place %d") % (i + 1) if slot_armed != i + 1 else Loc.key("Écraser la place %d ?") % (i + 1)
+		row.set("note", _note_of(sum) if sum.has("level") else tr("vide"))
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and continue_button != null:
 		_update_note()
+		_fill_slots()
 
 
-## « Nouvelle partie » quand une partie est enregistrée : la première pression demande confirmation
-## sur le bouton lui-même (pas d'écran en plus), la seconde lance la partie. La sauvegarde serait
-## remplacée par la première sauvegarde automatique de la nouvelle partie.
-var new_game_armed := false
-
-
+## « Nouvelle partie » : sans partie enregistrée, elle commence à la place 1 ; sinon les trois places de
+## sauvegarde se déplient dans le menu (niveau, cycle, temps de jeu), et écraser une place demande une
+## seconde pression sur la place elle-même.
 func _on_new_game() -> void:
-	if continue_button.disabled or new_game_armed:
-		new_game_armed = false
-		Flow.new_game()
+	# Aucune partie : elle commence à la place 1. Sinon, les trois places se déplient (ou se replient).
+	if continue_button.disabled:
+		Flow.new_game(1)
 		return
-	new_game_armed = true
-	new_button.text = Loc.key("Écraser la partie enregistrée ?")
+	_set_slots_open(not slot_rows[0].visible)
 
 
-func _disarm_new_game() -> void:
-	if not new_game_armed:
+func _set_slots_open(open: bool) -> void:
+	slot_armed = 0
+	_fill_slots()
+	for row in slot_rows:
+		row.visible = open
+	if open:
+		# Le curseur va sur la première place vide, sinon sur la dernière partie jouée.
+		var sums := Flow.save_slots()
+		var pick := 0
+		for i in sums.size():
+			if not sums[i].has("level"):
+				pick = i
+				break
+		(slot_rows[pick] as Button).grab_focus()
+	else:
+		new_button.grab_focus()
+
+
+## Une place : vide, la partie commence ; occupée, une seconde pression confirme l'écrasement.
+func _on_slot(n: int) -> void:
+	var sums := Flow.save_slots()
+	var taken: bool = n - 1 < sums.size() and sums[n - 1].has("level")
+	if not taken or slot_armed == n:
+		slot_armed = 0
+		Flow.new_game(n)
 		return
-	new_game_armed = false
-	new_button.text = Loc.key("Nouvelle partie")
+	slot_armed = n
+	_fill_slots()
+
+
+func _disarm_slot(n: int) -> void:
+	if slot_armed == n:
+		slot_armed = 0
+		_fill_slots()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not slot_rows.is_empty() and slot_rows[0].visible and not options.visible:
+		_set_slots_open(false)
+		get_viewport().set_input_as_handled()
 
 
 func _focus_first() -> void:

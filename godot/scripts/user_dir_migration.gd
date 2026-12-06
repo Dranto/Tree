@@ -10,7 +10,7 @@ extends Node
 ## Anciens noms du projet, du plus récent au plus ancien. Ajouter ici l'ancien nom à chaque renommage.
 const OLD_NAMES := ["Sève"] # i18n: non
 ## Fichiers qui disent qu'un dossier contient déjà une partie ou des options.
-const MARKERS := ["settings.cfg", "saves/partie.json"] # i18n: non
+const MARKERS := ["settings.cfg", "saves/partie.json", "saves/partie_1.json", "saves/partie_2.json", "saves/partie_3.json"] # i18n: non
 
 ## Dossier recopié lors de ce lancement ("" sinon), pour les tests et le journal.
 var migrated_from := ""

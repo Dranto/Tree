@@ -39,29 +39,49 @@ func _save_node() -> Node:
 ## Vrai s'il existe une partie à reprendre.
 func has_save() -> bool:
 	var s := _save_node()
-	return s != null and s.has_method("has_save") and s.has_save()
+	return s != null and (s.any_save() if s.has_method("any_save") else s.has_method("has_save") and s.has_save())
 
 
 ## Résumé de la sauvegarde pour le bouton « Continuer » ({} si aucun).
 func save_summary() -> Dictionary:
 	var s := _save_node()
-	if s != null and s.has_method("peek") and has_save():
-		return s.peek()
+	if s != null and s.has_method("latest_slot") and has_save():
+		var n: int = s.latest_slot()
+		return s.peek(s.path_of(n)) if n > 0 else {}
 	return {}
 
 
-func new_game() -> void:
+## Résumés des trois places de sauvegarde (voir SaveGame.slots), [] sans autoload de sauvegarde.
+func save_slots() -> Array:
+	var s := _save_node()
+	return s.slots() if s != null and s.has_method("slots") else []
+
+
+## « slot » : place choisie (1 à 3) ; 0 : celle de la partie en cours.
+func _use_slot(slot: int) -> void:
+	var s := _save_node()
+	if slot > 0 and s != null and "slot" in s:
+		s.slot = clampi(slot, 1, 3)
+
+
+func new_game(slot := 0) -> void:
 	if _launch != null:
 		return
+	_use_slot(slot)
 	continue_requested = false
 	fresh_game = true
 	Game.reset()
 	_open_game()
 
 
-func continue_game() -> void:
+## « Continuer » : la dernière partie jouée (slot 0), ou la place donnée.
+func continue_game(slot := 0) -> void:
 	if not has_save() or _launch != null:
 		return
+	if slot <= 0:
+		var s := _save_node()
+		slot = s.latest_slot() if s != null and s.has_method("latest_slot") else 0
+	_use_slot(slot)
 	continue_requested = true
 	Game.reset()
 	_open_game()

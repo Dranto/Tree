@@ -49,9 +49,12 @@ const ACHIEVEMENTS := BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + ["FORME_MYCEL
 ## Drapeau d'aventure de la Flétrissure vaincue (Objectives.FINALE_WON).
 const FINALE_FLAG := "finale_vaincue"
 ## Fichiers suivis par Steam Cloud : chemin local → nom dans le Cloud.
-const SAVE_PATH := "user://saves/partie.json"
+## Les trois places de sauvegarde (save_game.gd) ; l'ancien « partie.json » du Cloud est repris à la place 1.
+const SAVE_PATH := "user://saves/partie_1.json"
 const SETTINGS_PATH := "user://settings.cfg"
-const CLOUD_FILES := {SAVE_PATH: "partie.json", SETTINGS_PATH: "settings.cfg"}
+const LEGACY_CLOUD_NAME := "partie.json"
+const CLOUD_FILES := {SAVE_PATH: "partie_1.json", "user://saves/partie_2.json": "partie_2.json",
+	"user://saves/partie_3.json": "partie_3.json", SETTINGS_PATH: "settings.cfg"}
 ## Fonctions du singleton GodotSteam appelées par ce fichier (vérifiées par --steam-probe).
 ## isSteamRunningOnSteamDeck n'y est pas : GodotSteam 4.24 ne l'a plus ; le Deck se reconnaît alors
 ## à la variable SteamDeck=1 que Steam pose sur la console (detect_deck).
@@ -336,6 +339,13 @@ func cloud_push(path: String) -> void:
 func cloud_pull() -> void:
 	if not _cloud_on():
 		return
+	# Une seule place avant les trois : le fichier du Cloud « partie.json » devient la place 1 (sur le disque
+	# d'abord, car SaveGame n'a pas encore tourné), puis le Cloud suit son nom neuf.
+	preload("res://scripts/save_game.gd").migrate_legacy()
+	if _steam.fileExists(LEGACY_CLOUD_NAME) and not _steam.fileExists(CLOUD_FILES[SAVE_PATH]):
+		var old: PackedByteArray = _cloud_read(LEGACY_CLOUD_NAME)
+		if not old.is_empty():
+			_steam.fileWrite(CLOUD_FILES[SAVE_PATH], old, old.size())
 	for path in CLOUD_FILES:
 		var name: String = CLOUD_FILES[path]
 		var has_local := FileAccess.file_exists(path)
@@ -376,7 +386,7 @@ func _cloud_read(name: String) -> PackedByteArray:
 ## la date du fichier. Une sauvegarde illisible (tronquée par une coupure pendant l'écriture) est la
 ## plus vieille : elle ne remplace jamais une copie saine, ni dans le Cloud ni sur le disque.
 static func _date(path: String, bytes: PackedByteArray, fallback: int) -> int:
-	if path == SAVE_PATH:
+	if path.begins_with("user://saves/partie_"):
 		# JSON.new().parse : une copie abîmée est un cas prévu, pas une erreur à crier dans la console.
 		var json := JSON.new()
 		var parsed = json.data if json.parse(bytes.get_string_from_utf8()) == OK else null
