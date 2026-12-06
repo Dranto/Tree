@@ -626,8 +626,8 @@
 		"vitesse": 0.3,
 		"zoom": 0.8,
 		"masque": 1.2,
-		"feuilles": 20,
-		"gouttes": 7
+		"feuilles": 26,
+		"gouttes": 9
 	},
 	"boss_impact": {
 		"_doc": "Grands moments de boss (moments.gd › boss_moment), en secondes réelles. Concentration (<moment>_gather) : l'écran se referme vers le boss jusqu'à gather_core px (voile gather_veil), streaks traits d'encre aspirés ; puis l'impact frame « region » éclate : <moment>_frames images de <moment>_per s (alternate 1 : alternance avec la variante inverse), rayons qui jaillissent en rays_out s, et fondu de <moment>_release s (rayons et onde qui s'éloignent). <moment>_after : durée après l'explosion couverte par le cadrage et le zoom. boss_drop : reprise du combat sur le premier temps après un changement de phase ou l'arrivée (boss avec morceau) ; la concentration commence au plus boss_drop_gather s avant et éclate sur le temps (au plus manual_margin s de retard), en encre ; pas de ralenti (l'attente suit le morceau). Le ralenti (slowmo) couvre la concentration et l'explosion.",

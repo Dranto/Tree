@@ -62,7 +62,8 @@ static func mask_stay() -> float:
 
 func setup(m, at: Vector2, face: float, side_: float, look_: Dictionary) -> void:
 	main = m
-	position = at
+	# Repère aux pieds du héros (at est le centre de son dessin, rayon 14).
+	position = at + Vector2(0, 14.0)
 	facing = face
 	side = side_ if side_ != 0.0 else (1.0 if cos(face) >= 0.0 else -1.0)
 	look = look_
@@ -82,7 +83,7 @@ func _seed_pieces() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(look.get("voie", {})) ^ 0x5eed
 	var ways := _ways()
-	var n := SkillFx.amount(int(feel("feuilles", 20)))
+	var n := SkillFx.amount(int(feel("feuilles", 26)))
 	for i in n:
 		var b := _pick(ways, (i + 0.5) / n)
 		var pal := K.leaves(b)
@@ -92,16 +93,16 @@ func _seed_pieces() -> void:
 			"from": Vector2(rng.randf_range(-9.0, 9.0), -rng.randf_range(2.0, 34.0)),
 			"start": 0.06 + 0.5 * float(i) / n + rng.randf_range(0.0, 0.06),
 			"vel": Vector2(side * rng.randf_range(10.0, 60.0) + rng.randf_range(-35.0, 35.0), -rng.randf_range(30.0, 85.0)),
-			"spin": rng.randf_range(-7.0, 7.0), "len": rng.randf_range(4.5, 7.0), "rot": rng.randf() * TAU,
+			"spin": rng.randf_range(-7.0, 7.0), "len": rng.randf_range(5.5, 8.5), "rot": rng.randf() * TAU,
 		})
-	var m := SkillFx.amount(int(feel("gouttes", 7)))
+	var m := SkillFx.amount(int(feel("gouttes", 9)))
 	for i in m:
 		var b := _pick(ways, (i + 0.5) / m)
 		_drops.append({
 			"col": K.accent(b),
 			"from": Vector2(rng.randf_range(-7.0, 7.0), -rng.randf_range(10.0, 30.0)),
 			"to": Vector2(rng.randf_range(-22.0, 22.0), rng.randf_range(-3.0, 6.0)),
-			"start": 0.12 + 0.45 * float(i) / m, "r": rng.randf_range(2.2, 4.2),
+			"start": 0.12 + 0.45 * float(i) / m, "r": rng.randf_range(3.0, 5.0),
 		})
 
 
@@ -129,6 +130,10 @@ static func _pick(ways: Array, u: float) -> String:
 func _process(delta: float) -> void:
 	# Temps réel : delta est ralenti avec le jeu (comme moments.gd).
 	t += clampf(delta / maxf(Engine.time_scale, 0.01), 0.0, 0.1)
+	# La sève laissée au sol se lève sous le masque, pendant la fin du moment.
+	var sap = main.get("lost_sap") if main != null else null
+	if not done and sap != null and is_instance_valid(sap):
+		sap.modulate.a = smoothstep(0.5, 1.0, progress())
 	if not done and t >= duration():
 		finish()
 	if t >= duration() + mask_stay():
@@ -143,6 +148,9 @@ func finish() -> void:
 	if done:
 		return
 	done = true
+	var sap = main.get("lost_sap") if main != null else null
+	if sap != null and is_instance_valid(sap):
+		sap.modulate.a = 1.0
 	if on_done.is_valid():
 		on_done.call()
 
@@ -185,7 +193,7 @@ func _draw_body(ci: Node2D) -> void:
 		var u := t - float(l["start"])
 		if u <= 0.0:
 			continue
-		var life := 0.55
+		var life := 0.7
 		var a := 1.0 - clampf(u / life, 0.0, 1.0)
 		if a <= 0.0:
 			continue
@@ -193,7 +201,11 @@ func _draw_body(ci: Node2D) -> void:
 		# Elles montent, le vent les emporte du côté du regard, elles tournoient.
 		var p: Vector2 = l["from"] + v * u + Vector2(side * 40.0 * u * u + sin(u * 9.0 + float(l["rot"])) * 3.0, 0.0)
 		var col: Color = l["col"]
-		ci.draw_colored_polygon(HeroArt.leaf_pts(p, float(l["len"]), float(l["rot"]) + float(l["spin"]) * u), Color(col, a))
+		var pts := HeroArt.leaf_pts(p, float(l["len"]), float(l["rot"]) + float(l["spin"]) * u)
+		ci.draw_colored_polygon(pts, Color(col, a))
+		# Un fil d'encre autour : la feuille se lit sur le sol sombre comme sur l'herbe.
+		pts.append(pts[0])
+		ci.draw_polyline(pts, Color(Art.bc("encre"), 0.55 * a), 1.0, true)
 
 
 ## Le masque : il se détache à hauteur de tête, tombe, rebondit et reste couché au sol, puis s'efface.

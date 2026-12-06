@@ -5,7 +5,8 @@
 ##   -s res://tests/mort_film.gd -- --out=/chemin/absolu
 extends SceneTree
 
-const BuildBot = preload("res://scripts/build_bot.gd")
+const SkillTree = preload("res://scripts/skill_tree.gd")
+const TreePlanner = preload("res://scripts/tree_planner.gd")
 
 var main
 var game
@@ -35,27 +36,39 @@ func _begin(name: String) -> void:
 	DirAccess.make_dir_recursive_absolute("%s/%s" % [out, seq])
 
 
-## Le build appris jusqu'au niveau 20 (data/builds.json), comme le robot d'équilibrage.
-func _learn(build: String) -> void:
-	var b: Dictionary = BuildBot.load_all()[build]
-	var bot = BuildBot.new()
-	bot.name = build
-	bot.branch = str(b.get("branch", "ronce"))
-	bot.choices = b.get("choices", {})
-	bot.targets = b.get("opening", []) + b.get("targets", [])
-	bot.start_level = 20
-	bot.spend(game)
+## Apprend des nœuds de la branche « branch », chacun avec le plus court chemin qui y mène (tree_planner.gd),
+## jusqu'à en avoir « count » de plus.
+func _learn(branch: String, count: int) -> void:
+	var bi := -1
+	for i in SkillTree.BRANCHES.size():
+		if str(SkillTree.BRANCHES[i].get("id", "")) == branch:
+			bi = i
+	var planner = TreePlanner.new(game)
+	for k in count:
+		var best: Array = []
+		for id in game.tree.nodes.size():
+			if int(game.tree.nodes[id].get("branch", -1)) != bi or game.allocated.has(id):
+				continue
+			var path: Array = planner.path_to(id)
+			if not path.is_empty() and (best.is_empty() or path.size() < best.size()):
+				best = path
+		if best.is_empty():
+			return
+		game.points += best.size()
+		planner.learn_path(best)
 
 
 ## Une chute : le héros en « at », quelques Flétris autour, puis le coup mortel.
 func _fall(name: String, at: Vector2) -> void:
 	var p = main.player
+	# Le héros ne tire pas : l'image ne montre que la chute (ses nuages et rayons couvriraient tout).
+	p.set_physics_process(false)
 	p.position = at
 	p.reset_physics_interpolation()
 	main.camera.reset_smoothing()
 	for i in 4:
 		main.spawn_enemy_at(at + Vector2.from_angle(0.6 + i * 1.5) * 150.0, i % 2)
-	await _frames(40, false)
+	await _frames(90, false)
 	_begin(name)
 	await _frames(15)
 	p.invuln = 0.0
@@ -89,12 +102,14 @@ func _run() -> void:
 	main.hud.glyphs.hide()
 
 	await _fall("depart", Vector2(-900, 500))
-	_learn("contagion")
+	_learn("spore", 18)
 	await _frames(20, false)
+	print("mort_film : voie ", main.player.look.get("voie", {}))
 	await _fall("spore", Vector2(-700, 900))
 	# Ronce par-dessus : une voie mêlée, les morceaux prennent les deux couleurs.
-	_learn("epines")
+	_learn("ronce", 18)
 	await _frames(20, false)
+	print("mort_film : voie ", main.player.look.get("voie", {}))
 	await _fall("hybride", Vector2(-1100, 300))
 	print("mort_film : fini")
 	main.queue_free()
