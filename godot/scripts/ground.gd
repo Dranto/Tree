@@ -260,7 +260,8 @@ static func noise_texture() -> ImageTexture:
 func _process(_delta: float) -> void:
 	if dirty:
 		dirty = false
-		img.set_data(RES, RES, false, Image.FORMAT_R8, data)
+		# Une image neuve à chaque envoi : avec le rendu sur un autre fil, l'envoi précédent peut encore la lire.
+		img = Image.create_from_data(RES, RES, false, Image.FORMAT_R8, data)
 		tex.update(img)
 		if _dirty_rect.has_area():
 			# Un texel de marge : le shader lit la carte en filtrage linéaire.

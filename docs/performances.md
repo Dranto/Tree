@@ -557,3 +557,23 @@ des dizaines de fonctions. Plan : https://claude.ai/artifact/5mk43YyjPvabFH7KVZ8
 
 Paires dans le conteneur contre develop 03c4132 : début −9 % (99e centile −18 %), fin de partie −6 %
 (scripts et dessins −9 %).
+
+## Rendu sur un autre fil (5/12)
+
+Le jeu exporté rend sur un fil à part (`rendering/driver/threads/thread_model.template=2` dans
+`project.godot`) ; l'éditeur, les tests et les captures gardent le mode sûr. `--render-thread safe` ou
+`separate` force l'un ou l'autre pour une mesure.
+
+- Plantage d'avant (`Index p_index = 0 is out of bounds` dans `GLES3::TextureStorage::_texture_set_data`) :
+  bug moteur godotengine/godot#122206. Le moteur met en file l'`Image` elle-même ; si elle change avant
+  que le fil de rendu la lise, il lit un tableau vide. Contournements : `generate_mipmaps` sur la police
+  (`ui_theme.serif()`, le moteur envoie alors une copie des pages de lettres ; image identique) et une
+  `Image` neuve à chaque `tex.update` (`ground.gd`). Règle : ne jamais modifier une `Image` déjà donnée
+  à une texture.
+- Paires sur le PC d'Antoine (Godot 4.7.2, même projet) : fin de partie 42,3 → 26,3 ms (2,5 → 1,6 pas
+  de jeu par image), début 15,3 → 7,5 ms, 99e centile −35 à −43 %. Le compteur « objets » de la
+  dernière image n'est pas comparable entre les deux modes.
+- Build exporté sur le même PC (6/12, sonde `--bench-latence`, 3 séries) : fin de partie 75 → 54 ms,
+  début 53 → 41 ms, mais un appui s'affiche environ une image plus tard (médiane 50 → 67 ms en fin,
+  35 → 57 ms en début). Choix d'Antoine : garder le rendu séparé. 0 plantage sur 19 lancements.
+- `get_image` (cuissons) attend le fil de rendu : juste, mais à surveiller pour les à-coups.

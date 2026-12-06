@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-756 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+757 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -113,6 +113,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `hud.gd` < Control : Interface en jeu : vie, expérience, points à placer, compétences et état du monde.
 - `hud_widgets.gd` [~800 l.] < RefCounted : Éléments dessinés de l'interface en jeu : emplacement de compétence, barre de vie et repères du coin.
 - `icon_cache.gd` < RefCounted : Médaillons des compétences (Art.icon_badge) cuits en texture pour l'interface : chaque médaillon coûtait une trentaine d'appels de rendu (cercles, arcs lissés, icône),…
+- `latence_sonde.gd` `LatenceSonde` < Node : Sonde de latence du banc (« -- --bench-latence ») : appuis simulés depuis un autre fil, temps jusqu'à l'image qui les montre dessinée.
 - `launch_bench.gd` < Node : Banc du lancement d'une partie (29/11, « gel avant le chargement ») : depuis l'écran titre, clique « Nouvelle partie » (ou « Continuer ») puis mesure chaque image…
 - `loading_screen.gd` < Control : Écran de chargement « Herbier » : papier sombre, nom du jeu, étape en cours et filet d'or qui se remplit, avec une feuille qui se balance au bout.
 - `loc.gd` `Loc` < RefCounted : Traduction (jalon 12 A) : accès aux catalogues gettext de godot/locale/ et nombres selon la langue.
