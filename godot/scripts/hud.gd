@@ -32,6 +32,10 @@ var banner_kind := "info"
 var banner_queue: Array = []
 ## Tutoriel discret : glyphes de touches qui apparaissent au bon moment (tutorial_glyphs.gd).
 var glyphs
+## Interface masquée par la touche « masquer_interface » ; opacité courante et durée du fondu.
+var ui_hidden := false
+var ui_alpha := 1.0
+const UI_FADE := 0.25
 var edge_markers
 ## Fiche des statistiques, visible tant qu'on tient la touche (stats_card.gd).
 var stats_card
@@ -53,6 +57,8 @@ var death_screen
 const Widgets = preload("res://scripts/hud_widgets.gd")
 const Controls = preload("res://scripts/controls_text.gd")
 const Glyphs = preload("res://scripts/tutorial_glyphs.gd")
+## Drapeau : nombre de greffes déjà vues dans l'Arbre (la feuille d'or du coin signale les suivantes).
+const GRAFTS_SEEN := "greffes_vues"
 const StatsCard = preload("res://scripts/stats_card.gd")
 
 
@@ -60,6 +66,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = UiTheme.make()
+	# Greffes déjà possédées à l'ouverture (partie chargée) : vues, seules les suivantes se signalent.
+	if not Game.flags.has(GRAFTS_SEEN):
+		Game.flags[GRAFTS_SEEN] = Game.graft_inventory.size()
+	Game.graft_found.connect(_on_graft_found)
 	_build_top_left()
 	_build_bottom_left()
 	_build_bottom_center()
@@ -313,13 +323,56 @@ func _build_banner() -> void:
 	add_child(_banner)
 
 
+## Touche « masquer_interface » : l'interface (coin, vie, barre, barre de boss, objectifs, repères) se
+## fond ; les annonces et l'écran de mort restent.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("masquer_interface") and not event.is_echo():
+		if main != null and main.get("tree_ui") != null and main.tree_ui.visible:
+			return
+		ui_hidden = not ui_hidden
+		get_viewport().set_input_as_handled()
+
+
+## Éléments qui se fondent quand l'interface est masquée.
+func _fading_nodes() -> Array:
+	var out: Array = []
+	for c in get_children():
+		if c != _banner and c != death_screen:
+			out.append(c)
+	for c in get_parent().get_children():
+		if c != self:
+			out.append(c)
+	if main != null and main.get("quest_ui") != null and main.quest_ui._tracker_layer != null:
+		out.append_array(main.quest_ui._tracker_layer.get_children())
+	return out
+
+
+func _fade_ui(delta: float) -> void:
+	var target := 0.0 if ui_hidden else 1.0
+	if ui_alpha == target and not ui_hidden:
+		return
+	ui_alpha = move_toward(ui_alpha, target, delta / UI_FADE)
+	for n in _fading_nodes():
+		if n is CanvasItem:
+			n.modulate.a = ui_alpha
+
+
 func _process(delta: float) -> void:
+	_fade_ui(delta)
 	banner_time -= delta
 	# Une annonce ordinaire en cours s'efface vite quand un combat de boss commence ou à la mort.
 	if banner_kind != "combat" and holds_info() and banner_time > 0.4:
 		banner_time = 0.4
 	_next_banner()
 	_refresh()
+
+
+## Une greffe vient d'être trouvée : son nom flotte au-dessus du héros (la feuille d'or du coin reste jusqu'à l'Arbre).
+func _on_graft_found(id: String) -> void:
+	if main == null or main.player == null or not Content.grafts().has(id):
+		return
+	var name := Loc.data(str(Content.grafts()[id].get("name", id)))
+	main.fx.text(main.player.position + Vector2(0, -56), name, Art.c("or"), 20, 2.2, 1)
 
 
 ## Une goutte de sève ramassée en « world_pos » (orb.gd, sève reprise) : elle file jusqu'à l'anneau
@@ -343,6 +396,8 @@ func _refresh() -> void:
 	if main.lost_sap != null and is_instance_valid(main.lost_sap):
 		on_ground = clampf(main.lost_sap.amount / Game.xp_to_next(), 0.0, 1.0)
 	_corner.set_values(Game.level, clampf(Game.xp / Game.xp_to_next(), 0.0, 1.0), Game.points, key_label("toggle_tree"), revived, Game.kills, on_ground)
+
+	_corner.set_new_graft(Game.graft_inventory.size() > int(Game.flags.get(GRAFTS_SEEN, 0)))
 
 	var open: int = p.unlocked_slots()
 	for s2 in _slots:

@@ -530,6 +530,8 @@ class Corner extends Control:
 	var points_t := 1.0
 	var _prev_level := 1
 	var level_t := 1.0
+	## Une greffe ramassée n'a pas encore été vue dans l'Arbre : une feuille d'or pulse contre l'anneau.
+	var new_graft := false
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(210, 66)
@@ -556,6 +558,26 @@ class Corner extends Control:
 		world = revived
 		kills = k
 		queue_redraw()
+
+	func set_new_graft(on: bool) -> void:
+		if on != new_graft:
+			new_graft = on
+			queue_redraw()
+
+	## Feuille d'or posée sur le bas de l'anneau, qui pulse tant qu'une greffe n'a pas été vue.
+	func _draw_graft_leaf(c: Vector2) -> void:
+		var pulse := 0.5 + 0.5 * sin(t * TAU / 1.2)
+		var p := c + Vector2(RING_R * 0.78, RING_R * 0.78)
+		var sz := 8.0 + 1.5 * pulse
+		var leaf := PackedVector2Array([Vector2(0, -1.0), Vector2(0.62, -0.25), Vector2(0.5, 0.45), Vector2(0, 1.0),
+				Vector2(-0.5, 0.45), Vector2(-0.62, -0.25)])
+		for j in leaf.size():
+			leaf[j] = p + leaf[j] * sz
+		draw_colored_polygon(leaf, Color(Art.c("or"), 0.75 + 0.25 * pulse))
+		var outline := leaf.duplicate()
+		outline.append(leaf[0])
+		draw_polyline(outline, Art.c("contour"), 1.5, true)
+		draw_line(p + Vector2(0, sz * 0.8), p + Vector2(0, -sz * 0.5), Art.c("contour"), 1.0, true)
 
 	## Découverte de la sève : premier niveau pas encore gagné, aides affichées.
 	func discovering() -> bool:
@@ -590,7 +612,7 @@ class Corner extends Control:
 				gain_t = 0.0
 		gain_t = minf(1.0, gain_t + delta / GAIN_TIME)
 		loss_t = minf(1.0, loss_t + delta / loss_dur)
-		if moving or points > 0 or points_t < 1.0 or level_t < 1.0:
+		if moving or points > 0 or new_graft or points_t < 1.0 or level_t < 1.0:
 			queue_redraw()
 
 	## New Game+ (30/11) : à partir du cycle 2, un cartouche d'or au chiffre romain du cycle se pose
@@ -680,6 +702,8 @@ class Corner extends Control:
 		var w := font.get_string_size(lv, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		UiTheme.draw_text(self, font, c + Vector2(-w / 2.0, fs * 0.36), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Art.c("texte"), 3)
 		_draw_cycle(c, r)
+		if new_graft:
+			_draw_graft_leaf(c)
 		# Points à dépenser : un repère or qui pulse tant qu'il en reste.
 		var x := 68.0
 		if points > 0:
