@@ -7280,6 +7280,10 @@ msgstr ""
 msgid "Colosse"
 msgstr ""
 
+#. data/enemies.json › kinds › courtiliere › name
+msgid "Courtilière aveugle"
+msgstr ""
+
 #. data/enemies.json › kinds › cracheur › name
 msgid "Cracheur de cendre"
 msgstr ""
@@ -7324,6 +7328,10 @@ msgstr ""
 msgid "Nid de ronces"
 msgstr ""
 
+#. data/enemies.json › kinds › passe_racine › name
+msgid "Passe-racine"
+msgstr ""
+
 #. data/enemies.json › kinds › planeur › name
 msgid "Planeur de cendre"
 msgstr ""
@@ -7355,6 +7363,10 @@ msgstr ""
 
 #. data/enemies.json › kinds › scissipore › name
 msgid "Scissipore"
+msgstr ""
+
+#. data/enemies.json › kinds › silure › name
+msgid "Silure de nappe"
 msgstr ""
 
 #. data/enemies.json › kinds › souche › name
@@ -9716,7 +9728,16 @@ msgid "Enragé !"
 msgstr ""
 
 #. scripts/enemy_behaviors/burrower.gd:72
+#. scripts/enemy_behaviors/lucifuge.gd:145
 msgid "Sous terre"
+msgstr ""
+
+#. scripts/enemy_behaviors/rootwalker.gd:166
+msgid "Dans la racine"
+msgstr ""
+
+#. scripts/enemy_behaviors/swimmer.gd:112
+msgid "Sous l'eau"
 msgstr ""
 
 #. scripts/etage_arene.gd:345
@@ -9853,17 +9874,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1551
+#. scripts/main.gd:1553
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:525
+#. scripts/main.gd:527
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:526
+#. scripts/main.gd:528
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 

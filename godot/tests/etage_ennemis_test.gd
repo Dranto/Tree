@@ -61,7 +61,7 @@ func _run() -> void:
 			if e.position.distance_to(r["pos"]) <= r["r"]:
 				var pool: Dictionary = m.region_spawn.get(r["region"], {}).get("kinds", {})
 				seen_regions[r["region"]] = true
-				if pool.has(e.kind_id) or ["fletri", "cendreux", "colosse", "cracheur", "gardien", "boursoufle"].has(e.kind_id):
+				if pool.has(e.kind_id) or ["fletri", "cendreux", "colosse", "cracheur", "gardien", "boursoufle"].has(e.kind_id) or etages.value("ennemis", {}).get("propres", {}).has(e.kind_id):
 					kinds_ok += 1
 	check(strays == 0, "tous les ennemis sont dans les salles et couloirs")
 	check(kinds_ok >= m.enemies.size() * 0.7, "les sortes viennent de la région de la chambre (%d sur %d)" % [kinds_ok, m.enemies.size()])

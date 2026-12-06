@@ -20,6 +20,7 @@
 ## - harmless(e) : vrai tant que l'ennemi ne blesse pas au contact (la Mandragore sous terre) ;
 ## - hidden(e) : vrai tant que l'ennemi est caché (la Mandragore sous terre) : le tir automatique du
 ##   joueur ne le choisit pas pour cible ;
+## - damage_mult(e) : multiplie les dégâts reçus (1 par défaut ; le Silure échoué en prend plus) ;
 ## - anchored : vrai pour un ennemi qui ne bouge pas (le Nid).
 ## Les réglages de la sorte sont dans e.data (enemies.json), mis à l'échelle par e.damage_scale.
 class_name EnemyBehavior
@@ -59,3 +60,7 @@ func harmless(_e) -> bool:
 
 func hidden(_e) -> bool:
 	return false
+
+
+func damage_mult(_e) -> float:
+	return 1.0

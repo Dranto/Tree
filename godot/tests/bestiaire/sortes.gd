@@ -12,7 +12,7 @@ const Ink = preload("res://scripts/creature_art/ink.gd")
 const S1080 := 1080.0 / 900.0
 
 ## Dossiers de scripts, dans l'ordre des planches : « commun » (sortes sans région) puis les régions.
-const REGIONS := ["commun", "ronce", "spore", "vent", "seve", "aube", "racine"]
+const REGIONS := ["commun", "ronce", "spore", "vent", "seve", "aube", "racine", "descente"]
 
 ## Hauteur minimale du dessin à l'écran en 1080p, par rôle (direction V3 : « essaim 28, tireur/chargeur 44,
 ## soutien 56, lourd 72 »). Ce sont des planchers : un dessin peut être plus grand.
@@ -24,7 +24,7 @@ const ROLE_DE_COMPORTEMENT := {
 	"shooter": "tireur", "kite": "tireur", "blower": "tireur", "glider": "tireur", "dazzler": "tireur",
 	"beamer": "tireur", "puddler": "tireur",
 	"charger": "chargeur", "diver": "chargeur", "leech": "chargeur", "hopper": "chargeur",
-	"burrower": "chargeur", "bomber": "chargeur", "splitter": "chargeur",
+	"burrower": "chargeur", "bomber": "chargeur", "splitter": "chargeur", "lucifuge": "chargeur", "rootwalker": "chargeur", "swimmer": "chargeur",
 	"nest": "soutien", "healer": "soutien", "guard": "soutien",
 	"slam": "lourd", "shatter": "lourd", "lichen": "lourd",
 }
@@ -45,6 +45,7 @@ static func kinds() -> Array:
 		var region: String = k.get("region", "commun")
 		var e := {
 			"id": k["id"], "nom": k["name"], "behavior": k["behavior"], "region": region, "r": float(k["radius"]),
+			"etage": int(k.get("etage", 0)),
 			"path": "res://scripts/creature_art/%s/%s.gd" % [region, k["id"]],
 		}
 		e["role"] = role_of(k)
@@ -66,8 +67,11 @@ static func role_of(kind: Dictionary) -> String:
 	return ROLE_DE_COMPORTEMENT.get(b, "chargeur")
 
 
-## Sol d'une région pour les fonds : une sorte commune se montre sur le sol de Ronce.
-static func ground_region(region: String) -> String:
+## Sol d'une région pour les fonds : une sorte commune se montre sur le sol de Ronce, une sorte née sous terre
+## (région « descente ») sur le sol de son étage.
+static func ground_region(region: String, etage := 0) -> String:
+	if region == "descente":
+		return "etage%d" % clampi(etage, 1, 3)
 	return "ronce" if region == "commun" else region
 
 
