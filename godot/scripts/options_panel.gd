@@ -124,6 +124,7 @@ func _ready() -> void:
 	sfx_slider = _slider_row(p_son, Loc.key("Effets"), Settings.sfx_volume, func(v): Settings.set_sfx_volume(v); Settings.save_settings(); _update_labels())
 	ambience_slider = _slider_row(p_son, Loc.key("Ambiance"), Settings.ambience_volume, func(v): Settings.set_ambience_volume(v); Settings.save_settings(); _update_labels())
 	_update_labels()
+	_build_rhythm_row(p_son)
 
 	fullscreen_box = CheckBox.new()
 	fullscreen_box.text = "Plein écran"
@@ -409,6 +410,129 @@ func _on_volume(v: float) -> void:
 	_update_labels()
 
 
+## Décalage du rythme (esquive en mesure) : curseur en ms et essai sur place. Le battement sonne toutes
+## les 0,6 s, le joueur appuie sur la touche d'esquive ; la moyenne de ses écarts s'affiche et « Caler »
+## la reporte dans le curseur.
+const RHYTHM_PERIOD := 0.6
+const RHYTHM_KEEP := 8
+var rhythm_slider: HSlider
+var rhythm_label: Label
+var rhythm_test_btn: Button
+var rhythm_apply_btn: Button
+var rhythm_info: Label
+var rhythm_testing := false
+var rhythm_t0 := 0.0
+var rhythm_last_beat := -1
+var rhythm_errors: Array = []
+var rhythm_flash := 0.0
+
+
+func _build_rhythm_row(parent: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	parent.add_child(row)
+	var lbl := Label.new()
+	lbl.text = Loc.key("Décalage du rythme")
+	lbl.custom_minimum_size = Vector2(LABEL_W, 0)
+	row.add_child(lbl)
+	rhythm_slider = HSlider.new()
+	rhythm_slider.min_value = -300
+	rhythm_slider.max_value = 300
+	rhythm_slider.step = 10
+	rhythm_slider.value = Settings.rhythm_offset
+	rhythm_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rhythm_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rhythm_slider.focus_mode = Control.FOCUS_ALL
+	rhythm_slider.value_changed.connect(func(v):
+		Settings.set_rhythm_offset(int(v))
+		Settings.save_settings()
+		_update_rhythm())
+	row.add_child(rhythm_slider)
+	rhythm_label = Label.new()
+	rhythm_label.custom_minimum_size = Vector2(76, 0)
+	rhythm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rhythm_label.add_theme_color_override("font_color", UiTheme.GOLD)
+	row.add_child(rhythm_label)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 14)
+	parent.add_child(row2)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(LABEL_W, 0)
+	row2.add_child(pad)
+	rhythm_test_btn = Button.new()
+	rhythm_test_btn.text = Loc.key("Essai")
+	rhythm_test_btn.pressed.connect(_toggle_rhythm_test)
+	row2.add_child(rhythm_test_btn)
+	rhythm_apply_btn = Button.new()
+	rhythm_apply_btn.text = Loc.key("Caler")
+	rhythm_apply_btn.disabled = true
+	rhythm_apply_btn.pressed.connect(_apply_rhythm_average)
+	row2.add_child(rhythm_apply_btn)
+	rhythm_info = Label.new()
+	rhythm_info.add_theme_color_override("font_color", UiTheme.GOLD)
+	row2.add_child(rhythm_info)
+	_update_rhythm()
+
+
+func _update_rhythm() -> void:
+	if rhythm_label != null:
+		rhythm_label.text = Loc.t("%+d ms") % Settings.rhythm_offset
+
+
+func _toggle_rhythm_test() -> void:
+	rhythm_testing = not rhythm_testing
+	rhythm_errors.clear()
+	rhythm_last_beat = -1
+	rhythm_t0 = Time.get_ticks_usec() / 1e6
+	rhythm_apply_btn.disabled = true
+	rhythm_info.text = Loc.key("Appuyez sur la touche d'esquive sur chaque battement.") if rhythm_testing else ""
+	rhythm_test_btn.text = Loc.key("Arrêter") if rhythm_testing else Loc.key("Essai")
+
+
+## Écart moyen (ms) des appuis de l'essai sur les battements, ou INF sans appui.
+func rhythm_average() -> float:
+	if rhythm_errors.is_empty():
+		return INF
+	var sum := 0.0
+	for e in rhythm_errors:
+		sum += float(e)
+	return sum / rhythm_errors.size()
+
+
+## Note un appui à la date « now » (s) : écart signé au battement le plus proche, en ms (tard > 0).
+func rhythm_press(now: float) -> void:
+	var k := roundf((now - rhythm_t0) / RHYTHM_PERIOD)
+	var err := ((now - rhythm_t0) - k * RHYTHM_PERIOD) * 1000.0
+	if absf(err) > RHYTHM_PERIOD * 500.0:
+		return
+	rhythm_errors.append(err)
+	if rhythm_errors.size() > RHYTHM_KEEP:
+		rhythm_errors.pop_front()
+	var avg := rhythm_average()
+	rhythm_info.text = Loc.t("%d appuis, moyenne %+d ms") % [rhythm_errors.size(), roundi(avg)]
+	rhythm_apply_btn.disabled = rhythm_errors.size() < 3
+
+
+func _apply_rhythm_average() -> void:
+	var avg := rhythm_average()
+	if avg == INF:
+		return
+	rhythm_slider.value = clampf(roundf(avg / 10.0) * 10.0, -300.0, 300.0)
+
+
+func _process(delta: float) -> void:
+	if not rhythm_testing or not is_visible_in_tree():
+		return
+	var el := Time.get_ticks_usec() / 1e6 - rhythm_t0
+	var k := int(floorf(el / RHYTHM_PERIOD))
+	if k != rhythm_last_beat:
+		rhythm_last_beat = k
+		Sfx.play("esquive_mesure")
+		rhythm_flash = 1.0
+	rhythm_flash = maxf(0.0, rhythm_flash - delta * 5.0)
+	rhythm_test_btn.modulate = Color(1, 1, 1).lerp(UiTheme.GOLD, rhythm_flash)
+
+
 func _update_labels() -> void:
 	for sl in [volume_slider, music_slider, sfx_slider, ambience_slider]:
 		if sl != null:
@@ -465,6 +589,8 @@ func _update_keys() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if rhythm_testing and event.is_action_pressed("dash") and not event.is_echo():
+		rhythm_press(Time.get_ticks_usec() / 1e6)
 	if listening < 0:
 		# LB et RB : onglet précédent ou suivant.
 		var jb := event as InputEventJoypadButton

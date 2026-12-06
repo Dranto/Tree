@@ -5,6 +5,8 @@
 ## Étapes, dans l'ordre de priorité (une seule visible à la fois) :
 ## - « bouger » : dès le début ; s'efface après quelques pas.
 ## - « esquive » : au premier Flétri tout proche ou au premier coup reçu ; s'efface à la première esquive.
+## - « mesure » : au combat de boss, après l'esquive ; la touche d'esquive bat sur les temps du morceau jusqu'à
+##   la première esquive en mesure (player.gd › _dash_on_beat).
 ## - « competence » : au premier groupe de Flétris, avec une compétence en main ; s'efface au premier lancer.
 ## - « arbre » : un point à placer et l'Arbre jamais ouvert ; la touche pulse sous le coin, jusqu'à l'ouverture.
 ## - « stats » : au niveau 3, la touche des statistiques (à maintenir) sous le coin ; s'efface dès qu'on la tient.
@@ -20,8 +22,11 @@ extends Control
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Controls = preload("res://scripts/controls_text.gd")
 const PadGlyphs = preload("res://scripts/pad_glyphs.gd")
+const BeatPulse = preload("res://scripts/beat_pulse.gd")
 
-const STEPS := ["bouger", "esquive", "competence", "arbre", "stats"]
+const STEPS := ["bouger", "esquive", "mesure", "competence", "arbre", "stats"]
+## Temps (s) pendant lequel « mesure » reste affiché avant de s'effacer sans drapeau (il revient au combat suivant).
+const MESURE_SHOW := 30.0
 ## Durée maximale d'affichage d'une étape (s) ; « arbre » attend l'ouverture de l'Arbre.
 const MAX_SHOW := 14.0
 ## Distance de marche qui valide « bouger » (pixels du monde).
@@ -44,6 +49,8 @@ var shown := 0.0
 var alpha := 0.0
 var _start = null
 var _check := 0.0
+## « mesure » montrée trop longtemps : elle attend le prochain combat.
+var _mesure_lasse := false
 ## Partie déjà bien avancée (sauvegarde d'avant le jalon 11) : aucun glyphe, sans toucher aux drapeaux.
 var _veteran := false
 
@@ -86,6 +93,8 @@ func _process(delta: float) -> void:
 	if _start == null:
 		_start = p.position
 		_veteran = Game.level > 3 and not done("bouger")
+	if _mesure_lasse and not BeatPulse.active():
+		_mesure_lasse = false
 	_validate(p)
 	_check -= delta
 	if _check <= 0.0:
@@ -97,7 +106,12 @@ func _process(delta: float) -> void:
 	var show := step != "" and Settings.show_hints and can and not _corner_hidden(step)
 	if show:
 		shown += delta
-		if step != "arbre" and shown > MAX_SHOW:
+		if step == "mesure":
+			if shown > MESURE_SHOW or not BeatPulse.active():
+				_mesure_lasse = shown > MESURE_SHOW
+				step = ""
+				show = false
+		elif step != "arbre" and shown > MAX_SHOW:
 			finish(step)
 			show = false
 	alpha = move_toward(alpha, 1.0 if show else 0.0, delta * (3.0 if show else 4.0))
@@ -114,6 +128,8 @@ func _validate(p) -> void:
 		finish("bouger")
 	if not done("esquive") and p.dash_time > 0.0:
 		finish("esquive")
+	if not done("mesure") and p.beat_dodges > 0:
+		finish("mesure")
 	if not done("competence"):
 		for cd in p.cds.values():
 			if float(cd) > 0.0:
@@ -132,6 +148,8 @@ func _pick(p) -> String:
 		return "bouger"
 	if not done("esquive") and (p.hurt_flash > 0.0 or not main.enemies_near(p.position, DODGE_NEAR).is_empty()):
 		return "esquive"
+	if not done("mesure") and done("esquive") and BeatPulse.active() and not _mesure_lasse:
+		return "mesure"
 	if not done("competence") and p.bar.size() > 0 and str(p.bar[0]) != "" and main.enemies_near(p.position, GROUP_NEAR).size() >= GROUP:
 		return "competence"
 	if not done("arbre") and Game.points > 0:
@@ -168,7 +186,7 @@ static func glyph_for(id: String) -> Array:
 		match id:
 			"bouger":
 				return ["pad", [Settings.PAD_STICK_L]]
-			"esquive":
+			"esquive", "mesure":
 				return ["pad", [Settings.pad_code("dash")]]
 			"competence":
 				return ["pad", [Settings.pad_code("skill_main_1")]]
@@ -185,7 +203,7 @@ static func glyph_for(id: String) -> Array:
 				"moba":
 					return ["mouse", "right"]
 			return ["cross", Controls.move_keys().split(" ")]
-		"esquive":
+		"esquive", "mesure":
 			return ["keys", [Controls.action_label("dash")]]
 		"competence":
 			if Settings.binding_is_mouse(0):
@@ -213,6 +231,11 @@ func _draw() -> void:
 	var bob := 3.0 * sin(t * 3.2)
 	at.y += bob
 	var a := alpha * (0.8 + 0.2 * sin(t * 4.0))
+	if step == "mesure":
+		# La touche bat sur les temps du morceau : elle s'allume et grossit sur chaque temps.
+		var e := BeatPulse.beat_env()
+		a = alpha * (0.55 + 0.45 * e)
+		at.y -= 6.0 * e
 	match str(g[0]):
 		"keys":
 			var keys: Array = g[1]
