@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-758 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+760 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -168,7 +168,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `spatial_grid.gd` < RefCounted : Grille spatiale : range les Flétris par cases pour ne tester que les voisins proches (collisions des graines, séparation, zones de dégâts) au lieu de toutes les paires.
 - `sprite_bake.gd` [~1200 l.] < RefCounted : Moteur de créatures : cuisson des dessins des Flétris en sprites (refonte des personnages, vague 1 A).
 - `stats_card.gd` < PanelContainer : Étiquette d'herbier des statistiques (jalon 14.5, lot S) : tant qu'on maintient la touche « Statistiques » (C par défaut, clic du stick gauche à la manette ;…
-- `steam_bridge.gd` < Node : Passerelle Steam (autoload « SteamBridge », jalon 12 D).
+- `steam_bridge.gd` [~600 l.] < Node : Passerelle Steam (autoload « SteamBridge », jalon 12 D).
 - `surface_sommeil.gd` `SurfaceSommeil` < RefCounted : Sous terre, la surface dort : ses lieux (sol, décor, autels, Cœurs, arènes, sanctuaires…) ne tournent plus et ne passent plus au rendu tant que le héros est dans un…
 - `synth.gd` [~1200 l.] < RefCounted : Synthèse sonore par le code : bruitages (ici) et musique (music_synth.gd, appelée par les fonctions music_* plus bas).
 - `synth_dsp.gd` < RefCounted : Briques de synthèse partagées par les bruitages (synth.gd) et la musique (music_synth.gd) : oscillateurs sans repliement, filtre d'état variable, réverbération,…
