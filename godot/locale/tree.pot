@@ -8760,7 +8760,7 @@ msgstr ""
 
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:58
-#. scripts/regions.gd:223
+#. scripts/regions.gd:270
 #. scripts/world_map.gd:130
 msgid "Cœur de flétrissure"
 msgstr ""
@@ -9702,16 +9702,16 @@ msgid " (%s)"
 msgstr ""
 
 #. scripts/effects.gd:336
-#. scripts/enemy.gd:261
+#. scripts/enemy.gd:262
 msgid " et "
 msgstr ""
 
-#. scripts/enemy.gd:261
+#. scripts/enemy.gd:262
 msgctxt "élite : nom puis modificateurs"
 msgid "%s %s"
 msgstr ""
 
-#. scripts/enemy.gd:432
+#. scripts/enemy.gd:433
 msgid "Enragé !"
 msgstr ""
 
@@ -9853,17 +9853,17 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1533
+#. scripts/main.gd:1551
 msgid "%s vaincu"
 msgstr ""
 
-#. scripts/main.gd:517
+#. scripts/main.gd:525
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr ""
 
-#. scripts/main.gd:518
+#. scripts/main.gd:526
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr ""
 

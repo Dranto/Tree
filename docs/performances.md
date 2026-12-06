@@ -524,6 +524,40 @@ Avant : 48 à 66 ms par image dans le conteneur, plus que la surface avec 120 Fl
 Paires contre develop 4476139 (conteneur, 20 s) : étage I −17 % (3 paires), étage II −7 % (2), étage III
 −9 % (2 paires, 99e centile −13 %) ; banc de jeu et fin de partie inchangés (dans le bruit, ±10 %).
 
+## Plan de performances, lots 1 à 6 (5/12)
+
+Profil instrumenté sur le PC d'Antoine (Ryzen 7 5800X, RX 580, rendu Compatibilité) avant de coder : fin
+de partie 39,6 ms (scripts et dessins 26 ms, rendu 4,3 ms, 2,4 pas de jeu par image), coût réparti sur
+des dizaines de fonctions. Plan : https://claude.ai/artifact/5mk43YyjPvabFH7KVZ8Rs8.
+
+- **Effets (encre_fx.gd, creature_art/ink.gd)** : tracés des cercles et rayons au pinceau gardés par
+  (taille, graine), indices des rubans gardés par longueur, une seule triangulation des polygones (les
+  triangles déjà calculés vont à `canvas_item_add_triangle_array` au lieu de `draw_colored_polygon`, qui
+  triangulait une seconde fois). Mêmes pixels, vérifié au pixel près sur une planche de toutes les
+  signatures ; −11 % sur leur dessin. Mesure du coût fixe d'un appel de dessin : `draw_primitive`
+  0,4-0,7 µs, tout polygone (cercle, polyligne, tableau de triangles) 4-8 µs, polyligne lissée 10-22 µs
+  (trois polygones). `draw_primitive` pour les petits triangles change ±2 niveaux sur quelques pixels :
+  pas retenu.
+- **À-coups** : en jeu (`BordBake.threaded`), les atlas des Flétris sont lus du cache, réduits, passés en
+  mipmaps et écrits sur WorkerThreadPool (sprite_bake.gd › `_load_cached_threaded`, `_finish_threaded`) ;
+  les empreintes des scripts d'un dossier sont gardées (elles relisaient chaque fichier à chaque sorte :
+  20-50 ms à l'entrée d'une région) ; l'atlas de la faune (world_life_vie.gd) est dessiné sur plusieurs
+  images (cible effacée une fois, mêmes pixels) et réduit sur un autre fil ; un fond du bord du monde
+  manquant (état des régions changé) est construit sur un autre fil avant de poser la tuile. Captures et
+  tests : tout d'un coup, comme avant.
+- **Pas de jeu** : `Regions.region_at` garde ses 4 dernières réponses et les normales des secteurs (fil
+  principal seulement : les fonds du bord l'appellent depuis un autre fil) ; grille des Flétris à clés
+  entières, reconstruction déroulée dans main.gd.
+- **Redessins** : fruit du cycle et restes des Flétris pas redessinés hors de la vue.
+- **Chargement** : les 29 s mesurées chez Antoine sont un premier lancement (cache des atlas vide : leurs
+  empreintes suivent art.gd, anim.gd, draw_batch.gd et les dessins, donc chaque nouvelle version les
+  refait) ; ~9 s ensuite dans le conteneur.
+- **Erreur `rt->direct_to_screen`** : propre au banc (affichage direct à l'écran), pendant sa préparation ;
+  rien dans le jeu.
+
+Paires dans le conteneur contre develop 03c4132 : début −9 % (99e centile −18 %), fin de partie −6 %
+(scripts et dessins −9 %).
+
 ## Rendu sur un autre fil (5/12)
 
 Le jeu exporté rend sur un fil à part (`rendering/driver/threads/thread_model.template=2` dans
@@ -539,4 +573,7 @@ Le jeu exporté rend sur un fil à part (`rendering/driver/threads/thread_model.
 - Paires sur le PC d'Antoine (Godot 4.7.2, même projet) : fin de partie 42,3 → 26,3 ms (2,5 → 1,6 pas
   de jeu par image), début 15,3 → 7,5 ms, 99e centile −35 à −43 %. Le compteur « objets » de la
   dernière image n'est pas comparable entre les deux modes.
+- Build exporté sur le même PC (6/12, sonde `--bench-latence`, 3 séries) : fin de partie 75 → 54 ms,
+  début 53 → 41 ms, mais un appui s'affiche environ une image plus tard (médiane 50 → 67 ms en fin,
+  35 → 57 ms en début). Choix d'Antoine : garder le rendu séparé. 0 plantage sur 19 lancements.
 - `get_image` (cuissons) attend le fil de rendu : juste, mais à surveiller pour les à-coups.

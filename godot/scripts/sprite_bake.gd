@@ -27,6 +27,7 @@ extends RefCounted
 const DrawBatch = preload("res://scripts/draw_batch.gd")
 const FletriArt = preload("res://scripts/fletri_art.gd")
 const Ink = preload("res://scripts/creature_art/ink.gd")
+const BordBake = preload("res://scripts/world_bake/bord_bake.gd")
 
 const CREATURE_DIR := "res://scripts/creature_art/"
 ## Dossier des scripts de créature (un test le remplace par une copie dans user://).
@@ -171,7 +172,27 @@ static func configure() -> void:
 			use_cache = false
 
 
-static func material(elite := false) -> ShaderMaterial:
+## Variantes d'étage des Flétris terrés (palette de l'étage → numéro lu par le shader).
+const ETAGE_LOOKS := {"humus": 1, "galeries": 2, "nappe": 3}
+static var _look_materials := {}
+
+
+## Matériau du sprite : élite (liseré doré) et variante d'étage (« look », 0 = surface ; voir ETAGE_LOOKS).
+static func material(elite := false, look := 0) -> ShaderMaterial:
+	if look > 0:
+		var key := look * 2 + (1 if elite else 0)
+		if not _look_materials.has(key):
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/sprite_tint.gdshader")
+			m.set_shader_parameter("look", look)
+			if elite:
+				m.set_shader_parameter("outline", 1.0)
+			_look_materials[key] = m
+		var lm: ShaderMaterial = _look_materials[key]
+		_set_look_colors(lm, look)
+		if elite:
+			lm.set_shader_parameter("outline_color", Art.c("or"))
+		return lm
 	if elite:
 		if _elite_material == null:
 			_elite_material = ShaderMaterial.new()
@@ -183,6 +204,35 @@ static func material(elite := false) -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = load("res://shaders/sprite_tint.gdshader")
 	return _material
+
+
+## Vrai si m est l'un des matériaux de sprite (avec ou sans liseré, avec ou sans variante d'étage).
+static func is_material(m) -> bool:
+	if m == null:
+		return false
+	return m == _material or m == _elite_material or _look_materials.values().has(m)
+
+
+## Numéro de variante d'une palette d'étage (0 : aucune, la surface).
+static func look_of(palette: String) -> int:
+	return int(ETAGE_LOOKS.get(palette, 0))
+
+
+## Couleurs de la variante, prises à la palette de l'étage (charte : Art.ETAGES).
+static func _set_look_colors(m: ShaderMaterial, look: int) -> void:
+	match look:
+		1:
+			m.set_shader_parameter("col_a", Art.etc("humus", "chair"))
+			m.set_shader_parameter("col_b", Art.etc("humus", "fil"))
+			m.set_shader_parameter("col_c", Art.etc("humus", "chapeau"))
+		2:
+			m.set_shader_parameter("col_a", Art.etc("galeries", "argile"))
+			m.set_shader_parameter("col_b", Art.etc("galeries", "argile_clair"))
+			m.set_shader_parameter("col_c", Art.etc("galeries", "argile_ombre"))
+		3:
+			m.set_shader_parameter("col_a", Art.etc("nappe", "eau"))
+			m.set_shader_parameter("col_b", Art.etc("nappe", "eau_reflet"))
+			m.set_shader_parameter("col_c", Art.etc("nappe", "algue"))
 
 
 # --- Sortes et scripts ---
@@ -271,15 +321,29 @@ static func fingerprint(key: String, r: float) -> String:
 	var kind_id := key.get_slice("@", 0)
 	var parts := [_common(), key, r, _anims_wanted(kind_id)]
 	if script_of(kind_id) != null:
-		for p in _scripts_in(region_dir(kind_id)):
-			parts.append(_sig(p))
+		parts.append_array(_dir_sigs(region_dir(kind_id)))
 	return "%08x" % (hash(parts) & 0xffffffff)
+
+
+## Empreintes des scripts d'un dossier, calculées une fois (elles lisaient chaque fichier à chaque
+## sorte demandée : à-coup de 20 à 50 ms à l'entrée d'une région).
+static var _dir_sig_cache := {}
+
+
+static func _dir_sigs(dir: String) -> Array:
+	if not _dir_sig_cache.has(dir):
+		var sigs := []
+		for p in _scripts_in(dir):
+			sigs.append(_sig(p))
+		_dir_sig_cache[dir] = sigs
+	return _dir_sig_cache[dir]
 
 
 ## Oublie les empreintes calculées (un test qui change un script).
 static func forget_signatures() -> void:
 	_common_sig = ""
 	_scripts.clear()
+	_dir_sig_cache.clear()
 
 
 static func _cache_path(key: String, r: float) -> String:
@@ -487,6 +551,8 @@ static func bake(host: Node, kinds: Array) -> void:
 	var t0 := Time.get_ticks_usec()
 	var todo_old := []
 	var todo_new := []
+	var from_disk := []
+	var t_start := t0
 	for kr in kinds:
 		var kind_id: String = kr[0] if kr is Array else str(kr)
 		var r: float = kr[1] if kr is Array else float(_kinds().get(kind_id, {}).get("radius", 14.0))
@@ -497,7 +563,13 @@ static func bake(host: Node, kinds: Array) -> void:
 		var key := kind_id if extra.is_empty() else elite_key(kind_id, str(extra.get("region", "")))
 		if atlases.has(key) or _failed.has(key):
 			continue
-		if use_cache:
+		if use_cache and BordBake.threaded:
+			# En jeu : le cache est lu sur d'autres fils, plus bas (pas d'à-coup à l'entrée d'une région).
+			var path := _cache_path(key, r)
+			if FileAccess.file_exists(path):
+				from_disk.append([path, key, r, kind_id, art, extra])
+				continue
+		elif use_cache:
 			var cached := _load_cached(key, r)
 			if cached != null:
 				cached.last_used = Time.get_ticks_msec()
@@ -508,6 +580,15 @@ static func bake(host: Node, kinds: Array) -> void:
 			todo_new.append([kind_id, r, art, extra, key])
 		else:
 			todo_old.append([kind_id, r])
+	if not from_disk.is_empty():
+		build_usec += Time.get_ticks_usec() - t0
+		var unread: Array = await _load_cached_threaded(from_disk)
+		for fd in unread:
+			if fd[4] != null:
+				todo_new.append([fd[3], fd[2], fd[4], fd[5], fd[1]])
+			else:
+				todo_old.append([fd[3], fd[2]])
+		t0 = Time.get_ticks_usec()
 	var jobs := []
 	for kr in todo_old:
 		jobs.append(_job_old(host, kr[0], kr[1]))
@@ -527,10 +608,13 @@ static func bake(host: Node, kinds: Array) -> void:
 	if not jobs.is_empty():
 		await RenderingServer.frame_post_draw
 		var t2 := Time.get_ticks_usec()
-		for j in jobs:
-			_finish(j[0], j[1])
+		if BordBake.threaded:
+			await _finish_threaded(jobs)
+		else:
+			for j in jobs:
+				_finish(j[0], j[1])
 		finish_usec += Time.get_ticks_usec() - t2
-	bake_usec += Time.get_ticks_usec() - t0
+	bake_usec += Time.get_ticks_usec() - t_start
 	# Tout ce que cette cuisson a fait ou relu compte comme servi maintenant : sur une machine lente, les
 	# premiers atlas finis dépassaient UNUSED_MSEC avant la fin et trim() les rendait aussitôt.
 	var now := Time.get_ticks_msec()
@@ -592,6 +676,151 @@ static func _finish(a: Atlas, vp: SubViewport) -> void:
 	atlases[a.key] = a
 	if use_cache:
 		_save_cached(a, img)
+
+
+# --- En jeu : lecture, réduction et écriture sur d'autres fils ---
+# Les mêmes opérations que _load_cached et _finish, dans le même ordre (mêmes pixels) ; seules la
+# création des textures et la relecture du rendu restent sur le fil principal, étalées sur les images.
+
+## Temps de fil principal par image (µs) au-delà duquel la création des textures attend l'image suivante.
+const TEX_BUDGET_USEC := 4000
+
+
+## Lit des atlas du cache disque ([chemin, clé, rayon, ...]) sur d'autres fils, puis crée leurs textures.
+## Renvoie les entrées illisibles (à cuire).
+static func _load_cached_threaded(list: Array) -> Array:
+	# Une boîte par tâche : chaque fil n'écrit que dans la sienne.
+	var boxes := []
+	var tasks := []
+	for i in list.size():
+		var path: String = list[i][0]
+		var box := [null]
+		boxes.append(box)
+		tasks.append(WorkerThreadPool.add_task(func(): box[0] = _read_cache_file(path)))
+	BordBake.resize_tasks.append_array(tasks)
+	await _wait_tasks(tasks)
+	var failed := []
+	var t := Time.get_ticks_usec()
+	for i in list.size():
+		var got = boxes[i][0]
+		if got == null or got.is_empty():
+			failed.append(list[i])
+			continue
+		if Time.get_ticks_usec() - t > TEX_BUDGET_USEC:
+			await RenderingServer.frame_post_draw
+			t = Time.get_ticks_usec()
+		var img: Image = got[1]
+		var a := Atlas.new()
+		a.set_meta_dict(got[0])
+		a.key = list[i][1]
+		a.tex = ImageTexture.create_from_image(img)
+		a.bytes = img.get_data_size()
+		a.from_cache = true
+		a.last_used = Time.get_ticks_msec()
+		atlases[a.key] = a
+		cache_hits += 1
+	return failed
+
+
+## Lecture d'un fichier du cache (sur un autre fil) : [méta sans les champs de l'image, Image], ou [].
+static func _read_cache_file(path: String) -> Array:
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return []
+	var m = f.get_var()
+	if not m is Dictionary or not m.has("img_w"):
+		return []
+	var data := f.get_buffer(int(m["img_size"]))
+	if data.size() != int(m["img_size"]):
+		return []
+	var img := Image.create_from_data(int(m["img_w"]), int(m["img_h"]), true, int(m["img_format"]), data)
+	for f2 in ["img_w", "img_h", "img_format", "img_size"]:
+		m.erase(f2)
+	return [m, img]
+
+
+## Comme _finish pour chaque [atlas, viewport] : relecture ici, réduction et mipmaps sur d'autres fils,
+## textures créées ici (étalées), écriture du cache sur d'autres fils.
+static func _finish_threaded(jobs: Array) -> void:
+	var imgs := []
+	var tasks := []
+	for j in jobs:
+		var img := _read(j[1])
+		imgs.append(img)
+		if img == null:
+			_failed[j[0].key] = true
+			continue
+		var factor := ss
+		tasks.append(WorkerThreadPool.add_task(func():
+			if factor > 1:
+				img.resize(img.get_width() / factor, img.get_height() / factor, Image.INTERPOLATE_TRILINEAR)
+			img.generate_mipmaps()))
+	BordBake.resize_tasks.append_array(tasks)
+	await _wait_tasks(tasks)
+	var t := Time.get_ticks_usec()
+	for i in jobs.size():
+		var img: Image = imgs[i]
+		if img == null:
+			continue
+		if Time.get_ticks_usec() - t > TEX_BUDGET_USEC:
+			await RenderingServer.frame_post_draw
+			t = Time.get_ticks_usec()
+		var a: Atlas = jobs[i][0]
+		a.tex = ImageTexture.create_from_image(img)
+		a.bytes = img.get_data_size()
+		a.last_used = Time.get_ticks_msec()
+		atlases[a.key] = a
+		if use_cache:
+			_save_cached_threaded(a, img)
+
+
+## Écrit un atlas dans le cache sur un autre fil (chemin et méta calculés ici).
+static func _save_cached_threaded(a: Atlas, img: Image) -> void:
+	var path := _cache_path(a.key, a.base_r)
+	var stem := a.key.replace("@", "+") + "_"
+	var m := a.meta()
+	cache_writes += 1
+	# Les écritures finies sont rangées au passage (chaque tâche doit être attendue une fois).
+	for done in _save_tasks.duplicate():
+		if WorkerThreadPool.is_task_completed(done) and BordBake.resize_tasks.has(done):
+			BordBake.resize_tasks.erase(done)
+			_save_tasks.erase(done)
+			WorkerThreadPool.wait_for_task_completion(done)
+	var task := WorkerThreadPool.add_task(func(): _write_cache_file(path, stem, m, img))
+	_save_tasks.append(task)
+	BordBake.resize_tasks.append(task)
+
+
+## Écritures du cache en cours (aussi dans BordBake.resize_tasks, attendues à la fermeture).
+static var _save_tasks: Array = []
+
+
+static func _write_cache_file(path: String, stem: String, m: Dictionary, img: Image) -> void:
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	for old in DirAccess.get_files_at(CACHE_DIR):
+		if old.begins_with(stem) and old.substr(stem.length()).length() == 12:
+			DirAccess.remove_absolute(CACHE_DIR + old)
+	var f := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	m["img_w"] = img.get_width()
+	m["img_h"] = img.get_height()
+	m["img_format"] = img.get_format()
+	var data := img.get_data()
+	m["img_size"] = data.size()
+	f.store_var(m)
+	f.store_buffer(data)
+	f.close()
+
+
+## Attend (image après image) que les tâches soient finies, puis les retire de la liste d'attente.
+static func _wait_tasks(tasks: Array) -> void:
+	for task in tasks:
+		while not WorkerThreadPool.is_task_completed(task):
+			await RenderingServer.frame_post_draw
+		if BordBake.resize_tasks.has(task):
+			BordBake.resize_tasks.erase(task)
+			WorkerThreadPool.wait_for_task_completion(task)
 
 
 static func _viewport(host: Node, size: Vector2i, painter: Node2D) -> SubViewport:

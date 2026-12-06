@@ -21,7 +21,7 @@ const PIXEL_TOLERANCE := 24
 const MAX_DIFF_RATIO := 0.0005
 
 ## Chaque scénario est une partie lancée dans un processus neuf (l'état global repart de zéro).
-const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe", "secrets_aube", "carte_etage", "graine_offrandes"]
+const SCENARIOS := ["depart", "combat", "resolution", "galerie", "competences", "boss", "roncier", "quetes", "charte", "interactions", "heros", "monde", "attaque", "regions", "marais", "plateaux", "carte5", "falaises", "vallee", "finale", "foret", "bord", "paysages", "menus", "cumul", "manette", "langue", "anglais", "eclat", "reaction", "vivant", "demo", "bestiaire", "frontieres", "cycle", "cycle_ui", "textes", "textes_en", "barre", "humus", "nappe", "secrets_aube", "carte_etage", "graine_offrandes", "fletris_vie"]
 const GalleryScript = preload("res://tests/visual/gallery.gd")
 const CharteScript = preload("res://tests/visual/charte.gd")
 const HerosScript = preload("res://tests/visual/galerie_heros.gd")
@@ -47,6 +47,8 @@ const NappeScript = preload("res://tests/visual/nappe.gd")
 const SecretsAubeScript = preload("res://tests/visual/secrets_aube.gd")
 const CarteEtageScript = preload("res://tests/visual/carte_etage.gd")
 const GraineOffrandesScript = preload("res://tests/visual/graine_offrandes.gd")
+const FletrisVieScript = preload("res://tests/visual/fletris_vie.gd")
+const FletrisVie = preload("res://scripts/fletris_vie.gd")
 const Demo = preload("res://scripts/demo.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Orb = preload("res://scripts/orb.gd")
@@ -122,6 +124,8 @@ func _ready() -> void:
 	# Monde vivant (world_life.gd) : figé partout, sauf dans son scénario (les autres captures ne
 	# bougent pas avec le vent ni la faune).
 	WorldLife.still = scenario != "vivant"
+	# Flétris de décor hors combat (fletris_vie.gd) : seulement dans leur scénario, posés à la main.
+	FletrisVie.off = scenario != "fletris_vie"
 	main = MainScene.instantiate()
 	# Le robot du mode autotest joue à la place de la souris, sans ses captures ni sa fin de partie.
 	# Activé avant l'ajout à la scène : la partie ne lit ni n'écrit aucune sauvegarde.
@@ -213,6 +217,8 @@ func _ready() -> void:
 			await CarteEtageScript.new().run(self)
 		"graine_offrandes":
 			await GraineOffrandesScript.new().run(self)
+		"fletris_vie":
+			await FletrisVieScript.new().run(self)
 		"textes", "textes_en":
 			await TextesScript.new().run(self)
 		"barre":
