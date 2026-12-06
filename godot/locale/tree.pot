@@ -9751,32 +9751,32 @@ msgstr ""
 msgid "étourdi"
 msgstr ""
 
-#. scripts/game.gd:374
-#. scripts/game.gd:421
+#. scripts/game.gd:380
+#. scripts/game.gd:427
 msgid "Build %d"
 msgstr ""
 
-#. scripts/game.gd:730
+#. scripts/game.gd:736
 msgid "Dans le jeu complet."
 msgstr ""
 
-#. scripts/game.gd:742
+#. scripts/game.gd:748
 msgid "Couvert de cendre : %s"
 msgstr ""
 
-#. scripts/game.gd:742
+#. scripts/game.gd:748
 msgid "un évènement du monde doit le libérer."
 msgstr ""
 
-#. scripts/game.gd:751
+#. scripts/game.gd:757
 msgid "Tu portes déjà l'héritage d'un gardien : « %s »."
 msgstr ""
 
-#. scripts/game.gd:761
+#. scripts/game.gd:767
 msgid "Demande la compétence « %s »."
 msgstr ""
 
-#. scripts/game.gd:764
+#. scripts/game.gd:770
 msgid "Incompatible avec « %s »."
 msgstr ""
 
