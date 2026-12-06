@@ -7367,6 +7367,10 @@ msgstr "Barkborer Beetle"
 msgid "Scissipore"
 msgstr "Splitspore"
 
+#. data/enemies.json › kinds › silure › name
+msgid "Silure de nappe"
+msgstr "Water-Table Catfish"
+
 #. data/enemies.json › kinds › souche › name
 msgid "Souche gorgée"
 msgstr "Swollen Stump"
@@ -9733,6 +9737,10 @@ msgstr "Underground"
 #. scripts/enemy_behaviors/rootwalker.gd:166
 msgid "Dans la racine"
 msgstr "In the root"
+
+#. scripts/enemy_behaviors/swimmer.gd:112
+msgid "Sous l'eau"
+msgstr "Underwater"
 
 #. scripts/etage_arene.gd:345
 msgid "Phase %d sur %d"

@@ -3,7 +3,7 @@
 ## - Peuplement : à l'arrivée dans un étage, chaque chambre reçoit ses habitants (« peuplement », loin du héros) ; ensuite des apparitions régulières (« intervalle », « salve », « plafond », « par_chambre ») dans les chambres hors de l'écran (« distance »). Réglages : data/etages.json › ennemis (étage puis « defaut »).
 ## - Menace : plus haute qu'en surface (« menace_facteur » × la menace au fond d'une région, plancher « menace_plancher »), sans équilibrage fin.
 ## - Tous les ennemis restent dans les salles et couloirs (etage_map.keep_inside).
-## - Sortes propres (F-F) : chaque étage a un Flétri né de sa loi (data/etages.json › ennemis › propres) : la Courtilière aveugle de l'humus (enemy_behaviors/lucifuge.gd), le Passe-racine des galeries (rootwalker.gd).
+## - Sortes propres (F-F) : chaque étage a un Flétri né de sa loi (data/etages.json › ennemis › propres) : la Courtilière aveugle de l'humus (enemy_behaviors/lucifuge.gd), le Passe-racine des galeries (rootwalker.gd), le Silure de la nappe (swimmer.gd).
 ## - Lois (data/etages.json › loi) : lues par leur API quand la loi est en place (Nuit, Murs, Maree) ; sinon comportement normal. nuit : la Luciole flétrie est la seule lumière ennemie, la Sporule éclate en lumière ; murs : les ennemis s'arrêtent aux racines fermées, le Termite suit le chemin ouvert, le Scarabée les traverse ; maree : la Sangsue nage vite dans l'eau, le Crapaud rejoint les îlots, les traînées du Traîne-vase restent à marée basse.
 extends RefCounted
 

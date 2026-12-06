@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-770 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+772 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -258,6 +258,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `courtiliere.gd` < RefCounted : Courtilière aveugle (étage I, l'humus), « Bestiaire d'herbier » : une courtilière (taupe-grillon) qui vit dans le noir de l'humus depuis si longtemps qu'elle en a perdu…
 - `outils.gd` < RefCounted : Outils de dessin des vraies formes de la descente (jalon 15, planche D) : palettes d'étage, fils de mycélium, éclats de verre, anneaux de corps, roche, racines qui…
 - `passe_racine.gd` < RefCounted : Passe-racine (étage II, les galeries), « Bestiaire d'herbier » : un Flétri fait des mêmes racines rousses que les portes qui ferment les galeries, tressées en un corps…
+- `silure.gd` < RefCounted : Silure de nappe (étage III, la nappe), « Bestiaire d'herbier » : un grand silure de l'eau noire sous la surface, dos de pierre lavée vert-de-gris, ventre pâle, tête…
 
 ## godot/scripts/creature_art/heros/
 
@@ -400,6 +401,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `shooter.gd` < EnemyBehavior : Tireur d'épines : garde ses distances (keep_min à keep_max), vise (windup) puis tire une épine.
 - `slam.gd` < EnemyBehavior : Tertre de pierre (forêt pétrifiée, région de Racine) : un colosse lent qui marche droit sur le joueur.
 - `splitter.gd` < EnemyBehavior : Scissipore (marais de Spore) : marche sur le joueur ; au contact, il gonfle (cercle annoncé au sol) puis souffle une bouffée de spores autour de lui.
+- `swimmer.gd` < EnemyBehavior : Silure de nappe (étage III, la nappe ; F-F « un Flétri par étage ») : né de la loi de la marée (etage_maree.gd, classe Maree).
 
 ## godot/scripts/region_art/
 

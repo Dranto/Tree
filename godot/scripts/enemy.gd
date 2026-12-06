@@ -567,6 +567,7 @@ func take_damage(amount: float, crit: bool, dot := false) -> void:
 		return
 	if guard_time > 0.0:
 		amount *= 1.0 - guard_cut
+	amount *= _behavior.damage_mult(self)
 	var shown := amount
 	if max_shield > 0.0:
 		shield_wait = float(ELITES["affixes"]["ecorce"].get("regen_delay", 4.0))

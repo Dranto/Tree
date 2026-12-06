@@ -130,7 +130,12 @@
     {"id": "passe_racine", "name": "Passe-racine", "behavior": "rootwalker", "region": "descente", "etage": 2,
      "hp": 70, "speed": 62, "damage": 9, "radius": 16, "xp": 8, "color": "#a8724e",
      "reach": 520, "rush_speed": 210, "emerge": 0.35, "windup": 0.55, "cooldown": 2.2,
-     "lash_len": 175, "lash_width": 30, "lash_damage": 15, "recover": 0.9}
+     "lash_len": 175, "lash_width": 30, "lash_damage": 15, "recover": 0.9},
+    {"id": "silure", "name": "Silure de nappe", "behavior": "swimmer", "region": "descente", "etage": 3,
+     "hp": 64, "speed": 60, "damage": 8, "radius": 16, "xp": 8, "color": "#6f7b74",
+     "swim_speed": 185, "range": 260, "cooldown": 2.4, "windup": 0.6,
+     "charge_speed": 600, "charge_dist": 240, "charge_damage": 16, "recover": 0.8,
+     "flop_speed": 26, "stranded_mult": 1.6}
   ],
   "ordinary": {
     "kinds": {"fletri": 0.6, "cendreux": 0.28, "colosse": 0.12,

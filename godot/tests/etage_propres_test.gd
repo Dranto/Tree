@@ -4,7 +4,9 @@
 ## longtemps par une lumière qui n'est pas celle du héros), bondit au bord de la lanterne du masque, fuit la
 ## lumière puis s'enterre ; masque éteint, elle jaillit sous le héros. Galeries : le Passe-racine
 ## (enemy_behaviors/rootwalker.gd) court à une porte de racines qui frémit, s'y fond (caché, intouchable) et,
-## quand elle se ferme, ressort de l'autre côté, celui du héros, pour le fouetter.
+## quand elle se ferme, ressort de l'autre côté, celui du héros, pour le fouetter. Nappe : le Silure
+## (enemy_behaviors/swimmer.gd) nage sous l'eau à marée haute (caché, intouchable), bondit, et s'échoue à
+## marée basse (plus de dégâts reçus) jusqu'au retour de l'eau.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/etage_propres_test.gd
 ## Ne lit ni n'écrit la sauvegarde de partie.
 extends SceneTree
@@ -53,6 +55,7 @@ func _run() -> void:
 
 	await _humus(em, foes)
 	await _galeries(em, foes)
+	await _nappe(em, foes)
 
 	em.go_to(0)
 	await _frames(3)
@@ -232,5 +235,90 @@ func _galeries(em, foes) -> void:
 	check(out_side, "la porte fermée, il ressort de l'autre côté, celui du héros")
 	check(murs.k_gate[gi] >= murs.SOLID, "la porte est bien fermée entre son départ et lui")
 	check(lashed, "puis il fouette le héros")
+	m.spawn_paused = false
+	await _clear()
+
+
+func _nappe(em, foes) -> void:
+	print("Étage III : le Silure de nappe")
+	var Maree = load("res://scripts/etage_maree.gd")
+	em.go_to(3)
+	await _frames(60)
+	m.spawn_paused = true
+	await _clear()
+	check(Maree.law() != null, "la marée à l'étage III")
+	var picked := 0
+	for i in 400:
+		if foes._pick_native() == "silure":
+			picked += 1
+	check(picked > 20, "il est tiré dans sa part des apparitions (%d sur 400)" % picked)
+	Maree.hold(1.0)
+	await _frames(240)
+	# Une eau assez grande pour nager : un point mouillé dont les voisins le sont aussi.
+	var wet := Vector2.INF
+	for r in em.rooms:
+		for i in 40:
+			var q: Vector2 = r["pos"] + Vector2.from_angle(i * 0.9) * (float(r["r"]) * 0.08 * (1 + i % 10))
+			var ok: bool = em.keep_inside(q, 16.0) == q
+			for d in 8:
+				ok = ok and Maree.flooded(q + Vector2.from_angle(d * TAU / 8.0) * 120.0)
+			if wet == Vector2.INF and ok:
+				wet = q
+	check(wet != Vector2.INF, "une eau large à marée haute")
+	if wet == Vector2.INF:
+		Maree.release()
+		return
+	m.player.position = wet + Vector2(700, 0)
+	var c = m.spawn_enemy_kind("silure", wet, 1.0)
+	c.max_hp = 1e6
+	c.hp = 1e6
+	await _frames(5)
+	check(c.state == "" and c.hidden() and c._behavior.harmless(c), "à marée haute, il nage sous l'eau : caché, inoffensif")
+	var hp0: float = c.hp
+	c.take_damage(10.0, false)
+	check(is_equal_approx(c.hp, hp0), "les coups directs passent au-dessus de lui")
+	var dry_out := true
+	for i in 60:
+		await physics_frame
+		m.player.position = wet + Vector2(700, 0)
+		if not Maree.flooded(c.position):
+			dry_out = false
+	check(dry_out, "en nageant, il ne quitte pas l'eau")
+	# À portée : il se cabre et bondit.
+	c.position = wet
+	var lunged := false
+	for i in 60 * 4:
+		m.player.position = wet + Vector2(150, 0)
+		await physics_frame
+		if c.state == "charge":
+			lunged = true
+			break
+	check(lunged, "à portée, il bondit sur le héros")
+	# Marée basse : il s'échoue, prend plus de coups ; l'eau revenue, il replonge.
+	m.player.position = wet + Vector2(900, 0)
+	Maree.hold(0.0)
+	var stranded := false
+	for i in 60 * 6:
+		await physics_frame
+		m.player.position = wet + Vector2(900, 0)
+		if c.state == "echoue":
+			stranded = true
+			break
+	check(stranded, "à marée basse, il s'échoue")
+	if stranded:
+		check(not c.hidden() and not c._behavior.harmless(c), "échoué, il est à découvert")
+		hp0 = c.hp
+		c.take_damage(10.0, false)
+		check(hp0 - c.hp > 14.0, "échoué, il prend plus de coups (%.1f pour 10)" % (hp0 - c.hp))
+	Maree.hold(1.0)
+	var back := false
+	for i in 60 * 6:
+		await physics_frame
+		m.player.position = wet + Vector2(900, 0)
+		if c.state == "" and Maree.flooded(c.position):
+			back = true
+			break
+	check(back, "la marée revenue, il replonge")
+	Maree.release()
 	m.spawn_paused = false
 	await _clear()

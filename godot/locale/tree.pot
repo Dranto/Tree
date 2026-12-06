@@ -7365,6 +7365,10 @@ msgstr ""
 msgid "Scissipore"
 msgstr ""
 
+#. data/enemies.json › kinds › silure › name
+msgid "Silure de nappe"
+msgstr ""
+
 #. data/enemies.json › kinds › souche › name
 msgid "Souche gorgée"
 msgstr ""
@@ -9730,6 +9734,10 @@ msgstr ""
 
 #. scripts/enemy_behaviors/rootwalker.gd:166
 msgid "Dans la racine"
+msgstr ""
+
+#. scripts/enemy_behaviors/swimmer.gd:112
+msgid "Sous l'eau"
 msgstr ""
 
 #. scripts/etage_arene.gd:345

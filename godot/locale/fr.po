@@ -7367,6 +7367,10 @@ msgstr "Scarabée perce-écorce"
 msgid "Scissipore"
 msgstr "Scissipore"
 
+#. data/enemies.json › kinds › silure › name
+msgid "Silure de nappe"
+msgstr "Silure de nappe"
+
 #. data/enemies.json › kinds › souche › name
 msgid "Souche gorgée"
 msgstr "Souche gorgée"
@@ -9733,6 +9737,10 @@ msgstr "Sous terre"
 #. scripts/enemy_behaviors/rootwalker.gd:166
 msgid "Dans la racine"
 msgstr "Dans la racine"
+
+#. scripts/enemy_behaviors/swimmer.gd:112
+msgid "Sous l'eau"
+msgstr "Sous l'eau"
 
 #. scripts/etage_arene.gd:345
 msgid "Phase %d sur %d"

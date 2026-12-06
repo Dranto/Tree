@@ -2,7 +2,8 @@
 ## figées autour du héros qui montrent ce que la loi fait au Flétri de l'étage (humus : la Courtilière aveugle
 ## invisible dans le noir parmi des yeux qui luisent, débusquée au bord de la lanterne, sonnée sous un
 ## champignon, son bond annoncé ; galeries : le Passe-racine fondu dans une porte de racines fermée, qui en
-## ressort du côté du héros et le fouette ; « --nuit=0 » : la même scène sans le noir, pour le détail).
+## ressort du côté du héros et le fouette ; nappe : le Silure sous l'eau à marée haute, son bond, échoué à
+## marée basse ; « --nuit=0 » : la même scène sans le noir, pour le détail).
 ## Lancer : tools/godot.sh --xvfb --audio-driver Dummy --resolution 1600x900 -s res://tests/descente/fletris_propres_vues.gd -- --etage=1 --out=DOSSIER [--nuit=0] [--zoom=1.6]
 extends SceneTree
 
@@ -62,6 +63,8 @@ func _run() -> void:
 			await _humus(em, night)
 		2:
 			await _galeries(em)
+		3:
+			await _nappe(em)
 	quit(0)
 
 
@@ -167,3 +170,27 @@ func _galeries(em) -> void:
 	_put("passe_racine", mid - along * 160.0, "", 0.0)
 	await _shot("galeries_2_fouet")
 	murs.manual = false
+
+
+func _nappe(em) -> void:
+	var Maree = load("res://scripts/etage_maree.gd")
+	var rooms: Array = em.rooms.filter(func(r): return r["kind"] == "chambre" and r["id"] == "vent")
+	var rm: Dictionary = rooms[0] if not rooms.is_empty() else em.rooms[1]
+	var c: Vector2 = rm["pos"]
+	# 1. Marée haute : deux Silures sous l'eau (une nageoire, un sillage), un troisième se cabre.
+	Maree.hold(1.0)
+	await _frames(200)
+	await _place(c)
+	for q: Vector2 in [Vector2(-260, 90), Vector2(240, 150)]:
+		var e = _put("silure", c + q)
+		e.face = Vector2.RIGHT if q.x < 0 else Vector2.LEFT
+	_put("silure", c + Vector2(200, -120), "windup", 0.25, Vector2(-200, 120).normalized())
+	await _shot("nappe_1_maree_haute")
+	# 2. Marée basse : échoués sur la vase, ils se tordent ; on les frappe.
+	Maree.hold(0.0)
+	await _frames(200)
+	await _place(c)
+	for q: Vector2 in [Vector2(-180, 60), Vector2(170, -70), Vector2(40, 190)]:
+		_put("silure", c + q, "echoue")
+	await _shot("nappe_2_maree_basse")
+	Maree.release()

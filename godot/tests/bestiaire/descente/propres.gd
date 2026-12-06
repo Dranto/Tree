@@ -10,6 +10,7 @@ const Sortes = preload("res://tests/bestiaire/sortes.gd")
 ## Poses de chaque sorte (en plus du repos, de la marche, de l'annonce, de la frappe et du coup reçu).
 const EXTRA := {
 	"courtiliere": [{"state": "ebloui", "t": 0.2}, {"state": "charge", "charge": 1.0, "moving": 1.0}, {"digging": 0.5, "t": 0.3}, {"under": 1.0, "moving": 1.0, "t": 0.4}],
+	"silure": [{"state": "charge", "charge": 1.0, "moving": 1.0}, {"swim": 1.0, "moving": 1.0, "t": 0.3}, {"state": "echoue", "t": 0.2}, {"state": "echoue", "t": 0.5}],
 	"passe_racine": [{"fondu": 1.0, "t": 0.3}, {"sort": 0.6, "t": 0.3}, {"sort": 0.2, "t": 0.3}],
 }
 
