@@ -98,10 +98,12 @@ func _run() -> void:
 	await _frames(2)
 	check(Nuit.light_at(e.position) > dark, "la Luciole flétrie éclaire autour d'elle")
 	var far = m.spawn_enemy_kind("sporule", chambers[2]["pos"], 1.0)
-	var dark2: float = Nuit.light_at(far.position)
+	# Position gardée : sur une machine lente, la Sporule morte peut être libérée pendant l'attente.
+	var far_pos: Vector2 = far.position
+	var dark2: float = Nuit.light_at(far_pos)
 	foes.on_death(far)
 	await _frames(2)
-	check(Nuit.light_at(far.position) > dark2, "la Sporule éclate en lumière")
+	check(Nuit.light_at(far_pos) > dark2, "la Sporule éclate en lumière")
 	var plain = m.spawn_enemy_kind("fletri", chambers[3]["pos"], 1.0)
 	var dark3: float = Nuit.light_at(plain.position)
 	foes.before(plain)
