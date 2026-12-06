@@ -428,6 +428,7 @@ func right_click(id: int) -> void:
 	elif Game.allocated.has(id):
 		var cost: int = Game.refund_cost(id)
 		if planner.forget(id):
+			Sfx.play("noeud_oublie")
 			if cost > 0:
 				say(Loc.t("Nœud oublié : %d essence") % cost)
 		elif id != 0:
