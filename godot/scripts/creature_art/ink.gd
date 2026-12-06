@@ -32,6 +32,15 @@ static var ash := 0.0
 ## le moteur la dessine à part, sous tous les acteurs.
 static var no_shadow := false
 static var shadow_seen := Rect2()
+## Film « tracé » de la vitrine (tools/trace-film.sh) : le dessin s'arrête au trait trace (-1 : tout,
+## toujours en jeu, où rien d'autre n'est fait qu'un test). Chaque polygone, coup de pinceau ou halo
+## compte pour un trait (traced) ; un trait se pose sur trace_span traits de trace (balayage autour de
+## son centre, ou le long du pinceau), si bien que plusieurs traits s'écrivent à la fois.
+static var trace := -1.0
+static var trace_span := 1.0
+static var traced := 0
+## Cadre (écran) de ce qui a été tracé : la vitrine y cadre le gardien.
+static var traced_rect := Rect2()
 
 
 static func encre() -> Color:
@@ -59,6 +68,9 @@ static func _size(w: PackedVector2Array) -> float:
 static func _poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 	if pts.size() < 3:
 		return
+	if trace >= 0.0:
+		_trace_poly(ci, pts, col)
+		return
 	# Une seule triangulation (draw_colored_polygon la refaisait) : mêmes triangles, mêmes pixels.
 	var tri := Geometry2D.triangulate_polygon(pts)
 	if not tri.is_empty():
@@ -68,6 +80,40 @@ static func _poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
 
 ## Couleur unique d'un polygone plein (réutilisée d'un appel à l'autre).
 static var _one := PackedColorArray([Color.WHITE])
+
+
+## Film « tracé » : part (0 → 1) du trait suivant déjà posée, et compte le trait.
+static func pen() -> float:
+	traced += 1
+	return clampf((trace - traced + 1.0) / trace_span, 0.0, 1.0)
+
+
+## Film « tracé » : un polygone apparaît en balayage, de la lumière (haut gauche) autour de son centre.
+static func _trace_poly(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	var r := Rect2(pts[0], Vector2.ZERO)
+	for q in pts:
+		r = r.expand(q)
+	traced_rect = r if traced_rect.size == Vector2.ZERO else traced_rect.merge(r)
+	var k := pen()
+	if k <= 0.0:
+		return
+	var shapes := [pts]
+	if k < 1.0:
+		var cen := r.get_center()
+		var rad := r.size.length()
+		var a0 := LIGHT.angle()
+		var wedge := PackedVector2Array([cen])
+		var n := maxi(2, int(k * 32.0))
+		for i in n + 1:
+			wedge.append(cen + Vector2.from_angle(a0 + TAU * k * i / n) * rad)
+		shapes = Geometry2D.intersect_polygons(pts, wedge)
+	for poly in shapes:
+		var tri := Geometry2D.triangulate_polygon(poly)
+		if not tri.is_empty():
+			_one[0] = col
+			RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), tri, poly, _one)
+
+
 
 
 static func _shift(pts: PackedVector2Array, d: Vector2) -> PackedVector2Array:
@@ -125,6 +171,12 @@ static func brush(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, w: f
 		return
 	var p := xf * pts
 	var k := xf.get_scale().abs().x
+	var grow := 1.0
+	if trace >= 0.0:
+		grow = pen()
+		if grow <= 0.0:
+			return
+		traced -= 1   # _poly le recompte
 	# Points intermédiaires (lissage simple de Chaikin) pour un trait souple.
 	for _i in 2:
 		var m := p.size()
@@ -151,6 +203,14 @@ static func brush(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, w: f
 		var o := d.orthogonal() * (w * k * 0.5 * maxf(prof, 0.12))
 		out[i] = p[i] + o
 		out[2 * n - 1 - i] = p[i] - o
+	if grow < 1.0:
+		# Film « tracé » : le pinceau avance, seule la part déjà parcourue est posée.
+		var m := maxi(2, int(ceilf(n * grow)))
+		out = out.slice(0, m) + out.slice(2 * n - m)
+		trace += 1.0e6   # _poly pose le trait entier (déjà coupé), puis la trace revient
+		_poly(ci, out, shade(col) if col != encre() else col)
+		trace -= 1.0e6
+		return
 	_poly(ci, out, shade(col) if col != encre() else col)
 
 
@@ -218,7 +278,7 @@ static func ember(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, glow
 	for q in w:
 		cen += q
 	cen /= w.size()
-	if glow > 0.0:
+	if glow > 0.0 and (trace < 0.0 or pen() > 0.0):
 		ci.draw_circle(cen, s * (0.9 + 0.8 * glow), Color(Art.bc("braise"), 0.10 + 0.18 * glow))
 		ci.draw_circle(cen, s * (0.55 + 0.4 * glow), Color(Art.bc("braise"), 0.16 + 0.22 * glow))
 	_poly(ci, w, Art.bc("braise"))
@@ -227,7 +287,7 @@ static func ember(ci: CanvasItem, xf: Transform2D, pts: PackedVector2Array, glow
 
 ## Halo doux (lueur de sève, braise d'une annonce) : disques concentriques transparents.
 static func halo(ci: CanvasItem, p: Vector2, r: float, col: Color, k := 1.0) -> void:
-	if mono or k <= 0.0:
+	if mono or k <= 0.0 or (trace >= 0.0 and pen() <= 0.0):
 		return
 	for i in 4:
 		var u := 1.0 - i * 0.22
@@ -250,7 +310,7 @@ static func blink(t: float, salt := 0.0) -> float:
 ## Braises qui s'échappent : n étincelles qui montent (dir.y < 0) ou tombent depuis p (repère local),
 ## sur une durée de vie cyclique ; taille s.
 static func sparks(ci: CanvasItem, xf: Transform2D, p: Vector2, dir: Vector2, n: int, t: float, s: float, k := 1.0) -> void:
-	if mono or k <= 0.0:
+	if mono or k <= 0.0 or (trace >= 0.0 and pen() <= 0.0):
 		return
 	for i in n:
 		var u := fposmod(t * 0.9 + i / float(n) + p.x * 0.013, 1.0)

@@ -59,7 +59,7 @@ static func shard(ci: CanvasItem, xf: Transform2D, p: Vector2, s: float, a: floa
 
 ## Rayon de lumière renvoyé (verre, masque) : un fuseau transparent de p dans la direction a.
 static func ray(ci: CanvasItem, xf: Transform2D, p: Vector2, a: float, l: float, w: float, col: Color, k := 1.0) -> void:
-	if Ink.mono or k <= 0.0:
+	if Ink.mono or k <= 0.0 or (Ink.trace >= 0.0 and Ink.pen() <= 0.0):
 		return
 	var d := Vector2.from_angle(a)
 	var n := d.orthogonal()
@@ -118,7 +118,7 @@ static func eye(ci: CanvasItem, xf: Transform2D, p: Vector2, r: float, open: flo
 
 ## Gouttes / jets d'eau (Buveur) : arc de gouttes de p dans la direction a.
 static func jet(ci: CanvasItem, xf: Transform2D, p: Vector2, a: float, l: float, s: float, t: float, etage := 3, k := 1.0) -> void:
-	if Ink.mono or k <= 0.0:
+	if Ink.mono or k <= 0.0 or (Ink.trace >= 0.0 and Ink.pen() <= 0.0):
 		return
 	var d := Vector2.from_angle(a)
 	for i in 9:
@@ -130,7 +130,7 @@ static func jet(ci: CanvasItem, xf: Transform2D, p: Vector2, a: float, l: float,
 
 ## Ondes à la surface de l'eau autour de p (ellipses aplaties).
 static func ripples(ci: CanvasItem, xf: Transform2D, p: Vector2, r: float, n: int, t: float, col: Color) -> void:
-	if Ink.mono:
+	if Ink.mono or (Ink.trace >= 0.0 and Ink.pen() <= 0.0):
 		return
 	for i in n:
 		var u := fposmod(t * 0.4 + i / float(n), 1.0)
@@ -141,7 +141,7 @@ static func ripples(ci: CanvasItem, xf: Transform2D, p: Vector2, r: float, n: in
 
 ## Cendre qui s'envole (souffle du Harfang terré, mort, fond) : flocons gris de p, direction dir.
 static func ash_flakes(ci: CanvasItem, xf: Transform2D, p: Vector2, dir: Vector2, spread: float, n: int, t: float, s: float, col: Color, k := 1.0) -> void:
-	if Ink.mono or k <= 0.0:
+	if Ink.mono or k <= 0.0 or (Ink.trace >= 0.0 and Ink.pen() <= 0.0):
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(p.x * 13.0 + p.y * 7.0) + n

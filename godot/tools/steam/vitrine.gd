@@ -7,6 +7,8 @@
 ##   --shots=a,b      captures à prendre (voir SHOTS), toutes par défaut
 ##   --out=DOSSIER    dossier des images
 ##   --clip=NOM       un plan de bande-annonce (voir CLIPS), joué en direct (Movie Maker)
+##   --trace=a,b      film « tracé » des gardiens de la descente (trace.gd, tools/trace-film.sh) ;
+##                    « --trace=tous » pour les sept
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
@@ -14,6 +16,7 @@ const BuildBot = preload("res://scripts/build_bot.gd")
 const Content = preload("res://scripts/content.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Regions = preload("res://scripts/regions.gd")
+const TraceFilm = preload("res://tools/steam/trace.gd")
 
 const SHOTS := ["ronce_combat", "ronce_boss", "ronce_coeur", "vague", "arbre", "couronne", "region", "finale"]
 ## Captures de la page de la démo (Ronce seule, « -- --demo ») : rien hors de la région de Ronce.
@@ -69,6 +72,7 @@ func _ready() -> void:
 	rng.seed = 1234
 	var shots: Array = (DEMO_SHOTS if Demo.active() else SHOTS).duplicate()
 	var clip := ""
+	var trace := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			shots = Array(arg.get_slice("=", 1).split(","))
@@ -76,6 +80,14 @@ func _ready() -> void:
 			out_dir = arg.get_slice("=", 1)
 		elif arg.begins_with("--clip="):
 			clip = arg.get_slice("=", 1)
+		elif arg.begins_with("--trace="):
+			trace = arg.get_slice("=", 1)
+	if trace != "":
+		var film := TraceFilm.new()
+		add_child(film)
+		await film.run([] if trace == "tous" else Array(trace.split(",")), out_dir)
+		get_tree().quit(0)
+		return
 	if clip != "":
 		await _film(clip)
 		get_tree().quit(0)
