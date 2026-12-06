@@ -44,8 +44,17 @@ const FORME_ACHIEVEMENTS := {"FORME_MYCELIUM": [1, "mycelium"], "FORME_NYMPHE": 
 	"FORME_RHIZOME": [2, "rhizome"], "FORME_HARFANG": [2, "harfang"],
 	"FORME_BUVEUR": [3, "buveur"], "FORME_SOCLE": [3, "socle"], "FORME_RACINE": [4, "racine"]}
 const DESCENTE_ACHIEVEMENT := "DESCENTE"
+## Succès du contenu facultatif (chantier F-E, 6/12) : les trois épreuves des étages, les dix masques
+## d'avant, toutes les trouvailles, et la Mère-Ronce et la Flétrissure vaincues en Difficile. Cumulatifs
+## d'un cycle à l'autre : ce qui est fait est noté par un drapeau « succes_… » (gardé par Cycles.KEEP_PREFIXES),
+## car les drapeaux d'épreuve et de trouvaille reviennent à zéro à chaque cycle. Rien dans la démo.
+const COLLECTION_ACHIEVEMENTS := ["TROIS_EPREUVES", "DIX_MASQUES", "TROUVAILLES", "RONCE_DIFFICILE", "FINALE_DIFFICILE"]
+const SUCCES_PREFIX := "succes_"
+## Épreuves de la descente : [étage, id] (drapeau Etages.flag).
+const EPREUVES := [[1, "larve"], [2, "greffe"], [3, "remontee"]]
+const Regions = preload("res://scripts/regions.gd")
 const ACHIEVEMENTS := BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + ["FORME_MYCELIUM", "FORME_NYMPHE",
-	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"]
+	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"] + COLLECTION_ACHIEVEMENTS
 ## Drapeau d'aventure de la Flétrissure vaincue (Objectives.FINALE_WON).
 const FINALE_FLAG := "finale_vaincue"
 ## Fichiers suivis par Steam Cloud : chemin local → nom dans le Cloud.
@@ -269,6 +278,10 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 	for id in achievements():
 		# Les drapeaux d'étage reviennent à zéro au cycle suivant ; l'héritage du gardien (gardé d'un cycle à
 		# l'autre, Heritage.etage_flag) dit qu'il a été vaincu à un cycle passé.
+		if id in COLLECTION_ACHIEVEMENTS:
+			if collection_done(id, flags):
+				out.append(id)
+			continue
 		if id == DESCENTE_ACHIEVEMENT:
 			if bool(flags.get("fond_vaincu", false)) or bool(flags.get("etage4_racine_heritage", false)):  # Etages.FOND_WON
 				out.append(id)
@@ -288,6 +301,65 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 		if n > 1 or bool(flags.get(flag, false)):
 			out.append(id)
 	return out
+
+
+## Identifiants de toutes les trouvailles (surface et étages).
+static func curio_ids() -> Array:
+	var out: Array = []
+	for reg in Regions.ids():
+		for e in Regions.def(reg).get("curiosites", []):
+			if e is Dictionary:
+				out.append(str(e.get("id", "")))
+	for n in range(1, 4):
+		for e in Etages.value("curiosites", [], n):
+			if e is Dictionary:
+				out.append(str(e.get("id", "")))
+	return out
+
+
+## Note dans « flags » ce que les drapeaux du cycle disent d'épreuves et de trouvailles faites : ces drapeaux
+## reviennent à zéro au cycle suivant, pas les « succes_… ».
+static func latch_collection(flags: Dictionary) -> void:
+	for e in EPREUVES:
+		if bool(flags.get(Etages.flag(e[0], e[1]), false)):
+			flags[SUCCES_PREFIX + "epreuve_" + str(e[1])] = true
+	for id in curio_ids():
+		if bool(flags.get("curio_" + id, false)):
+			flags[SUCCES_PREFIX + "curio_" + id] = true
+
+
+## Drapeau « succes_… » posé à la victoire sur un boss en Difficile (région « ronce » ou « finale »).
+static func hard_flag(region: String) -> String:
+	return SUCCES_PREFIX + region + "_difficile"
+
+
+## Le succès du contenu facultatif « id » est-il mérité d'après ces drapeaux ?
+static func collection_done(id: String, flags: Dictionary) -> bool:
+	var f := flags.duplicate()
+	latch_collection(f)
+	match id:
+		"TROIS_EPREUVES":
+			return EPREUVES.all(func(e): return bool(f.get(SUCCES_PREFIX + "epreuve_" + str(e[1]), false)))
+		"DIX_MASQUES":
+			return Masques.found_count(f) >= Masques.ids().size()
+		"TROUVAILLES":
+			return curio_ids().all(func(c): return bool(f.get(SUCCES_PREFIX + "curio_" + c, false)))
+		"RONCE_DIFFICILE":
+			return bool(f.get(hard_flag("ronce"), false))
+		"FINALE_DIFFICILE":
+			return bool(f.get(hard_flag("finale"), false))
+	return false
+
+
+## Une épreuve, une trouvaille ou un masque vient d'être fait, ou un boss vaincu en Difficile : note ce qui
+## compte et débloque ce qui est mérité. « hard_region » : région du boss vaincu en Difficile (« » sinon).
+func note_collection(hard_region := "") -> void:
+	if hard_region in ["ronce", "finale"] and Settings.difficulty == "difficile":
+		Game.flags[hard_flag(hard_region)] = true
+	latch_collection(Game.flags)
+	for id in COLLECTION_ACHIEVEMENTS:
+		if id in achievements() and collection_done(id, Game.flags):
+			unlock(id)
 
 
 ## Rattrapage : débloque les succès des boss déjà vaincus (sauvegarde d'avant Steam, autre machine).
