@@ -101,6 +101,7 @@ region_engine 12
 region_ui 10
 remains_sprite 40
 replay 50
+replay_score 75
 rich_text 10
 ronce_musique 62
 ronce_musique@cycle2 85

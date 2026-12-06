@@ -72,6 +72,13 @@
     "window": 0.1,
     "invuln_bonus": 0.12
   },
+  "rejeu_mesure": {
+    "_doc": "Note d'un combat rejoué à la pierre de rejeu (scripts/replay_score.gd), 0 à 5 pétales gravés sur la pierre : 1 pour la victoire, 1 pour au moins per_minute gestes en mesure (esquives et compétences) par minute de combat, 1 si au moins dodge_share des esquives tombent sur le temps (dès dodge_min esquives), 1 pour au plus hits_few coups reçus, 1 pour aucun coup reçu. Cinq pétales : succès « Sans fausse note ». N'agit pas sur le combat. À régler à la fin.",
+    "per_minute": 6.0,
+    "dodge_min": 6,
+    "dodge_share": 0.75,
+    "hits_few": 4
+  },
   "punish": {
     "_doc": "Punir les coups reçus (jalon 10 C, scripts/player.gd › take_hit). Dégâts reçus : × (1 + damage_per_level × (niveau − 1) + damage_per_heart × Cœurs purifiés). Seuls comptent (perte de sève, soin bloqué, étourdissement) les coups d'au moins min_frac de la vie max : les petites brûlures du poison n'y comptent pas. Un coup d'au moins stagger_min de la vie max étourdit : vitesse × stagger_speed pendant stagger secondes, avec un recul de recoil pixels. Chaque coup fait perdre sap_loss de l'expérience du niveau en cours (jamais un niveau). Le soin (régénération, vol de vie, compétences) est bloqué heal_block secondes ; le sanctuaire et le niveau gagné soignent toujours. « boss » : les coups des boss comptent ce multiple pour l'étourdissement et la perte de sève.",
     "damage_per_level": 0.004,

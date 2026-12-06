@@ -43,6 +43,7 @@ class Capsule extends Node2D:
 	var spec: Dictionary = {}
 	var mode := "capsule"   # capsule, logo, icone
 	var numeral := ""   # médaille d'un succès de cycle : « II », « III » sur un cartouche d'or
+	var petals := false   # médaille de « Sans fausse note » (NOTE_*) : cinq pétales d'or sur le cartouche
 	var ribbon := ""   # « DÉMO » sous le nom (capsules de la démo)
 	var _vig: ImageTexture
 
@@ -107,7 +108,7 @@ class Capsule extends Node2D:
 		draw_arc(c, r * 0.96, 0, TAU, 64, Color(UiTheme.GOLD, 0.5), r * 0.025, true)
 		for k in 4:
 			UiTheme.draw_diamond(self, c + Vector2.from_angle(PI * 0.25 + PI * 0.5 * k) * r * 0.95, r * 0.05, UiTheme.GOLD)
-		if numeral != "":
+		if numeral != "" or petals:
 			_cycle_plate(c, r)
 
 	## Cartouche du cycle (succès CYCLE_N) : un bandeau d'or au bas de la médaille, le chiffre romain
@@ -116,6 +117,8 @@ class Capsule extends Node2D:
 		var font := UiTheme.display(700, 0)
 		var fs := int(r * 0.5)
 		var sz := font.get_string_size(numeral, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		if petals:
+			sz = Vector2(r * 0.62, 0.0)
 		var h := r * 0.36
 		var w := maxf(sz.x + r * 0.34, r * 0.62)
 		var top := c.y + r * 0.5
@@ -129,8 +132,23 @@ class Capsule extends Node2D:
 		var ring := poly.duplicate()
 		ring.append(poly[0])
 		draw_polyline(ring, SHADE, r * 0.025, true)
+		if petals:
+			_petal_rose(Vector2(c.x, top + h * 0.5), h * 0.42)
+			return
 		var base := Vector2(c.x - sz.x * 0.5, top + (h + font.get_ascent(fs) - font.get_descent(fs)) * 0.5)
 		draw_string(font, base, numeral, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, SHADE)
+
+	## Les cinq pétales de la pierre de rejeu (replay_stone.gd › draw_petals), en encre sur le cartouche.
+	func _petal_rose(pc: Vector2, rr: float) -> void:
+		for i in 5:
+			var a := TAU * i / 5.0 - PI / 2.0
+			var p0 := pc + Vector2.from_angle(a) * rr * 0.52
+			var pts := PackedVector2Array()
+			for k in 12:
+				var u := TAU * k / 12.0
+				pts.append(p0 + Vector2(cos(u) * rr * 0.48, sin(u) * rr * 0.25).rotated(a))
+			draw_colored_polygon(pts, SHADE)
+		draw_circle(pc, rr * 0.16, UiTheme.GOLD)
 
 	func _hgrad(x0: float, x1: float, a: Color, b: Color) -> void:
 		var h := size_px.y
@@ -275,14 +293,25 @@ func _ready() -> void:
 	# Icônes des succès (64 x 64) : débloqué, et grisé (verrouillé), depuis les portraits des boss.
 	var portraits := DirAccess.get_files_at(illus.get_base_dir())
 	DirAccess.make_dir_recursive_absolute(out.path_join("succes"))
+	# « Sans fausse note » (NOTE_<RÉGION>) reprend le portrait du boss (succes_BOSS_<RÉGION>.png).
+	var medals: Array = []
 	for f in portraits:
 		if not (f.begins_with("succes_") and f.ends_with(".png")):
 			continue
 		var id := f.trim_prefix("succes_").trim_suffix(".png")
+		medals.append([id, f])
+		var note := "NOTE_" + id.trim_prefix("BOSS_")
+		if id.begins_with("BOSS_") and note in SteamBridge.NOTE_ACHIEVEMENTS:
+			medals.append([note, f])
+	for e in medals:
+		var id: String = e[0]
+		var f: String = e[1]
 		var m := Capsule.new()
 		m.mode = "medaille"
 		m.size_px = Vector2(256, 256)
-		if id.begins_with("CYCLE_"):
+		if id.begins_with("NOTE_"):
+			m.petals = true
+		elif id.begins_with("CYCLE_"):
 			m.numeral = "I".repeat(int(id.trim_prefix("CYCLE_")))
 		elif id == "DESCENTE":
 			m.numeral = "IV"   # le fond, quatrième étage

@@ -29,6 +29,7 @@ extends Node
 
 const Content = preload("res://scripts/content.gd")
 const Demo = preload("res://scripts/demo.gd")
+const ReplayScore = preload("res://scripts/replay_score.gd")
 
 ## App ID de test de Valve, si data/steam.json manque.
 const TEST_APP_ID := 480
@@ -44,8 +45,12 @@ const FORME_ACHIEVEMENTS := {"FORME_MYCELIUM": [1, "mycelium"], "FORME_NYMPHE": 
 	"FORME_RHIZOME": [2, "rhizome"], "FORME_HARFANG": [2, "harfang"],
 	"FORME_BUVEUR": [3, "buveur"], "FORME_SOCLE": [3, "socle"], "FORME_RACINE": [4, "racine"]}
 const DESCENTE_ACHIEVEMENT := "DESCENTE"
+## « Sans fausse note » (points forts P4) : un gardien de surface rejoué à la pierre de rejeu avec les cinq
+## pétales (replay_score.gd). Posé à la fin du rejeu (boss_arena.replay_end), rattrapé d'après le drapeau
+## du meilleur rejeu (ReplayScore.flag).
+const NOTE_ACHIEVEMENTS := ["NOTE_RONCE", "NOTE_SPORE", "NOTE_VENT", "NOTE_SEVE", "NOTE_AUBE", "NOTE_RACINE"]
 const ACHIEVEMENTS := BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + ["FORME_MYCELIUM", "FORME_NYMPHE",
-	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"]
+	"FORME_RHIZOME", "FORME_HARFANG", "FORME_BUVEUR", "FORME_SOCLE", "FORME_RACINE", "DESCENTE"] + NOTE_ACHIEVEMENTS
 ## Drapeau d'aventure de la Flétrissure vaincue (Objectives.FINALE_WON).
 const FINALE_FLAG := "finale_vaincue"
 ## Fichiers suivis par Steam Cloud : chemin local → nom dans le Cloud.
@@ -231,6 +236,12 @@ static func boss_achievement(region: String) -> String:
 	return "BOSS_" + region.to_upper()
 
 
+## Succès « Sans fausse note » d'un gardien de surface (« ronce » → NOTE_RONCE ; « » s'il n'en a pas).
+static func note_achievement(region: String) -> String:
+	var id := "NOTE_" + region.to_upper()
+	return id if id in NOTE_ACHIEVEMENTS else ""
+
+
 ## Succès des cycles finis quand la Flétrissure meurt au cycle « cycle » : CYCLE_2 au cycle 2,
 ## CYCLE_2 et CYCLE_3 au cycle 3 et au-delà. Vide au cycle 1 (la première fin a BOSS_FINALE).
 static func cycle_achievements(cycle: int) -> Array:
@@ -277,6 +288,10 @@ static func earned(flags: Dictionary, cycle := -1) -> Array:
 			var e: Array = FORME_ACHIEVEMENTS[id]
 			var g := "etage%d_%s" % [e[0], e[1]]  # Etages.flag
 			if bool(flags.get(g, false)) or bool(flags.get(g + "_heritage", false)):
+				out.append(id)
+			continue
+		if id in NOTE_ACHIEVEMENTS:
+			if ReplayScore.best(flags, id.trim_prefix("NOTE_").to_lower()) >= ReplayScore.MAX:
 				out.append(id)
 			continue
 		if id.begins_with("CYCLE_"):

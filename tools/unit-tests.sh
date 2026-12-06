@@ -103,6 +103,7 @@ TESTS=(
   "difficulty|--headless|"
   "demo|--headless --fixed-fps 60|"
   "replay|--headless --fixed-fps 60|"
+  "replay_score|--headless --fixed-fps 60|"
   "direct_screen|--xvfb --audio-driver Dummy --fixed-fps 60 --resolution 1600x900 --position 0,0|"
   "draw_batch|--xvfb --audio-driver Dummy|"
   "icon_cache|--xvfb --audio-driver Dummy|"

@@ -2,7 +2,8 @@
 ## boss vaincu, s'y tenir REPLAY_HOLD secondes relance le combat (boss_arena.start_replay) : même boss,
 ## même morceau, cycle courant. Le rejeu ne touche pas la partie (Game.replay) et n'a pas de classement :
 ## seule la durée est affichée (barre du boss, annonce de fin ; ici, le temps du dernier rejeu ou, à
-## défaut, une durée indicative « boss › replay › minutes » à régler).
+## défaut, une durée indicative « boss › replay › minutes » à régler). La pierre porte cinq pétales
+## gravés : ceux du meilleur rejeu gagné sont remplis (replay_score.gd, gardé dans un drapeau).
 ##
 ## Invisible tant que le boss n'est pas vaincu. Posée par main.gd (_place_replay_stones).
 extends Node2D
@@ -10,6 +11,7 @@ extends Node2D
 const Prompt = preload("res://scripts/prompt.gd")
 const Lieux = preload("res://scripts/world_art/lieux.gd")
 const BossArena = preload("res://scripts/boss_arena.gd")
+const ReplayScore = preload("res://scripts/replay_score.gd")
 
 ## Rayon où se tenir, secondes à y passer.
 const RADIUS := 46.0
@@ -100,6 +102,37 @@ func _draw() -> void:
 	Prompt.draw(self, RADIUS, progress / REPLAY_HOLD, t, near, Art.c("danger"))
 
 
+## Cinq pétales gravés en fleur sur la face de la pierre (à la place de la graine des pierres du
+## sanctuaire) : les « won » premiers, ceux du meilleur rejeu, sont remplis d'encre de sève ; les autres
+## restent des creux dans la pierre.
+func draw_petals(ci: CanvasItem, c: Vector2, won: int) -> void:
+	var st: Dictionary = Lieux.pierre(arena.region, true)
+	var hollow := Color(st["ombre"].darkened(0.45), 0.85)
+	var fill: Color = Art.mc("commun", "", "seve")
+	var glow := 0.5 + 0.5 * sin(t * 2.4)
+	if won > 0:
+		ci.draw_circle(c, 10.0, Color(fill, 0.08 + 0.08 * glow))
+	for i in ReplayScore.MAX:
+		var a := TAU * i / ReplayScore.MAX - PI / 2.0
+		var pc := c + Vector2.from_angle(a) * 5.2
+		var pts := _petal(pc, a)
+		if i < won:
+			ci.draw_colored_polygon(pts, Color(fill, 0.9))
+			ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(Art.c("contour"), 0.8), 0.9, true)
+		else:
+			ci.draw_polyline(pts + PackedVector2Array([pts[0]]), hollow, 1.0, true)
+	ci.draw_circle(c, 1.3, hollow if won == 0 else Color(fill.lightened(0.3), 0.95))
+
+
+## Un pétale en amande, long de 8 px, pointé vers l'extérieur (angle a).
+static func _petal(pc: Vector2, a: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in 10:
+		var u := TAU * k / 10.0
+		pts.append(pc + Vector2(cos(u) * 4.0, sin(u) * 2.1).rotated(a))
+	return pts
+
+
 ## La pierre, plus haute que celles du sanctuaire, marquée d'une rose d'épines ; le titre et la durée
 ## s'affichent à l'approche.
 func draw_body(ci: CanvasItem) -> void:
@@ -107,7 +140,8 @@ func draw_body(ci: CanvasItem) -> void:
 		return
 	var rose := Art.c("danger")
 	var pulse := 0.5 + 0.5 * sin(t * 2.2)
-	Lieux.sanct_stone(ci, arena.region, Vector2(0, 6), 3, true, true, 0.0)
+	Lieux.sanct_stone(ci, arena.region, Vector2(0, 6), 3, true, true, 0.0, false)
+	draw_petals(ci, Lieux.rune_pos(Vector2(0, 6), 3), ReplayScore.best(Game.flags, arena.region))
 	var c := Vector2(0, -54)
 	ci.draw_circle(c, 15.0, Color(rose, 0.12 + 0.12 * pulse))
 	for i in 5:
