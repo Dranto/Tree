@@ -16,6 +16,8 @@ Quatre presets dans `godot/export_presets.cfg` : **Windows**, **Linux**, **Windo
 
 Les modèles d'export (≈ 1,2 Go à télécharger, seuls les x86_64 Windows/Linux sont gardés) sont installés une fois dans `~/.local/share/godot/export_templates/4.7.stable`, comme le binaire dans `tools/godot.sh`. Les binaires vont dans `build/<preset>/` (ignoré par git).
 
+À côté de chaque exécutable, `LICENCES.txt` : les notices de Godot (et de ses composants), de la police Cormorant et de GodotSteam s'il est posé, écrites par `godot/tools/licences.gd` après l'export. Les licences MIT de Godot et de GodotSteam demandent que leur notice accompagne chaque copie ; le jeu n'a pas d'écran de crédits (choix du 29/11). Le dépôt Steam doit livrer ce fichier avec l'exécutable.
+
 ## CI
 
 `.github/workflows/build.yml` : à chaque PR vers `develop`, exporte les quatre presets en artefacts. Les deux builds Linux sont ensuite lancés sous xvfb (`tools/export-smoke.sh`) ; le journal est publié (`journal-linux*`).

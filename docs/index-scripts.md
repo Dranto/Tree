@@ -825,6 +825,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `ecoute_events.gd` < SceneTree : Rend à part, pour la page d'écoute (tools/ecoute.sh), ce que les nappes d'ambiance mélangent : chaque événement d'ambiance seul (oiseau, goutte, grenouille…, 3 tirages)…
 - `gammes.gd` < SceneTree : Inventaire des gammes : gamme et accords de chaque région, morceaux de boss faits à la main, bruitages qui ont des notes (et leur transposition dans chaque région),…
 - `gen_icon.gd` < SceneTree : Génère l'icône du jeu (PNG + ICO) et l'écran de démarrage, aux couleurs de l'Herbier, par le code.
+- `licences.gd` < SceneTree : Écrit LICENCES.txt, les notices des briques tierces livrées avec le jeu (Godot et ses composants, police, GodotSteam).
 
 ## godot/tools/steam/
 
