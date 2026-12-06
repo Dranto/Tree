@@ -73,8 +73,9 @@ static func draw_sleeper(ci: CanvasItem, feet: Vector2, h: float, t: float) -> v
 
 ## Vaincue : la souche fendue du pivot, et la racine vivante de l'Arbre qui s'en échappe, vert de sève.
 static func draw_healed(ci: CanvasItem, feet: Vector2, h: float, t: float) -> void:
-	var xf := Ink.frame(feet, h, false)
-	var bois := D.pal(4, "bois")
+	# Souche à la taille de la tresse (×1,5 du dessin de départ).
+	var xf := Ink.frame(feet, h * 1.5, false)
+	var bois := Planche.wood()
 	var seve := Art.ec("seve", "clair")
 	Ink.ground_shadow(ci, xf, Vector2(4, 0), 64.0)
 	# Souche : deux lèvres de bois brûlé ouvertes, cendre froide autour.
