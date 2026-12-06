@@ -9,6 +9,7 @@ const V = preload("res://scripts/creature_art/vie/outils.gd")
 const FORMES := {
 	"courtiliere": {"h": 50.0, "v": 26.0, "poses": {"repos": 2, "marche": 4}},
 	"passe_racine": {"h": 56.0, "v": 22.0, "poses": {"repos": 2, "marche": 4}},
+	"silure": {"h": 46.0, "v": 16.0, "poses": {"repos": 2, "marche": 4}},
 }
 
 
@@ -17,6 +18,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	match o.get("sp", ""):
 		"courtiliere": _courtiliere(ci, xf, o)
 		"passe_racine": _passe_racine(ci, xf, o)
+		"silure": _silure(ci, xf, o)
 
 
 ## Courtilière : long corps de velours brun, corselet en bouclier, pelles de devant, ailes courtes, deux cerques.
@@ -99,3 +101,35 @@ static func _passe_racine(ci: CanvasItem, xf: Transform2D, o: Dictionary) -> voi
 	# Bourgeon et deux feuilles au front.
 	V.sprout(ci, x2, Vector2(0, -59), -1.7, 11.0, V.sap(), br, 2)
 	V.blob(ci, x2, Vector2(1, -61), 3.0, 3.6, V.leafy(), 1.0)
+
+
+## Silure : un poisson-chat brun marbré couché dans sa flaque claire, barbillons, nageoires ; la flaque le suit.
+static func _silure(ci: CanvasItem, xf: Transform2D, o: Dictionary) -> void:
+	var t: float = o.get("t", 0.0)
+	var walk: float = o.get("walk", 0.0)
+	var mv: float = o.get("moving", 0.0)
+	var br := V.breath(t)
+	var sway := sin(walk) * mv + 0.25 * br
+	# Flaque : eau claire, liseré plus pâle, deux reflets.
+	var eau := {"clair": Color("9ec9c4"), "ombre": Color("6f9e9c"), "reflet": Color("e6f4ef")}
+	V.part(ci, xf, Ink.oval(Vector2(0, -4), 42.0, 10.0, 28), eau, 1.2, 1.0, 1.0)
+	V.stroke(ci, xf, PackedVector2Array([Vector2(-30, -8), Vector2(-14, -11), Vector2(2, -11)]), 0.8, eau["reflet"], false)
+	var peau := V.tint(V.wood(), Color("7a6448"), 0.45)
+	var ventre := V.tint(V.cream(), Color("e7d6b4"), 0.4)
+	# Queue qui godille, corps allongé, ventre clair.
+	var tail := Vector2(-36, -12 + 4.0 * sway)
+	V.part(ci, xf, PackedVector2Array([Vector2(-22, -14), tail + Vector2(-6, -6), tail + Vector2(-4, 6), Vector2(-22, -8)]), peau, 1.3, 1.0, 0.4)
+	V.part(ci, xf, PackedVector2Array([Vector2(-26, -11), Vector2(-8, -19 - 0.6 * br), Vector2(12, -20 - 0.6 * br), Vector2(26, -15),
+		Vector2(28, -9), Vector2(12, -6), Vector2(-8, -6)]), peau, 1.7, 1.0, 0.9)
+	V.part(ci, xf, PackedVector2Array([Vector2(-14, -8), Vector2(6, -7), Vector2(22, -8), Vector2(10, -5), Vector2(-8, -5)]), ventre, 0.8, 1.0, 0.3)
+	# Marbrures du dos.
+	for p in [Vector2(-12, -15), Vector2(-2, -17), Vector2(8, -16), Vector2(-6, -12), Vector2(15, -13)]:
+		V.flat(ci, xf, Ink.oval(p, 2.6, 1.5, 8), peau["ombre"])
+	# Nageoire dorsale basse, pectorale qui bat.
+	V.part(ci, xf, PackedVector2Array([Vector2(-4, -18), Vector2(2, -24 + br), Vector2(8, -19)]), peau, 1.0, 1.0, 0.3)
+	V.part(ci, xf, PackedVector2Array([Vector2(10, -10), Vector2(4, -3 + 2.0 * sway), Vector2(14, -6)]), V.tint(peau, Color("9a8060"), 0.4), 0.9, 1.0, 0.3)
+	# Tête, œil, barbillons.
+	V.eye(ci, xf, Vector2(20, -15), 1.9, Ink.blink(t, 0.7))
+	V.stroke(ci, xf, PackedVector2Array([Vector2(26, -12), Vector2(34, -15 + sway), Vector2(40, -12 + sway)]), 0.9, peau["ombre"])
+	V.stroke(ci, xf, PackedVector2Array([Vector2(26, -10), Vector2(33, -6 - sway), Vector2(38, -2 - sway)]), 0.9, peau["ombre"])
+	V.sprout(ci, xf, Vector2(2, -21), -1.5, 6.0, V.sap(), br, 1)
