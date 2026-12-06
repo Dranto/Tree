@@ -86,7 +86,7 @@ func _cell(rect: Rect2, k: Dictionary, seed: int, elite := false) -> void:
 
 
 func _paint_cell(ci: CanvasItem, rect: Rect2, k: Dictionary, seed: int, elite: bool) -> void:
-	C.draw_ground(ci, rect, Sortes.ground_region(k["region"]), seed)
+	C.draw_ground(ci, rect, Sortes.ground_region(k["region"], k.get("etage", 0)), seed)
 	var label := "%s · %s%s" % [k["nom"], k["role"], " · élite" if elite else ""]
 	var sw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	ci.draw_rect(Rect2(Vector2(4, 3), Vector2(sw + 10, 20)), Color(Art.c("papier_sombre"), 0.7))

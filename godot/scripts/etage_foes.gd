@@ -3,6 +3,7 @@
 ## - Peuplement : à l'arrivée dans un étage, chaque chambre reçoit ses habitants (« peuplement », loin du héros) ; ensuite des apparitions régulières (« intervalle », « salve », « plafond », « par_chambre ») dans les chambres hors de l'écran (« distance »). Réglages : data/etages.json › ennemis (étage puis « defaut »).
 ## - Menace : plus haute qu'en surface (« menace_facteur » × la menace au fond d'une région, plancher « menace_plancher »), sans équilibrage fin.
 ## - Tous les ennemis restent dans les salles et couloirs (etage_map.keep_inside).
+## - Sortes propres (F-F) : chaque étage a un Flétri né de sa loi (data/etages.json › ennemis › propres) : la Courtilière aveugle de l'humus (enemy_behaviors/lucifuge.gd), le Passe-racine des galeries (rootwalker.gd).
 ## - Lois (data/etages.json › loi) : lues par leur API quand la loi est en place (Nuit, Murs, Maree) ; sinon comportement normal. nuit : la Luciole flétrie est la seule lumière ennemie, la Sporule éclate en lumière ; murs : les ennemis s'arrêtent aux racines fermées, le Termite suit le chemin ouvert, le Scarabée les traverse ; maree : la Sangsue nage vite dans l'eau, le Crapaud rejoint les îlots, les traînées du Traîne-vase restent à marée basse.
 extends RefCounted
 
@@ -128,6 +129,9 @@ func threat() -> float:
 ## Sorte à faire naître dans une chambre : une sorte de sa région de surface (poids de regions/<id>.json › spawn › kinds, ou « sortes » de data/etages.json › ennemis), sinon un Flétri ordinaire.
 func _pick_kind(region: String):
 	var rng: RandomNumberGenerator = main.rng
+	var native := _pick_native()
+	if native != "":
+		return native
 	var own = cfg("sortes", {})
 	var pool: Dictionary = {}
 	if own is Dictionary and own.get(region) is Dictionary:
@@ -156,6 +160,21 @@ func _pick_kind(region: String):
 	return id
 
 
+## Sorte propre à l'étage (F-F, née de sa loi : data/etages.json › ennemis › propres, id : part des
+## apparitions), au plus « propres_max » vivantes à la fois ; "" sinon.
+func _pick_native() -> String:
+	var own = cfg("propres", {})
+	if not own is Dictionary or own.is_empty():
+		return ""
+	var most := int(cfg("propres_max", 4))
+	for id in own:
+		if not Enemy.KIND_INDEX.has(id) or main.rng.randf() >= float(own[id]):
+			continue
+		if main.enemies.filter(func(x): return is_instance_valid(x) and not x.dead and x.kind_id == id).size() < most:
+			return id
+	return ""
+
+
 # --- Lois ---
 
 ## Avant le pas d'un ennemi (enemy.gd) : retient où il se tient.
@@ -176,6 +195,10 @@ func after(e, delta: float) -> void:
 		"maree":
 			if Maree.law() != null:
 				_maree_step(e, prev)
+	# Sous terre, la Courtilière aveugle passe dans la roche (cachée et inoffensive) : elle ne remonte que dans les salles.
+	# Fondu dans une racine, le Passe-racine reste dedans (rootwalker.gd le fait ressortir du côté du héros).
+	if (e.behavior == "lucifuge" or e.behavior == "rootwalker") and e.hidden():
+		return
 	# Les murs retiennent tout le monde (etage_map.keep_inside) sauf le Scarabée perce-écorce, qui les traverse.
 	if _law_id == "murs" and e.kind_id == "scarabee":
 		e.position = main.etage_map.keep_in_rooms(e.position, e.radius)

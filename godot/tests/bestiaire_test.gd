@@ -113,14 +113,14 @@ func _run() -> void:
 	for k in drawn:
 		var body := _body_color(col[k["id"]], sil[k["id"]])
 		var gray: float = body.get_luminance()
-		var regions := Sortes.REGIONS.slice(1) if k["region"] == "commun" else [k["region"]]
+		var regions := _grounds(k)
 		for reg in regions:
 			var g: Array = C.ground_colors(reg)
 			var ground: float = (g[0].get_luminance() + g[1].get_luminance()) * 0.5
 			check(absf(gray - ground) >= MIN_ECART_GRIS, "%s sur %s : corps %.2f, sol %.2f (écart %.2f ≥ %.2f)" % [k["id"], reg, gray, ground, absf(gray - ground), MIN_ECART_GRIS])
 
 	print("Encre sur le sol (information)")
-	for reg in Sortes.REGIONS.slice(1):
+	for reg in Sortes.REGIONS.slice(1, Sortes.REGIONS.size() - 1):
 		var g: Array = C.ground_colors(reg)
 		var worst: float = minf(g[0].get_luminance(), g[1].get_luminance()) - Art.bc("encre").get_luminance()
 		# Information seulement : l'encre est fine et les sols sont sombres ; c'est le corps qui doit trancher.
@@ -155,7 +155,7 @@ func _run() -> void:
 				col_mode[k["id"]] = await _render(k["script"], false)
 		for k in drawn:
 			var body := _body_color(col_mode[k["id"]], sil[k["id"]])
-			var regions := Sortes.REGIONS.slice(1) if k["region"] == "commun" else [k["region"]]
+			var regions := _grounds(k)
 			for reg in regions:
 				var g: Array = C.ground_colors(reg)
 				var d := minf(Art.delta_e(_sim(body, kind), _sim(g[0], kind)), Art.delta_e(_sim(body, kind), _sim(g[1], kind)))
@@ -168,6 +168,14 @@ func _run() -> void:
 	print("")
 	print("ÉCHEC : %d test(s)" % failures if failures > 0 else "OK : banc de lisibilité (%d sortes dessinées)" % drawn.size())
 	quit(1 if failures > 0 else 0)
+
+
+## Sols sur lesquels une sorte doit trancher : toutes les régions pour une commune, son étage pour une sorte
+## née sous terre, sinon sa région.
+static func _grounds(k: Dictionary) -> Array:
+	if k["region"] == "commun":
+		return Sortes.REGIONS.slice(1, Sortes.REGIONS.size() - 1)
+	return [Sortes.ground_region(k["region"], k.get("etage", 0))]
 
 
 static func _sim(c: Color, kind: String) -> Color:

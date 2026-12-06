@@ -474,7 +474,9 @@ func _ready() -> void:
 	etage_map = EtageMap.new()
 	etage_map.main = self
 	add_child(etage_map)
-	move_child(etage_map, actors_layer.get_index())
+	# Sous tout ce qui se pose sur le sol (orbes, effets au sol, repères, ombres et annonces des Flétris) :
+	# le sol opaque de l'étage les cachait.
+	move_child(etage_map, orbs_layer.get_index())
 	etage_larve = EtageLarve.new()
 	etage_larve.main = self
 	add_child(etage_larve)

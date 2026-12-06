@@ -805,6 +805,9 @@ func _etage_look() -> int:
 	# Pas d'autoload ici (les tests préchargent ce script) : la palette vient de la carte d'étage du monde.
 	if main == null or not main.has_method("in_etage") or not main.in_etage():
 		return 0
+	# Un Flétri né de l'étage (F-F, région « descente ») a déjà ses couleurs : ni teinte ni accessoire.
+	if str(data.get("region", "")) == "descente":
+		return 0
 	return Sprites.look_of(str(main.etage_map.palette))
 
 

@@ -7282,6 +7282,10 @@ msgstr "Charger"
 msgid "Colosse"
 msgstr "Colossus"
 
+#. data/enemies.json › kinds › courtiliere › name
+msgid "Courtilière aveugle"
+msgstr "Blind Mole Cricket"
+
 #. data/enemies.json › kinds › cracheur › name
 msgid "Cracheur de cendre"
 msgstr "Ash Spitter"
@@ -7325,6 +7329,10 @@ msgstr "Mirrorwing"
 #. data/enemies.json › kinds › nid › name
 msgid "Nid de ronces"
 msgstr "Bramble Nest"
+
+#. data/enemies.json › kinds › passe_racine › name
+msgid "Passe-racine"
+msgstr "Root-Passer"
 
 #. data/enemies.json › kinds › planeur › name
 msgid "Planeur de cendre"
@@ -9718,8 +9726,13 @@ msgid "Enragé !"
 msgstr "Enraged!"
 
 #. scripts/enemy_behaviors/burrower.gd:72
+#. scripts/enemy_behaviors/lucifuge.gd:145
 msgid "Sous terre"
 msgstr "Underground"
+
+#. scripts/enemy_behaviors/rootwalker.gd:166
+msgid "Dans la racine"
+msgstr "In the root"
 
 #. scripts/etage_arene.gd:345
 msgid "Phase %d sur %d"
@@ -9863,17 +9876,17 @@ msgstr "%d min"
 msgid "%d h %02d"
 msgstr "%dh %02d"
 
-#. scripts/main.gd:1551
+#. scripts/main.gd:1553
 msgid "%s vaincu"
 msgstr "%s defeated"
 
-#. scripts/main.gd:525
+#. scripts/main.gd:527
 #. scripts/save_game.gd:160
 #. scripts/save_game.gd:240
 msgid "aucune sauvegarde"
 msgstr "no save"
 
-#. scripts/main.gd:526
+#. scripts/main.gd:528
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Unreadable save (%s): new game."
 
