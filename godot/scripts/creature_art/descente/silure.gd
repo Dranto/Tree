@@ -70,7 +70,7 @@ static func _fish(ci: CanvasItem, xf: Transform2D, p: Dictionary, k: float, char
 	for i in 13:
 		var u := i / 12.0
 		var x := lerpf(-56.0, 40.0, u)
-		var w := sin(u * PI * 0.9 + 0.15) * 14.0 + 3.0
+		var w := sin(u * PI * 0.9 + 0.15) * 17.0 + 3.0
 		body.append(Vector2(x, -14.0 - w + wave * (1.0 - u) * 0.8))
 	for i in range(12, -1, -1):
 		var u := i / 12.0
@@ -90,7 +90,7 @@ static func _fish(ci: CanvasItem, xf: Transform2D, p: Dictionary, k: float, char
 		vb.append(Vector2(x, -12.0 + (sin(u * PI * 0.9 + 0.15) * 8.0 + 1.6) + wave * (1.0 - u) * 0.8))
 	Ink.part(ci, xf, vb, belly, 0.0, 1.0, 0.4)
 	# Nageoire du dos et pectorale.
-	Ink.part(ci, xf, PackedVector2Array([Vector2(2, -30), Vector2(-3, -37), Vector2(-10, -36), Vector2(-12, -30)]), fin, 1.4, 1.0, 0.4)
+	Ink.part(ci, xf, PackedVector2Array([Vector2(4, -32), Vector2(-1, -45), Vector2(-9, -44), Vector2(-13, -32)]), fin, 1.4, 1.0, 0.4)
 	var pf := 0.3 * sin(t * 5.0)
 	Ink.part(ci, xf, PackedVector2Array([Vector2(24, -8), Vector2(14, 2 + 4.0 * pf), Vector2(8, -2), Vector2(18, -10)]), fin, 1.4, 1.0, 0.3)
 	# Taches sombres du dos, ligne latérale de braise.
@@ -109,7 +109,7 @@ static func _fish(ci: CanvasItem, xf: Transform2D, p: Dictionary, k: float, char
 		var glow := 0.3 + 0.6 * maxf(k, charge)
 		Ink.brush(ci, xf, line, 1.1, Art.bc("braise").lerp(Art.bc("braise_coeur"), glow * 0.4), 0.3, 0.3)
 	# Tête plate : gueule large (s'ouvre pour mordre), petit œil de braise, barbillons.
-	var head := PackedVector2Array([Vector2(26, -31), Vector2(38, -31), Vector2(49, -27), Vector2(56, -21), Vector2(58, -15 + 2.0 * bite), Vector2(50, -11), Vector2(38, -9), Vector2(28, -9)])
+	var head := PackedVector2Array([Vector2(26, -34), Vector2(38, -33), Vector2(49, -28), Vector2(56, -21), Vector2(58, -15 + 2.0 * bite), Vector2(50, -11), Vector2(38, -9), Vector2(28, -9)])
 	Ink.part(ci, xf, head, back, 2.2, 1.0, 0.7)
 	var jaw := PackedVector2Array([Vector2(56, -14 + 2.0 * bite), Vector2(58, -10 + 7.0 * bite), Vector2(44, -4 + 4.0 * bite), Vector2(32, -6)])
 	Ink.part(ci, xf, jaw, belly, 1.8, 1.0, 0.4)
