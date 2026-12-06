@@ -28,9 +28,10 @@ mkdir -p "$OUT"
 WORK="${WORK:-$(mktemp -d)}/$LANG_CODE"
 mkdir -p "$WORK/complet" "$WORK/demo"
 # Plans du jeu complet ; ceux de la démo (« -- --demo ») ne sont que ceux qui y changent.
-# Descente (jeu complet seulement) : nuit (I), murs (II), maree (III), vraies formes en phase 5.
+# « nuit » : la seule image du dessous (jeu complet). La vitrine sait aussi filmer murs, maree,
+# mesure_harfang et mesure_racine, gardés hors des bandes-annonces pour laisser la descente à découvrir.
 CLIPS=(mesure_ronce esquive appel eveil combat coeur arbre mesure_spore mesure_vent mesure_seve mesure_aube mesure_finale
-  nuit murs maree mesure_harfang mesure_racine)
+  nuit)
 DEMO_CLIPS=(appel arbre)
 # Le Movie Maker filme à la taille de la fenêtre du projet (1600x900) : override.cfg, le temps des
 # plans, la porte à 2560x1440 et monte la qualité des images (MJPEG).

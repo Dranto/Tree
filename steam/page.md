@@ -210,11 +210,11 @@ Radeon RX 460 / Intel Iris Xe.*
 | `steam/captures-demo/<langue>/*.png` | Captures de la page de la démo (Ronce seule, `DEMO=1 tools/steam-art.sh`) |
 | `steam/art-demo/<langue>/*.png` | Capsules et logo de la page de la démo (mêmes formats, ruban « Démo » / « Demo » : déposer `fr/` et `en/`) |
 | `steam/key-art/*.png` | Bannière officielle « Le Masque » (avec et sans titre) et ses capsules ; `tools/steam-masque.py` depuis la capture `heros_portrait` de la vitrine. Les capsules principale, d'en-tête et petite de `steam/art` et `steam/art-demo` sont celles du Masque (couleurs : variante B « Rouge contrasté » de l'étude du 1/12, petite capsule au titre plein cadre) |
-| `bande-annonce-60-complet-<langue>.mp4` (fichiers du projet, `captures/vitrine/`) | Bande-annonce principale de la page (la première vidéo : c'est elle qui joue en muet en haut de la page) ; elle finit sur la descente (nuit, murs, marée, une vraie forme en phase 5) |
-| `bande-annonce-30-complet-<langue>.mp4`, `bande-annonce-15-complet-<langue>.mp4` | Bandes-annonces courtes (deuxième vidéo de la page, publicités, festivals) ; la 30 s montre une vraie forme |
+| `bande-annonce-60-complet-<langue>.mp4` (fichiers du projet, `captures/vitrine/`) | Bande-annonce principale de la page (la première vidéo : c'est elle qui joue en muet en haut de la page) ; une seule mesure du dessous à la fin (le noir de l'humus, la lanterne du masque) : la descente reste à découvrir |
+| `bande-annonce-30-complet-<langue>.mp4`, `bande-annonce-15-complet-<langue>.mp4` | Bandes-annonces courtes (deuxième vidéo de la page, publicités, festivals) |
 | `bande-annonce-{60,30,15}-demo-<langue>.mp4` | Bandes-annonces de la page de la démo (Ronce seule) |
 | `bande-annonce-*-vertical-<langue>.mp4` (9:16, 30 et 15 s) | Hors Steam : réseaux sociaux (TikTok, Shorts, Reels) |
-| `gif/*.gif` (616 px de large) | Images animées de la description longue, une par paragraphe (muettes : le rythme se lit à l'image). Une par pilier : `boss-en-mesure` (rythme), `refleurir`, `arbre-de-vie`, `descente` (les murs des galeries en mesure) ; en plus `vraie-forme`, `esquive-en-mesure`, `appel-des-gardiens`, `horde`. Celles de la descente vont au paragraphe de la descente, jamais sur la page de la démo |
+| `gif/*.gif` (616 px de large) | Images animées de la description longue, une par paragraphe (muettes : le rythme se lit à l'image). Une par pilier : `boss-en-mesure` (rythme), `refleurir`, `arbre-de-vie` ; en plus `esquive-en-mesure`, `appel-des-gardiens`, `horde`. Aucune de la descente : ce qui est sous la surface reste à découvrir |
 
 Les capsules de la version anglaise ne diffèrent que si le nom du jeu change d'une langue à l'autre
 (Steam permet une capsule par langue ; sinon, ne déposer que `fr/`).

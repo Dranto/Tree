@@ -18,7 +18,7 @@ Mère-Ronce.
 Plans (TRAVAIL/<plan>.avi et .log, filmés par le Movie Maker de Godot, 30 i/s), cartons (dessinés
 ici avec la police du jeu, à partir de la bannière « Le Masque » de steam/key-art). Sorties dans
 SORTIE : bande-annonce-<version>-<langue>.mp4 (60, 30 et 15 s, complet et démo ; 30 et 15 s aussi en
-vertical 9:16) et gif/<nom>-<langue>.gif (8 GIF muets de 3 à 4,5 s, 616 px, 12 i/s, pour la description
+vertical 9:16) et gif/<nom>-<langue>.gif (6 GIF muets de 3 à 4,5 s, 616 px, 12 i/s, pour la description
 de la page ; ceux de la démo seulement quand le plan y change).
 """
 import json
@@ -51,7 +51,6 @@ CARTONS = {
     "mesure": {"fr": "Esquivez en mesure", "en": "Dodge on the beat"},
     "gardiens": {"fr": "Sept gardiens,\nchacun sur sa musique", "en": "Seven guardians,\neach to its own song"},
     "mere": {"fr": "La Mère-Ronce\nvous attend", "en": "The Bramble Mother\nawaits"},
-    "descente": {"fr": "Puis descendez :\nleurs vraies formes attendent", "en": "Then go down:\ntheir true forms await"},
 }
 FIN = {
     "complet": {"fr": "Ajoutez-le à votre liste de souhaits", "en": "Wishlist it on Steam"},
@@ -83,19 +82,19 @@ def C(name, b=1):
 
 VERSIONS = {
     "60-complet": {
-        # Fin : la descente sur la coupure et la relance (39-40), puis la batterie pleine (41-46).
-        "musique": [(25, 4), (39, 1), (9, 8), (17, 7), (24, 1), (25, 8), (39, 1), (40, 7), (57, 3)],
+        "musique": [(25, 4), (39, 1), (9, 8), (17, 7), (24, 1), (25, 16), (57, 3)],
         "plans": [
             P("mesure_ronce", 2, src=25), P("esquive", 1, src=27), P("mesure_ronce", 1, src=28, apres="reprise 2"),
             C("titre"),
             P("appel", 2, t0=4.5), C("monde"), P("eveil", 2, t0=1.6), P("combat", 3, t0=1.0),
             P("arbre", 2, t0=0.2), C("arbre"), P("coeur", 2, t0=4.5), P("combat", 2, t0=8.0),
             C("mesure"),
-            P("mesure_ronce", 2, src=29), P("esquive", 1, src=31), P("mesure_spore", 1), P("mesure_vent", 1),
-            P("mesure_seve", 1), P("mesure_aube", 1), P("mesure_finale", 1),
-            C("descente"),
-            P("nuit", 1, t0=6.0), P("murs", 2, apres="murs", off=-1), P("maree", 1, t0=3.4, vit=2.0),
-            P("mesure_harfang", 2, apres="reprise 5"), P("mesure_ronce", 1, apres="chute", off=-0.75),
+            P("mesure_ronce", 2, src=29), P("esquive", 1, src=31), P("mesure_spore", 2), P("mesure_vent", 2),
+            P("mesure_seve", 2), P("mesure_aube", 2), P("mesure_finale", 2),
+            C("gardiens"), P("mesure_ronce", 1, apres="chute", off=-0.75),
+            # Le mystère du dessous (choix d'Antoine, 6/12) : une seule mesure, dans le noir de l'humus,
+            # la lanterne du masque et des yeux qui luisent ; rien de plus sur la descente.
+            P("nuit", 1, t0=3.2),
             C("fin", 3),
         ],
     },
@@ -122,8 +121,7 @@ VERSIONS = {
             P("appel", 1, t0=6.0), P("eveil", 1, t0=2.2), P("combat", 1, t0=2.0), P("arbre", 1, t0=1.5),
             C("mesure"),
             P("mesure_spore", 1), P("mesure_vent", 1), P("mesure_seve", 1), P("mesure_aube", 1),
-            P("mesure_finale", 1), P("mesure_harfang", 1, apres="reprise 5"), P("esquive", 1, src=31),
-            P("mesure_ronce", 1, apres="chute", off=-0.75),
+            P("mesure_finale", 2), P("esquive", 1, src=31), P("mesure_ronce", 1, apres="chute", off=-0.75),
             C("fin", 3),
         ],
     },
@@ -168,10 +166,8 @@ GIFS = {
     "appel-des-gardiens": P("appel", 3, t0=5.0),
     "horde": P("combat", 2, t0=4.0),
     "arbre-de-vie": P("arbre", 3, t0=0.2),
-    # Un GIF par pilier : rythme (boss-en-mesure), refleurir, arbre (arbre-de-vie), descente.
+    # Refleurir a son GIF ; la descente n'en a pas : elle reste à découvrir (choix d'Antoine, 6/12).
     "refleurir": P("eveil", 3, t0=1.6),
-    "descente": P("murs", 4, apres="murs", off=-1),
-    "vraie-forme": P("mesure_harfang", 2, apres="reprise 5"),
 }
 # Bruitages gardés sous la musique : ceux de la Ronce seulement (accordés en la mineur, comme le morceau).
 SFX_CLIPS = {"mesure_ronce", "esquive", "eveil", "combat", "coeur", "appel"}
