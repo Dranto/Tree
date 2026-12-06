@@ -1,7 +1,7 @@
 ## Test du parcours des menus branché sur la sauvegarde :
 ## Nouvelle partie -> progression -> Retour au titre (sauvegarde) -> Continuer (reprise).
 ## Lancer : tools/godot.sh --headless -s res://tests/flow_test.gd
-## Attention : utilise et remplace la sauvegarde par défaut (user://saves/partie.json).
+## Attention : utilise et remplace la sauvegarde par défaut (user://saves/partie_1.json).
 extends SceneTree
 
 var failures := 0

@@ -37,7 +37,74 @@ const Regions = preload("res://scripts/regions.gd")
 
 const FORMAT := "seve-save"
 const VERSION := 10
-const DEFAULT_PATH := "user://saves/partie.json"
+## Trois places (F-E, 6/12) : user://saves/partie_<1..3>.json, choisies dans le menu du titre. « slot » est la
+## place de la partie en cours (celle que lisent et écrivent les appels sans chemin).
+const SLOTS := 3
+const SLOT_PATH := "user://saves/partie_%d.json"
+## Ancien fichier unique, repris à la place 1 par migrate_legacy().
+const LEGACY_PATH := "user://saves/partie.json"
+var slot := 1
+
+
+static func path_of(n: int) -> String:
+	return SLOT_PATH % clampi(n, 1, SLOTS)
+
+
+## Chemin de la partie en cours quand « path » est vide.
+func _p(path: String) -> String:
+	return path if path != "" else path_of(slot)
+
+
+## Reprend l'ancien fichier unique (et sa copie .bak) à la place 1, s'il n'y a pas déjà une partie là.
+## Sans effet autrement ; ne perd jamais un fichier. Renvoie vrai si quelque chose a été repris.
+static func migrate_legacy() -> bool:
+	if not FileAccess.file_exists(LEGACY_PATH):
+		return false
+	var dest := path_of(1)
+	if FileAccess.file_exists(dest):
+		return false
+	var old := ProjectSettings.globalize_path(LEGACY_PATH)
+	var new := ProjectSettings.globalize_path(dest)
+	var ok := DirAccess.rename_absolute(old, new) == OK
+	if ok and FileAccess.file_exists(LEGACY_PATH + ".bak"):
+		DirAccess.rename_absolute(old + ".bak", new + ".bak")
+	return ok
+
+
+func _ready() -> void:
+	migrate_legacy()
+
+
+## Résumés des trois places ({} pour une place vide ou illisible), avec leur numéro dans « slot ».
+func slots() -> Array:
+	var out: Array = []
+	for n in range(1, SLOTS + 1):
+		var sum := peek(path_of(n))
+		sum["slot"] = n
+		out.append(sum)
+	return out
+
+
+## Place de la dernière partie jouée (la sauvegarde la plus récente), 0 s'il n'y en a aucune.
+func latest_slot() -> int:
+	var best := 0
+	var best_at := -1
+	for sum in slots():
+		if not sum.has("level"):
+			continue
+		var at := int(sum.get("saved_at", 0))
+		if at > best_at:
+			best_at = at
+			best = int(sum["slot"])
+	return best
+
+
+## Y a-t-il une partie sur l'une des places ?
+func any_save() -> bool:
+	for n in range(1, SLOTS + 1):
+		if has_save(path_of(n)):
+			return true
+	return false
 
 ## Dernière erreur de chargement, lisible (vide si tout va bien).
 var last_error := ""
@@ -45,18 +112,20 @@ var last_error := ""
 var _garbled := false
 
 
-func has_save(path := DEFAULT_PATH) -> bool:
-	return FileAccess.file_exists(path)
+func has_save(path := "") -> bool:
+	return FileAccess.file_exists(_p(path))
 
 
-func delete_save(path := DEFAULT_PATH) -> void:
+func delete_save(path := "") -> void:
+	path = _p(path)
 	for p in [path, path + ".bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 ## Résumé de la sauvegarde pour un menu « Continuer » ({} si absente ou illisible).
-func peek(path := DEFAULT_PATH) -> Dictionary:
+func peek(path := "") -> Dictionary:
+	path = _p(path)
 	var data := _read(path)
 	if data.is_empty():
 		return {}
@@ -110,12 +179,13 @@ func capture(main) -> Dictionary:
 	}
 
 
-func save_now(main, path := DEFAULT_PATH) -> bool:
-	return write(capture(main), path)
+func save_now(main, path := "") -> bool:
+	return write(capture(main), _p(path))
 
 
 ## Écrit un dictionnaire de sauvegarde (capture, éventuellement retouchée : voir Cycles.start_next).
-func write(data: Dictionary, path := DEFAULT_PATH) -> bool:
+func write(data: Dictionary, path := "") -> bool:
+	path = _p(path)
 	var text := JSON.stringify(data, "\t")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	var tmp := path + ".tmp"
@@ -154,7 +224,8 @@ func _player_entry(main) -> Dictionary:
 
 ## Charge la sauvegarde dans le jeu en cours. Renvoie false si elle est absente ou refusée ;
 ## dans ce cas l'état du jeu n'est pas modifié et last_error explique pourquoi.
-func load_into(main, path := DEFAULT_PATH) -> bool:
+func load_into(main, path := "") -> bool:
+	path = _p(path)
 	last_error = ""
 	if not has_save(path):
 		last_error = Loc.t("aucune sauvegarde")

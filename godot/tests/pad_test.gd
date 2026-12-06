@@ -391,14 +391,13 @@ func _run() -> void:
 	for l in title.controls_card.get_child(0).get_children():
 		card_text += l.text + " "
 	check(card_text.contains("Stick gauche") and card_text.contains("RT"), "le rappel des commandes du titre donne les boutons")
-	# Partie enregistrée : « Nouvelle partie » demande confirmation sur le bouton lui-même.
+	# Partie enregistrée : « Nouvelle partie » déplie les trois places, rien ne commence ; Échap les replie.
 	title.continue_button.disabled = false
-	var label: String = title.new_button.text
 	title._on_new_game()
-	check(title.new_game_armed and title.new_button.text != label and root.get_node_or_null("Main") == null, "une partie enregistrée : la première pression demande confirmation, rien ne commence")
-	title.new_button.grab_focus()
-	title.continue_button.grab_focus()
-	check(not title.new_game_armed and title.new_button.text == label, "en quittant le bouton, la confirmation s'efface")
+	check(title.slot_rows[0].visible and title.slot_rows[2].visible and root.get_node_or_null("Main") == null, "une partie enregistrée : « Nouvelle partie » déplie les trois places, rien ne commence")
+	check(root.gui_get_focus_owner() in title.slot_rows, "le curseur passe sur une place")
+	title._set_slots_open(false)
+	check(not title.slot_rows[0].visible, "les places se replient")
 	title.queue_free()
 
 	# Remet les options du poste comme avant le test.

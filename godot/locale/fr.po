@@ -9868,8 +9868,8 @@ msgid "%s vaincu"
 msgstr "%s vaincu"
 
 #. scripts/main.gd:525
-#. scripts/save_game.gd:160
-#. scripts/save_game.gd:240
+#. scripts/save_game.gd:231
+#. scripts/save_game.gd:311
 msgid "aucune sauvegarde"
 msgstr "aucune sauvegarde"
 
@@ -10111,7 +10111,7 @@ msgstr "Compétence secondaire 4"
 #. scripts/options_panel.gd:81
 #. scripts/pause_menu.gd:55
 #. scripts/settings.gd:911
-#. scripts/title.gd:76
+#. scripts/title.gd:86
 msgid "Options"
 msgstr "Options"
 
@@ -10132,7 +10132,7 @@ msgid "Reprendre"
 msgstr "Reprendre"
 
 #. scripts/pause_menu.gd:59
-#. scripts/title.gd:83
+#. scripts/title.gd:93
 #. scripts/wishlist_card.gd:50
 msgid "Liste de souhaits"
 msgstr "Liste de souhaits"
@@ -10142,7 +10142,7 @@ msgid "Retour au titre"
 msgstr "Retour au titre"
 
 #. scripts/pause_menu.gd:66
-#. scripts/title.gd:89
+#. scripts/title.gd:99
 msgid "Quitter"
 msgstr "Quitter"
 
@@ -10234,11 +10234,11 @@ msgstr "sanctuaire %s"
 msgid "de la Graine"
 msgstr "de la Graine"
 
-#. scripts/save_game.gd:248
+#. scripts/save_game.gd:319
 msgid "fichier illisible ou d'un autre format"
 msgstr "fichier illisible ou d'un autre format"
 
-#. scripts/save_game.gd:252
+#. scripts/save_game.gd:323
 msgid "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 msgstr "sauvegarde créée par une version plus récente du jeu (format %d > %d)"
 
@@ -10532,50 +10532,57 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/title.gd:145
+#. scripts/title.gd:162
 msgid "niveau %d"
 msgstr "niveau %d"
 
-#. scripts/title.gd:147
+#. scripts/title.gd:164
 msgid "niveau %d · cycle %d"
 msgstr "niveau %d · cycle %d"
 
-#. scripts/title.gd:147
+#. scripts/title.gd:164
 msgid "niveau %d · cycle %d · fin"
 msgstr "niveau %d · cycle %d · fin"
 
-#. scripts/title.gd:149
+#. scripts/title.gd:166
 msgid "niveau %d · fin"
 msgstr "niveau %d · fin"
 
-#. scripts/title.gd:172
-msgid "Écraser la partie enregistrée ?"
-msgstr "Écraser la partie enregistrée ?"
+#. scripts/title.gd:178
+msgid "Place %d"
+msgstr "Place %d"
+
+#. scripts/title.gd:178
+msgid "Écraser la place %d ?"
+msgstr "Écraser la place %d ?"
 
 #. scripts/title.gd:179
-#. scripts/title.gd:71
-msgid "Nouvelle partie"
-msgstr "Nouvelle partie"
+msgid "vide"
+msgstr "vide"
 
-#. scripts/title.gd:212
+#. scripts/title.gd:271
 msgid "PLANCHE %s  ·  L'ARBRE DE VIE"
 msgstr "PLANCHE %s  ·  L'ARBRE DE VIE"
 
-#. scripts/title.gd:233
+#. scripts/title.gd:292
 msgid "HERBIER  DES  TERRES  FLÉTRIES"
 msgstr "HERBIER  DES  TERRES  FLÉTRIES"
 
-#. scripts/title.gd:245
+#. scripts/title.gd:304
 msgid "Un monde désolé reprend vie"
 msgstr "Un monde désolé reprend vie"
 
-#. scripts/title.gd:246
+#. scripts/title.gd:305
 msgid "au rythme de ton arbre"
 msgstr "au rythme de ton arbre"
 
-#. scripts/title.gd:68
+#. scripts/title.gd:71
 msgid "Continuer"
 msgstr "Continuer"
+
+#. scripts/title.gd:74
+msgid "Nouvelle partie"
+msgstr "Nouvelle partie"
 
 #. scripts/tree_builds.gd:101
 msgid ""

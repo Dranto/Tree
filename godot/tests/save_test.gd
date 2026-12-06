@@ -133,6 +133,26 @@ func _run() -> void:
 	check(ok_hearts and main.arenas["ronce"].state != "fermee", "les trois Cœurs sont purifiés en jeu, l'arène est ouverte")
 	check(game.flags.get("points_ronce_coeur", false), "la récompense déjà donnée n'est pas redonnée")
 
+	# Trois places (F-E) : ancien fichier repris à la place 1, dernière partie jouée, place en cours.
+	for n in range(1, 4):
+		save.delete_save(save.path_of(n))
+	save.delete_save(save.LEGACY_PATH)
+	check(save.path_of(2) == "user://saves/partie_2.json" and save.latest_slot() == 0 and not save.any_save(), "trois places, aucune partie au départ")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://saves"))
+	var lf := FileAccess.open(save.LEGACY_PATH, FileAccess.WRITE)
+	lf.store_string(JSON.stringify({"format": "seve-save", "version": 10, "saved_at": 100, "game": {"level": 9, "cycle": 2}}))
+	lf.close()
+	check(save.migrate_legacy() and not FileAccess.file_exists(save.LEGACY_PATH) and save.peek(save.path_of(1)).get("level", 0) == 9, "l'ancien partie.json devient la place 1")
+	check(not save.migrate_legacy(), "la migration ne rejoue pas")
+	var lf2 := FileAccess.open(save.path_of(3), FileAccess.WRITE)
+	lf2.store_string(JSON.stringify({"format": "seve-save", "version": 10, "saved_at": 500, "game": {"level": 4}}))
+	lf2.close()
+	check(save.latest_slot() == 3 and save.slots().size() == 3 and not save.slots()[1].has("level"), "la dernière partie jouée est la place 3, la place 2 est vide")
+	save.slot = 3
+	check(save.peek().get("level", 0) == 4 and save.has_save(), "sans chemin, les appels lisent la place en cours")
+	save.slot = 1
+	for n in range(1, 4):
+		save.delete_save(save.path_of(n))
 	save.delete_save(PATH)
 	for f in DirAccess.get_files_at("user://tests"):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tests/" + f))

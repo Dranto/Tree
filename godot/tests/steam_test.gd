@@ -169,37 +169,43 @@ func _run() -> void:
 	# Cloud plus récent que le disque : la copie du Cloud est reprise, l'ancienne gardée en .bak.
 	_write(SAVE, _save_bytes(100))
 	f = _fake()
-	f.cloud["partie.json"] = {"bytes": _save_bytes(200), "time": 1}
+	f.cloud["partie_1.json"] = {"bytes": _save_bytes(200), "time": 1}
 	bridge.attach(f)
 	check(_saved_at(SAVE) == 200 and _saved_at(SAVE + ".bak") == 100, "sauvegarde plus récente dans le Cloud : reprise (date saved_at)")
 	check(f.writes.has("settings.cfg") or not FileAccess.file_exists(CFG), "options locales absentes du Cloud : envoyées")
+	# Ancien nom du Cloud (une seule place, avant F-E) : repris comme place 1.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	f = _fake()
+	f.cloud["partie.json"] = {"bytes": _save_bytes(250), "time": 1}
+	bridge.attach(f)
+	check(_saved_at(SAVE) == 250 and f.writes.has("partie_1.json"), "ancien « partie.json » du Cloud : repris comme place 1")
 	# Disque plus récent : il est envoyé.
 	_write(SAVE, _save_bytes(300))
 	f = _fake()
-	f.cloud["partie.json"] = {"bytes": _save_bytes(200), "time": 2000000000}
+	f.cloud["partie_1.json"] = {"bytes": _save_bytes(200), "time": 2000000000}
 	bridge.attach(f)
-	check(_saved_at(SAVE) == 300 and f.writes.has("partie.json"), "sauvegarde locale plus récente : envoyée au Cloud")
-	var sent = JSON.parse_string((f.cloud["partie.json"]["bytes"] as PackedByteArray).get_string_from_utf8())
+	check(_saved_at(SAVE) == 300 and f.writes.has("partie_1.json"), "sauvegarde locale plus récente : envoyée au Cloud")
+	var sent = JSON.parse_string((f.cloud["partie_1.json"]["bytes"] as PackedByteArray).get_string_from_utf8())
 	check(sent is Dictionary and int(sent["saved_at"]) == 300, "le Cloud contient la sauvegarde locale")
 	# Disque tronqué (coupure pendant l'écriture), plus récent par sa date de fichier : il n'écrase pas le
 	# Cloud, c'est la copie saine du Cloud qui revient.
 	var cut := _save_bytes(500)
 	_write(SAVE, cut.slice(0, cut.size() / 2))
 	f = _fake()
-	f.cloud["partie.json"] = {"bytes": _save_bytes(450), "time": 1}
+	f.cloud["partie_1.json"] = {"bytes": _save_bytes(450), "time": 1}
 	bridge.attach(f)
-	check(_saved_at(SAVE) == 450 and not f.writes.has("partie.json"), "sauvegarde locale tronquée : le Cloud n'est pas écrasé, sa copie saine revient")
+	check(_saved_at(SAVE) == 450 and not f.writes.has("partie_1.json"), "sauvegarde locale tronquée : le Cloud n'est pas écrasé, sa copie saine revient")
 	# Rien sur le disque : le Cloud est repris (nouvelle machine).
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	f = _fake()
-	f.cloud["partie.json"] = {"bytes": _save_bytes(400), "time": 1}
+	f.cloud["partie_1.json"] = {"bytes": _save_bytes(400), "time": 1}
 	bridge.attach(f)
 	check(_saved_at(SAVE) == 400, "nouvelle machine : la sauvegarde du Cloud est posée")
 	# Écritures du jeu → Cloud.
 	f.writes.clear()
 	save.save_now(null)
 	settings.save_settings()
-	check(f.writes.has("partie.json") and f.writes.has("settings.cfg"), "chaque écriture de la sauvegarde et des options part dans le Cloud")
+	check(f.writes.has("partie_1.json") and f.writes.has("settings.cfg"), "chaque écriture de la sauvegarde et des options part dans le Cloud")
 	f.writes.clear()
 	save.save_now(null, "user://saves/autre.json")
 	check(f.writes.is_empty(), "un autre fichier (tests, essais) n'est pas envoyé")
@@ -208,7 +214,7 @@ func _run() -> void:
 	var cfg_cloud := ("[access]\n\ntext_scale=1.3\n").to_utf8_buffer()
 	f = _fake()
 	f.cloud["settings.cfg"] = {"bytes": cfg_cloud, "time": 4000000000}
-	f.cloud["partie.json"] = {"bytes": FileAccess.get_file_as_bytes(SAVE), "time": 1}
+	f.cloud["partie_1.json"] = {"bytes": FileAccess.get_file_as_bytes(SAVE), "time": 1}
 	bridge.attach(f)
 	check(FileAccess.get_file_as_bytes(CFG) == cfg_cloud, "options plus récentes dans le Cloud : reprises")
 	_write(CFG, cfg_local)
