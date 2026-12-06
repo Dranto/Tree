@@ -153,6 +153,15 @@ func step(main, delta: float, game, t: float) -> void:
 			_fight = {"region": who, "debut": t, "duree": 0.0, "vie_perdue": 0.0, "morts": 0, "niveau": game.level}
 		_fight["duree"] += delta
 		_fight["vie_perdue"] += lost
+		# Vie du boss et dégâts perdus au verrou de phase (boss_base.gd › damage_wanted/damage_locked).
+		var ar = main.active_arena()
+		var b = ar.get("boss") if ar != null else null
+		if ar != null and str(ar.get("guardian") if ar.get("guardian") != null else "") != "":
+			_fight["region"] = str(ar.guardian)
+		if b != null and is_instance_valid(b) and b.get("damage_wanted") != null:
+			_fight["pv_max"] = float(b.max_hp)
+			_fight["degats"] = float(b.damage_wanted)
+			_fight["verrou"] = float(b.damage_locked)
 	elif not _fight.is_empty():
 		fights.append(_fight)
 		_fight = {}
@@ -192,7 +201,7 @@ func _log_level(main, game) -> void:
 	var total: int = game.points + game.allocated.size() - 1
 	var depth := 0.5
 	var hearts: int = main.hearts_purified() if main != null and main.has_method("hearts_purified") else 0
-	level_log.append([_t, _seg, game.level, total, int(game.flags.get("points_hors_niveau", 0)), game.allocated.size(), Difficulty.threat(game.level, depth, hearts)])
+	level_log.append([_t, _seg, game.level, total, int(game.flags.get("points_hors_niveau", 0)), game.allocated.size(), Difficulty.threat(game.level, depth, hearts, int(game.total_points()))])
 
 
 ## Ferme la région (appelé à la fin de chaque région) : vide le combat de boss en cours.
@@ -237,7 +246,7 @@ func report(game) -> Array:
 			_median(d["ttk_commun"]), _pct(d["ttk_commun"], 0.9), d["ttk_commun"].size(),
 			d["elites_vues"], d["elites_tuees"], _median(d["ttk_elite"]), _pct(d["ttk_elite"], 0.9), _pct(d["ttk_elite"], 1.0)])
 	for f in fights:
-		out.append("MESUREBOSS region=%s debut=%.0f duree=%.1f vie_perdue=%.0f morts=%d niveau=%d" % [f["region"], f["debut"], f["duree"], f["vie_perdue"], f["morts"], f["niveau"]])
+		out.append("MESUREBOSS region=%s debut=%.0f duree=%.1f vie_perdue=%.0f morts=%d niveau=%d pv_max=%.0f degats=%.0f verrou=%.0f" % [f["region"], f["debut"], f["duree"], f["vie_perdue"], f["morts"], f["niveau"], f.get("pv_max", 0.0), f.get("degats", 0.0), f.get("verrou", 0.0)])
 	for l in level_log:
 		out.append("MESURENIVEAU t=%.0f region=%s niveau=%d points_gagnes=%d points_hors_niveau=%d noeuds=%d menace=%.2f" % [l[0], l[1], l[2], l[3], l[4], l[5], l[6]])
 	return out

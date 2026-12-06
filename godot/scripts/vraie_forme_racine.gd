@@ -116,6 +116,9 @@ const DRUM_LEAD := {"onde": 2.0, "pouls": 1.0, "piqure": 2.0}
 ## Durées sur la partition (temps) : poings (le premier frappe sur le coup, puis POINGS_MORE poings
 ## marqués un par temps qui tombent POINGS.lead temps plus tard ; un de plus en phase 5), balayage, siphon.
 const POINGS_MORE := 2
+## Part de l'annonce du premier poing restant quand il cesse de suivre le héros (0,45 avant le 5/12 : figé
+## 0,36 s pour un rayon de 76 px, on ne pouvait le fuir qu'à l'esquive ; 0,6 : ~0,5 s, assez pour en sortir à pied).
+const POINGS_LOCK := 0.6
 const BALAYAGE_BEATS := 2.0
 const SIPHON_BEATS := 4.0
 const SCORE_DAMAGE := 0.6
@@ -422,7 +425,7 @@ func _chord(through: Vector2, dir: Vector2) -> Dictionary:
 
 ## Pendant l'annonce, le balayage et la ruée suivent encore le héros, puis se verrouillent.
 func _announce_step() -> void:
-	if attack == "poings" and timer > stage_time * 0.45:
+	if attack == "poings" and timer > stage_time * POINGS_LOCK:
 		fist_at = _in_arena(main.player.position, POINGS["radius"] * 0.5)
 	if attack in ["balayage", "choeur"] and timer > stage_time * 0.45:
 		var to: Vector2 = main.player.position - anchor

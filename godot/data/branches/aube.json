@@ -945,7 +945,7 @@
             {
               "stat": "crit_mult",
               "op": "add",
-              "value": 0.3
+              "value": 0.2
             }
           ]
         },
@@ -980,7 +980,7 @@
                 {
                   "stat": "crit_mult",
                   "op": "add",
-                  "value": 0.3
+                  "value": 0.2
                 }
               ]
             },
@@ -1019,7 +1019,7 @@
             {
               "stat": "crit_mult",
               "op": "add",
-              "value": 0.25
+              "value": 0.15
             },
             {
               "stat": "fire_rate",

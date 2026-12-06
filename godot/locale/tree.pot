@@ -8759,7 +8759,7 @@ msgid "Phase {0} sur {1} : la rose s'embrase"
 msgstr ""
 
 #. data/regions/ronce.json › ronce › heart › name
-#. scripts/heart.gd:58
+#. scripts/heart.gd:59
 #. scripts/regions.gd:270
 #. scripts/world_map.gd:130
 msgid "Cœur de flétrissure"
@@ -9452,7 +9452,7 @@ msgstr ""
 msgid "Exaltation"
 msgstr ""
 
-#. scripts/boss_base.gd:871
+#. scripts/boss_base.gd:881
 msgid "Entravée"
 msgstr ""
 
@@ -9801,11 +9801,11 @@ msgstr ""
 msgid "Secret découvert"
 msgstr ""
 
-#. scripts/heart.gd:309
+#. scripts/heart.gd:319
 msgid "Reviens dans la zone : la flétrissure regagne du terrain"
 msgstr ""
 
-#. scripts/heart.gd:309
+#. scripts/heart.gd:319
 msgid "Tiens la zone : %d s"
 msgstr ""
 
@@ -9853,7 +9853,7 @@ msgstr ""
 msgid "%d h %02d"
 msgstr ""
 
-#. scripts/main.gd:1551
+#. scripts/main.gd:1575
 msgid "%s vaincu"
 msgstr ""
 

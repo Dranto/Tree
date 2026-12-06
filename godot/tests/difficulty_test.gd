@@ -72,8 +72,22 @@ func _run() -> void:
 	var p45: float = Difficulty.threat(1, 0.0, 0, 45)
 	check(is_equal_approx(p12, 1.0 + 0.1 * 11), "activée : jusqu'à « free » points la pente est linéaire (%.2f)" % p12)
 	check(p30 - p12 > 0.1 * 18 and p45 - p30 > p30 - p12, "activée : la menace accélère au-delà de « free » (%.2f, %.2f, %.2f)" % [p12, p30, p45])
-	check(Difficulty.threat(1, 1.0, 9, 999) <= float(th["points"]["max"]) + 0.001, "activée : plafond propre (points › max)")
+	var t999: float = Difficulty.threat(1, 1.0, 9, 999)
+	if float(th["points"].get("soft", 0.0)) > 0.0:
+		check(t999 > float(th["points"]["max"]) and t999 < 1.0 + 0.1 * 998 + float(th["points"]["quad"]) * 987.0 * 987.0, "activée : plafond doux, la menace monte encore au-delà de points › max, moins vite (%.1f)" % t999)
+		check(Difficulty.threat(1, 1.0, 9, 80) - Difficulty.threat(1, 1.0, 9, 70) > 0.0, "activée : la menace monte encore entre 70 et 80 points")
+	else:
+		check(t999 <= float(th["points"]["max"]) + 0.001, "activée : plafond propre (points › max)")
 	check(is_equal_approx(Difficulty.threat(50, 0.0, 0), 1.0 + 0.1 * 49), "activée sans points connus : retombe sur le niveau")
+	# Expérience (scaling › xp_points, 5/12) : le surplus de menace dû aux points ne donne pas d'expérience.
+	var p40: float = Difficulty.threat(30, 0.0, 0, 40)
+	var l30: float = 1.0 + 0.1 * 29
+	var share := float(Difficulty.data()["scaling"].get("xp_points", 1.0))
+	check(Difficulty.points_surplus(40, 30) > 0.0, "40 points au niveau 30 : surplus de menace dû aux points (%.2f)" % Difficulty.points_surplus(40, 30))
+	if share <= 0.0:
+		check(is_equal_approx(Difficulty.xp_factor(p40, 40, 30), 1.0 + float(Difficulty.data()["scaling"]["xp"]) * (l30 - 1.0)), "l'expérience suit le niveau, pas les points (%.2f)" % Difficulty.xp_factor(p40, 40, 30))
+	check(Difficulty.xp_factor(p40, 40, 30) <= 1.0 + float(Difficulty.data()["scaling"]["xp"]) * (p40 - 1.0) + 0.001, "l'expérience ne dépasse jamais celle de la menace")
+	check(int(Difficulty.section("siege").get("wave_max", 0)) > 0 and int(Difficulty.section("siege").get("alive_max", 0)) > 0, "plafonds des sièges présents (siege › wave_max, alive_max)")
 	th["points"]["enabled"] = false
 
 	game.level = 20
@@ -147,7 +161,23 @@ func _run() -> void:
 	print("Boss selon la puissance")
 	check(Difficulty.boss_power_hp(12) == 1.0 and Difficulty.boss_power_damage(5) == 1.0, "jusqu'à 12 points gagnés, ni vie ni dégâts en plus")
 	check(is_equal_approx(Difficulty.boss_power_hp(22), 1.15) and Difficulty.boss_power_hp(40) > 2.0, "vie ×1,15 à 22 points, plus de ×2 à 40 (%.2f)" % Difficulty.boss_power_hp(40))
-	check(Difficulty.boss_power_hp(200) == 2.5 and Difficulty.boss_power_damage(200) == 1.5, "plafonds : vie ×2,5, dégâts ×1,5")
+	var pw: Dictionary = Difficulty.data()["bosses"]["power"]
+	var soft := float(pw.get("soft_hp", pw.get("soft", 0.0)))
+	if soft > 0.0:
+		check(Difficulty.boss_power_hp(200) > float(pw["max_hp"]) and Difficulty.boss_power_hp(200) < 1.0 + float(pw["hp_quad"]) * 188.0 * 188.0, "plafond doux : au-delà de max_hp, la vie monte encore, moins vite (%.2f)" % Difficulty.boss_power_hp(200))
+	else:
+		check(is_equal_approx(Difficulty.boss_power_hp(200), float(pw["max_hp"])), "plafond de vie en dur (bosses › power › max_hp, soft_hp 0)")
+	if float(pw.get("soft_damage", pw.get("soft", 0.0))) > 0.0:
+		check(Difficulty.boss_power_damage(200) > float(pw["max_damage"]), "plafond doux des dégâts : au-delà de max_damage, ils montent encore (%.2f)" % Difficulty.boss_power_damage(200))
+	else:
+		check(is_equal_approx(Difficulty.boss_power_damage(200), float(pw["max_damage"])), "plafond de dégâts en dur (bosses › power › max_damage)")
+	var cyc = root.get_node_or_null("Cycles")
+	if cyc != null:
+		var was: int = cyc.forced
+		cyc.forced = 2
+		check(is_equal_approx(Difficulty.boss_power_hp(200), float(pw["max_hp"])), "New Game+ : cycles.json › boss_soft_hp 0 garde la vie des boss au plafond (%.2f)" % Difficulty.boss_power_hp(200))
+		cyc.forced = was
+	check(Difficulty.soft_cap(5.0, 12.0, 0.5) == 5.0 and is_equal_approx(Difficulty.soft_cap(20.0, 12.0, 0.5), 16.0) and Difficulty.soft_cap(20.0, 12.0, 0.0) == 12.0, "soft_cap : rien sous le plafond, soft × la pente au-delà, 0 = plafond en dur")
 	check(Difficulty.boss_power_damage(40) < Difficulty.boss_power_hp(40), "les dégâts montent moins vite que la vie")
 	print("Verrou de phase")
 	var lock_off: bool = Difficulty.phase_lock_off

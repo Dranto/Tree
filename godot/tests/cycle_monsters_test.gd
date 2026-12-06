@@ -70,6 +70,23 @@ func _run() -> void:
 		if Enemy.KINDS[Enemy.kind_index(k)].get("region", "ronce") != "ronce":
 			foreign[k] = true
 	check(foreign.is_empty(), "au cycle 1, une région ne fait naître que ses Flétris et les ordinaires")
+	# Variété (difficulty.json › variety, 5/12) : quand la menace dépasse « from », des sortes du mélange du
+	# cycle 2 se mêlent déjà aux habitués. On l'éprouve en abaissant le seuil sous la menace du moment.
+	var variety: Dictionary = main.Difficulty.section("variety")
+	var keep := variety.duplicate()
+	variety["from"] = -2.0
+	variety["full"] = -1.0
+	var varied := 0
+	for i in 1000:
+		var k: String = main._pick_kind(deep)
+		if Enemy.KINDS[Enemy.kind_index(k)].get("region", "ronce") != "ronce":
+			varied += 1
+	var share := float(keep.get("share", 0.0))
+	check(varied > share * 1000.0 * 0.4 and varied < share * 1000.0 * 1.8, "au-delà du seuil, des Flétris d'ailleurs se mêlent au roncier dès le cycle 1 (%d sur 1000, part %.2f)" % [varied, share])
+	check(not main._cycle_mix_kinds("ronce").is_empty(), "leurs sortes sont annoncées aux sprites de la région")
+	for key in keep:
+		variety[key] = keep[key]
+	check(main._variety(deep) == 0.0, "sous le seuil, aucune variété")
 	await _clear()
 
 	print("Cycle 2")

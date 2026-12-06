@@ -14,6 +14,11 @@ static func data() -> Dictionary:
 	return Content._load("difficulty")
 
 
+## Une section de difficulty.json (dictionnaire vide si elle manque).
+static func section(name: String) -> Dictionary:
+	return _section(name)
+
+
 static func _section(name: String) -> Dictionary:
 	var d = data().get(name, {})
 	return d if d is Dictionary else {}
@@ -34,13 +39,20 @@ static func threat(level: int, depth: float, hearts: int, points := -1) -> float
 		var over := maxf(float(points) - float(pt.get("free", 12.0)), 0.0)
 		steps = float(pt.get("per_point", t.get("per_level", 0.1))) * float(points - 1) + float(pt.get("quad", 0.0)) * over * over
 		max_v = float(pt.get("max", max_v))
+	var soft := float(pt.get("soft", t.get("soft", 0.0))) if bool(pt.get("enabled", false)) and points >= 0 else float(t.get("soft", 0.0))
 	var v: float = float(t.get("base", 1.0)) \
 		+ steps \
 		+ float(t.get("depth", 0.0)) * clampf(depth, 0.0, 1.0) \
 		+ float(t.get("per_heart", 0.0)) * hearts
 	# New Game+ : un plancher de menace par cycle (data/cycles.json › threat_floor), 0 au cycle 1.
 	v = maxf(v, float(cycle_value("threat_floor", 0.0)))
-	return minf(v, max_v)
+	return soft_cap(v, max_v, soft)
+
+
+## Plafond doux (équilibrage du 5/12, demande d'Antoine : un plafond en dur rend la fin trop simple une
+## fois atteint) : au-delà de cap, la valeur monte encore, à « soft » fois sa pente (0 : plafond en dur).
+static func soft_cap(v: float, cap: float, soft: float) -> float:
+	return v if v <= cap else cap + maxf(soft, 0.0) * (v - cap)
 
 
 ## Autoload Cycles (jalon 14), null hors du jeu (outils sans autoloads).
@@ -77,8 +89,35 @@ static func speed_factor(p: float) -> float:
 	return 1.0 + float(_section("scaling").get("speed", 0.04)) * (p - 1.0)
 
 
-static func xp_factor(p: float) -> float:
+## Expérience d'un ennemi de menace p. « scaling › xp_points » : part du surplus de menace dû aux points
+## d'arbre (menace sur les points, au-delà de ce que donnerait le niveau seul) qui compte pour l'expérience.
+## 1 : tout compte (avant le 5/12 : plus de points donnaient plus d'expérience, donc plus de points, niveau
+## 57-65 au bout de la surface au robot) ; 0 : l'expérience suit le niveau (niveau 35-37 : trop lent) ; 0,5.
+static func xp_factor(p: float, points := -1, level := -1) -> float:
+	var share := float(_section("scaling").get("xp_points", 1.0))
+	if share < 1.0:
+		p = maxf(1.0, p - (1.0 - share) * points_surplus(points, level))
 	return 1.0 + float(_section("scaling").get("xp", 1.0)) * (p - 1.0)
+
+
+## Surplus de menace dû aux points d'arbre (menace sur les points activée) : écart entre la pente des points
+## et celle du niveau, jamais négatif. Sans points ni niveau donnés : ceux de la partie en cours.
+static func points_surplus(points := -1, level := -1) -> float:
+	var t := _section("threat")
+	var pt: Dictionary = t.get("points", {}) if t.get("points", {}) is Dictionary else {}
+	if not bool(pt.get("enabled", false)):
+		return 0.0
+	if points < 0 or level < 0:
+		var tree := Engine.get_main_loop() as SceneTree
+		var game = tree.root.get_node_or_null("Game") if tree != null else null  # i18n: non
+		if game == null:
+			return 0.0
+		points = int(game.total_points()) if points < 0 else points
+		level = int(game.level) if level < 0 else level
+	var over := maxf(float(points) - float(pt.get("free", 12.0)), 0.0)
+	var by_points := float(pt.get("per_point", t.get("per_level", 0.1))) * float(points - 1) + float(pt.get("quad", 0.0)) * over * over
+	var by_level := float(level - 1) * float(t.get("per_level", 0.1))
+	return maxf(0.0, by_points - by_level)
 
 
 ## Expérience pour passer du niveau donné au suivant.
@@ -140,6 +179,12 @@ static func damage_mult() -> float:
 
 
 ## Multiplicateur de vie d'un boss régional (data/difficulty.json › bosses › hp).
+## Multiplicateur des dégâts d'un boss par région (bosses › damage, 1 sinon ; gardiens d'étage : leur id).
+static func boss_damage_factor(region_id: String) -> float:
+	var h = _section("bosses").get("damage", {})
+	return float(h.get(region_id, 1.0)) if h is Dictionary else 1.0
+
+
 static func boss_hp_factor(region_id: String) -> float:
 	var h = _section("bosses").get("hp", {})
 	return float(h.get(region_id, 1.0)) if h is Dictionary else 1.0
@@ -162,6 +207,13 @@ static func phase_lock_on() -> bool:
 static func phase_lock_min_time() -> float:
 	var pl = _section("bosses").get("phase_lock", {})
 	return float(pl.get("min_time", 0.0)) if pl is Dictionary else 0.0
+
+
+## Durée minimale de la dernière phase (phase_lock › last_min_time, min_time sinon) : le boss y reste à 1
+## point de vie tant qu'elle n'a pas duré autant, au moment où ses attaques sont les plus denses.
+static func phase_lock_last_min_time() -> float:
+	var pl = _section("bosses").get("phase_lock", {})
+	return float(pl.get("last_min_time", pl.get("min_time", 0.0))) if pl is Dictionary else 0.0
 
 
 ## Boss selon la puissance (data/difficulty.json › bosses › power, retour du 2e testeur : un héros
@@ -187,7 +239,13 @@ static func _boss_power(quad_key: String, max_key: String, points: int) -> float
 			return 1.0
 		points = int(game.total_points())
 	var over := maxf(float(points) - float(pw.get("free", 12.0)), 0.0)
-	return minf(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)))
+	# Plafond doux propre à la vie (soft_hp) et aux dégâts (soft_damage), « soft » sinon : une vie qui
+	# monte trop fait des boss-éponges au New Game+ (combats de 6-8 min sans danger, série J du 5/12).
+	# Un cycle peut remplacer le sien (data/cycles.json › boss_soft_hp : 0 au New Game+, où level_hp fait
+	# déjà monter la vie des boss).
+	var soft_key := "soft_hp" if quad_key == "hp_quad" else "soft_damage"
+	var soft := float(cycle_value("boss_" + soft_key, pw.get(soft_key, pw.get("soft", 0.0))))
+	return soft_cap(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)), soft)
 
 
 ## Esquive en mesure pendant les boss (data/difficulty.json › esquive_mesure).
