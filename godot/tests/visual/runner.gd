@@ -266,6 +266,10 @@ func _scenario_combat() -> void:
 	await _frames(3)
 	await _shot("arbre_heros_survol", "arbre")
 	_hover(-1)
+	# Planche de partage du build (build_board.gd) : héros du build, arbre, nom et code.
+	var board: Image = await main.tree_ui.panels.builds_panel.make_picture()
+	board.convert(Image.FORMAT_RGB8)
+	_shot_image("planche_build", board)
 	main.tree_ui.panels.set_hero_visible(false)
 
 

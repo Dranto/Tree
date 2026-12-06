@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-757 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+758 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -40,6 +40,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `boss_sync.gd` < RefCounted : Combat calé sur le morceau du boss (musique faite à la main, boss_track.gd) : la grille des mesures que le boss et son arène suivent, pour que les moments forts tombent…
 - `boss_track.gd` < Node : Musiques de boss faites à la main : un morceau par boss, découpé aux mesures par tools/boss-track.sh (assets/music/hand/<boss>.json et…
 - `boss_vent.gd` [~1500 l.] < BossBase : Le Harfang de cendre, boss de la région de Vent : un grand rapace flétri qui plane au-dessus de son aire, au centre de l'arène des hauts plateaux.
+- `build_board.gd` < Control : Planche carrée d'un build, prête à poster : l'arbre gravé, le héros dans la tenue du build (même dessin que le panneau « Héros »), le nom du build et son code.
 - `build_bot.gd` < RefCounted : Robot d'équilibrage : apprend les nœuds d'un build type décrit dans res://data/builds.json.
 - `build_share.gd` < RefCounted : Partage de builds (jalon Vitrine, lot S) : un code de build à copier et coller, et une image de l'arbre à enregistrer.
 - `check_data.gd` < SceneTree : Vérifie les données de res://data/ sans lancer le jeu : tools/godot.sh --headless -s res://scripts/check_data.gd Contrôle le format des fichiers, que tout nœud de…

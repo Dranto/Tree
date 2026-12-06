@@ -21,6 +21,7 @@ extends PanelContainer
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const BuildShare = preload("res://scripts/build_share.gd")
+const HeroLook = preload("res://scripts/hero_look.gd")
 
 const DIM := Color(0.731, 0.683, 0.574)
 const PLAN := Color("f2d06b")
@@ -283,13 +284,21 @@ func picture_caption() -> String:
 	return caption
 
 
-## Image de l'arbre entier, enregistrée dans le dossier Images. Renvoie le chemin ("" en cas d'échec).
+## Planche du build actif (arbre, héros, nom, code), image neuve ; coroutine. Vide si l'écran n'est pas là.
+func make_picture() -> Image:
+	var img: Image = await ui.picture(picture_caption())
+	var cap := Game.capture_build()
+	cap["name"] = Game.build_name(Game.active_build)
+	return await BuildShare.board(self, img, cap, picture_caption().trim_prefix(Game.build_name(Game.active_build)).trim_prefix("  ·  "), HeroLook.current(), int(img.get_height() * (ui.HEADER_H + ui.TOOLBAR_H + 24.0) / ui.size.y))
+
+
+## Planche du build, enregistrée dans le dossier Images. Renvoie le chemin ("" en cas d'échec).
 func save_picture() -> String:
 	if _picturing or ui == null:
 		return ""
 	_picturing = true
 	var nm: String = Game.build_name(Game.active_build)
-	var img: Image = await ui.picture(picture_caption())
+	var img: Image = await make_picture()
 	var path := BuildShare.save_picture(img, nm)
 	_picturing = false
 	last_picture = path
