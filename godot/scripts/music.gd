@@ -91,6 +91,13 @@ var _missing: Dictionary = {}
 ## Lecteur des morceaux de boss faits à la main, et part (0 à 1) dont ils remplacent les couches du code.
 var hand: Node
 var hand_k := 0.0
+## Écran ouvert par-dessus le jeu (Arbre, carte, pause…) : la musique et l'ambiance passent derrière une
+## cloison (filtre passe-bas doux sur leurs deux bus), comme entendues à travers la page.
+const MUFFLE_HZ := 1400.0
+const MUFFLE_OPEN_HZ := 20000.0
+const MUFFLE_FADE := 4.0 # par seconde : ~0,25 s pour fermer ou rouvrir
+var _muffle_by: Dictionary = {}
+var muffle := 0.0 # 0 = rien, 1 = filtre complet
 
 
 func _ready() -> void:
@@ -98,6 +105,13 @@ func _ready() -> void:
 	enabled = not SfxScript.is_silent_run()
 	SfxScript.ensure_bus(BUS)
 	SfxScript.ensure_bus(AMB_BUS)
+	for bus in [BUS, AMB_BUS]:
+		var i := AudioServer.get_bus_index(bus)
+		if i >= 0 and _muffle_effect(i) < 0:
+			var fx := AudioEffectLowPassFilter.new()
+			fx.cutoff_hz = MUFFLE_OPEN_HZ
+			AudioServer.add_bus_effect(i, fx)
+			AudioServer.set_bus_effect_enabled(i, AudioServer.get_bus_effect_count(i) - 1, false)
 	if not enabled:
 		return
 	hand = BossTrack.new()
@@ -294,7 +308,45 @@ func duck(amount: float) -> void:
 	duck_gain = minf(duck_gain, 1.0 - clampf(amount, 0.0, 1.0) * 0.7)
 
 
+## Filtre la musique tant que ce contrôle est visible à l'écran (et le retire s'il disparaît de l'arbre).
+func muffle_while_open(ctrl: Control, source: String) -> void:
+	ctrl.visibility_changed.connect(func(): set_muffled(source, ctrl.is_visible_in_tree()))
+	ctrl.tree_exiting.connect(func(): set_muffled(source, false))
+
+
+## Un écran (« arbre », « carte », « pause »…) s'ouvre ou se ferme : tant qu'un seul reste ouvert, le son est filtré.
+func set_muffled(source: String, on: bool) -> void:
+	if on:
+		_muffle_by[source] = true
+	else:
+		_muffle_by.erase(source)
+
+
+static func _muffle_effect(bus_index: int) -> int:
+	for e in AudioServer.get_bus_effect_count(bus_index):
+		if AudioServer.get_bus_effect(bus_index, e) is AudioEffectLowPassFilter:
+			return e
+	return -1
+
+
+func _tick_muffle(delta: float) -> void:
+	var want := 1.0 if not _muffle_by.is_empty() else 0.0
+	if is_equal_approx(muffle, want):
+		return
+	muffle = move_toward(muffle, want, MUFFLE_FADE * delta)
+	# Le filtre se règle en fréquence, à l'oreille : l'interpolation est exponentielle.
+	var hz := MUFFLE_OPEN_HZ * pow(MUFFLE_HZ / MUFFLE_OPEN_HZ, muffle)
+	for bus in [BUS, AMB_BUS]:
+		var i := AudioServer.get_bus_index(bus)
+		var e := _muffle_effect(i) if i >= 0 else -1
+		if e < 0:
+			continue
+		AudioServer.set_bus_effect_enabled(i, e, muffle > 0.0)
+		(AudioServer.get_bus_effect(i, e) as AudioEffectLowPassFilter).cutoff_hz = hz
+
+
 func _process(delta: float) -> void:
+	_tick_muffle(delta)
 	_combat_hold -= delta
 	if _combat_hold <= 0.0:
 		combat_target = 0.0

@@ -54,8 +54,11 @@ const GROUP_MAX_DB := 8.0
 const DENSITY_WINDOW_MSEC := 1000
 ## Un son à notes rejoué moins de STREAK_MSEC après le précédent continue sa marche sur l'accord.
 const STREAK_MSEC := 900
+## Sons d'interface (pages, carte, écran de mort, greffes) : jamais limités par la lassitude, jamais baissés par un boss.
+const INTERFACE := ["page_ouvre", "page_ferme", "carte_ouvre", "carte_ferme", "mort_ecran", "greffe_pose",
+	"greffe_retire", "noeud_oublie"]
 ## Sons exclus des limites de lassitude (signaux, interface) : seule la fenêtre WINDOW_MSEC les touche.
-const CALM_EXEMPT := ["annonce", "clic", "survol"]
+const CALM_EXEMPT := ["annonce", "clic", "survol"] + INTERFACE
 ## Baisse (dB) des bruitages pendant un combat de boss (demande d'Antoine, 29/11 : « un peu diminués pendant
 ## tous les boss », puis « encore plus » à l'écoute). Les sons du boss (*_boss_*) n'en sont pas touchés.
 const BOSS_DB := -6.0
@@ -293,7 +296,7 @@ func _note(name: String, why: String) -> void:
 
 ## Baisse (dB) d'un son pendant un combat de boss : BOSS_DB, sauf pour les sons du boss lui-même.
 func boss_db(name: String) -> float:
-	if boss_region == "" or not boss_mix or "_boss_" in name.get_slice("@", 0):
+	if boss_region == "" or not boss_mix or "_boss_" in name.get_slice("@", 0) or name.get_slice("@", 0) in INTERFACE:
 		return 0.0
 	return BOSS_DB
 

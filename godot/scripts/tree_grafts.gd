@@ -663,7 +663,7 @@ func drop_on(i: int, graft: String) -> bool:
 		return false
 	var ok: bool = Game.place_graft(i, graft)
 	if ok:
-		Sfx.play("noeud")
+		Sfx.play("greffe_pose")
 		_changed()
 	refresh()
 	return ok
@@ -687,6 +687,7 @@ func unplace(graft: String) -> bool:
 	held = ""
 	var ok: bool = Game.unplace_graft(graft)
 	if ok:
+		Sfx.play("greffe_retire")
 		_changed()
 	refresh()
 	return ok

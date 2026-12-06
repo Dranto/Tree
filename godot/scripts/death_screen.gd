@@ -70,6 +70,7 @@ func _ready() -> void:
 ## main.player_died ; « points » : points d'arbre pas encore dépensés).
 func show_death(i: Dictionary) -> void:
 	info = i
+	Sfx.play("mort_ecran")
 	time_left = DURATION
 	_home = main.player.position if main != null and main.player != null else Vector2.ZERO
 	_build()

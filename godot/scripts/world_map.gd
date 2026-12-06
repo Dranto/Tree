@@ -81,6 +81,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.make()
 	visible = false
+	Music.muffle_while_open(self, "carte")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_edge_view = EdgeView.new()
 	_edge_view.owner_map = self
@@ -234,11 +235,15 @@ func open() -> void:
 	if _etage() == 0:
 		_rebuild_texture()
 	_refresh_goal()
+	if not visible:
+		Sfx.play("carte_ouvre")
 	visible = true
 	queue_redraw()
 
 
 func close() -> void:
+	if visible:
+		Sfx.play("carte_ferme")
 	visible = false
 
 
