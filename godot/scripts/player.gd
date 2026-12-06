@@ -657,7 +657,7 @@ func _physics_process(delta: float) -> void:
 		_dash_on_beat()
 
 	# Étage III : dans l'eau de la marée, le pas est ralenti (etage_maree.gd) ; l'esquive non.
-	var wade := Maree.slow_at(position)
+	var wade := Maree.slow_at(position) * furrow_slow_at(position, delta)
 	if dash_time > 0.0:
 		dash_time -= delta
 		position += dash_dir * DASH_SPEED * delta
@@ -872,6 +872,32 @@ func heal(v: float, force := false) -> void:
 
 
 ## Part de vitesse gardée pendant l'étourdissement d'un coup reçu (1 = pas étourdi).
+## Sillons creusés par la charge du Scarabée (charger.gd) : [{pos, r, life, slow}], ralentissent le pas.
+var furrows: Array = []
+
+
+func add_furrow(pos: Vector2, r: float, life: float, slow: float) -> void:
+	if not furrows.is_empty() and furrows[-1]["pos"].distance_to(pos) < r * 0.6:
+		furrows[-1]["life"] = life
+		return
+	if furrows.size() >= 40:
+		furrows.pop_front()
+	furrows.append({"pos": pos, "r": r, "life": life, "slow": slow})
+
+
+## Facteur de pas sur les sillons (1 hors sillon) ; fait aussi vieillir les sillons de ce pas.
+func furrow_slow_at(at: Vector2, delta := 0.0) -> float:
+	if furrows.is_empty():
+		return 1.0
+	var f := 1.0
+	for fr in furrows:
+		fr["life"] -= delta
+		if at.distance_to(fr["pos"]) < fr["r"]:
+			f = minf(f, float(fr["slow"]))
+	furrows = furrows.filter(func(fr): return fr["life"] > 0.0)
+	return f
+
+
 func stagger_slow() -> float:
 	return float(Difficulty.punish().get("stagger_speed", 1.0)) if stagger > 0.0 else 1.0
 
