@@ -241,8 +241,11 @@ static func _boss_power(quad_key: String, max_key: String, points: int) -> float
 	var over := maxf(float(points) - float(pw.get("free", 12.0)), 0.0)
 	# Plafond doux propre à la vie (soft_hp) et aux dégâts (soft_damage), « soft » sinon : une vie qui
 	# monte trop fait des boss-éponges au New Game+ (combats de 6-8 min sans danger, série J du 5/12).
+	# Un cycle peut remplacer le sien (data/cycles.json › boss_soft_hp : 0 au New Game+, où level_hp fait
+	# déjà monter la vie des boss).
 	var soft_key := "soft_hp" if quad_key == "hp_quad" else "soft_damage"
-	return soft_cap(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)), float(pw.get(soft_key, pw.get("soft", 0.0))))
+	var soft := float(cycle_value("boss_" + soft_key, pw.get(soft_key, pw.get("soft", 0.0))))
+	return soft_cap(1.0 + float(pw.get(quad_key, 0.0)) * over * over, float(pw.get(max_key, 1.0)), soft)
 
 
 ## Esquive en mesure pendant les boss (data/difficulty.json › esquive_mesure).
