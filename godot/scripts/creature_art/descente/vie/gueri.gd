@@ -8,6 +8,7 @@ const V = preload("res://scripts/creature_art/vie/outils.gd")
 
 const FORMES := {
 	"courtiliere": {"h": 50.0, "v": 26.0, "poses": {"repos": 2, "marche": 4}},
+	"passe_racine": {"h": 56.0, "v": 22.0, "poses": {"repos": 2, "marche": 4}},
 }
 
 
@@ -15,6 +16,7 @@ static func draw(ci: CanvasItem, feet: Vector2, h: float, o := {}) -> void:
 	var xf := Ink.frame(feet, h, false)
 	match o.get("sp", ""):
 		"courtiliere": _courtiliere(ci, xf, o)
+		"passe_racine": _passe_racine(ci, xf, o)
 
 
 ## Courtilière : long corps de velours brun, corselet en bouclier, pelles de devant, ailes courtes, deux cerques.
@@ -61,3 +63,39 @@ static func _courtiliere(ci: CanvasItem, xf: Transform2D, o: Dictionary) -> void
 	var f2 := V.foot(Vector2(-2.0, 0.0), walk, 1.0, 6.0, 4.0, mv)
 	V.limb(ci, x2, Vector2(-2, -12), Vector2(-6, -6), Vector2(f2.x, f2.y + rise), 2.4, velours["clair"])
 	V.sprout(ci, x2, Vector2(4, -30), -1.3, 7.0, V.sap(), br, 1)
+
+
+## Radicelle : une jeune racine pâle debout sur ses fils, poils absorbants, un bourgeon vert au front, deux yeux.
+static func _passe_racine(ci: CanvasItem, xf: Transform2D, o: Dictionary) -> void:
+	var t: float = o.get("t", 0.0)
+	var walk: float = o.get("walk", 0.0)
+	var mv: float = o.get("moving", 0.0)
+	var br := V.breath(t)
+	var bob := V.bob(walk, mv)
+	Ink.ground_shadow(ci, xf, Vector2(0, 0), 22.0)
+	var chair := {"clair": Color("f1dcb8"), "ombre": Color("c9a880"), "reflet": Color("fff3de")}
+	var far := V.tint(chair, Color("a8875f"), 0.5)
+	var x2 := Transform2D(0.0, Vector2(0, -2.0 * bob)) * xf
+	# Fils-racines : trois pieds qui se déroulent, celui du fond plus sombre.
+	for i in 3:
+		var hx := -8.0 + i * 8.0
+		var f := V.foot(Vector2(hx + 2.0, 0.0), walk, i * 2.1, 7.0, 4.0, mv)
+		V.limb(ci, xf, Vector2(hx * 0.6, -18 + 2.0 * bob), Vector2(hx, -8), f + Vector2(3, 0), 2.4 - 0.3 * i, (far if i == 1 else chair)["ombre"])
+	# Corps : un fuseau un peu tordu, ridé en travers.
+	var body := PackedVector2Array([Vector2(-2, -60), Vector2(6, -54), Vector2(10, -40), Vector2(9, -26), Vector2(4, -16),
+		Vector2(-5, -15), Vector2(-10, -24), Vector2(-11, -38), Vector2(-7, -52)])
+	V.part(ci, x2, body, chair, 1.6, 1.0, 0.8)
+	for i in 4:
+		var y := -48.0 + i * 8.0
+		V.stroke(ci, x2, PackedVector2Array([Vector2(-8, y), Vector2(0, y + 1.5), Vector2(7, y)]), 0.8, chair["ombre"], false)
+	# Poils absorbants le long des flancs.
+	for i in 6:
+		var y := -46.0 + i * 5.5
+		var s := 1.0 if i % 2 == 0 else -1.0
+		var x := 9.0 if s > 0 else -10.0
+		V.stroke(ci, x2, PackedVector2Array([Vector2(x, y), Vector2(x + 4.0 * s, y - 1.0 + br * 0.5)]), 0.6, far["ombre"], false)
+	V.eye(ci, x2, Vector2(-1, -45), 2.6, Ink.blink(t, 0.3))
+	V.eye(ci, x2, Vector2(6, -44), 2.3, Ink.blink(t, 0.3))
+	# Bourgeon et deux feuilles au front.
+	V.sprout(ci, x2, Vector2(0, -59), -1.7, 11.0, V.sap(), br, 2)
+	V.blob(ci, x2, Vector2(1, -61), 3.0, 3.6, V.leafy(), 1.0)
