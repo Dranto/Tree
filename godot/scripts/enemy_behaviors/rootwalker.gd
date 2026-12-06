@@ -71,7 +71,7 @@ static func law():
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:
 		return null
-	var m = tree.root.get_node_or_null("Murs")
+	var m = tree.root.get_node_or_null("Murs") # i18n: non (nom de nœud)
 	return m if m != null and m.active() else null
 
 
