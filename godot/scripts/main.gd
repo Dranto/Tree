@@ -1551,7 +1551,16 @@ func import_ground_grafts(list: Array) -> void:
 func _on_elite_killed(e) -> void:
 	fx.ring(e.position, e.radius, e.radius * 4.0, 0.6, Color("f2c75a"), 5.0)
 	fx.text(e.position + Vector2(0, -e.radius - 30), Loc.t("%s vaincu") % e.elite_name, Color("f2c75a"), 18, 1.6)
-	if rng.randf() < float(Enemy.ELITES.get("graft_chance", 0.0)):
+	if Game.graft_pool("elite").is_empty():
+		# Toutes les greffes d'élite sont trouvées : l'élite lâche à la place une goutte de sève dorée.
+		if not Game.replay:
+			var o = Orb.new()
+			o.main = self
+			o.golden = true
+			o.position = e.position
+			o.value = e.xp_value * float(Enemy.ELITES.get("gold_xp", 1.0))
+			orbs_layer.call_deferred("add_child", o)
+	elif rng.randf() < float(Enemy.ELITES.get("graft_chance", 0.0)):
 		drop_graft(e.position)
 	elite_killed.emit(e)
 

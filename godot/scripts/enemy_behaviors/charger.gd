@@ -1,5 +1,7 @@
 ## Chargeur : marque son couloir au sol (windup), charge en ligne droite, puis se remet (recover).
-## Un buisson d'épines arrête la charge net.
+## Un buisson d'épines arrête la charge net. Avec « furrow_life » (le Scarabée perce-écorce) sa
+## charge creuse un sillon (« furrow_life » secondes, « furrow_radius », pas de « furrow_slow »
+## sur le héros qui s'y trouve) : on le contourne ou on le coupe d'une esquive.
 extends EnemyBehavior
 
 
@@ -17,6 +19,8 @@ func step(e, delta: float, dir: Vector2, dist: float, slow: float) -> void:
 			var before: Vector2 = e.position
 			e.position += e.attack_dir * step_len
 			e.travelled += step_len
+			if data.has("furrow_life") and e.main.player.has_method("add_furrow"):
+				e.main.player.add_furrow(e.position, float(data["furrow_radius"]), float(data["furrow_life"]), float(data["furrow_slow"]))
 			# Un buisson d'épines arrête la charge net (et l'étourdit un peu plus longtemps).
 			var pushed: Vector2 = e.main.flora.push_out(e.position, e.radius) if e.main.flora else e.position
 			if pushed.distance_squared_to(e.position) > 0.5:

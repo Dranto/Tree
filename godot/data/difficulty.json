@@ -130,10 +130,10 @@
     }
   },
   "elites": {
-    "_doc": "Élites. Modificateurs avec « cycle_min » : réservés au New Game+ (cycle ≥ cycle_min) : voilé (saute près du héros après une annonce), siphonneur (cercle annoncé : sève volée, il se soigne), rémanent (poche de cendre à sa mort). Réglages par cycle : data/cycles.json › elites.",
+    "_doc": "Élites. « gold_xp » : sève de la goutte dorée lâchée une fois les greffes d'élite toutes trouvées (multiple de la sève de l'élite, provisoire, à voir à l'équilibrage final). Modificateurs avec « cycle_min » : réservés au New Game+ (cycle ≥ cycle_min) : voilé (saute près du héros après une annonce), siphonneur (cercle annoncé : sève volée, il se soigne), rémanent (poche de cendre à sa mort). Réglages par cycle : data/cycles.json › elites.",
     "chance": 0.012, "chance_far": 0.035, "min_level": 3, "max_alive": 2,
     "two_affixes": 0.3, "two_affixes_level": 10,
-    "hp": 3.2, "damage": 1.25, "radius": 1.2, "xp": 6.0, "graft_chance": 0.35,
+    "hp": 3.2, "damage": 1.25, "radius": 1.2, "xp": 6.0, "graft_chance": 0.35, "gold_xp": 1.0,
     "excluded": ["nid", "rejeton", "sporule", "luciole", "termite"],
     "affixes": {
       "rapide": {"name": "rapide", "color": "#7fd0f0", "weight": 1.0,
