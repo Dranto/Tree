@@ -1,6 +1,6 @@
 ## Test du rejeu de la Mère-Ronce (jalon Vitrine, lot R) : la pierre de rejeu n'agit qu'une fois le boss
 ## vaincu, relance le combat, et ni la victoire ni la défaite ne touchent à la partie (drapeaux, points,
-## sève, niveau, compteurs, sauvegarde). Joué dans le jeu complet, puis dans la démo.
+## sève, niveau, compteurs, sauvegarde), hors la note en pétales du meilleur rejeu (replay_score_test). Joué dans le jeu complet, puis dans la démo.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/replay_test.gd
 ## Ne lit ni n'écrit la sauvegarde par défaut.
 extends SceneTree
@@ -147,10 +147,13 @@ func _run() -> void:
 		await _steps_quiet(60)
 		_quiet()
 		var after := _snapshot(game)
+		# Seule trace permise : la note en pétales du meilleur rejeu (replay_score.gd), mise à part.
+		check(after["flags"].has("rejeu_petales_ronce"), "la note du rejeu est gardée dans son drapeau")
+		after["flags"].erase("rejeu_petales_ronce")
 		for k in before:
 			if str(before[k]) != str(after[k]):
 				print("   diff ", k, " : ", before[k], " -> ", after[k])
-		check(_same(before, after), "la victoire ne touche à rien : drapeaux, points, sève, niveau, morts, greffes")
+		check(_same(before, after), "la victoire ne touche à rien d'autre : drapeaux, points, sève, niveau, morts, greffes")
 		check(after["ground"] == before["ground"], "aucune greffe ni orbe de sève au sol")
 		check(stone.visible, "la pierre reste utilisable")
 

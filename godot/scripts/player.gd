@@ -53,6 +53,10 @@ var dash_dir := Vector2.RIGHT
 var invuln := 0.0
 ## Esquives lancées sur un temps du morceau pendant les boss (esquive en mesure, _dash_on_beat).
 var beat_dodges := 0
+## Esquives lancées et coups reçus (ceux qui ôtent de la vie), comptés pour la note des rejeux
+## (replay_score.gd). Seulement des compteurs : rien ne les lit en combat.
+var dashes := 0
+var hits := 0
 var still_time := 0.0
 ## Secondes passées à bouger sans s'arrêter (état « en_mouvement » des conditions).
 var move_time := 0.0
@@ -649,6 +653,7 @@ func _physics_process(delta: float) -> void:
 			clear_destination()
 		dash_time = DASH_TIME
 		dash_cd = s["dash_cd"]
+		dashes += 1
 		invuln = maxf(invuln, DASH_TIME + 0.08)
 		Sfx.play("esquive")
 		_sig("esquive", {"pos": position, "dir": dash_dir, "facing": facing().angle(), "dash": DASH_TIME, "follow": self})
@@ -939,6 +944,7 @@ func take_hit(amount: float, source) -> void:
 		_retaliate(source, amount)
 		return
 	hp -= taken
+	hits += 1
 	hurt_flash = 0.15
 	hurt_anim = HURT_ANIM
 	# Deux feuilles de la cape arrachées par le coup.

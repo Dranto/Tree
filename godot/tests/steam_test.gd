@@ -92,7 +92,9 @@ func _run() -> void:
 	check(bridge.missing_api(_fake()).is_empty(), "le faux Steam a toutes les fonctions GodotSteam utilisées (API)")
 	check(bridge.missing_api(null) == bridge.API.keys(), "sans Steam, toutes les fonctions manquent")
 	check(bridge.BOSS_ACHIEVEMENTS == ["BOSS_RONCE", "BOSS_SPORE", "BOSS_VENT", "BOSS_SEVE", "BOSS_AUBE", "BOSS_RACINE", "BOSS_FINALE"], "un succès par boss, noms convenus")
-	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"], "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme et pour la descente")
+	check(bridge.ACHIEVEMENTS == bridge.BOSS_ACHIEVEMENTS + ["CYCLE_2", "CYCLE_3"] + bridge.FORME_ACHIEVEMENTS.keys() + ["DESCENTE"] + bridge.NOTE_ACHIEVEMENTS, "plus un succès par cycle fini (CYCLE_2, CYCLE_3), par vraie forme, pour la descente et « Sans fausse note » par gardien")
+	check(bridge.note_achievement("aube") == "NOTE_AUBE" and bridge.note_achievement("finale") == "", "« Sans fausse note » : un par gardien de surface, pas la Flétrissure")
+	check(bridge.earned({"rejeu_petales_vent": 5, "rejeu_petales_ronce": 4}) == ["NOTE_VENT"], "« Sans fausse note » rattrapé d'après le meilleur rejeu (cinq pétales seulement)")
 	check(bridge.FORME_ACHIEVEMENTS.size() == 7 and bridge.forme_achievement(1, "nymphe") == "FORME_NYMPHE" and bridge.forme_achievement(4, "racine") == "FORME_RACINE" and bridge.forme_achievement(1, "racine") == "", "sept vraies formes, une par gardien d'étage")
 	var etages = root.get_node("Etages")
 	for a in bridge.FORME_ACHIEVEMENTS:

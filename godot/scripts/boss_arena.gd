@@ -32,6 +32,7 @@ const Demo = preload("res://scripts/demo.gd")
 const BossEclat = preload("res://scripts/boss_eclat.gd")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
 const BeatPulse = preload("res://scripts/beat_pulse.gd")
+const ReplayScore = preload("res://scripts/replay_score.gd")
 const Traces = preload("res://scripts/world_art/descente_traces.gd")
 
 ## Fondu des pièces vers leur image ravivée après la victoire (secondes).
@@ -86,14 +87,20 @@ var life_step := 0.0
 var defeats := 0
 
 ## Combat rejoué (replay_stone.gd) : le boss est déjà vaincu, ce combat ne touche à rien de la partie
-## (ni drapeau, ni points, ni greffe, ni sève, ni succès, ni mort comptée). Pas de classement : la durée
-## n'est qu'affichée.
+## (ni drapeau, ni points, ni greffe, ni sève, ni succès, ni mort comptée), sauf la note en pétales du
+## meilleur rejeu gagné et son succès « Sans fausse note » (_note_replay). Pas de classement : la durée
+## n'est qu'affichée, la note se lit sur la pierre.
 var replaying := false
 var replay_time := 0.0
 ## Où ramener le héros après un rejeu perdu (la pierre de rejeu).
 var replay_from := Vector2.ZERO
 ## Durée du dernier rejeu de cette session (secondes), ou 0.
 var replay_last := 0.0
+## Compteurs du héros au début du rejeu (ReplayScore.counters), et la note du dernier rejeu gagné
+## (pétales, ReplayScore.petals ; -1 avant le premier) avec ce qui l'a faite.
+var replay_counters := {}
+var replay_petals := -1
+var replay_stats := {}
 ## Figée par les tests visuels.
 var frozen := false
 ## Forme du mur : un décalage et une taille par ronce, tirés une fois.
@@ -480,6 +487,7 @@ func start_replay(from: Vector2) -> void:
 	Game.replay = true
 	replay_time = 0.0
 	replay_from = from
+	replay_counters = ReplayScore.counters(main.player)
 	main.screen_fx.fade(Art.c("decor").darkened(0.5), 1.0, 0.0, main.screen_fx.FADE_DEATH)
 	var dir: Vector2 = (heart.center - center).normalized() if heart.center.distance_to(center) > 1.0 else Vector2.DOWN
 	main.player.position = center + dir * (max_radius - 150.0)
@@ -512,6 +520,7 @@ func replay_end(won: bool) -> void:
 	gap_open = 1.0
 	if won:
 		replay_last = took
+		_note_replay(took)
 		revive_k = 0.0
 		for i in 3:
 			main.fx.ring(center, 40.0, max_radius * (0.5 + 0.3 * i), 0.9 + 0.4 * i, Color(0.6, 1.0, 0.55, 0.9), 6.0)
@@ -519,6 +528,17 @@ func replay_end(won: bool) -> void:
 		main.hud.banner(Loc.t("%s rejouée : vaincue en %s") % [Loc.data(boss_name), clock(took)])
 	else:
 		main.hud.banner(Loc.t("%s rejouée : tu as tenu %s") % [Loc.data(boss_name), clock(took)])
+
+
+## Note du rejeu gagné (replay_score.gd) : pétales gravés sur la pierre ; la meilleure est gardée dans
+## un drapeau (seule trace du rejeu dans la partie) et cinq pétales donnent « Sans fausse note ».
+func _note_replay(took: float) -> void:
+	replay_stats = ReplayScore.delta(replay_counters, ReplayScore.counters(main.player), took)
+	replay_petals = ReplayScore.petals(replay_stats, true)
+	if ReplayScore.record(Game.flags, region, replay_petals):
+		main.request_autosave()
+	if replay_petals >= ReplayScore.MAX:
+		SteamBridge.unlock(SteamBridge.note_achievement(region))
 
 
 ## Phase 3 : le nouveau bord est annoncé au sol, puis le mur avance jusqu'à lui.

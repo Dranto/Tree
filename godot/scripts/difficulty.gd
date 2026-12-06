@@ -195,6 +195,11 @@ static func beat_dodge() -> Dictionary:
 	return _section("esquive_mesure")
 
 
+## Note des combats rejoués en pétales (data/difficulty.json › rejeu_mesure, scripts/replay_score.gd).
+static func replay_score() -> Dictionary:
+	return _section("rejeu_mesure")
+
+
 ## Réglages des coups reçus punis (data/difficulty.json › punish).
 static func punish() -> Dictionary:
 	return _section("punish")

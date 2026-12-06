@@ -80,6 +80,7 @@
   "boss": {
     "script": "res://scripts/boss_aube.gd",
     "name": "La Phalène de verre",
+    "replay": {"minutes": 3},
     "bar_color": "#f2d06b",
     "reward": {"points": 2, "graft": "greffe_aile_de_verre"},
     "phases": ["Phase 1 sur 3", "Phase 2 sur 3 : la Phalène brise la lumière", "Phase 3 sur 3 : la lumière tombe du ciel"],

@@ -20,7 +20,7 @@ sien). Le jeu transmet lui-même l'identifiant à Steam : pas de `steam_appid.tx
 - Tester avec ton compte : `docs/steam.md`.
 
 ## 4. Réglages Steamworks
-- **Succès** : créer les 17 succès (7 de boss, CYCLE_2 et CYCLE_3 du New Game+, 7 FORME_* et DESCENTE de la descente) de `steam/succes.md` (identifiants exacts), puis « Publier ».
+- **Succès** : créer les 23 succès (7 de boss, CYCLE_2 et CYCLE_3 du New Game+, 7 FORME_* et DESCENTE de la descente, 6 NOTE_* « Sans fausse note » des rejeux) de `steam/succes.md` (identifiants exacts), puis « Publier ».
 - **Steam Cloud** (Steamworks › Application › Steam Cloud) : activer, quota 20 Mo et 10 fichiers par utilisateur. Le jeu envoie lui-même `partie.json` (sauvegarde) et `settings.cfg` (options) par l'API ; **ne pas** configurer l'Auto-Cloud en plus.
 - **Présence enrichie** : déposer `steam/rich_presence.vdf` (Communauté › Présence enrichie). Les amis voient « Dans la région de Ronce », etc.
 - **Steam Deck** : remplir le questionnaire de compatibilité. Le jeu grossit le texte par défaut sur le Deck et ouvre le clavier de Steam pour renommer un build (bouton « Renommer » à la manette).
