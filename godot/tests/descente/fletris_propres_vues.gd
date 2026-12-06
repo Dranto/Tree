@@ -1,7 +1,8 @@
 ## Vues des Flétris nés sous terre (F-F, un par étage) : dans un étage (« -- --etage=N »), quelques scènes
 ## figées autour du héros qui montrent ce que la loi fait au Flétri de l'étage (humus : la Courtilière aveugle
 ## invisible dans le noir parmi des yeux qui luisent, débusquée au bord de la lanterne, sonnée sous un
-## champignon, son bond annoncé ; « --nuit=0 » : la même scène sans le noir, pour le détail).
+## champignon, son bond annoncé ; galeries : le Passe-racine fondu dans une porte de racines fermée, qui en
+## ressort du côté du héros et le fouette ; « --nuit=0 » : la même scène sans le noir, pour le détail).
 ## Lancer : tools/godot.sh --xvfb --audio-driver Dummy --resolution 1600x900 -s res://tests/descente/fletris_propres_vues.gd -- --etage=1 --out=DOSSIER [--nuit=0] [--zoom=1.6]
 extends SceneTree
 
@@ -59,6 +60,8 @@ func _run() -> void:
 	match etage:
 		1:
 			await _humus(em, night)
+		2:
+			await _galeries(em)
 	quit(0)
 
 
@@ -130,3 +133,37 @@ func _humus(em, night: bool) -> void:
 		load("res://scripts/etage_nuit.gd").dim_mask(0.15, 60.0)
 	_put("courtiliere", c + Vector2(4, 2), "remonte", 0.3)
 	await _shot("humus_4_masque_eteint" + suffix)
+
+
+func _galeries(em) -> void:
+	var murs = root.get_node("Murs")
+	# Une porte fermée (on attend qu'il y en ait une, poussée jusqu'au bout).
+	var gi := -1
+	for i in 60 * 20:
+		await physics_frame
+		for g in murs.gates.size():
+			if murs.k_gate[g] >= 1.0 and murs.closed[g]:
+				gi = g
+				break
+		if gi >= 0:
+			break
+	if gi < 0:
+		print("VUE aucune porte fermée")
+		return
+	murs.manual = true
+	var gate: Dictionary = murs.gates[gi]
+	var along: Vector2 = gate["dir"]
+	var mid: Vector2 = gate["mid"]
+	var hero_at: Vector2 = em.keep_inside(mid + along * 170.0, 16.0)
+	# 1. Fondu dans la porte fermée ; un autre ressort déjà du côté du héros.
+	await _place(hero_at)
+	_put("passe_racine", mid, "fondu", 2.0)
+	_put("passe_racine", em.keep_inside(mid + along * 50.0 + gate["across"] * 40.0, 16.0), "sort", 0.15)
+	await _shot("galeries_1_fondu")
+	# 2. Ressorti du côté du héros : le fouet annoncé, la porte fermée derrière lui.
+	await _place(hero_at)
+	var from: Vector2 = mid + along * 52.0
+	_put("passe_racine", from, "windup", 0.2, (hero_at - from).normalized())
+	_put("passe_racine", mid - along * 160.0, "", 0.0)
+	await _shot("galeries_2_fouet")
+	murs.manual = false

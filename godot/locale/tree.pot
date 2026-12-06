@@ -7328,6 +7328,10 @@ msgstr ""
 msgid "Nid de ronces"
 msgstr ""
 
+#. data/enemies.json › kinds › passe_racine › name
+msgid "Passe-racine"
+msgstr ""
+
 #. data/enemies.json › kinds › planeur › name
 msgid "Planeur de cendre"
 msgstr ""
@@ -9722,6 +9726,10 @@ msgstr ""
 #. scripts/enemy_behaviors/burrower.gd:72
 #. scripts/enemy_behaviors/lucifuge.gd:145
 msgid "Sous terre"
+msgstr ""
+
+#. scripts/enemy_behaviors/rootwalker.gd:166
+msgid "Dans la racine"
 msgstr ""
 
 #. scripts/etage_arene.gd:345

@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-768 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+770 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -257,6 +257,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `_socle.gd` < RefCounted : Le Socle (vraie forme de l'Ancien pétrifié, gardien de l'étage III « La nappe », planche D du jalon 15) : la roche-mère elle-même.
 - `courtiliere.gd` < RefCounted : Courtilière aveugle (étage I, l'humus), « Bestiaire d'herbier » : une courtilière (taupe-grillon) qui vit dans le noir de l'humus depuis si longtemps qu'elle en a perdu…
 - `outils.gd` < RefCounted : Outils de dessin des vraies formes de la descente (jalon 15, planche D) : palettes d'étage, fils de mycélium, éclats de verre, anneaux de corps, roche, racines qui…
+- `passe_racine.gd` < RefCounted : Passe-racine (étage II, les galeries), « Bestiaire d'herbier » : un Flétri fait des mêmes racines rousses que les portes qui ferment les galeries, tressées en un corps…
 
 ## godot/scripts/creature_art/heros/
 
@@ -394,6 +395,7 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 - `lucifuge.gd` < EnemyBehavior : Courtilière aveugle (étage I, l'humus ; F-F « un Flétri par étage ») : née de la loi de la nuit, elle fuit la lumière.
 - `nest.gd` < EnemyBehavior : Nid de ronces : immobile, fait naître des petits (« spawn ») quand le joueur approche, au plus max_young en même temps.
 - `puddler.gd` < EnemyBehavior : Traîne-vase (marais de Spore) : rampe vers le joueur et, toutes les « cooldown » secondes, se ramasse (cercle annoncé sous lui) puis répand une flaque de vase toxique…
+- `rootwalker.gd` < EnemyBehavior : Passe-racine (étage II, les galeries ; F-F « un Flétri par étage ») : né de la loi des murs, un Flétri fait des mêmes racines que les portes et les haies qui ferment…
 - `shatter.gd` < EnemyBehavior : Colosse de quartz (région d'Aube) : lourd et lent, il marche droit sur le joueur (champ « no_push » : le recul ne le déplace pas).
 - `shooter.gd` < EnemyBehavior : Tireur d'épines : garde ses distances (keep_min à keep_max), vise (windup) puis tire une épine.
 - `slam.gd` < EnemyBehavior : Tertre de pierre (forêt pétrifiée, région de Racine) : un colosse lent qui marche droit sur le joueur.

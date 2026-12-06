@@ -2,7 +2,9 @@
 ## dans son étage, et sa loi fait son comportement. Humus : la Courtilière aveugle (enemy_behaviors/lucifuge.gd)
 ## file sous terre dans le noir (cachée, intouchable, inoffensive), est débusquée par la lumière (sonnée
 ## longtemps par une lumière qui n'est pas celle du héros), bondit au bord de la lanterne du masque, fuit la
-## lumière puis s'enterre ; masque éteint, elle jaillit sous le héros.
+## lumière puis s'enterre ; masque éteint, elle jaillit sous le héros. Galeries : le Passe-racine
+## (enemy_behaviors/rootwalker.gd) court à une porte de racines qui frémit, s'y fond (caché, intouchable) et,
+## quand elle se ferme, ressort de l'autre côté, celui du héros, pour le fouetter.
 ## Lancer : tools/godot.sh --headless --fixed-fps 60 -s res://tests/etage_propres_test.gd
 ## Ne lit ni n'écrit la sauvegarde de partie.
 extends SceneTree
@@ -50,6 +52,7 @@ func _run() -> void:
 	var foes = m.etage_foes
 
 	await _humus(em, foes)
+	await _galeries(em, foes)
 
 	em.go_to(0)
 	await _frames(3)
@@ -161,5 +164,73 @@ func _humus(em, foes) -> void:
 			rose = true
 			break
 	check(rose, "masque éteint, elle arrive sous le héros et marque le cercle où elle jaillit")
+	m.spawn_paused = false
+	await _clear()
+
+
+func _galeries(em, foes) -> void:
+	print("Étage II : le Passe-racine")
+	var murs = root.get_node("Murs")
+	em.go_to(2)
+	await _frames(60)
+	m.spawn_paused = true
+	await _clear()
+	check(murs.active(), "les murs en mesure à l'étage II")
+	var picked := 0
+	for i in 400:
+		if foes._pick_native() == "passe_racine":
+			picked += 1
+	check(picked > 20, "il est tiré dans sa part des apparitions (%d sur 400)" % picked)
+
+	# Hors de toute racine qui se ferme : il marche et fouette.
+	var c = m.spawn_enemy_kind("passe_racine", m.player.position + Vector2(400, 0), 1.0)
+	c.set_physics_process(false)
+	check(c.etage_look == 0, "né de l'étage : ni teinte ni accessoire des Flétris terrés")
+	await _clear()
+
+	# Une porte qui frémit avant de se fermer : on attend la prochaine.
+	var gi := -1
+	for i in 60 * 30:
+		await physics_frame
+		for g in murs.gates.size():
+			if murs.warning(g) > 0.0 and murs.next_closed[g] and not murs.closed[g]:
+				gi = g
+				break
+		if gi >= 0:
+			break
+	check(gi >= 0, "une porte de racines frémit avant de se fermer")
+	if gi < 0:
+		return
+	var gate: Dictionary = murs.gates[gi]
+	var along: Vector2 = gate["dir"]
+	var hero_at: Vector2 = em.keep_inside(gate["mid"] + along * 150.0, 16.0)
+	var start: Vector2 = em.keep_inside(gate["mid"] - along * 130.0, 16.0)
+	m.player.position = hero_at
+	c = m.spawn_enemy_kind("passe_racine", start, 1.0)
+	c.max_hp = 1e6
+	c.hp = 1e6
+	var melted := false
+	var hidden_ok := false
+	var out_side := false
+	var lashed := false
+	for i in 60 * 10:
+		await physics_frame
+		m.player.position = hero_at
+		if c.state == "fondu" and not melted:
+			melted = true
+			hidden_ok = c.hidden() and c._behavior.harmless(c)
+			var hp0: float = c.hp
+			c.take_damage(10.0, false)
+			hidden_ok = hidden_ok and is_equal_approx(c.hp, hp0)
+		if melted and (c.state == "sort" or c.state == "windup") and not out_side:
+			out_side = (c.position - gate["mid"]).dot(along) > 0.0
+		if c.state == "recover" and c.strike_t >= 0.0:
+			lashed = true
+			break
+	check(melted, "il court à la porte qui frémit et s'y fond")
+	check(hidden_ok, "fondu dans la racine : caché, intouchable, inoffensif")
+	check(out_side, "la porte fermée, il ressort de l'autre côté, celui du héros")
+	check(murs.k_gate[gi] >= murs.SOLID, "la porte est bien fermée entre son départ et lui")
+	check(lashed, "puis il fouette le héros")
 	m.spawn_paused = false
 	await _clear()

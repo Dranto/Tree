@@ -7330,6 +7330,10 @@ msgstr "Mirrorwing"
 msgid "Nid de ronces"
 msgstr "Bramble Nest"
 
+#. data/enemies.json › kinds › passe_racine › name
+msgid "Passe-racine"
+msgstr "Root-Passer"
+
 #. data/enemies.json › kinds › planeur › name
 msgid "Planeur de cendre"
 msgstr "Ash Glider"
@@ -9725,6 +9729,10 @@ msgstr "Enraged!"
 #. scripts/enemy_behaviors/lucifuge.gd:145
 msgid "Sous terre"
 msgstr "Underground"
+
+#. scripts/enemy_behaviors/rootwalker.gd:166
+msgid "Dans la racine"
+msgstr "In the root"
 
 #. scripts/etage_arene.gd:345
 msgid "Phase %d sur %d"

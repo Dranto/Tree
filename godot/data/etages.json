@@ -56,7 +56,7 @@
 			"loi": "murs",
 			"palette": "galeries",
 			"decor_chambres": {"bord": 12, "grappe": 6, "grand": 1}, "decor_couloirs": 0.6,
-			"ennemis": {"menace_plancher": 1.9, "menace_facteur": 1.4, "plafond": 18},
+			"ennemis": {"menace_plancher": 1.9, "menace_facteur": 1.4, "plafond": 18, "propres": {"passe_racine": 0.2}, "propres_max": 4},
 			"musique": "galeries",
 			"murs": {"temps": 8, "annonce": 2, "fermes": 4, "haies": true, "graine": 1},
 			"epreuve": "greffe",

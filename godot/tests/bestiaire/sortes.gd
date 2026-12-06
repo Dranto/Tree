@@ -24,7 +24,7 @@ const ROLE_DE_COMPORTEMENT := {
 	"shooter": "tireur", "kite": "tireur", "blower": "tireur", "glider": "tireur", "dazzler": "tireur",
 	"beamer": "tireur", "puddler": "tireur",
 	"charger": "chargeur", "diver": "chargeur", "leech": "chargeur", "hopper": "chargeur",
-	"burrower": "chargeur", "bomber": "chargeur", "splitter": "chargeur", "lucifuge": "chargeur",
+	"burrower": "chargeur", "bomber": "chargeur", "splitter": "chargeur", "lucifuge": "chargeur", "rootwalker": "chargeur",
 	"nest": "soutien", "healer": "soutien", "guard": "soutien",
 	"slam": "lourd", "shatter": "lourd", "lichen": "lourd",
 }

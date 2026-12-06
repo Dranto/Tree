@@ -126,7 +126,11 @@
      "hp": 36, "speed": 90, "damage": 7, "radius": 14, "xp": 6, "color": "#cfc4b0",
      "burrow_speed": 175, "flee_speed": 135, "range": 300, "cooldown": 1.2, "windup": 0.6,
      "charge_speed": 560, "charge_dist": 250, "charge_damage": 14, "recover": 0.9,
-     "stun_near": 0.3, "stun_far": 1.5, "dig": 0.45, "rise": 0.7, "burst_radius": 62, "burst_damage": 13}
+     "stun_near": 0.3, "stun_far": 1.5, "dig": 0.45, "rise": 0.7, "burst_radius": 62, "burst_damage": 13},
+    {"id": "passe_racine", "name": "Passe-racine", "behavior": "rootwalker", "region": "descente", "etage": 2,
+     "hp": 70, "speed": 62, "damage": 9, "radius": 16, "xp": 8, "color": "#a8724e",
+     "reach": 520, "rush_speed": 210, "emerge": 0.35, "windup": 0.55, "cooldown": 2.2,
+     "lash_len": 175, "lash_width": 30, "lash_damage": 15, "recover": 0.9}
   ],
   "ordinary": {
     "kinds": {"fletri": 0.6, "cendreux": 0.28, "colosse": 0.12,
