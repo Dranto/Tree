@@ -171,27 +171,36 @@ static func _env(since_beats: float, decay: float) -> float:
 
 
 static func beat_env() -> float:
-	return _env(fposmod(beats, 1.0), feel("decay", 0.15)) if active() else 0.0
+	return _env(fposmod(beats - shift(), 1.0), feel("decay", 0.15)) if active() else 0.0
 
 
 static func down_env() -> float:
-	return _env(fposmod(beats, float(bar_beats)), feel("decay_fort", 0.24)) if active() else 0.0
+	return _env(fposmod(beats - shift(), float(bar_beats)), feel("decay_fort", 0.24)) if active() else 0.0
 
 
 static func kick_env() -> float:
-	return _env(beats - kick_at, feel("decay_kick", 0.11)) if active() else 0.0
+	return _env(beats - shift() - kick_at, feel("decay_kick", 0.11)) if active() else 0.0
+
+
+## Décalage du rythme ressenti (Settings.rhythm_offset, ms) en temps : la fenêtre de l'esquive en
+## mesure et les pulsations se décalent, jamais `beats` ni les attaques du boss (elles restent sur la
+## musique entendue).
+static func shift() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	var st = tree.root.get_node_or_null("Settings") if tree != null else null
+	return (float(st.rhythm_offset) if st != null else 0.0) / 1000.0 / maxf(beat_len, 0.01)
 
 
 ## Temps (en temps) d'ici le prochain temps.
 static func to_next_beat() -> float:
-	return 1.0 - fposmod(beats, 1.0)
+	return 1.0 - fposmod(beats - shift(), 1.0)
 
 
 ## Écart (s) entre maintenant et le temps le plus proche du morceau (avant ou après) ; INF hors combat.
 static func beat_offset() -> float:
 	if not active():
 		return INF
-	var f := fposmod(beats, 1.0)
+	var f := fposmod(beats - shift(), 1.0)
 	return minf(f, 1.0 - f) * beat_len
 
 

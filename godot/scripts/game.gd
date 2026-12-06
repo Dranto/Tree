@@ -297,6 +297,14 @@ func graft_of(slot: int) -> String:
 ## contient la source, ni possédée ni déjà tombée au sol, et qu'on peut trouver dans le cycle en cours
 ## (greffes de cycle : « min_cycle » de grafts.json). "" s'il ne reste rien à donner.
 func roll_graft(source: String) -> String:
+	var pool := graft_pool(source)
+	if pool.is_empty():
+		return ""
+	return pool[graft_rng.randi() % pool.size()]
+
+
+## Greffes de cette source encore à trouver (triées) ; vide quand elles sont toutes trouvées ou au sol.
+func graft_pool(source: String) -> Array:
 	var pool: Array = []
 	var all := Content.grafts()
 	var cycle: int = Cycles.current()
@@ -305,10 +313,8 @@ func roll_graft(source: String) -> String:
 		if g is Dictionary and source in g.get("sources", []) and not graft_inventory.has(id) and not grafts_on_ground.has(id) \
 				and graft_min_cycle(id) <= cycle and graft_min_etage(id) <= int(etage_max):
 			pool.append(id)
-	if pool.is_empty():
-		return ""
 	pool.sort()
-	return pool[graft_rng.randi() % pool.size()]
+	return pool
 
 
 ## Premier cycle où l'on peut trouver une greffe (1 pour toutes, sauf les greffes de cycle du New Game+).

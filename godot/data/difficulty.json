@@ -79,6 +79,12 @@
     "dodge_share": 0.75,
     "hits_few": 4
   },
+  "competence_mesure": {
+    "_doc": "Accent d'encre d'une compétence en mesure (scripts/player.gd › _skill_on_beat) : pendant un combat de boss, une compétence lancée sur un temps du morceau (à « window » secondes près, scripts/beat_pulse.gd › on_beat) est comptée (beat_skills) et fait un petit éclat d'encre à la couleur de son élément avec une note dans la gamme du morceau (son « competence_mesure », accordé par harmony.gd). Strictement cosmétique : aucun bonus, aucune statistique. « min_gap » : secondes minimum entre deux éclats (plafond par seconde). enabled false : coupé.",
+    "enabled": true,
+    "window": 0.1,
+    "min_gap": 0.4
+  },
   "punish": {
     "_doc": "Punir les coups reçus (jalon 10 C, scripts/player.gd › take_hit). Dégâts reçus : × (1 + damage_per_level × (niveau − 1) + damage_per_heart × Cœurs purifiés). Seuls comptent (perte de sève, soin bloqué, étourdissement) les coups d'au moins min_frac de la vie max : les petites brûlures du poison n'y comptent pas. Un coup d'au moins stagger_min de la vie max étourdit : vitesse × stagger_speed pendant stagger secondes, avec un recul de recoil pixels. Chaque coup fait perdre sap_loss de l'expérience du niveau en cours (jamais un niveau). Le soin (régénération, vol de vie, compétences) est bloqué heal_block secondes ; le sanctuaire et le niveau gagné soignent toujours. « boss » : les coups des boss comptent ce multiple pour l'étourdissement et la perte de sève.",
     "damage_per_level": 0.004,
@@ -137,10 +143,10 @@
     }
   },
   "elites": {
-    "_doc": "Élites. Modificateurs avec « cycle_min » : réservés au New Game+ (cycle ≥ cycle_min) : voilé (saute près du héros après une annonce), siphonneur (cercle annoncé : sève volée, il se soigne), rémanent (poche de cendre à sa mort). Réglages par cycle : data/cycles.json › elites.",
+    "_doc": "Élites. « gold_xp » : sève de la goutte dorée lâchée une fois les greffes d'élite toutes trouvées (multiple de la sève de l'élite, provisoire, à voir à l'équilibrage final). Modificateurs avec « cycle_min » : réservés au New Game+ (cycle ≥ cycle_min) : voilé (saute près du héros après une annonce), siphonneur (cercle annoncé : sève volée, il se soigne), rémanent (poche de cendre à sa mort). Réglages par cycle : data/cycles.json › elites.",
     "chance": 0.012, "chance_far": 0.035, "min_level": 3, "max_alive": 2,
     "two_affixes": 0.3, "two_affixes_level": 10,
-    "hp": 3.2, "damage": 1.25, "radius": 1.2, "xp": 6.0, "graft_chance": 0.35,
+    "hp": 3.2, "damage": 1.25, "radius": 1.2, "xp": 6.0, "graft_chance": 0.35, "gold_xp": 1.0,
     "excluded": ["nid", "rejeton", "sporule", "luciole", "termite"],
     "affixes": {
       "rapide": {"name": "rapide", "color": "#7fd0f0", "weight": 1.0,

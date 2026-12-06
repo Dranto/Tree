@@ -216,6 +216,61 @@ func _run() -> void:
 	var multi: int = main.enemies.filter(func(x): return x.affixes.size() == 2).size()
 	print("  info élites : %d, dont %d à deux modificateurs" % [elites, multi])
 
+
+	await _clear()
+	print("Gestes en plus des Flétris recopiés, butin des élites épuisées")
+	main.player.position = at
+	main.player.hp = 1.0e6
+	main.player.invuln = 0.0
+	# Libellule : rebondit et replonge avant de se reposer.
+	var lib = main.spawn_enemy_kind("libellule", at + Vector2(200, 0), 1.0)
+	lib.cd = 0.0
+	var dives := 0
+	var was := ""
+	for i in 150:
+		await _steps(1)
+		if lib.state == "charge" and was != "charge":
+			dives += 1
+		was = lib.state
+	check(dives == 2, "la Libellule pique deux fois de suite (%d)" % dives)
+	await _clear()
+	# Scarabée : sa charge creuse un sillon qui ralentit.
+	var sca = main.spawn_enemy_kind("scarabee", at + Vector2(150, 0), 1.0)
+	sca.cd = 0.0
+	main.player.furrows.clear()
+	await _steps(120)
+	check(main.player.furrows.size() > 0, "le Scarabée laisse un sillon (%d)" % main.player.furrows.size())
+	if main.player.furrows.size() > 0:
+		var fp: Vector2 = main.player.furrows[0]["pos"]
+		check(main.player.furrow_slow_at(fp) < 1.0 and main.player.furrow_slow_at(fp + Vector2(900, 0)) == 1.0, "le sillon ralentit, pas ailleurs")
+	await _clear()
+	main.player.furrow_slow_at(Vector2.ZERO, 10.0)
+	check(main.player.furrows.is_empty(), "le sillon se referme")
+	await _clear()
+	# Menhir : s'arrête, puis frappe le sol en rafale.
+	var men = main.spawn_enemy_kind("menhir", at + Vector2(200, 0), 1.0)
+	men.cd = 0.0
+	var menhir_states := {}
+	main.player.invuln = 0.0
+	var men_hp0: float = main.player.hp
+	for i in 150:
+		await _steps(1)
+		menhir_states[men.state] = true
+	check(menhir_states.has("windup") and menhir_states.has("quake") and menhir_states.has("recover"), "le Menhir annonce, tremble, se remet (%s)" % str(menhir_states.keys()))
+	check(main.player.hp < men_hp0, "un anneau a touché le héros")
+	await _clear()
+	# Butin : greffes d'élite épuisées → goutte dorée.
+	for gid in game.graft_pool("elite"):
+		game.give_graft(gid)
+	check(game.graft_pool("elite").is_empty(), "plus de greffe d'élite à trouver")
+	var gx = main.spawn_enemy_kind("fletri", at + Vector2(400, 0), 1.0)
+	main.make_elite(gx)
+	main.orbs_layer.get_children().map(func(o): o.free())
+	main._on_elite_killed(gx)
+	await _steps(3)
+	var gold: Array = main.orbs_layer.get_children().filter(func(o): return o.get("golden") == true)
+	check(gold.size() == 1 and gold[0].value > 0.0, "l'élite lâche une goutte de sève dorée")
+
 	main.queue_free()
 	await process_frame
 	print("Ennemis variés et élites : %s" % ("tout est bon" if failures == 0 else "%d échec(s)" % failures))
