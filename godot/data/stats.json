@@ -4,7 +4,7 @@
   "projectiles": {"label": "Projectiles", "base": 1, "round": "floor"},
   "projectile_size": {"label": "Taille des projectiles", "base": 1},
   "pierce": {"label": "Perforation", "base": 0, "round": "floor"},
-  "crit": {"label": "Chance de critique", "base": 0.05, "percent": true, "max": 1},
+  "crit": {"label": "Chance de critique", "base": 0.05, "percent": true, "max": 0.6},
   "crit_mult": {"label": "Multiplicateur de critique", "base": 1.5, "percent": true},
   "max_hp": {"label": "Vie maximale", "base": 100},
   "regen": {"label": "Régénération /s", "base": 0.5},
