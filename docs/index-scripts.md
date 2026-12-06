@@ -1,7 +1,7 @@
 # Index des scripts
 
 Généré par `tools/index-scripts.py` (ne pas modifier à la main ; la CI vérifie qu'il est à jour).
-772 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
+766 fichiers. Chercher ici d'abord (`grep -i <mot> docs/index-scripts.md`), puis ouvrir
 seulement le fichier utile. Colonnes : fichier, [taille si 600 lignes ou plus], `class_name` / `extends`,
 première phrase de l'en-tête. Après un script ajouté, renommé ou un en-tête changé : relancer le générateur.
 
@@ -784,15 +784,6 @@ première phrase de l'en-tête. Après un script ajouté, renommé ou un en-têt
 ## godot/tests/regions/
 
 - `boss_essai.gd` < BossBase : Boss minimal de la région factice des tests (tests/regions/essai.json) : un rond qui annonce une onde autour de lui toutes les deux secondes, et deux phases.
-
-## godot/tests/unit-out/data/sprite_bake/godot/app_userdata/Arborescence/creature_art_test/ronce/
-
-- `_mere_ronce.gd` < RefCounted : La Mère-Ronce (boss de Ronce), direction « Bestiaire d'herbier » : la souche-mère de toute la famille de Ronce.
-- `_outils.gd` < RefCounted : Outils communs aux Flétris de Ronce (« Bestiaire d'herbier ») : marque de l'élite (collier de ronce tressée + liseré doré autour de la silhouette), épines d'os, petites…
-- `chargeur.gd` < RefCounted : Chargeur (Ronce, chargeur), direction « Bestiaire d'herbier » : un charançon des ronces rongé par la Flétrissure.
-- `nid.gd` < RefCounted : Nid de ronces (Ronce, soutien), direction « Bestiaire d'herbier » : une galle de rosier (bédégar) rongée par la Flétrissure, tenue debout par des tiges de ronce arquées…
-- `rejeton.gd` < RefCounted : Rejeton (Ronce, essaim), direction « Bestiaire d'herbier » : la larve que pond le Nid de ronces, une chenille de tenthrède rongée par la Flétrissure.
-- `tireur.gd` < RefCounted : Tireur d'épines (Ronce, tireur), direction « Bestiaire d'herbier » : une mûre de ronce rongée par la Flétrissure, montée sur trois racines-pattes, coiffée de ses…
 
 ## godot/tests/vie/
 
