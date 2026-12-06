@@ -339,7 +339,7 @@ msgstr "L'attaque saute d'ennemi empoisonné en ennemi empoisonné : +{v} saut(s
 
 #. data/attack.json › mods › secousse › name
 #. data/branches/racine.json › racine › clusters › massue › nodes › m5 › name
-#. scripts/options_panel.gd:155
+#. scripts/options_panel.gd:159
 msgid "Secousse"
 msgstr "Secousse"
 
@@ -9359,7 +9359,7 @@ msgid " (sans effet sur : %s)"
 msgstr " (sans effet sur : %s)"
 
 #. scripts/attack.gd:1297
-#. scripts/options_panel.gd:563
+#. scripts/options_panel.gd:608
 msgid ", "
 msgstr ", "
 
@@ -9429,11 +9429,11 @@ msgstr "%d formes d'attaque"
 msgid "Synergie possible « %s » : %s"
 msgstr "Synergie possible « %s » : %s"
 
-#. scripts/boss_arena.gd:520
+#. scripts/boss_arena.gd:521
 msgid "%s rejouée : vaincue en %s"
 msgstr "%s rejouée : vaincue en %s"
 
-#. scripts/boss_arena.gd:522
+#. scripts/boss_arena.gd:523
 msgid "%s rejouée : tu as tenu %s"
 msgstr "%s rejouée : tu as tenu %s"
 
@@ -9514,13 +9514,13 @@ msgstr "L'attaque de base part toute seule sur l'ennemi visé"
 
 #. scripts/controls_text.gd:127
 #. scripts/controls_text.gd:144
-#. scripts/options_panel.gd:69
+#. scripts/options_panel.gd:73
 msgid "Compétence principale 1"
 msgstr "Compétence principale 1"
 
 #. scripts/controls_text.gd:128
 #. scripts/controls_text.gd:145
-#. scripts/options_panel.gd:69
+#. scripts/options_panel.gd:73
 msgid "Compétence principale 2"
 msgstr "Compétence principale 2"
 
@@ -9881,267 +9881,299 @@ msgstr "aucune sauvegarde"
 msgid "Sauvegarde illisible (%s) : nouvelle partie."
 msgstr "Sauvegarde illisible (%s) : nouvelle partie."
 
-#. scripts/options_panel.gd:122
+#. scripts/options_panel.gd:126
 msgid "Volume général"
 msgstr "Volume général"
 
-#. scripts/options_panel.gd:123
+#. scripts/options_panel.gd:127
 msgid "Musique"
 msgstr "Musique"
 
-#. scripts/options_panel.gd:124
+#. scripts/options_panel.gd:128
 msgid "Effets"
 msgstr "Effets"
 
-#. scripts/options_panel.gd:125
+#. scripts/options_panel.gd:129
 msgid "Ambiance"
 msgstr "Ambiance"
 
-#. scripts/options_panel.gd:130
+#. scripts/options_panel.gd:134
 msgid "Plein écran"
 msgstr "Plein écran"
 
-#. scripts/options_panel.gd:135
+#. scripts/options_panel.gd:139
 msgid "Afficher les glyphes de touches (tutoriel)"
 msgstr "Afficher les glyphes de touches (tutoriel)"
 
-#. scripts/options_panel.gd:139
+#. scripts/options_panel.gd:143
 msgid "Chiffres de dégâts"
 msgstr "Chiffres de dégâts"
 
-#. scripts/options_panel.gd:145
+#. scripts/options_panel.gd:149
 msgid "Zoom de la caméra"
 msgstr "Zoom de la caméra"
 
-#. scripts/options_panel.gd:151
+#. scripts/options_panel.gd:155
 msgid "Réduire les effets (secousse, micro-pause, particules)"
 msgstr "Réduire les effets (secousse, micro-pause, particules)"
 
-#. scripts/options_panel.gd:158
-#. scripts/options_panel.gd:160
-#. scripts/options_panel.gd:690
+#. scripts/options_panel.gd:162
+#. scripts/options_panel.gd:164
+#. scripts/options_panel.gd:735
 #. scripts/settings.gd:31
 #. scripts/settings.gd:76
 msgid "Aucun"
 msgstr "Aucun"
 
-#. scripts/options_panel.gd:158
+#. scripts/options_panel.gd:162
 msgid "Éclats lumineux"
 msgstr "Éclats lumineux"
 
-#. scripts/options_panel.gd:159
-#. scripts/options_panel.gd:161
-#. scripts/options_panel.gd:273
-#. scripts/options_panel.gd:274
-#. scripts/options_panel.gd:691
-#. scripts/options_panel.gd:692
+#. scripts/options_panel.gd:163
+#. scripts/options_panel.gd:165
+#. scripts/options_panel.gd:278
+#. scripts/options_panel.gd:279
+#. scripts/options_panel.gd:736
+#. scripts/options_panel.gd:737
 #. … et 1 autres
 msgid "Aucune"
 msgstr "Aucune"
 
-#. scripts/options_panel.gd:159
+#. scripts/options_panel.gd:163
 msgid "Micro-pauses"
 msgstr "Micro-pauses"
 
-#. scripts/options_panel.gd:164
+#. scripts/options_panel.gd:168
 msgid "Contraste renforcé"
 msgstr "Contraste renforcé"
 
-#. scripts/options_panel.gd:169
+#. scripts/options_panel.gd:173
 msgid "Nuit plus claire (étages de la descente)"
 msgstr "Nuit plus claire (étages de la descente)"
 
-#. scripts/options_panel.gd:173
+#. scripts/options_panel.gd:177
 msgid "Taille du texte"
 msgstr "Taille du texte"
 
-#. scripts/options_panel.gd:177
+#. scripts/options_panel.gd:181
 msgid "Mode daltonien"
 msgstr "Mode daltonien"
 
-#. scripts/options_panel.gd:185
+#. scripts/options_panel.gd:189
 msgid "Langue"
 msgstr "Langue"
 
-#. scripts/options_panel.gd:186
+#. scripts/options_panel.gd:190
 msgid "Langue du système"
 msgstr "Langue du système"
 
-#. scripts/options_panel.gd:193
+#. scripts/options_panel.gd:197
 msgid "Difficulté"
 msgstr "Difficulté"
 
-#. scripts/options_panel.gd:200
+#. scripts/options_panel.gd:204
 msgid "Déplacement"
 msgstr "Déplacement"
 
-#. scripts/options_panel.gd:207
+#. scripts/options_panel.gd:211
 msgid "Visée"
 msgstr "Visée"
 
-#. scripts/options_panel.gd:214
+#. scripts/options_panel.gd:218
 msgid "Rafales"
 msgstr "Rafales"
 
-#. scripts/options_panel.gd:218
+#. scripts/options_panel.gd:222
 msgid "Mettre en pause quand la fenêtre perd le focus"
 msgstr "Mettre en pause quand la fenêtre perd le focus"
 
-#. scripts/options_panel.gd:224
+#. scripts/options_panel.gd:229
 msgid "Commandes des compétences"
 msgstr "Commandes des compétences"
 
-#. scripts/options_panel.gd:234
+#. scripts/options_panel.gd:239
 msgid "Principale 2, mode MOBA"
 msgstr "Principale 2, mode MOBA"
 
-#. scripts/options_panel.gd:244
+#. scripts/options_panel.gd:249
 msgid "Commandes du jeu"
 msgstr "Commandes du jeu"
 
-#. scripts/options_panel.gd:266
+#. scripts/options_panel.gd:271
 msgid "Manette"
 msgstr "Manette"
 
-#. scripts/options_panel.gd:269
+#. scripts/options_panel.gd:274
 msgid "Glyphes"
 msgstr "Glyphes"
 
-#. scripts/options_panel.gd:273
+#. scripts/options_panel.gd:278
 msgid "Vibration"
 msgstr "Vibration"
 
-#. scripts/options_panel.gd:296
+#. scripts/options_panel.gd:301
 msgid "Stick gauche : marcher. Stick droit : viser (lâché, la visée va à la cible la plus proche). Start : pause. A valide et B revient dans les menus ; LB et RB changent d'onglet."
 msgstr "Stick gauche : marcher. Stick droit : viser (lâché, la visée va à la cible la plus proche). Start : pause. A valide et B revient dans les menus ; LB et RB changent d'onglet."
 
-#. scripts/options_panel.gd:299
+#. scripts/options_panel.gd:304
 msgid "Rétablir les commandes par défaut"
 msgstr "Rétablir les commandes par défaut"
 
-#. scripts/options_panel.gd:306
+#. scripts/options_panel.gd:311
 msgid "Retour"
 msgstr "Retour"
 
-#. scripts/options_panel.gd:435
+#. scripts/options_panel.gd:322
+msgid "Signaler un problème"
+msgstr "Signaler un problème"
+
+#. scripts/options_panel.gd:329
+msgid "Préparer un rapport"
+msgstr "Préparer un rapport"
+
+#. scripts/options_panel.gd:334
+msgid "Copier un résumé"
+msgstr "Copier un résumé"
+
+#. scripts/options_panel.gd:343
+msgid "Le rapport (journal, machine, partie en cours) reste sur ton ordinateur : joins-le à ton message, rien n'est envoyé."
+msgstr "Le rapport (journal, machine, partie en cours) reste sur ton ordinateur : joins-le à ton message, rien n'est envoyé."
+
+#. scripts/options_panel.gd:345
+msgid "La dernière session s'est arrêtée brusquement : un rapport aidera à corriger le problème."
+msgstr "La dernière session s'est arrêtée brusquement : un rapport aidera à corriger le problème."
+
+#. scripts/options_panel.gd:351
+msgid "Le rapport n'a pas pu être écrit."
+msgstr "Le rapport n'a pas pu être écrit."
+
+#. scripts/options_panel.gd:351
+msgid "Rapport écrit : %s"
+msgstr "Rapport écrit : %s"
+
+#. scripts/options_panel.gd:356
+msgid "Résumé copié : colle-le dans ton message."
+msgstr "Résumé copié : colle-le dans ton message."
+
+#. scripts/options_panel.gd:480
 msgid "Décalage du rythme"
 msgstr "Décalage du rythme"
 
-#. scripts/options_panel.gd:463
-#. scripts/options_panel.gd:489
+#. scripts/options_panel.gd:508
+#. scripts/options_panel.gd:534
 msgid "Essai"
 msgstr "Essai"
 
-#. scripts/options_panel.gd:467
+#. scripts/options_panel.gd:512
 msgid "Caler"
 msgstr "Caler"
 
-#. scripts/options_panel.gd:479
+#. scripts/options_panel.gd:524
 msgid "%+d ms"
 msgstr "%+d ms"
 
-#. scripts/options_panel.gd:488
+#. scripts/options_panel.gd:533
 msgid "Appuyez sur la touche d'esquive sur chaque battement."
 msgstr "Appuyez sur la touche d'esquive sur chaque battement."
 
-#. scripts/options_panel.gd:489
+#. scripts/options_panel.gd:534
 msgid "Arrêter"
 msgstr "Arrêter"
 
-#. scripts/options_panel.gd:512
+#. scripts/options_panel.gd:557
 msgid "%d appuis, moyenne %+d ms"
 msgstr "%d appuis, moyenne %+d ms"
 
-#. scripts/options_panel.gd:557
+#. scripts/options_panel.gd:602
 msgid "%s (ou %s)"
 msgstr "%s (ou %s)"
 
-#. scripts/options_panel.gd:563
+#. scripts/options_panel.gd:608
 msgid " (ou %s)"
 msgstr " (ou %s)"
 
-#. scripts/options_panel.gd:572
+#. scripts/options_panel.gd:617
 msgid "Appuie sur un bouton de la manette pour : %s (Start ou Échap : annuler)."
 msgstr "Appuie sur un bouton de la manette pour : %s (Start ou Échap : annuler)."
 
-#. scripts/options_panel.gd:574
+#. scripts/options_panel.gd:619
 msgid "Appuie sur un bouton ou une gâchette de la manette pour : %s (Start ou Échap : annuler, %s : aucun)."
 msgstr "Appuie sur un bouton ou une gâchette de la manette pour : %s (Start ou Échap : annuler, %s : aucun)."
 
-#. scripts/options_panel.gd:576
+#. scripts/options_panel.gd:621
 msgid "Appuie sur une touche pour : %s (Échap : annuler)."
 msgstr "Appuie sur une touche pour : %s (Échap : annuler)."
 
-#. scripts/options_panel.gd:578
+#. scripts/options_panel.gd:623
 msgid "Appuie sur une touche pour la compétence principale 2 en mode MOBA (Échap : annuler)."
 msgstr "Appuie sur une touche pour la compétence principale 2 en mode MOBA (Échap : annuler)."
 
-#. scripts/options_panel.gd:580
+#. scripts/options_panel.gd:625
 msgid "Appuie sur une touche ou un bouton de la souris pour : %s (Échap : annuler, Retour arrière : aucune)."
 msgstr "Appuie sur une touche ou un bouton de la souris pour : %s (Échap : annuler, Retour arrière : aucune)."
 
-#. scripts/options_panel.gd:62
+#. scripts/options_panel.gd:66
 #. scripts/settings.gd:916
 msgid "Affichage"
 msgstr "Affichage"
 
-#. scripts/options_panel.gd:62
+#. scripts/options_panel.gd:66
 msgid "Commandes"
 msgstr "Commandes"
 
-#. scripts/options_panel.gd:62
+#. scripts/options_panel.gd:66
 msgid "Jeu"
 msgstr "Jeu"
 
-#. scripts/options_panel.gd:62
+#. scripts/options_panel.gd:66
 msgid "Son"
 msgstr "Son"
 
-#. scripts/options_panel.gd:627
+#. scripts/options_panel.gd:672
 msgid "%s est déjà utilisée : %s."
 msgstr "%s est déjà utilisée : %s."
 
-#. scripts/options_panel.gd:632
+#. scripts/options_panel.gd:677
 msgid "%s est déjà utilisée par une autre commande."
 msgstr "%s est déjà utilisée par une autre commande."
 
-#. scripts/options_panel.gd:670
+#. scripts/options_panel.gd:715
 msgid "%s est déjà utilisé : %s."
 msgstr "%s est déjà utilisé : %s."
 
-#. scripts/options_panel.gd:69
+#. scripts/options_panel.gd:73
 msgid "Compétence secondaire 1"
 msgstr "Compétence secondaire 1"
 
-#. scripts/options_panel.gd:69
+#. scripts/options_panel.gd:73
 msgid "Compétence secondaire 2"
 msgstr "Compétence secondaire 2"
 
-#. scripts/options_panel.gd:69
+#. scripts/options_panel.gd:73
 msgid "Compétence secondaire 3"
 msgstr "Compétence secondaire 3"
 
-#. scripts/options_panel.gd:69
+#. scripts/options_panel.gd:73
 msgid "Compétence secondaire 4"
 msgstr "Compétence secondaire 4"
 
-#. scripts/options_panel.gd:758
+#. scripts/options_panel.gd:803
 msgid "Les dangers, les élites et le butin changent de teinte ; les zones d'attaque annoncées sont hachurées."
 msgstr "Les dangers, les élites et le butin changent de teinte ; les zones d'attaque annoncées sont hachurées."
 
-#. scripts/options_panel.gd:760
+#. scripts/options_panel.gd:805
 msgid "Textes secondaires et filets plus marqués, zones de danger plus opaques."
 msgstr "Textes secondaires et filets plus marqués, zones de danger plus opaques."
 
-#. scripts/options_panel.gd:762
+#. scripts/options_panel.gd:807
 msgid "La taille du texte s'applique aux écrans ouverts ensuite."
 msgstr "La taille du texte s'applique aux écrans ouverts ensuite."
 
-#. scripts/options_panel.gd:773
+#. scripts/options_panel.gd:818
 msgid "Coupées"
 msgstr "Coupées"
 
-#. scripts/options_panel.gd:81
+#. scripts/options_panel.gd:85
 #. scripts/pause_menu.gd:55
 #. scripts/settings.gd:919
 #. scripts/title.gd:76
@@ -10565,31 +10597,31 @@ msgstr "Nœud notable"
 msgid "Statistiques"
 msgstr "Statistiques"
 
-#. scripts/steam_bridge.gd:137
+#. scripts/steam_bridge.gd:146
 msgid "Descente : étage %d"
 msgstr "Descente : étage %d"
 
-#. scripts/steam_bridge.gd:144
+#. scripts/steam_bridge.gd:153
 msgid "Vraie forme vaincue"
 msgstr "Vraie forme vaincue"
 
-#. scripts/steam_bridge.gd:345
+#. scripts/steam_bridge.gd:417
 msgid "%s : le combat commence"
 msgstr "%s : le combat commence"
 
-#. scripts/steam_bridge.gd:346
+#. scripts/steam_bridge.gd:418
 msgid "Combat : %s"
 msgstr "Combat : %s"
 
-#. scripts/steam_bridge.gd:351
+#. scripts/steam_bridge.gd:423
 msgid "%s : phase %d"
 msgstr "%s : phase %d"
 
-#. scripts/steam_bridge.gd:356
+#. scripts/steam_bridge.gd:428
 msgid "Victoire : %s"
 msgstr "Victoire : %s"
 
-#. scripts/steam_bridge.gd:362
+#. scripts/steam_bridge.gd:434
 msgid "La fin"
 msgstr "La fin"
 

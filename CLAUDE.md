@@ -18,7 +18,7 @@ dans `.claude/skills/` (`pr-develop`, `refs-visuelles`, `perf-paires`, `build-li
 | Sujet | Où |
 | --- | --- |
 | Boucle de jeu, monde, assemblage | `scripts/main.gd` (gros), `player.gd`, `game.gd` (état, drapeaux) |
-| Autoloads | `Game`, `Cycles` (New Game+), `Etages` (descente), `Murs` (loi de l'étage II), `SaveGame`, `Settings`, `Flow` (menus), `Sfx`, `Music`, `Objectives`, `UiAudit`, `SteamBridge`, `Rumble` (`godot/project.godot`) |
+| Autoloads | `Signalement` (journal, rapport de bug), `Game`, `Cycles` (New Game+), `Etages` (descente), `Murs` (loi de l'étage II), `SaveGame`, `Settings`, `Flow` (menus), `Sfx`, `Music`, `Objectives`, `UiAudit`, `SteamBridge`, `Rumble` (`godot/project.godot`) |
 | Arbre de vie | `skill_tree.gd` (forme), `content.gd` + `effects.gd` + `effect_actions.gd` (effets), `tree_ui.gd` (écran, gros), `tree_planner.gd`, `data/tree.json`, `data/branches/`, `data/borders/` |
 | Attaque et compétences | `attack.gd` + `data/attack.json`, `skills/<id>.gd` (classe `Skill`), `data/skills.json`, `skill_fx.gd` |
 | Ennemis | `enemy.gd`, `enemy_behaviors/<nom>.gd`, `data/enemies.json`, dessin `enemy_art/`, `creature_art/` |
