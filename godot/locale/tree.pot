@@ -8761,7 +8761,7 @@ msgstr ""
 #. data/regions/ronce.json › ronce › heart › name
 #. scripts/heart.gd:58
 #. scripts/regions.gd:270
-#. scripts/world_map.gd:130
+#. scripts/world_map.gd:131
 msgid "Cœur de flétrissure"
 msgstr ""
 
@@ -9344,7 +9344,7 @@ msgstr ""
 #. scripts/attack.gd:1288
 #. scripts/attack.gd:1449
 #. scripts/skill_tree.gd:1051
-#. scripts/tree_ui.gd:1112
+#. scripts/tree_ui.gd:1114
 msgid "%s : %s"
 msgstr ""
 
@@ -9532,9 +9532,9 @@ msgstr ""
 #. scripts/controls_text.gd:131
 #. scripts/controls_text.gd:148
 #. scripts/settings.gd:96
-#. scripts/tree_ui.gd:2314
-#. scripts/tree_ui.gd:2333
-#. scripts/tree_ui.gd:2361
+#. scripts/tree_ui.gd:2316
+#. scripts/tree_ui.gd:2335
+#. scripts/tree_ui.gd:2363
 msgid "Arbre de vie"
 msgstr ""
 
@@ -9550,9 +9550,9 @@ msgstr ""
 
 #. scripts/controls_text.gd:149
 #. scripts/settings.gd:96
-#. scripts/world_map.gd:224
-#. scripts/world_map.gd:295
-#. scripts/world_map.gd:302
+#. scripts/world_map.gd:225
+#. scripts/world_map.gd:300
+#. scripts/world_map.gd:307
 msgid "Carte"
 msgstr ""
 
@@ -9625,55 +9625,55 @@ msgstr ""
 msgid "%s : se déplacer   ·   %s   ·   %s : esquive"
 msgstr ""
 
-#. scripts/death_screen.gd:107
+#. scripts/death_screen.gd:108
 msgid "%s sève t'attend devant l'arène."
 msgstr ""
 
-#. scripts/death_screen.gd:109
+#. scripts/death_screen.gd:110
 msgid "%s sève t'attend toujours au sol."
 msgstr ""
 
-#. scripts/death_screen.gd:111
+#. scripts/death_screen.gd:112
 msgid "%s sève t'attend là où tu es tombé."
 msgstr ""
 
-#. scripts/death_screen.gd:112
+#. scripts/death_screen.gd:113
 msgid "Reprends-la avant de retomber, sinon tu risques de la perdre."
 msgstr ""
 
-#. scripts/death_screen.gd:114
+#. scripts/death_screen.gd:115
 msgid "%s sève d'une chute précédente est perdue."
 msgstr ""
 
-#. scripts/death_screen.gd:117
+#. scripts/death_screen.gd:118
 msgid "Le gardien se rendort : le combat recommence."
 msgstr ""
 
-#. scripts/death_screen.gd:118
+#. scripts/death_screen.gd:119
 msgid "Le siège du Cœur recommence."
 msgstr ""
 
-#. scripts/death_screen.gd:122
+#. scripts/death_screen.gd:123
 msgid "Un point d'arbre attend d'être placé."
 msgstr ""
 
-#. scripts/death_screen.gd:123
+#. scripts/death_screen.gd:124
 msgid "%s points d'arbre attendent d'être placés."
 msgstr ""
 
-#. scripts/death_screen.gd:124
+#. scripts/death_screen.gd:125
 msgid "Ouvre l'Arbre de vie (%s) avant de repartir."
 msgstr ""
 
-#. scripts/death_screen.gd:126
+#. scripts/death_screen.gd:127
 msgid "Ton arbre, tes greffes et tes points sont gardés."
 msgstr ""
 
-#. scripts/death_screen.gd:142
+#. scripts/death_screen.gd:143
 msgid "Tombé"
 msgstr ""
 
-#. scripts/death_screen.gd:149
+#. scripts/death_screen.gd:150
 msgid "Tu renais au sanctuaire."
 msgstr ""
 
@@ -10099,39 +10099,39 @@ msgid "Compétence secondaire 4"
 msgstr ""
 
 #. scripts/options_panel.gd:81
-#. scripts/pause_menu.gd:55
+#. scripts/pause_menu.gd:56
 #. scripts/settings.gd:911
 #. scripts/title.gd:76
 msgid "Options"
 msgstr ""
 
-#. scripts/pause_menu.gd:116
+#. scripts/pause_menu.gd:119
 msgid "Niveau %d  ·  %d nœuds appris"
 msgstr ""
 
-#. scripts/pause_menu.gd:35
+#. scripts/pause_menu.gd:36
 msgid "LE MONDE RETIENT SON SOUFFLE"
 msgstr ""
 
-#. scripts/pause_menu.gd:42
+#. scripts/pause_menu.gd:43
 msgid "Pause"
 msgstr ""
 
-#. scripts/pause_menu.gd:52
+#. scripts/pause_menu.gd:53
 msgid "Reprendre"
 msgstr ""
 
-#. scripts/pause_menu.gd:59
+#. scripts/pause_menu.gd:60
 #. scripts/title.gd:83
 #. scripts/wishlist_card.gd:50
 msgid "Liste de souhaits"
 msgstr ""
 
-#. scripts/pause_menu.gd:62
+#. scripts/pause_menu.gd:63
 msgid "Retour au titre"
 msgstr ""
 
-#. scripts/pause_menu.gd:66
+#. scripts/pause_menu.gd:67
 #. scripts/title.gd:89
 msgid "Quitter"
 msgstr ""
@@ -10612,7 +10612,7 @@ msgid "Vide"
 msgstr ""
 
 #. scripts/tree_builds.gd:179
-#. scripts/tree_planner.gd:225
+#. scripts/tree_planner.gd:226
 msgid "%d nœud(s) appris"
 msgstr ""
 
@@ -10856,7 +10856,7 @@ msgid "Avec ce nœud"
 msgstr ""
 
 #. scripts/tree_hero.gd:315
-#. scripts/world_map.gd:317
+#. scripts/world_map.gd:322
 msgid "Graine"
 msgstr ""
 
@@ -11097,11 +11097,11 @@ msgstr ""
 msgid "Annuler"
 msgstr ""
 
-#. scripts/tree_planner.gd:227
+#. scripts/tree_planner.gd:228
 msgid "nœud oublié"
 msgstr ""
 
-#. scripts/tree_planner.gd:228
+#. scripts/tree_planner.gd:229
 msgid "modification du plan"
 msgstr ""
 
@@ -11113,114 +11113,114 @@ msgstr ""
 msgid "fletri cendre"
 msgstr ""
 
-#. scripts/tree_planner.gd:379
+#. scripts/tree_planner.gd:380
 msgid "%s : %s → %s"
 msgstr ""
 
-#. scripts/tree_planner.gd:388
+#. scripts/tree_planner.gd:389
 msgid "%s %%"
 msgstr ""
 
-#. scripts/tree_planner.gd:436
+#. scripts/tree_planner.gd:437
 msgid "frontière %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:1061
+#. scripts/tree_ui.gd:1063
 msgid "Choisis comment « %s » se transforme. Le choix tient tant que ce nœud reste appris."
 msgstr ""
 
-#. scripts/tree_ui.gd:1063
+#. scripts/tree_ui.gd:1065
 msgid "Choisis un bonus. Tu pourras en changer quand tu veux, sans rien dépenser."
 msgstr ""
 
-#. scripts/tree_ui.gd:1073
+#. scripts/tree_ui.gd:1075
 msgid "   (choix actuel)"
 msgstr ""
 
-#. scripts/tree_ui.gd:1091
+#. scripts/tree_ui.gd:1093
 msgid "Fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:1091
+#. scripts/tree_ui.gd:1093
 msgid "Plus tard"
-msgstr ""
-
-#. scripts/tree_ui.gd:2316
-#. scripts/tree_ui.gd:2362
-msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
 msgstr ""
 
 #. scripts/tree_ui.gd:2318
 #. scripts/tree_ui.gd:2364
+msgid "%d point(s) à placer  ·  Niveau %d  ·  %d / %d nœuds"
+msgstr ""
+
+#. scripts/tree_ui.gd:2320
+#. scripts/tree_ui.gd:2366
 msgid "Chaque nœud appris ravive la région du monde située dans sa direction."
 msgstr ""
 
-#. scripts/tree_ui.gd:2340
+#. scripts/tree_ui.gd:2342
 msgid "Clic : apprendre (un nœud ou tout un chemin)   ·   Clic droit : oublier   ·   Glisser : se déplacer   ·   Molette : zoom   ·   Tab / Échap : fermer"
 msgstr ""
 
-#. scripts/tree_ui.gd:2397
+#. scripts/tree_ui.gd:2399
 msgid " · frontière %s et %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2399
+#. scripts/tree_ui.gd:2401
 msgid " · %s · anneau %d"
 msgstr ""
 
-#. scripts/tree_ui.gd:2411
+#. scripts/tree_ui.gd:2413
 msgid "Six bras : la Flétrissure est vaincue, tu peux porter deux nœuds clés d'héritage à la fois."
 msgstr ""
 
-#. scripts/tree_ui.gd:2428
+#. scripts/tree_ui.gd:2430
 msgid "Transforme « %s » : un seul choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2430
+#. scripts/tree_ui.gd:2432
 msgid "Un bonus à choisir, modifiable à tout moment"
 msgstr ""
 
-#. scripts/tree_ui.gd:2433
+#. scripts/tree_ui.gd:2435
 msgid "› %s : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2434
+#. scripts/tree_ui.gd:2436
 msgid "  (choisi)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2436
+#. scripts/tree_ui.gd:2438
 msgid "Clic pour faire ton choix"
 msgstr ""
 
-#. scripts/tree_ui.gd:2438
+#. scripts/tree_ui.gd:2440
 msgid "Clic pour changer de bonus"
 msgstr ""
 
-#. scripts/tree_ui.gd:2444
+#. scripts/tree_ui.gd:2446
 msgid "Grappe « %s » : %d / %d nœuds"
 msgstr ""
 
-#. scripts/tree_ui.gd:2446
+#. scripts/tree_ui.gd:2448
 msgid "Grappe complète : %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2466
+#. scripts/tree_ui.gd:2468
 msgid "Résonance de %s : tous les paliers atteints (%d nœuds)"
 msgstr ""
 
-#. scripts/tree_ui.gd:2468
+#. scripts/tree_ui.gd:2470
 msgid "Résonance de %s : %d / %d nœuds, puis %s"
 msgstr ""
 
-#. scripts/tree_ui.gd:2474
+#. scripts/tree_ui.gd:2476
 msgid "Ce nœud apporte :"
 msgstr ""
 
-#. scripts/tree_ui.gd:2510
+#. scripts/tree_ui.gd:2512
 msgid "%s : résumé"
 msgstr ""
 
-#. scripts/tree_ui.gd:2511
-#. scripts/tree_ui.gd:2514
+#. scripts/tree_ui.gd:2513
+#. scripts/tree_ui.gd:2516
 msgid "%s : détails"
 msgstr ""
 
@@ -11228,128 +11228,128 @@ msgstr ""
 msgid "Origine"
 msgstr ""
 
-#. scripts/tree_ui.gd:980
+#. scripts/tree_ui.gd:982
 msgid "Une mutation est définitive : oublie ce nœud (clic droit) pour en choisir une autre."
 msgstr ""
 
-#. scripts/tree_ui.gd:990
+#. scripts/tree_ui.gd:992
 msgid "Ce chemin passe par « %s ». %s"
 msgstr ""
 
-#. scripts/world_map.gd:102
+#. scripts/world_map.gd:103
 msgid "LÉGENDE"
 msgstr ""
 
-#. scripts/world_map.gd:107
+#. scripts/world_map.gd:108
 msgid "M ou Échap : fermer"
 msgstr ""
 
-#. scripts/world_map.gd:120
+#. scripts/world_map.gd:121
 msgid "Terre ravivée"
 msgstr ""
 
-#. scripts/world_map.gd:126
+#. scripts/world_map.gd:127
 msgid "La graine"
 msgstr ""
 
-#. scripts/world_map.gd:128
+#. scripts/world_map.gd:129
 msgid "Sanctuaire"
 msgstr ""
 
-#. scripts/world_map.gd:129
+#. scripts/world_map.gd:130
 msgid "Autel découvert"
 msgstr ""
 
-#. scripts/world_map.gd:130
+#. scripts/world_map.gd:131
 msgid "trois par région"
 msgstr ""
 
-#. scripts/world_map.gd:131
+#. scripts/world_map.gd:132
 msgid "Arène du boss"
 msgstr ""
 
-#. scripts/world_map.gd:131
+#. scripts/world_map.gd:132
 msgid "scellée tant qu'un Cœur vit"
 msgstr ""
 
-#. scripts/world_map.gd:132
+#. scripts/world_map.gd:133
 msgid "Arène ouverte"
 msgstr ""
 
-#. scripts/world_map.gd:133
-#. scripts/world_map.gd:660
+#. scripts/world_map.gd:134
+#. scripts/world_map.gd:665
 msgid "Toi"
 msgstr ""
 
-#. scripts/world_map.gd:146
+#. scripts/world_map.gd:147
 msgid "Masque d'avant"
 msgstr ""
 
-#. scripts/world_map.gd:146
+#. scripts/world_map.gd:147
 msgid "Secret trouvé"
 msgstr ""
 
-#. scripts/world_map.gd:146
+#. scripts/world_map.gd:147
 msgid "Trouvaille"
 msgstr ""
 
-#. scripts/world_map.gd:150
+#. scripts/world_map.gd:151
 msgid "Reste à trouver"
 msgstr ""
 
-#. scripts/world_map.gd:326
+#. scripts/world_map.gd:331
 msgid "Brèche"
 msgstr ""
 
-#. scripts/world_map.gd:362
+#. scripts/world_map.gd:367
 msgid "Arène"
 msgstr ""
 
-#. scripts/world_map.gd:368
+#. scripts/world_map.gd:373
 msgid "Cœur"
 msgstr ""
 
-#. scripts/world_map.gd:368
+#. scripts/world_map.gd:373
 msgid "Cœurs %d / %d"
 msgstr ""
 
-#. scripts/world_map.gd:648
+#. scripts/world_map.gd:653
 msgid "%d / %d gardien"
 msgstr ""
 
-#. scripts/world_map.gd:648
+#. scripts/world_map.gd:653
 msgid "%d / %d gardiens"
 msgstr ""
 
-#. scripts/world_map.gd:651
+#. scripts/world_map.gd:656
 msgid "Le fond"
 msgstr ""
 
-#. scripts/world_map.gd:651
+#. scripts/world_map.gd:656
 msgid "Étage %s"
 msgstr ""
 
-#. scripts/world_map.gd:654
+#. scripts/world_map.gd:659
 msgid "Puits de lumière"
 msgstr ""
 
-#. scripts/world_map.gd:654
+#. scripts/world_map.gd:659
 msgid "s'y tenir remonte à la surface"
 msgstr ""
 
-#. scripts/world_map.gd:656
+#. scripts/world_map.gd:661
 msgid "Faille"
 msgstr ""
 
-#. scripts/world_map.gd:656
+#. scripts/world_map.gd:661
 msgid "s'y tenir descend plus bas"
 msgstr ""
 
-#. scripts/world_map.gd:658
+#. scripts/world_map.gd:663
 msgid "Gardien"
 msgstr ""
 
-#. scripts/world_map.gd:658
+#. scripts/world_map.gd:663
 msgid "son sceau se brise quand il tombe"
 msgstr ""
 
