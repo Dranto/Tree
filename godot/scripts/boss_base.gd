@@ -23,6 +23,11 @@
 ## Il respecte l'interface d'un ennemi (position, radius, dead, take_damage, apply_poison,
 ## apply_status) et s'inscrit dans main.enemies ; trop gros pour la grille spatiale, il est aussi
 ## dans main.big_enemies (voir main.enemies_near).
+##
+## Signe brûlé (worldbuilding W1, descente_traces.gd) : la vraie forme d'un gardien de région (boss d'une
+## arène d'étage, etage_arene.gd) porte, brûlé, le signe de ce gardien, le même que sur sa pierre de la
+## Graine, en brand_point() (repère du boss ; Vector2.INF : caché), de demi-taille brand_size(). Le fond
+## (Racine de la Flétrissure) et les boss de surface n'en ont pas.
 class_name BossBase
 extends Node2D
 
@@ -30,6 +35,7 @@ const Difficulty = preload("res://scripts/difficulty.gd")
 const Assist = preload("res://scripts/assist.gd")
 const FletriArt = preload("res://scripts/fletri_art.gd")
 const RegionAudio = preload("res://scripts/region_audio.gd")
+const Traces = preload("res://scripts/world_art/descente_traces.gd")
 
 # --- Nombres du socle (à régler dans _setup) ---
 var body_radius := 70.0
@@ -156,6 +162,30 @@ class Wounds extends Node2D:
 				draw_line(pts[k], pts[k + 1], ink, maxf(1.5, w), true)
 
 
+## Le signe brûlé, par-dessus le corps (comme les fissures ci-dessus) : toujours le dernier enfant, il
+## suit brand_point() à chaque image et s'éteint pendant la mort.
+class Brand extends Node2D:
+	var boss
+	var region := ""
+
+	func _process(_delta: float) -> void:
+		var parent := get_parent()
+		if parent != null and get_index() != parent.get_child_count() - 1:
+			parent.move_child(self, -1)
+		queue_redraw()
+
+	func _draw() -> void:
+		if boss == null:
+			return
+		var at: Vector2 = boss.brand_point()
+		if not at.is_finite():
+			return
+		var k := 1.0
+		if boss.dead:
+			k = 1.0 - clampf(boss.dying / maxf(0.01, boss.death_time) * 1.6, 0.0, 1.0)
+		Traces.draw_brand(self, region, at, boss.brand_size(), boss.t, k)
+
+
 ## Annonces au sol (sous les personnages) et projectiles (au-dessus) : dessinés en coordonnées monde.
 class Layer extends Node2D:
 	var boss
@@ -198,12 +228,42 @@ func _ready() -> void:
 	_region_sound("eveil")
 	# Souffle : un boss qui a déjà battu le joueur plusieurs fois porte des fissures, comme s'il avait
 	# souffert lui aussi (le seul signe, sans un mot, que le combat sera un peu plus clément).
+	_add_brand()
 	var n_cracks: int = Assist.boss_cracks(arena)
 	if n_cracks > 0:
 		var w := Wounds.new()
 		w.boss = self
 		w.count = n_cracks
 		add_child(w)
+
+
+## Région du gardien dont ce boss (une vraie forme) porte le signe brûlé ("" : aucune).
+var brand_region := ""
+var brand: Node2D
+
+
+func _add_brand() -> void:
+	if arena == null or arena.get("etage") == null or arena.get("guardian") == null:
+		return
+	brand_region = Traces.region_of(int(arena.etage), str(arena.guardian))
+	if brand_region == "":
+		return
+	brand = Brand.new()
+	brand.boss = self
+	brand.region = brand_region
+	brand.name = "SigneBrule"  # i18n: non (nom de nœud)
+	add_child(brand)
+
+
+## Où se tient le signe brûlé (repère du boss), Vector2.INF pour le cacher ; chaque vraie forme le place
+## sur son corps (défaut : le haut du corps).
+func brand_point() -> Vector2:
+	return Vector2(0, -radius * 0.9)
+
+
+## Demi-taille du signe brûlé (px).
+func brand_size() -> float:
+	return 12.0
 
 
 func _exit_tree() -> void:

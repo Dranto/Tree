@@ -6,7 +6,10 @@
 ##     boss_track.gd › approach en aperçu) montent sous la musique du monde ; le portrait reprend ses
 ##     couleurs et bat sur les temps (beat_pulse.gd), son nom s'affiche ;
 ##   - le gardien à vaincre maintenant (gardiens_pierres.gd › state « courant ») : cadre plus vif ;
-##   - vaincu : le portrait garde ses couleurs, des fleurs poussent au pied de la stèle.
+##   - vaincu : le portrait garde ses couleurs, des fleurs poussent au pied de la stèle ;
+##   - sa vraie forme vaincue aussi (gardiens_pierres.gd › state « racines », descente_traces.gd) : la
+##     vraie forme paraît en filigrane derrière le gardien, dans la niche, pâle comme un dessin sous la
+##     gravure (ce qui le tenait, sous la terre).
 ## Aucune collision, aucun effet sur la partie : apparence et son seulement. Posées par main.gd.
 extends Node2D
 
@@ -20,6 +23,7 @@ const Cuisson = preload("res://scripts/boss_art/cuisson.gd")
 const Prompt = preload("res://scripts/prompt.gd")
 const INK_SHADER = preload("res://shaders/stele_encre.gdshader")
 const LieuxBake = preload("res://scripts/world_bake/lieux_bake.gd")
+const Traces = preload("res://scripts/world_art/descente_traces.gd")
 ## Pierre cuite (lieux_bake.gd) : la même pour les six stèles.
 const BAKE_SET := "steles"
 const BAKE_BOX := Rect2(-44, -110, 132, 142)
@@ -39,6 +43,17 @@ const NICHE := Vector2(0, -60)
 const NICHE_HALF := Vector2(21, 25)
 ## Rendu du portrait : suréchantillonné SS fois.
 const SS := 3
+## Vraie forme en filigrane (état « racines ») : script de dessin de chaque vraie forme, échelle, place
+## des pieds dans la niche ; teinte du filigrane (éclaircie jusqu'au papier, mi-transparente).
+const GHOSTS := {
+	"spore": ["res://scripts/creature_art/descente/_mycelium.gd", 0.24, Vector2(0, 24)],
+	"aube": ["res://scripts/creature_art/descente/_nymphe.gd", 0.2, Vector2(0, 25)],
+	"ronce": ["res://scripts/creature_art/descente/_rhizome.gd", 0.21, Vector2(0, 25)],
+	"vent": ["res://scripts/creature_art/descente/_harfang_terre.gd", 0.2, Vector2(0, 25)],
+	"seve": ["res://scripts/creature_art/descente/_buveur.gd", 0.17, Vector2(0, 25)],
+	"racine": ["res://scripts/creature_art/descente/_socle.gd", 0.16, Vector2(0, 25)],
+}
+const GHOST_TINT := Color(2.4, 2.25, 1.9, 0.5)
 
 ## Script de dessin du gardien de chaque région ; échelle (px du portrait par px du boss) et place des
 ## pieds dans la niche (px, depuis son centre) : chaque boss y tient en entier.
@@ -73,6 +88,9 @@ var _baked_epoch := -1
 var _vp: SubViewport
 var _mat: ShaderMaterial
 var _epoch := -1
+## Le filigrane est rendu dans le portrait (relu à chaque changement d'état).
+var _ghost := false
+var _ghost_painter: Node2D
 
 
 ## Place de la stèle d'une région autour de la Graine (avant l'écart des buissons).
@@ -167,10 +185,16 @@ func _render_portrait() -> void:
 		_vp.transparent_bg = true
 		_vp.disable_3d = true
 		_vp.size = Vector2i(NICHE_HALF * 2.0 * SS)
+		_ghost_painter = Node2D.new()
+		_ghost_painter.modulate = GHOST_TINT
+		_ghost_painter.draw.connect(func(): _paint_ghost(_ghost_painter))
+		_vp.add_child(_ghost_painter)
 		var painter := Node2D.new()
 		painter.draw.connect(func(): _paint_boss(painter))
 		_vp.add_child(painter)
 		add_child(_vp)
+	_ghost = state == "racines"
+	_ghost_painter.queue_redraw()
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_epoch = Cuisson.epoch
 
@@ -185,8 +209,21 @@ func _paint_boss(ci: CanvasItem) -> void:
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+## La vraie forme, derrière le gardien : son dessin, plus grand que lui, estompé par le nœud
+## (modulate) puis passé à l'encre avec le reste du portrait.
+func _paint_ghost(ci: CanvasItem) -> void:
+	if not _ghost or not GHOSTS.has(region):
+		return
+	var a: Array = GHOSTS[region]
+	var art = load(a[0])
+	var k: float = a[1] * SS
+	ci.draw_set_transform((NICHE_HALF + a[2]) * SS, 0.0, Vector2(k, k))
+	art.draw(ci, Vector2.ZERO, art.HEIGHT, {"pose": 0, "t": 0.0})
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 func _alive_target() -> float:
-	if state == "vaincu":
+	if Gardiens.defeated(state):
 		return 1.0
 	return clampf(near * 1.4, 0.0, 1.0)
 
@@ -228,13 +265,15 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("glow", 0.35 * b)
 	if was != state:
 		queue_redraw()
+		if (state == "racines") != _ghost:
+			_render_portrait()
 	live.queue_redraw()
 	portrait.queue_redraw()
 
 
 ## Au sol : les fleurs d'un gardien vaincu (ce nœud, sous les acteurs).
 func _draw() -> void:
-	if state == "vaincu":
+	if Gardiens.defeated(state):
 		Gardiens.draw_flowers(self, region, Vector2(0, 4), 3 + region.length())
 
 
@@ -271,7 +310,7 @@ func draw_live(ci: CanvasItem) -> void:
 	var lit := 0.55
 	if state == "courant":
 		lit = 0.85 + 0.15 * sin(t * 2.6)
-	elif state == "vaincu":
+	elif Gardiens.defeated(state):
 		lit = 1.0
 	lit = maxf(lit, near)
 	if lit > 0.6 or b > 0.0:

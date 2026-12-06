@@ -33,6 +33,8 @@ grep -q "AUTOTEST fini" "$LOG" || { echo "ÉCHEC : le robot n'a pas fini"; fail=
 # Zéro ERROR / WARNING dans le journal, aux seules exceptions suivantes (le serveur X virtuel et le
 # rendu logiciel de la CI, pas le jeu) :
 #  - V-Sync : xvfb ne sait pas le régler.
+#  - « separate rendering thread feature is experimental » : avertissement du moteur pour le rendu sur un
+#    autre fil, voulu dans le jeu exporté (docs/performances.md).
 # Une fuite « at exit » (nœud resté orphelin à la fermeture) est signalée mais ne fait pas échouer :
 # elle ne se voit qu'une fois sur dix environ quand la machine est très chargée. Même chose pour
 # « Invalid polygon data, triangulation failed » (un polygone aplati, vu une fois sur une trentaine de parties).
@@ -40,7 +42,7 @@ grep -q "AUTOTEST fini" "$LOG" || { echo "ÉCHEC : le robot n'a pas fini"; fail=
 if grep -vE "^Steam :|^\[S_API\]" "$LOG" | grep -E "SCRIPT ERROR|Parse Error|Failed to load|Cannot open|Resource file not found"; then
   echo "ÉCHEC : erreurs de script ou de ressource"; fail=1
 fi
-noise=$(grep -E "^(ERROR|WARNING|USER ERROR|USER WARNING):" "$LOG" | grep -vE "Could not set V-Sync mode" || true)
+noise=$(grep -E "^(ERROR|WARNING|USER ERROR|USER WARNING):" "$LOG" | grep -vE "Could not set V-Sync mode|separate rendering thread feature is experimental" || true)
 leaks=$(echo "$noise" | grep -E "leaked|triangulation failed" || true)
 bad=$(echo "$noise" | grep -vE "leaked|triangulation failed" || true)
 [ -z "$leaks" ] || { echo "Attention (sans échec) : fuite à la sortie ou polygone aplati rare :"; echo "$leaks"; }

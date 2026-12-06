@@ -127,7 +127,11 @@ func _run() -> void:
 	# Plancher de vie pendant l'attente : le changement de phase attend la fin de l'attaque en cours,
 	# et les coups automatiques du héros pouvaient l'achever avant (échec intermittent en CI, 1/12).
 	# Limite de 2400 images : une attaque longue du boss (Aube au cycle 2) dépassait les 900 par défaut sur un runner chargé (3/12).
+	# Le héros est gardé en vie aussi : sur un runner chargé, l'attente durait assez pour que le boss le tue,
+	# le combat s'arrêtait et le boss disparaissait (arène « ouverte », 5/12).
 	check(await _until(func():
+		if is_instance_valid(main.player):
+			main.player.hp = maxf(main.player.hp, game.stats["max_hp"])
 		if is_instance_valid(boss):
 			boss.hp = maxf(boss.hp, boss.max_hp * 0.2)
 		return is_instance_valid(boss) and boss.phase >= 3, 2400), "sous 33 % de vie : phase 3")

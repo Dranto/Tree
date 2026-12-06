@@ -50,6 +50,7 @@ enemies 27
 esquive_mesure 21
 etage_arene 12
 etage_ennemis 45
+etage_fletris 20
 etage_greffe 18
 etage_larve 26
 etage_maree 24

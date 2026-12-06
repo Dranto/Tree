@@ -166,7 +166,11 @@ func _run() -> void:
 	if soft > 0.0:
 		check(Difficulty.boss_power_hp(200) > float(pw["max_hp"]) and Difficulty.boss_power_hp(200) < 1.0 + float(pw["hp_quad"]) * 188.0 * 188.0, "plafond doux : au-delà de max_hp, la vie monte encore, moins vite (%.2f)" % Difficulty.boss_power_hp(200))
 	else:
-		check(is_equal_approx(Difficulty.boss_power_hp(200), float(pw["max_hp"])) and is_equal_approx(Difficulty.boss_power_damage(200), float(pw["max_damage"])), "plafonds de vie et de dégâts (bosses › power › max_hp, max_damage)")
+		check(is_equal_approx(Difficulty.boss_power_hp(200), float(pw["max_hp"])), "plafond de vie en dur (bosses › power › max_hp, soft_hp 0)")
+	if float(pw.get("soft_damage", pw.get("soft", 0.0))) > 0.0:
+		check(Difficulty.boss_power_damage(200) > float(pw["max_damage"]), "plafond doux des dégâts : au-delà de max_damage, ils montent encore (%.2f)" % Difficulty.boss_power_damage(200))
+	else:
+		check(is_equal_approx(Difficulty.boss_power_damage(200), float(pw["max_damage"])), "plafond de dégâts en dur (bosses › power › max_damage)")
 	check(Difficulty.soft_cap(5.0, 12.0, 0.5) == 5.0 and is_equal_approx(Difficulty.soft_cap(20.0, 12.0, 0.5), 16.0) and Difficulty.soft_cap(20.0, 12.0, 0.0) == 12.0, "soft_cap : rien sous le plafond, soft × la pente au-delà, 0 = plafond en dur")
 	check(Difficulty.boss_power_damage(40) < Difficulty.boss_power_hp(40), "les dégâts montent moins vite que la vie")
 	print("Verrou de phase")

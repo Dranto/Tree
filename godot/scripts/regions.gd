@@ -83,6 +83,8 @@ static func set_extra_dirs(dirs: Array, hide: Array = []) -> void:
 ## Relit les régions (après un changement de extra_dirs, dans les tests).
 static func reload() -> void:
 	_loaded = false
+	_forget_at()
+	_normals.clear()
 	_defs = {}
 	_ids = []
 	_arts = {}
@@ -155,9 +157,30 @@ static func half_width() -> float:
 ## Normales intérieures des deux bords du secteur (le secteur fait moins d'un demi-tour :
 ## un point est dedans s'il est du bon côté des deux bords).
 static func edge_normals(id: String) -> Array:
+	# Gardées par région tant que l'arbre (Content.tree) est le même : region_at les demandait pour
+	# chaque région à chaque appel (sons des coups, apparitions, musique), plusieurs centaines par image.
+	# Hors du fil principal (fonds du bord construits sur un autre fil) : calcul direct, sans cache.
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return _normals_now(id)
+	var tr = Content.tree()
+	if not is_same(tr, _normals_tree):
+		_normals_tree = tr
+		_normals.clear()
+	var n = _normals.get(id)
+	if n == null:
+		n = _normals_now(id)
+		_normals[id] = n
+	return n
+
+
+static func _normals_now(id: String) -> Array:
 	var a := angle_of(id)
 	var h := half_width()
 	return [-Vector2.from_angle(a - h).orthogonal(), Vector2.from_angle(a + h).orthogonal()]
+
+
+static var _normals := {}
+static var _normals_tree = null
 
 
 ## Distance (en pixels, positive à l'intérieur) entre une position et le bord de la région :
@@ -172,10 +195,34 @@ static func inside_distance(pos: Vector2, id: String) -> float:
 static func region_at(pos: Vector2) -> String:
 	if absf(pos.x) > WORLD_HALF or absf(pos.y) > WORLD_HALF:
 		return ""
+	# Même position que l'une des dernières demandées (le héros, plusieurs fois par pas de jeu) :
+	# même réponse, sans refaire les distances aux régions. Fil principal seulement.
+	var main_thread := OS.get_thread_caller_id() == OS.get_main_thread_id()
+	if main_thread:
+		for j in _at_pos.size():
+			if _at_pos[j] == pos:
+				return _at_id[j]
+	var found := ""
 	for id in ids():
 		if inside_distance(pos, id) > 0.0:
-			return id
-	return ""
+			found = id
+			break
+	if not main_thread:
+		return found
+	_at_pos[_at_next] = pos
+	_at_id[_at_next] = found
+	_at_next = (_at_next + 1) % _at_pos.size()
+	return found
+
+
+## Dernières réponses de region_at (positions et régions), oubliées au rechargement des régions.
+static var _at_pos := PackedVector2Array([Vector2.INF, Vector2.INF, Vector2.INF, Vector2.INF])
+static var _at_id := PackedStringArray(["", "", "", ""])
+static var _at_next := 0
+
+
+static func _forget_at() -> void:
+	_at_pos.fill(Vector2.INF)
 
 
 static func center(id: String) -> Vector2:

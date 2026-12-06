@@ -17,6 +17,7 @@ const Flora = preload("res://scripts/flora.gd")
 const Fx = preload("res://scripts/fx.gd")
 const PerfOverlay = preload("res://scripts/perf_overlay.gd")
 const WorldFx = preload("res://scripts/world_fx.gd")
+const FletrisVie = preload("res://scripts/fletris_vie.gd")
 const ScreenFx = preload("res://scripts/screen_fx.gd")
 const PremierPlan = preload("res://scripts/premier_plan.gd")
 const Moments = preload("res://scripts/moments.gd")
@@ -32,6 +33,7 @@ const Hud = preload("res://scripts/hud.gd")
 const TreeUI = preload("res://scripts/tree_ui.gd")
 const PauseMenu = preload("res://scripts/pause_menu.gd")
 const SpatialGrid = preload("res://scripts/spatial_grid.gd")
+const EncreFx = preload("res://scripts/encre_fx.gd")
 const BLEED_BASE_DURATION := 4.0
 const Heart = preload("res://scripts/heart.gd")
 const BossArena = preload("res://scripts/boss_arena.gd")
@@ -48,6 +50,7 @@ const MasquesGraine = preload("res://scripts/masques_graine.gd")
 const GraineOffrandes = preload("res://scripts/graine_offrandes.gd")
 const ReplayStone = preload("res://scripts/replay_stone.gd")
 const GuardianStele = preload("res://scripts/guardian_stele.gd")
+const DescenteRacines = preload("res://scripts/descente_racines.gd")
 const LostSap = preload("res://scripts/lost_sap.gd")
 const Altar = preload("res://scripts/altar.gd")
 const GraftPickup = preload("res://scripts/graft_pickup.gd")
@@ -102,6 +105,8 @@ var orbs_layer: Node2D
 var move_marker: Node2D
 var target_marker: Node2D
 var enemies_layer: Node2D
+## Flétris de décor hors combat : cendre portée au Cœur, lisière rongée, révérence vers l'arène (fletris_vie.gd).
+var fletris_vie
 ## Couche du sol des Flétris (enemy.gd › Part « ground »), sous les acteurs.
 var enemy_ground_layer: Node2D
 ## Dernière région dont les sortes ont été demandées à la cuisson.
@@ -161,6 +166,8 @@ var graine_offrandes
 var replay_stones: Array = []
 ## Stèles des gardiens autour de la Graine (guardian_stele.gd), une par région.
 var steles: Array = []
+## Racines de cendre des gardiens vaincus dont la vraie forme attend (descente_racines.gd).
+var descente_racines: Node2D
 var lost_sap = null
 var camera: Camera2D
 ## Autels et secrets de la région (altar.gd), sous les personnages.
@@ -239,6 +246,8 @@ var bench_cpu := {"process": 0.0, "physics": 0.0, "samples": 0}
 ## Temps de chaque image découpé : scripts et dessins (de process_frame à frame_pre_draw), puis
 ## rendu (de frame_pre_draw à frame_post_draw), en microsecondes cumulées.
 var bench_seg := {"script": 0, "render": 0, "n": 0}
+## « --bench-latence » : sonde de latence appui → image dessinée (scripts/latence_sonde.gd).
+var bench_latence: LatenceSonde = null
 var _seg_start := 0
 var _seg_pre := 0
 
@@ -339,6 +348,10 @@ func _ready() -> void:
 	enemies_layer = Node2D.new()
 	enemies_layer.y_sort_enabled = true
 	actors_layer.add_child(enemies_layer)
+	# Flétris de décor qui vivent hors combat, triés avec les acteurs (fletris_vie.gd ; apparence seulement).
+	fletris_vie = FletrisVie.new()
+	fletris_vie.main = self
+	actors_layer.add_child(fletris_vie)
 	player = Player.new()
 	player.main = self
 	player.position = bench_origin
@@ -647,6 +660,8 @@ func _process(delta: float) -> void:
 		_benchmark_frame(delta)
 	# Niveau de détail des Flétris selon leur nombre (enemy.gd › lod), en jeu et au banc.
 	Enemy.lod = Enemy.lod_for(enemies.size(), Enemy.lod) if catch_up_light else 0
+	# Effets des attaques et compétences au même niveau de détail (encre_fx.gd › leger).
+	EncreFx.leger = Enemy.lod_level()
 	_sprites_step()
 
 
@@ -834,10 +849,18 @@ func _first_fletri_step(delta: float) -> bool:
 
 func _rebuild_grid() -> void:
 	grid.clear()
+	# grid.insert() déroulé ici (un appel de moins par Flétri et par pas) : mêmes cases, même ordre.
+	var cells: Dictionary = grid.cells
 	for i in enemies.size():
 		var e = enemies[i]
 		e.index = i
-		grid.insert(e, e.position)
+		var p: Vector2 = e.position
+		var k: int = (floori(p.x / SpatialGrid.CELL) + SpatialGrid.KEY_OFF) * SpatialGrid.KEY_ROW + floori(p.y / SpatialGrid.CELL) + SpatialGrid.KEY_OFF
+		var list = cells.get(k)
+		if list == null:
+			cells[k] = [e]
+		else:
+			list.append(e)
 
 
 ## Flétris vivants dont le corps touche le disque donné (centre, rayon), trouvés par la grille.
@@ -1716,6 +1739,10 @@ func _place_steles() -> void:
 		add_child(st)
 		move_child(st, actors_layer.get_index())
 		steles.append(st)
+	descente_racines = DescenteRacines.new()
+	descente_racines.main = self
+	add_child(descente_racines)
+	move_child(descente_racines, actors_layer.get_index())
 
 
 ## Pierres de rejeu : une par arène dont le boss se rejoue (« boss › replay »), à côté du sanctuaire de
@@ -1998,6 +2025,8 @@ func _benchmark_frame(delta: float) -> void:
 		_bench_phys0 = Engine.get_physics_frames()
 		_bench_tiles = [ground.tiles_built, ground.tiles_redrawn]
 		Ground.GroundLayers.reset_stats()
+		if bench_latence != null:
+			bench_latence.actif = true
 	if bench_clock > BENCH_WARMUP and bench_last_usec > 0:
 		var ms := (now - bench_last_usec) / 1000.0
 		bench_frames.append(ms)
@@ -2069,6 +2098,9 @@ func _finish_benchmark() -> void:
 	_bp("BENCHMARK pas de jeu par image : %.2f (carte : %s)" % [(Engine.get_physics_frames() - _bench_phys0) / maxf(1.0, n), RenderingServer.get_video_adapter_name()])
 	var sn: float = maxf(1.0, bench_seg["n"])
 	_bp("BENCHMARK découpage par image : scripts et dessins %.2f ms, rendu %.2f ms" % [bench_seg["script"] / 1000.0 / sn, bench_seg["render"] / 1000.0 / sn])
+	if bench_latence != null:
+		bench_latence.actif = false
+		_bp(bench_latence.rapport())
 	_bp("BENCHMARK rendu de la dernière image : %d appels de rendu, %d objets" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
 	for line in Prof.report(n):
 		_bp(line)
@@ -2201,6 +2233,9 @@ func _benchmark_setup() -> void:
 			bench_run = maxf(0.0, float(a.substr(12)))
 		elif a.begins_with("--bench-out="):
 			bench_out = a.substr(12)
+		elif a == "--bench-latence":
+			bench_latence = LatenceSonde.new()
+			add_child(bench_latence)
 		elif a.begins_with("--bench-save="):
 			# Fin de partie chargée : le build, les greffes et le monde d'une sauvegarde (le héros joue
 			# avec ses sorts et ses attaques cumulées face aux 120 Flétris).

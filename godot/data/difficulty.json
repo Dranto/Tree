@@ -74,14 +74,14 @@
       "last_min_time": 3.0
     },
     "power": {
-      "_doc": "Boss selon la puissance (retour du 2e testeur, 02/12 : arrivé haut, le héros faisait fondre les boss). Au-delà de free points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts × (1 + damage_quad × surplus²), plafonnés à max_hp et max_damage. Repères : 22 points → vie ×1,15 ; 30 → ×1,49 ; 40 → ×2,18. Spore : vie 2,2 → 2,6 le même jour (région trop vite finie). À régler à la mesure (05/12 : plafonds 4 / 2,2 essayés, écartés : le Fouet perdait 7 fois le boss de l'Aube, et le build fort restait au plancher du verrou). Plafond doux (05/12) : au-delà de max_hp / max_damage, vie et dégâts montent encore à soft_hp / soft_damage × leur pente (0 : plafond en dur) ; la vie peu (0,15), sinon les boss du New Game+ deviennent des éponges, les dégâts davantage (0,6).",
+      "_doc": "Boss selon la puissance (retour du 2e testeur, 02/12 : arrivé haut, le héros faisait fondre les boss). Au-delà de free points d'arbre gagnés (Game.total_points), vie × (1 + hp_quad × surplus²) et dégâts × (1 + damage_quad × surplus²), plafonnés à max_hp et max_damage. Repères : 22 points → vie ×1,15 ; 30 → ×1,49 ; 40 → ×2,18. Spore : vie 2,2 → 2,6 le même jour (région trop vite finie). À régler à la mesure (05/12 : plafonds 4 / 2,2 essayés, écartés : le Fouet perdait 7 fois le boss de l'Aube, et le build fort restait au plancher du verrou). Plafond doux (05/12) : au-delà de max_hp / max_damage, vie et dégâts montent encore à soft_hp / soft_damage × leur pente (0 : plafond en dur) ; la vie pas du tout (0 : même à 0,15, les boss du New Game+ devenaient des éponges de 6-7 min), les dégâts oui (0,6). La vie des boss de fin se règle par région (bosses › hp).",
       "enabled": true,
       "free": 12,
       "hp_quad": 0.0015,
       "damage_quad": 0.0005,
       "max_hp": 2.5,
       "max_damage": 1.5,
-      "soft_hp": 0.15,
+      "soft_hp": 0.0,
       "soft_damage": 0.6
     }
   },
